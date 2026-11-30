@@ -1,8 +1,8 @@
 import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { OpsCounts } from "@/domain/ops-metrics";
-import { getDb } from "./db/client";
-import { deferOps } from "./services/ops-counters";
+import { getDb } from "../db/client";
+import { deferOps } from "./ops-counters";
 
 /**
  * Conta no pedido atual (Route Handlers e Server Actions): soma em memória e grava depois da

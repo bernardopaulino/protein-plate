@@ -5,7 +5,7 @@ import type { PlanItemInput } from "@/domain/contracts/plan";
 import { preferencesInputSchema, type PreferencesInput } from "@/domain/contracts/profile";
 import { isAllowed } from "@/domain/preferences";
 import { totalProtein } from "@/domain/protein";
-import { CATALOG, FOOD_INDEX } from "@/features/catalog/catalog";
+import { CATALOG, FOOD_INDEX } from "@/content/catalog";
 import { account, session, user } from "@/server/db/auth-schema";
 import {
   dayPlans,

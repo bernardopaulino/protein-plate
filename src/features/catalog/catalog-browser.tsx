@@ -27,7 +27,7 @@ import {
   type CatalogItem,
   type CatalogSection,
 } from "./catalog-types";
-import { normalizeSearch } from "./search";
+import { normalizeSearch } from "@/lib/search";
 
 type Sort = "protein" | "density" | "ease" | "name";
 type EaseFilter = "1" | "2" | "3";

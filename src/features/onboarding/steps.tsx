@@ -24,7 +24,7 @@ import {
 } from "@/domain/preferences";
 import { formatProtein } from "@/domain/protein";
 import { MAX_MINUTES_OPTIONS } from "@/domain/recipe-options";
-import { CATALOG, FOOD_INDEX } from "@/features/catalog/catalog";
+import { CATALOG, FOOD_INDEX } from "@/content/catalog";
 import { HTML_LANG, type Locale } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { goalState, likedForDraft, training, type Draft } from "./draft";

@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { ALLERGENS } from "../food";
-import { WEIGHT_HARD_LIMITS } from "../goal";
-import { DIETS, EQUIPMENT } from "../preferences";
-import { MAX_MINUTES_OPTIONS } from "../recipe-options";
+import { ALLERGENS, type Allergen } from "../food";
+import { WEIGHT_HARD_LIMITS, type Intensity } from "../goal";
+import type { Meal } from "../meals";
+import { DIETS, EQUIPMENT, type Diet, type Equipment } from "../preferences";
+import { MAX_MINUTES_OPTIONS, type MaxMinutes } from "../recipe-options";
 import { dailyTargetSchema, intensitySchema, mealSchema, mealsSchema, slugSchema } from "./common";
 
 const unique = <T>(items: readonly T[]) => new Set(items).size === items.length;
@@ -69,3 +70,21 @@ export type PreferencesInput = z.infer<typeof preferencesInputSchema>;
  * preferências, peso e alergias com consentimento) substitui a 1.
  */
 export const CONSENT_VERSION = 2;
+
+/** O perfil que chega ao browser (sem datas internas): o servidor monta-o, o formulário lê-o. */
+export interface ClientProfile {
+  dailyTargetG: number;
+  intensity: Intensity;
+  weightKg: number | null;
+  manualTarget: boolean;
+  meals: Meal[];
+  preWorkoutMeal: Meal | null;
+  postWorkoutMeal: Meal | null;
+  diet: Diet;
+  allergies: Allergen[];
+  likedFoods: string[];
+  equipment: Equipment[];
+  cookMinutes: MaxMinutes;
+  onboarded: boolean;
+  healthConsent: boolean;
+}

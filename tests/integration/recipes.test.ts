@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { FOODS, FOOD_DATA_VERSION } from "@/content/foods.generated";
 import type { RecipeRequest } from "@/domain/contracts/recipe";
 import type { OpsCounts } from "@/domain/ops-metrics";
-import { FOOD_INDEX } from "@/features/catalog/catalog";
+import { FOOD_INDEX } from "@/content/catalog";
 import { parseEnv, type AppEnv } from "@/lib/env";
 import { mockModel } from "@/server/ai/model";
 import { recipeIngredients, recipes, usageCounters } from "@/server/db/schema";
@@ -11,7 +11,7 @@ import { generateRecipe, type Actor, type GenerateDeps } from "@/server/recipes/
 import { generateRecipeDay } from "@/server/recipes/generate-day";
 import { mockRecipe } from "@/server/recipes/mock-recipe";
 import { proteinPerServing } from "@/server/recipes/recipe-rules";
-import { getRecipe } from "@/server/services/recipes";
+import { getRecipe } from "@/server/recipes/queries";
 import { createTestD1, createUser, type TestD1 } from "./d1";
 
 let t: TestD1;

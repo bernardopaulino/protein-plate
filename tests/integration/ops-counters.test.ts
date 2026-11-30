@@ -44,7 +44,7 @@ async function freshModules() {
   vi.resetModules();
   return {
     service: await import("@/server/services/ops-counters"),
-    request: await import("@/server/ops"),
+    request: await import("@/server/services/request-ops"),
   };
 }
 

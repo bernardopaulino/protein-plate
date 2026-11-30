@@ -8,7 +8,7 @@ import { buildExampleDay } from "@/domain/example-day";
 import { defaultPortion } from "@/domain/food";
 import { DEFAULT_COMBINATIONS, sortMeals } from "@/domain/meals";
 import { formatCount, formatProtein, itemProtein, totalProtein } from "@/domain/protein";
-import { CATALOG, FOOD_INDEX, foodName } from "@/features/catalog/catalog";
+import { CATALOG, FOOD_INDEX, foodName } from "@/content/catalog";
 import { LandingStory, type StoryMeal } from "@/features/landing/landing-story";
 import { SectorGlyph } from "@/components/wheel/sector-glyph";
 import { Wheel } from "@/components/wheel/wheel";

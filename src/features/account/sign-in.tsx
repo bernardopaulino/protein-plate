@@ -6,7 +6,7 @@ import { SectorGlyph } from "@/components/wheel/sector-glyph";
 import { Wheel } from "@/components/wheel/wheel";
 import { Link, getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import type { SocialProvider } from "@/lib/auth-client";
+import type { SocialProvider } from "@/lib/auth-providers";
 import { acceptTermsAction } from "@/server/actions/account";
 import { ProviderButtons } from "./provider-buttons";
 

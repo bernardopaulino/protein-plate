@@ -15,7 +15,7 @@ import {
   foodName,
   matchesSearch,
   portionLabel,
-} from "@/features/catalog/catalog";
+} from "@/content/catalog";
 import type { Locale } from "@/i18n/routing";
 
 const VISIBLE = 30;

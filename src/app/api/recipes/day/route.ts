@@ -5,13 +5,13 @@ import {
 } from "@/domain/contracts/recipe";
 import { once, recipeOutcomeMetric } from "@/domain/ops-metrics";
 import { FOOD_DATA_VERSION } from "@/content/foods.generated";
-import { CATALOG, FOOD_INDEX } from "@/features/catalog/catalog";
+import { CATALOG, FOOD_INDEX } from "@/content/catalog";
 import { getSession } from "@/server/auth/session";
 import { getDb } from "@/server/db/client";
 import { getBindings, getEnv } from "@/server/env";
-import { countRequestOps } from "@/server/ops";
+import { countRequestOps } from "@/server/services/request-ops";
 import { generateRecipeDay } from "@/server/recipes/generate-day";
-import { readRecipeBody } from "@/server/recipes/read-body";
+import { readRecipeBody } from "@/server/http/read-body";
 import { loadProfile, recordRecipeHistory } from "@/server/services/account";
 
 export const dynamic = "force-dynamic";

@@ -2,9 +2,7 @@ import { FOODS } from "@/content/foods.generated";
 import { defaultPortion, indexFoods, type Food, type Portion } from "@/domain/food";
 import { portionProtein } from "@/domain/protein";
 import type { Locale } from "@/i18n/routing";
-import { normalizeSearch } from "./search";
-
-export { normalizeSearch };
+import { normalizeSearch } from "@/lib/search";
 
 /** O catálogo tipado (gerado de content/foods no build) e o índice por id. */
 export const CATALOG: readonly Food[] = FOODS;

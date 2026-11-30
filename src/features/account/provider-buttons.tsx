@@ -5,7 +5,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { PROVIDER_NAMES, authClient, type SocialProvider } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
+import { PROVIDER_NAMES, type SocialProvider } from "@/lib/auth-providers";
 
 function ProviderIcon({ provider }: { provider: SocialProvider }) {
   if (provider === "apple") {

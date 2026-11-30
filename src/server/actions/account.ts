@@ -7,12 +7,12 @@ import { mealSchema, slugSchema } from "@/domain/contracts/common";
 import type { Meal } from "@/domain/meals";
 import { isAllowed } from "@/domain/preferences";
 import { preferencesInputSchema } from "@/domain/contracts/profile";
-import { CATALOG, FOOD_INDEX } from "@/features/catalog/catalog";
+import { CATALOG, FOOD_INDEX } from "@/content/catalog";
 import { CONSENT_COOKIE, CONSENT_COOKIE_MAX_AGE } from "../auth/config";
 import { getSession } from "../auth/session";
 import { getDb } from "../db/client";
 import { getEnv } from "../env";
-import { countedAction } from "../ops";
+import { countedAction } from "../services/request-ops";
 import {
   addDayItem,
   applyRecipeToDay,

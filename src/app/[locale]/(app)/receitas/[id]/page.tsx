@@ -8,14 +8,14 @@ import { ProteinNumber } from "@/components/protein/protein-number";
 import { formatKcal, kcalPerServingOf } from "@/domain/calories";
 import { EQUIPMENT } from "@/domain/preferences";
 import { formatProtein } from "@/domain/protein";
-import { FOOD_INDEX, foodName } from "@/features/catalog/catalog";
+import { FOOD_INDEX, foodName } from "@/content/catalog";
 import { RecipeActions } from "@/features/recipes/recipe-actions";
 import { MealGlyph } from "@/components/wheel/sector-glyph";
 import { MEALS } from "@/domain/meals";
 import { Link } from "@/i18n/navigation";
 import { HTML_LANG, type Locale } from "@/i18n/routing";
 import { getDb } from "@/server/db/client";
-import { getRecipe } from "@/server/services/recipes";
+import { getRecipe } from "@/server/recipes/queries";
 import { absoluteUrl, ogImage } from "@/lib/seo";
 
 // Dinâmica, mas sem nada da pessoa: o Worker acrescenta cache pública longa (receitas imutáveis)

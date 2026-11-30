@@ -35,7 +35,7 @@ import {
 } from "@/domain/protein";
 import { allowedFoods, type Diet } from "@/domain/preferences";
 import { closeTheGoal } from "@/domain/suggestions";
-import { CATALOG, FOOD_INDEX, foodName } from "@/features/catalog/catalog";
+import { CATALOG, FOOD_INDEX, foodName } from "@/content/catalog";
 import { DayPlate } from "@/features/plate-3d/day-plate";
 import { Link } from "@/i18n/navigation";
 import { HTML_LANG, type Locale } from "@/i18n/routing";

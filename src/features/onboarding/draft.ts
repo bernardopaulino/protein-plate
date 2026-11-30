@@ -1,4 +1,4 @@
-import type { PreferencesInput } from "@/domain/contracts/profile";
+import type { ClientProfile, PreferencesInput } from "@/domain/contracts/profile";
 import type { Allergen, FoodIndex } from "@/domain/food";
 import {
   DEFAULT_INTENSITY,
@@ -20,24 +20,6 @@ import {
   type Equipment,
 } from "@/domain/preferences";
 import type { MaxMinutes } from "@/domain/recipe-options";
-
-/** O perfil que chega ao browser (sem datas internas). */
-export interface ClientProfile {
-  dailyTargetG: number;
-  intensity: Intensity;
-  weightKg: number | null;
-  manualTarget: boolean;
-  meals: Meal[];
-  preWorkoutMeal: Meal | null;
-  postWorkoutMeal: Meal | null;
-  diet: Diet;
-  allergies: Allergen[];
-  likedFoods: string[];
-  equipment: Equipment[];
-  cookMinutes: MaxMinutes;
-  onboarded: boolean;
-  healthConsent: boolean;
-}
 
 export const STEPS = ["goal", "meals", "restrictions", "foods", "kitchen", "summary"] as const;
 export type Step = (typeof STEPS)[number];

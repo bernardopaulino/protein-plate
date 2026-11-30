@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { LISTED_FOODS } from "@/features/catalog/catalog";
+import { LISTED_FOODS } from "@/content/catalog";
 import { ENABLED_LOCALES, HTML_LANG } from "@/i18n/routing";
 import { absoluteUrl } from "@/lib/seo";
 
