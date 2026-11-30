@@ -6,12 +6,16 @@
 
 | Ficheiro | Para quê |
 | --- | --- |
+| `docs/README.md` | Índice de toda a documentação. |
 | `docs/especificacao.md` | Fonte de verdade: regras de domínio, dados, API, segurança, design. Ler a secção relevante antes de cada tarefa. |
-| `docs/sessoes.md` | Ordem de construção e o objetivo de cada sessão. |
+| `docs/arquitetura.md` | Camadas de `src/`, quem pode importar o quê (verificado pelo ESLint), fluxos e onde pôr código novo. Ler antes de criar ficheiros ou pastas. |
 | `docs/setup.md` | Contas, segredos e ambientes a configurar. |
+| `docs/backoffice.md` | O backoffice (`admin/`): o que mostra, privacidade, Access, código. |
+| `docs/sessoes.md` | Histórico: ordem de construção e o objetivo de cada sessão. |
+| `PRODUCT.md` / `DESIGN.md` | Contexto de produto e sistema de design (lidos pelo skill impeccable; ficam na raiz). |
 | `docs/alimentos.csv` | Lista aprovada de 168 alimentos (nomes, categoria, papel, processamento, porção típica). Os valores nutricionais vêm da TCA do INSA durante a curadoria. |
 
-Quando uma decisão mudar, atualiza `docs/especificacao.md` no mesmo commit.
+Quando uma decisão mudar, atualiza `docs/especificacao.md` no mesmo commit; quando mudar a forma do código (camada, pasta, regra de importação), atualiza `docs/arquitetura.md`.
 
 ## Stack
 
@@ -22,7 +26,7 @@ Quando uma decisão mudar, atualiza `docs/especificacao.md` no mesmo commit.
 - **Tailwind v4** + **shadcn/ui** (Radix), ícones Lucide, fontes com `next/font` (Bricolage Grotesque + Figtree).
 - **next-intl**: português sem prefixo; inglês em `/en` (publicado, mesmos caminhos). Rotas em `src/app/[locale]`; todo o texto novo vai para `pt.json` e `en.json`.
 - **Zod 4**, **Vitest** (+ fast-check), **Playwright**, **axe-core**, Lighthouse CI.
-- Cloudflare: binding de rate limiting, Turnstile, cron horário (custom worker do OpenNext).
+- Cloudflare: binding de rate limiting, cron horário (custom worker do OpenNext).
 
 Antes de instalar, confirma as versões estáveis atuais e fixa-as no lockfile.
 
@@ -39,6 +43,8 @@ Antes de instalar, confirma as versões estáveis atuais e fixa-as no lockfile.
 | `npm run content:build` | Gera seed SQL e módulo TypeScript tipado dos alimentos |
 | `npm run db:seed:local` | Carrega o seed na D1 local |
 | `npm run eval:recipes` | Avaliações da IA contra o modelo real |
+| `npm run dev:session -- [email]` | Pessoa e sessão na D1 local (cookie para testar sem OAuth) |
+| `npm run admin:dev` / `admin:test` / `admin:typecheck` | Backoffice em local, testes e tipos |
 | `npm run cf-typegen` | Tipos dos bindings (`wrangler types`) |
 | `npm run deploy:staging` / `deploy:production` | Deploys, sempre com ambiente explícito |
 
@@ -48,19 +54,22 @@ Antes de instalar, confirma as versões estáveis atuais e fixa-as no lockfile.
 src/
   app/[locale]/(site)/      landing, privacidade, termos
   app/[locale]/(app)/       entrar, comecar (formulário de boas-vindas), alimentos, o-meu-dia, receitas, conta
-  app/api/auth/[...all]/    Better Auth
-  app/api/recipes/          geração de receitas (POST)
-  domain/                   funções puras + testes, SEM I/O
-  domain/contracts/         schemas Zod partilhados
-  server/                   import 'server-only': db, auth, ai, services, actions
-  features/                 UI por funcionalidade (onboarding, catalog, day, recipes, account, landing)
-  components/ui/            shadcn/ui e componentes base
-  lib/                      format, env, auth-client
-  messages/                 pt.json, en.json
+  app/api/                  auth/[...all] (Better Auth), recipes (POST), health
+  features/                 UI por funcionalidade (account, catalog, day, landing, legal, onboarding, plate-3d, recipes)
+  components/               UI partilhada: ui/ (shadcn), layout/, protein/, wheel/, seo/
+  server/                   só no servidor: actions, ai, auth, db, http, recipes, services
+  content/                  catálogo tipado (gerado de content/foods) e acessores (catalog.ts)
+  domain/                   funções puras + testes, SEM I/O; contracts/ = schemas Zod partilhados
+  lib/                      utilitários partilhados (env, seo, search, cn, auth)
+  i18n/  messages/          next-intl; pt.json, en.json
 content/foods/              fonte única dos alimentos (JSON)
-admin/                      backoffice (Worker próprio, Cloudflare Access)
-migrations/  scripts/  tests/  worker/  docs/
+admin/                      backoffice (Worker próprio, Cloudflare Access): src/{http,data,pages,ui}
+scripts/                    content/, assets/, recipes/, dev/ (cada um com comando no package.json)
+tests/                      e2e/, integration/ (D1 local real), unit/ (transversais)
+migrations/  worker/  docs/
 ```
+
+Camadas (o ESLint recusa o resto): `app` → `features` → `components`; `features` só chegam ao servidor por `server/actions`; `server` nunca importa UI; `content` → `domain`; `domain` não importa nenhuma outra camada. Tipos partilhados entre servidor e browser vão para `domain/contracts/`.
 
 ## Regras que nunca se quebram
 
