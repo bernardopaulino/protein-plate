@@ -1,4 +1,4 @@
-import { isCrossOrigin } from "../origin";
+import { isCrossOrigin } from "./origin";
 
 /** Corpo máximo dos pedidos de receitas (só campos fechados). */
 export const BODY_MAX_BYTES = 4 * 1024;

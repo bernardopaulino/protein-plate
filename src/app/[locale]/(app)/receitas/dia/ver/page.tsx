@@ -8,14 +8,14 @@ import { UI_IMAGES } from "@/content/food-images.generated";
 import { formatKcal, kcalPerServingOf } from "@/domain/calories";
 import { MEALS, isMeal, type Meal } from "@/domain/meals";
 import { formatProtein } from "@/domain/protein";
-import { FOOD_INDEX, foodName } from "@/features/catalog/catalog";
+import { FOOD_INDEX, foodName } from "@/content/catalog";
 import { ApplyDay } from "@/features/recipes/apply-day";
 import { MealGlyph } from "@/components/wheel/sector-glyph";
 import { Link } from "@/i18n/navigation";
 import { HTML_LANG, type Locale } from "@/i18n/routing";
 import { requireProfile } from "@/server/auth/guard";
 import { getDb } from "@/server/db/client";
-import { getRecipes } from "@/server/services/recipes";
+import { getRecipes } from "@/server/recipes/queries";
 
 export const dynamic = "force-dynamic";
 

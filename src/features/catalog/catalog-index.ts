@@ -5,13 +5,8 @@ import { defaultPortion } from "@/domain/food";
 import { FOOD_SECTIONS, FOOD_SUBGROUPS, foodSubgroup } from "@/domain/food-groups";
 import { MEALS } from "@/domain/meals";
 import type { Locale } from "@/i18n/routing";
-import {
-  LISTED_FOODS,
-  defaultPortionProtein,
-  foodName,
-  normalizeSearch,
-  portionLabel,
-} from "./catalog";
+import { LISTED_FOODS, defaultPortionProtein, foodName, portionLabel } from "@/content/catalog";
+import { normalizeSearch } from "@/lib/search";
 import type { CatalogItem, CatalogSection } from "./catalog-types";
 
 /**

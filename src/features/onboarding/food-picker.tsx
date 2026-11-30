@@ -16,7 +16,7 @@ import {
   type Selection,
 } from "@/domain/food-groups";
 import { formatProtein } from "@/domain/protein";
-import { defaultPortionProtein, foodName, matchesSearch } from "@/features/catalog/catalog";
+import { defaultPortionProtein, foodName, matchesSearch } from "@/content/catalog";
 import { HTML_LANG, type Locale } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { Illustration } from "./ui";

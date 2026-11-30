@@ -1,7 +1,7 @@
 import { authStatusMetric, once } from "@/domain/ops-metrics";
 import { AUTH_BODY_MAX_BYTES, isAllowedAuthRoute } from "@/server/auth/config";
 import { getAuth } from "@/server/auth/session";
-import { countRequestOps } from "@/server/ops";
+import { countRequestOps } from "@/server/services/request-ops";
 
 /**
  * Better Auth em /api/auth/*: só os endpoints da allowlist ficam acessíveis (os outros dão 404),

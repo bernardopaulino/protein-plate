@@ -1,5 +1,9 @@
 import { and, asc, desc, eq, inArray, notInArray } from "drizzle-orm";
-import { CONSENT_VERSION, type PreferencesInput } from "@/domain/contracts/profile";
+import {
+  CONSENT_VERSION,
+  type ClientProfile,
+  type PreferencesInput,
+} from "@/domain/contracts/profile";
 import type { PlanItemInput } from "@/domain/contracts/plan";
 import { buildExampleDay } from "@/domain/example-day";
 import { findPortion, type Allergen, type Food, type FoodIndex } from "@/domain/food";
@@ -21,7 +25,6 @@ import {
   type Restrictions,
 } from "@/domain/preferences";
 import type { MaxMinutes } from "@/domain/recipe-options";
-import type { ClientProfile } from "@/features/onboarding/draft";
 import { user } from "../db/auth-schema";
 import type { Db } from "../db/client-core";
 import {

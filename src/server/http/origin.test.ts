@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isCrossOrigin } from "@/server/origin";
+import { isCrossOrigin } from "@/server/http/origin";
 
 const APP = "https://protein-plate.app";
 const req = (origin?: string) =>

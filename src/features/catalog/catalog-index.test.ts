@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FOOD_IMAGES, FOOD_IMAGE_FALLBACK } from "@/content/food-images.generated";
 import { FOOD_SECTIONS, FOOD_SUBGROUPS, foodSubgroup } from "@/domain/food-groups";
 import { MEALS } from "@/domain/meals";
-import { LISTED_FOODS, defaultPortionProtein } from "./catalog";
+import { LISTED_FOODS, defaultPortionProtein } from "@/content/catalog";
 import { catalogItems, catalogSections } from "./catalog-index";
 import { catalogImage } from "./catalog-types";
 

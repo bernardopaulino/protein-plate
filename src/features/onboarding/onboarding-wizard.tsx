@@ -5,20 +5,13 @@ import { AnimatePresence, LazyMotion, MotionConfig, domMax, m } from "motion/rea
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { FOOD_INDEX } from "@/features/catalog/catalog";
+import type { ClientProfile } from "@/domain/contracts/profile";
+import { FOOD_INDEX } from "@/content/catalog";
 import { useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 import { SectorGlyph } from "@/components/wheel/sector-glyph";
 import { savePreferencesAction } from "@/server/actions/account";
-import {
-  STEPS,
-  initialDraft,
-  stepIsValid,
-  toInput,
-  type ClientProfile,
-  type Draft,
-  type Step,
-} from "./draft";
+import { STEPS, initialDraft, stepIsValid, toInput, type Draft, type Step } from "./draft";
 import { FoodsStep, GoalStep, KitchenStep, MealsStep, RestrictionsStep } from "./steps";
 import { DoneOverlay, SummaryStep } from "./summary";
 

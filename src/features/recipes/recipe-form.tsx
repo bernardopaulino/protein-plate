@@ -19,7 +19,7 @@ import {
   type RecipeErrorCode,
 } from "@/domain/recipe-options";
 import { EquipmentPicker, EquipmentSummary, sameEquipment } from "./equipment-picker";
-import { CATALOG, FOOD_INDEX, foodName } from "@/features/catalog/catalog";
+import { CATALOG, FOOD_INDEX, foodName } from "@/content/catalog";
 import { FoodPicker } from "@/features/onboarding/food-picker";
 import { useRouter } from "@/i18n/navigation";
 import { HTML_LANG, type Locale } from "@/i18n/routing";

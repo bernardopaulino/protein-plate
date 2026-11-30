@@ -1,5 +1,5 @@
 import "server-only";
-import type { SocialProvider } from "@/lib/auth-client";
+import type { SocialProvider } from "@/lib/auth-providers";
 import { getEnv } from "../env";
 
 /** Providers configurados neste ambiente (a Apple não funciona em localhost). */
