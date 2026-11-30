@@ -1,5 +1,5 @@
 import type { Context } from "hono";
-import type { AdminEnv } from "./types";
+import type { AdminEnv } from "../types";
 
 /**
  * Os cookies do backoffice (o token dos formulários e o aviso depois de uma ação). Em HTTPS (o

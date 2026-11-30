@@ -6,9 +6,9 @@ import {
   verifyAccessJwt,
   type AccessKey,
   type KeySource,
-} from "../src/access";
+} from "../src/http/access";
 import { createAdminApp } from "../src/app";
-import { allowedEmails } from "../src/require-access";
+import { allowedEmails } from "../src/http/require-access";
 import type { AdminBindings } from "../src/types";
 
 const TEAM = "pp-test";

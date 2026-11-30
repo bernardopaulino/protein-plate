@@ -1,12 +1,12 @@
-import { FOODS } from "../../src/content/foods.generated";
-import { indexFoods } from "../../src/domain/food";
-import { MEALS } from "../../src/domain/meals";
-import { itemProtein } from "../../src/domain/protein";
-import { icon } from "./charts";
-import { CSRF_FIELD } from "./csrf";
-import { catalogFood, foodName } from "./foods";
-import { agoLabel, counted, dateTimeLabel, dayLabel, grams, num } from "./format";
-import { escapeHtml } from "./html";
+import { FOODS } from "../../../src/content/foods.generated";
+import { indexFoods } from "../../../src/domain/food";
+import { MEALS } from "../../../src/domain/meals";
+import { itemProtein } from "../../../src/domain/protein";
+import { icon } from "../ui/charts";
+import { CSRF_FIELD } from "../http/csrf";
+import { catalogFood, foodName } from "../data/foods";
+import { agoLabel, counted, dateTimeLabel, dayLabel, grams, num } from "../format";
+import { escapeHtml } from "../ui/html";
 import {
   CATEGORY_LABEL,
   DIET_LABEL,
@@ -14,10 +14,10 @@ import {
   labelOf,
   mealLabel,
   providerLabel,
-} from "./labels";
-import { pageShell } from "./layout";
-import { healthLine } from "./privacy";
-import { recipeHref } from "./recipes-page";
+} from "../labels";
+import { pageShell } from "../ui/layout";
+import { healthLine } from "../privacy";
+import { recipeHref } from "./recipes";
 import {
   HISTORY_LIMIT,
   QUERY_MAX_CHARS,
@@ -28,7 +28,7 @@ import {
   type UserListParams,
   type UserProfile,
   type UserSort,
-} from "./users";
+} from "../data/users";
 import {
   DASH,
   avatar,
@@ -46,7 +46,7 @@ import {
   tabs,
   toolbar,
   type MenuItem,
-} from "./ui";
+} from "../ui/components";
 
 /** Os separadores da ficha (?separador=): a visão geral, o dia e as receitas, e a gestão. */
 export const USER_TABS = ["visao", "dia", "gestao"] as const;

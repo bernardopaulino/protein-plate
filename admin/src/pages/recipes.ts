@@ -1,11 +1,11 @@
-import { icon } from "./charts";
-import { catalogFood, foodName } from "./foods";
-import { counted, dateTimeLabel, dayLabel, grams, num, tokens, usd } from "./format";
-import { escapeHtml } from "./html";
-import { CATEGORY_LABEL, mealLabel } from "./labels";
-import { pageShell } from "./layout";
-import { estimatedCost } from "./pricing";
-import { MEALS } from "../../src/domain/meals";
+import { icon } from "../ui/charts";
+import { catalogFood, foodName } from "../data/foods";
+import { counted, dateTimeLabel, dayLabel, grams, num, tokens, usd } from "../format";
+import { escapeHtml } from "../ui/html";
+import { CATEGORY_LABEL, mealLabel } from "../labels";
+import { pageShell } from "../ui/layout";
+import { estimatedCost } from "../data/pricing";
+import { MEALS } from "../../../src/domain/meals";
 import {
   RECIPES_PAGE_SIZE,
   hasRecipeFilters,
@@ -14,7 +14,7 @@ import {
   type RecipeList,
   type RecipeListItem,
   type RecipeSort,
-} from "./recipes";
+} from "../data/recipes";
 import {
   DASH,
   card,
@@ -28,8 +28,8 @@ import {
   sortHeader,
   tableScroll,
   toolbar,
-} from "./ui";
-import { QUERY_MAX_CHARS } from "./users";
+} from "../ui/components";
+import { QUERY_MAX_CHARS } from "../data/users";
 
 /**
  * As receitas geradas: a lista, da mais recente, e a ficha de cada uma (os ingredientes com os

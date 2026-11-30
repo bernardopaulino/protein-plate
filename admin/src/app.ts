@@ -1,16 +1,16 @@
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "hono/secure-headers";
-import type { KeySource } from "./access";
-import { deleteAccount, endSessions, removeHealthData } from "./actions";
-import { CSRF_FIELD, csrfToken, validCsrf } from "./csrf";
-import { dashboardPage, type DashboardData } from "./dashboard-page";
-import { adminDb, isId, type AdminDb } from "./db";
-import { FAVICON_SVG } from "./favicon";
-import { foodStats, parseFoodFilters, sortFoods } from "./food-stats";
-import { foodDetail, foodPage } from "./food-detail";
-import { foodsPage } from "./foods-page";
-import { messagePage } from "./layout";
+import type { KeySource } from "./http/access";
+import { deleteAccount, endSessions, removeHealthData } from "./http/actions";
+import { CSRF_FIELD, csrfToken, validCsrf } from "./http/csrf";
+import { dashboardPage, type DashboardData } from "./pages/dashboard";
+import { adminDb, isId, type AdminDb } from "./data/db";
+import { FAVICON_SVG } from "./ui/favicon";
+import { foodStats, parseFoodFilters, sortFoods } from "./data/food-stats";
+import { foodDetail, foodPage } from "./pages/food-detail";
+import { foodsPage } from "./pages/foods";
+import { messagePage } from "./ui/layout";
 import {
   healthMetrics,
   preferencesMetrics,
@@ -18,21 +18,21 @@ import {
   topFoodsMetrics,
   topRecipesMetrics,
   usersMetrics,
-} from "./metrics";
-import { opsMetrics } from "./ops";
-import { parseRange, type Range } from "./range";
-import { activeMetrics, cohortMetrics, funnelMetrics } from "./usage";
-import { setNotice, takeNotice } from "./notice";
+} from "./data/metrics";
+import { opsMetrics } from "./pages/ops";
+import { parseRange, type Range } from "./data/range";
+import { activeMetrics, cohortMetrics, funnelMetrics } from "./data/usage";
+import { setNotice, takeNotice } from "./http/notice";
 import {
   listRecipes,
   parseRecipeFilters,
   publicRecipeUrl,
   recipeDetail,
   recipeFacets,
-} from "./recipes";
-import { recipePage, recipesPage } from "./recipes-page";
-import { requireAccess } from "./require-access";
-import { STYLES } from "./styles";
+} from "./data/recipes";
+import { recipePage, recipesPage } from "./pages/recipes";
+import { requireAccess } from "./http/require-access";
+import { STYLES } from "./ui/styles";
 import type { AdminEnv, Loaded } from "./types";
 import {
   USER_SORTS,
@@ -42,8 +42,8 @@ import {
   parsePage,
   userDetail,
   type UserSort,
-} from "./users";
-import { deletePage, parseUserTab, userHref, userPage, usersPage } from "./users-page";
+} from "./data/users";
+import { deletePage, parseUserTab, userHref, userPage, usersPage } from "./pages/users";
 
 /**
  * Cada fonte do Painel lê-se à parte: se uma falhar, o resto aparece e o que dependia dela diz

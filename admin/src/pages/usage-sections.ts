@@ -1,17 +1,17 @@
-import { columnChart, hbar, type Column } from "./charts";
-import { DAY_MS, dayLabel, decimal, num, pct, plural, weekStartDay } from "./format";
-import { escapeHtml } from "./html";
-import type { Loaded } from "./types";
-import { FAILED_NOTE, dataDetails, dataTable, note, row, strip, stripCell } from "./ui";
+import { columnChart, hbar, type Column } from "../ui/charts";
+import { DAY_MS, dayLabel, decimal, num, pct, plural, weekStartDay } from "../format";
+import { escapeHtml } from "../ui/html";
+import type { Loaded } from "../types";
+import { FAILED_NOTE, dataDetails, dataTable, note, row, strip, stripCell } from "../ui/components";
 import {
   COHORT_WEEKS,
   FUNNEL_MIN_AGE_DAYS,
   type ActiveMetrics,
   type Cohort,
   type FunnelMetrics,
-} from "./usage";
+} from "../data/usage";
 
-/** O HTML dos blocos de uso do Painel (usage.ts): pessoas ativas, retenção e ativação. */
+/** O HTML dos blocos de uso do Painel (data/usage.ts): pessoas ativas, retenção e ativação. */
 
 const failedCard = `<div class="card card-pad">${FAILED_NOTE}</div>`;
 

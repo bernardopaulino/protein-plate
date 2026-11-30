@@ -1,8 +1,8 @@
-import { FOODS } from "../../src/content/foods.generated";
-import { TODO } from "../../src/domain/contracts/food";
-import { ALLERGENS } from "../../src/domain/food";
-import { columnChart, icon, type Column, type IconName } from "./charts";
-import { catalogFood, foodName } from "./foods";
+import { FOODS } from "../../../src/content/foods.generated";
+import { TODO } from "../../../src/domain/contracts/food";
+import { ALLERGENS } from "../../../src/domain/food";
+import { columnChart, icon, type Column, type IconName } from "../ui/charts";
+import { catalogFood, foodName } from "../data/foods";
 import {
   DAY_MS,
   counted,
@@ -14,8 +14,8 @@ import {
   tokens,
   usd,
   weekStartDay,
-} from "./format";
-import { escapeHtml } from "./html";
+} from "../format";
+import { escapeHtml } from "../ui/html";
 import {
   ALLERGEN_LABEL,
   CATEGORY_LABEL,
@@ -23,8 +23,8 @@ import {
   EQUIPMENT_LABEL,
   labelOf,
   mealLabel,
-} from "./labels";
-import { pageShell } from "./layout";
+} from "../labels";
+import { pageShell } from "../ui/layout";
 import type {
   Bucket,
   HealthMetrics,
@@ -36,13 +36,13 @@ import type {
   TopRecipesMetrics,
   UsersMetrics,
   Window,
-} from "./metrics";
+} from "../data/metrics";
 import { healthRow, healthTiles, type OpsMetrics } from "./ops";
-import { AI_PRICES_USD_PER_MTOK } from "./pricing";
-import { MIN_GROUP, healthCount } from "./privacy";
-import { GROWTH_WEEKS, HEALTH_DAYS, rangeHref, type Range } from "./range";
-import { recipeHref } from "./recipes-page";
-import type { Loaded } from "./types";
+import { AI_PRICES_USD_PER_MTOK } from "../data/pricing";
+import { MIN_GROUP, healthCount } from "../privacy";
+import { GROWTH_WEEKS, HEALTH_DAYS, rangeHref, type Range } from "../data/range";
+import { recipeHref } from "./recipes";
+import type { Loaded } from "../types";
 import {
   FAILED_NOTE,
   arrowLink,
@@ -59,8 +59,8 @@ import {
   stripCell,
   tableScroll,
   type BarItem,
-} from "./ui";
-import type { ActiveMetrics, Cohort, FunnelMetrics } from "./usage";
+} from "../ui/components";
+import type { ActiveMetrics, Cohort, FunnelMetrics } from "../data/usage";
 import { activeRow, funnelRow, retentionRow } from "./usage-sections";
 
 /** Tudo o que o Painel mostra, lido de uma vez (app.ts); cada fonte pode falhar sozinha. */
@@ -151,7 +151,7 @@ export function needsYou(data: DashboardData, range: Range): string {
         tone: "attention",
         iconName: "spark",
         title: `${plural(unpriced.length, "Modelo sem preço", "Modelos sem preço")}: ${unpriced.map((m) => m.model).join(", ")}`,
-        sub: "As receitas destes modelos não entram no custo. Acrescenta o preço em admin/src/pricing.ts.",
+        sub: "As receitas destes modelos não entram no custo. Acrescenta o preço em admin/src/data/pricing.ts.",
         link: { href: "#ia", label: "Ver" },
       });
     }
@@ -460,7 +460,7 @@ function priceNote(): string {
         `<code>${escapeHtml(model)}</code>: ${escapeHtml(usd(p.input))} por 1M de tokens de entrada e ${escapeHtml(usd(p.output))} por 1M de saída`,
     )
     .join("; ");
-  return `<p class="card-foot">Estimativa com os preços de <code>admin/src/pricing.ts</code> (${prices}). Cada receita gera-se uma vez: os pedidos servidos pela cache ou pela biblioteca não gastam tokens e não aparecem aqui. As receitas pré-geradas pela Batch API custaram metade do que se mostra.</p>`;
+  return `<p class="card-foot">Estimativa com os preços de <code>admin/src/data/pricing.ts</code> (${prices}). Cada receita gera-se uma vez: os pedidos servidos pela cache ou pela biblioteca não gastam tokens e não aparecem aqui. As receitas pré-geradas pela Batch API custaram metade do que se mostra.</p>`;
 }
 
 function aiRow(loaded: Loaded<RecipesMetrics>): string {

@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
-import { adminDb } from "../src/db";
+import { adminDb } from "../src/data/db";
 import {
   LIKE_MAX_BYTES,
   QUERY_MAX_CHARS,
@@ -8,7 +8,7 @@ import {
   cleanQuery,
   likePattern,
   listUsers,
-} from "../src/users";
+} from "../src/data/users";
 import { DAY, NOW, get, html, resetDb, seedUser } from "./seed";
 
 /** Os nomes da lista, pela ordem em que aparecem. */

@@ -1,5 +1,5 @@
-import { FOODS } from "../../src/content/foods.generated";
-import type { Category, Role } from "../../src/domain/food";
+import { FOODS } from "../../../src/content/foods.generated";
+import type { Category, Role } from "../../../src/domain/food";
 
 /**
  * O catálogo da app (src/content/foods.generated.ts, gerado de content/foods), só para dar nome

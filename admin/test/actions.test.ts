@@ -1,8 +1,8 @@
 import { env } from "cloudflare:workers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAdminApp } from "../src/app";
-import { CSRF_COOKIE, CSRF_COOKIE_LOCAL } from "../src/csrf";
-import { NOTICE_COOKIE } from "../src/notice";
+import { CSRF_COOKIE, CSRF_COOKIE_LOCAL } from "../src/http/csrf";
+import { NOTICE_COOKIE } from "../src/http/notice";
 import {
   DAY,
   NOW,
@@ -398,7 +398,7 @@ describe("apagar uma conta", () => {
 
 describe("as páginas não escrevem", () => {
   it("a D1 das páginas recusa qualquer escrita", async () => {
-    const { adminDb } = await import("../src/db");
+    const { adminDb } = await import("../src/data/db");
     const db = adminDb(env.DB);
     for (const query of [
       'delete from "user"',

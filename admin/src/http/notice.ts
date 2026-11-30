@@ -1,8 +1,8 @@
 import type { Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { cookieName, cookieOptions } from "./cookies";
-import { flash } from "./layout";
-import type { AdminEnv } from "./types";
+import { flash } from "../ui/layout";
+import type { AdminEnv } from "../types";
 
 /**
  * O aviso depois de uma ação (POST, 303, GET): vai num cookie de uso único (cookies.ts) que só

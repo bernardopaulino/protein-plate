@@ -2,7 +2,7 @@
   "$schema": "../node_modules/wrangler/config-schema.json",
   // Backoffice do Protein Plate (docs/backoffice.md): o painel, os utilizadores, as receitas e os
   // alimentos, para o dono gerir o serviço. Fica atrás do Cloudflare Access e o Worker valida
-  // também o token do Access em cada pedido (src/require-access.ts). Sem ACCESS_TEAM_DOMAIN,
+  // também o token do Access em cada pedido (src/http/require-access.ts). Sem ACCESS_TEAM_DOMAIN,
   // ACCESS_AUD e ADMIN_EMAILS válidos, recusa tudo (503). Os dados de saúde (peso e alergias)
   // nunca aparecem por pessoa (src/privacy.ts).
   "name": "protein-plate-admin",

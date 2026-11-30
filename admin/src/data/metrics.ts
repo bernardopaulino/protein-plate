@@ -1,5 +1,5 @@
 import type { AdminDb } from "./db";
-import { DAY_MS, dayOf, weekStartDay } from "./format";
+import { DAY_MS, dayOf, weekStartDay } from "../format";
 import { estimatedCost } from "./pricing";
 
 /**

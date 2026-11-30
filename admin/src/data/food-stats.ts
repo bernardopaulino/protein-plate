@@ -1,7 +1,7 @@
-import type { Category } from "../../src/domain/food";
+import type { Category } from "../../../src/domain/food";
 import type { AdminDb } from "./db";
 import { CATALOG, catalogFood } from "./foods";
-import { CATEGORY_LABEL } from "./labels";
+import { CATEGORY_LABEL } from "../labels";
 import { jsonList } from "./metrics";
 
 /**

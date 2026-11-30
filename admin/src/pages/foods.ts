@@ -1,9 +1,9 @@
-import { CATEGORIES } from "../../src/domain/food";
-import type { FoodFilters, FoodSort, FoodStat } from "./food-stats";
-import { counted, num } from "./format";
-import { escapeHtml } from "./html";
-import { CATEGORY_LABEL } from "./labels";
-import { pageShell } from "./layout";
+import { CATEGORIES } from "../../../src/domain/food";
+import type { FoodFilters, FoodSort, FoodStat } from "../data/food-stats";
+import { counted, num } from "../format";
+import { escapeHtml } from "../ui/html";
+import { CATEGORY_LABEL } from "../labels";
+import { pageShell } from "../ui/layout";
 import {
   DASH,
   card,
@@ -13,8 +13,8 @@ import {
   sortHeader,
   tableScroll,
   toolbar,
-} from "./ui";
-import { QUERY_MAX_CHARS } from "./users";
+} from "../ui/components";
+import { QUERY_MAX_CHARS } from "../data/users";
 
 /** A lista dos alimentos com as três contagens, ordenada pelos cabeçalhos das colunas. */
 

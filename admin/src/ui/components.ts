@@ -1,5 +1,5 @@
 import { hbar, icon, type IconName } from "./charts";
-import { num } from "./format";
+import { num } from "../format";
 import { escapeHtml, srOnly } from "./html";
 
 /**

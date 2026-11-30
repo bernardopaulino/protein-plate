@@ -7,8 +7,8 @@ import {
   verifyAccessJwt,
   type KeySource,
 } from "./access";
-import { messagePage } from "./layout";
-import type { AdminEnv } from "./types";
+import { messagePage } from "../ui/layout";
+import type { AdminEnv } from "../types";
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 

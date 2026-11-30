@@ -1,11 +1,11 @@
-import { RECIPE_ERROR_CODES } from "../../src/domain/recipe-options";
-import { columnChart, type Column, type IconName } from "./charts";
-import type { AdminDb } from "./db";
-import { DAY_MS, dayLabel, isoDay, isoDayMs, num, pct, plural } from "./format";
-import { escapeHtml } from "./html";
-import { DEFAULT_RANGE } from "./range";
-import type { Loaded } from "./types";
-import { FAILED_NOTE, dataTable, note, row, statusChip, type Status } from "./ui";
+import { RECIPE_ERROR_CODES } from "../../../src/domain/recipe-options";
+import { columnChart, type Column, type IconName } from "../ui/charts";
+import type { AdminDb } from "../data/db";
+import { DAY_MS, dayLabel, isoDay, isoDayMs, num, pct, plural } from "../format";
+import { escapeHtml } from "../ui/html";
+import { DEFAULT_RANGE } from "../data/range";
+import type { Loaded } from "../types";
+import { FAILED_NOTE, dataTable, note, row, statusChip, type Status } from "../ui/components";
 
 /**
  * O funcionamento: os contadores diários que a app grava (src/server/services/ops-counters.ts),
