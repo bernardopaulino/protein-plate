@@ -12,7 +12,11 @@ import { cn } from "@/lib/cn";
 import { SectorGlyph } from "@/components/wheel/sector-glyph";
 import { savePreferencesAction } from "@/server/actions/account";
 import { STEPS, initialDraft, stepIsValid, toInput, type Draft, type Step } from "./draft";
-import { FoodsStep, GoalStep, KitchenStep, MealsStep, RestrictionsStep } from "./steps";
+import { FoodsStep } from "./steps/foods-step";
+import { GoalStep } from "./steps/goal-step";
+import { KitchenStep } from "./steps/kitchen-step";
+import { MealsStep } from "./steps/meals-step";
+import { RestrictionsStep } from "./steps/restrictions-step";
 import { DoneOverlay, SummaryStep } from "./summary";
 
 const DRAFT_KEY = "protein-plate:onboarding";

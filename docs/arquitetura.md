@@ -114,7 +114,7 @@ Regras à parte, também no ESLint:
 
 | Onde | O quê |
 | --- | --- |
-| `src/**/*.test.ts` | Unitários ao lado do código (o domínio com fast-check; cobertura de `src/domain`) |
+| `src/**/*.test.ts` | Unitários ao lado do código: o domínio (com fast-check; cobertura de `src/domain`) e a lógica das features, que vive em módulos sem React (`recipe-form-state.ts`, `catalog-filters.ts`, `onboarding/draft.ts`) |
 | `tests/unit/` | Unitários transversais: mensagens pt/en coerentes, modelos 3D existentes |
 | `tests/integration/` | Serviços e rotas contra uma D1 local real, com duas pessoas por rota |
 | `tests/e2e/` | Playwright contra o `preview` (o Worker como em produção), com axe |
@@ -136,7 +136,7 @@ Cada script tem um comando no `package.json`; usa o comando, não o caminho.
 1. Uma regra de nutrição, de refeições ou de receitas sem I/O → `src/domain/`, com teste ao lado.
 2. Uma forma de dados que cruza o servidor e o browser → `src/domain/contracts/` (schema Zod e tipo).
 3. Uma leitura ou escrita na D1 → `src/server/services/` (ou `server/recipes/` se for das receitas); se o browser a pede, uma Server Action em `server/actions/`.
-4. Um ecrã ou parte de um ecrã → `src/features/<funcionalidade>/`; se passar a servir duas funcionalidades, sobe para `src/components/`.
+4. Um ecrã ou parte de um ecrã → `src/features/<funcionalidade>/`; se passar a servir duas funcionalidades, sobe para `src/components/`. As regras do ecrã (filtros, valores iniciais, o corpo de um pedido) vão para um módulo `.ts` sem React ao lado, com testes; o componente fica com o estado e o JSX. Um componente acima de ~250 linhas parte-se em peças.
 5. Uma página → `src/app/[locale]/(site|app)/…`, fina: lê a sessão e os dados, compõe a feature.
 6. Texto novo → `src/messages/pt.json` e `en.json`.
 
