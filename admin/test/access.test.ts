@@ -326,6 +326,8 @@ describe("backoffice atrás do Access", () => {
     const css = await get("/styles.css", { token });
     expect(css.status).toBe(200);
     expect(css.headers.get("Content-Type")).toContain("text/css");
+    // O CSS vem de src/ui/styles.css (importado como texto pela regra do wrangler.jsonc)
+    expect(await css.text()).toContain("--primary: #2f6b3a");
     const icon = await get("/favicon.svg", { token });
     expect(icon.status).toBe(200);
     expect(icon.headers.get("Content-Type")).toBe("image/svg+xml");

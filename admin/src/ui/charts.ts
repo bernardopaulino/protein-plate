@@ -4,7 +4,7 @@ import { escapeHtml } from "./html";
  * Gráficos em SVG inline, gerados no servidor, como no backoffice do Rejection Quest. A CSP
  * recusa estilos inline mas não os atributos de geometria do SVG: as posições vão em
  * percentagem da largura (o gráfico estica com o cartão) e as alturas em píxeis exatos. As cores
- * vêm das classes de styles.ts. Cada marca tem um <title> (aparece ao passar o rato, sem
+ * vêm das classes de styles.css. Cada marca tem um <title> (aparece ao passar o rato, sem
  * JavaScript); os valores estão também na tabela de cada gráfico, que é o que os leitores de
  * ecrã leem.
  */
