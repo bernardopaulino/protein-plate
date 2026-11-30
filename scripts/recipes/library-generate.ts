@@ -16,28 +16,28 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { FOODS, FOOD_DATA_VERSION } from "../src/content/foods.generated";
-import type { MaxMinutes, RecipeRequest } from "../src/domain/contracts/recipe";
-import { indexFoods, type Food } from "../src/domain/food";
-import { MAIN_MEALS, MEALS, type Meal } from "../src/domain/meals";
-import { DIETS, allowedFoods, type Diet, type Equipment } from "../src/domain/preferences";
-import { recipeBase } from "../src/domain/recipe-base";
-import { fitProtein } from "../src/domain/recipe-fit";
-import { AI_EFFORT } from "../src/server/ai/model";
+import { FOODS, FOOD_DATA_VERSION } from "../../src/content/foods.generated";
+import type { MaxMinutes, RecipeRequest } from "../../src/domain/contracts/recipe";
+import { indexFoods, type Food } from "../../src/domain/food";
+import { MAIN_MEALS, MEALS, type Meal } from "../../src/domain/meals";
+import { DIETS, allowedFoods, type Diet, type Equipment } from "../../src/domain/preferences";
+import { recipeBase } from "../../src/domain/recipe-base";
+import { fitProtein } from "../../src/domain/recipe-fit";
+import { AI_EFFORT } from "../../src/server/ai/model";
 import {
   PROMPT_VERSION,
   buildRecipePrompt,
   type RecipePromptInput,
-} from "../src/server/ai/prompts/recipe.v5";
+} from "../../src/server/ai/prompts/recipe.v5";
 import {
   mergeDuplicateIngredients,
   proteinPerServing,
   recipeOutputSchema,
   recipeProblem,
   type RecipeOutput,
-} from "../src/server/recipes/recipe-rules";
+} from "../../src/server/recipes/recipe-rules";
 
-const DIR = join(import.meta.dirname, "..", ".library");
+const DIR = join(import.meta.dirname, "..", "..", ".library");
 const BATCH_FILE = join(DIR, "batch.json");
 const SQL_FILE = join(DIR, "recipes.sql");
 const MODEL = process.env.AI_MODEL ?? "claude-haiku-5-5";

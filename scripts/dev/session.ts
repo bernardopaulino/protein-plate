@@ -1,7 +1,7 @@
 /**
  * Sessão de teste na D1 LOCAL (e2e e desenvolvimento), sem passar pelo Google nem pela Apple.
  *
- *   npx tsx --env-file=.dev.vars scripts/dev-session.ts [email] [--fresh]
+ *   npx tsx --env-file=.dev.vars scripts/dev/session.ts [email] [--fresh]
  *
  * Cria (ou reaproveita) a pessoa com esse email e uma sessão nova, e escreve em JSON o nome e o
  * valor do cookie (assinado com BETTER_AUTH_SECRET, como o Better Auth faz). `--fresh` apaga o

@@ -4,10 +4,10 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { loadCatalog } from "./lib/content";
-import { toSeedSql, toTypedModule } from "./lib/generate";
+import { loadCatalog } from "./catalog";
+import { toSeedSql, toTypedModule } from "./generate";
 
-const root = join(import.meta.dirname, "..");
+const root = join(import.meta.dirname, "..", "..");
 const catalog = loadCatalog({ allowTodo: true });
 if (catalog.issues.length > 0) {
   console.error("content:build: o conteúdo tem erros (corre o content:check)");

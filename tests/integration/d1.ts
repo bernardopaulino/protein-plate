@@ -4,7 +4,7 @@ import { getPlatformProxy } from "wrangler";
 import { FOODS, FOOD_DATA_VERSION } from "@/content/foods.generated";
 import { user } from "@/server/db/auth-schema";
 import { createDb, type Db } from "@/server/db/client-core";
-import { toSeedSql } from "../../scripts/lib/generate";
+import { toSeedSql } from "../../scripts/content/generate";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 

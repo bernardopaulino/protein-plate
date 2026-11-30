@@ -34,7 +34,7 @@ const FOOD_COLUMNS = [
  */
 export function toSeedSql(foods: readonly Food[], foodDataVersion: number): string {
   const lines: string[] = [
-    "-- Gerado por scripts/content-build.ts a partir de content/foods. Não editar.",
+    "-- Gerado por scripts/content/build.ts a partir de content/foods. Não editar.",
     `-- FOOD_DATA_VERSION ${foodDataVersion}`,
     "DELETE FROM food_moments;",
     "DELETE FROM food_portions;",
@@ -98,7 +98,7 @@ export function toTypedModule(
   source: string,
 ): string {
   return [
-    "// Gerado por scripts/content-build.ts a partir de content/foods. Não editar.",
+    "// Gerado por scripts/content/build.ts a partir de content/foods. Não editar.",
     'import type { Food } from "@/domain/food";',
     "",
     `export const FOOD_DATA_VERSION = ${foodDataVersion};`,

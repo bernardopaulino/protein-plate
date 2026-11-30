@@ -1,4 +1,4 @@
-// Gerado por scripts/fetch-food-images.ts. Não editar à mão.
+// Gerado por scripts/assets/fetch-food-images.ts. Não editar à mão.
 // Ilustrações: Microsoft Fluent Emoji 3D (licença MIT), ver public/images/LICENSE-fluent-emoji.txt.
 
 export const FOOD_IMAGE_FALLBACK = "/images/foods/fork-and-knife-with-plate.webp";

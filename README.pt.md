@@ -4,7 +4,7 @@
 
 **Protein without the diet.** Uma web app que mostra que atingir a meta diária de proteína é fácil com comida de verdade: entras com o Google ou a Apple, respondes a um formulário de dois minutos (meta, refeições e treino, o que não comes, o que gostas, a tua cozinha), vês um dia completo com os teus alimentos que já chega à meta e geras receitas por IA feitas para ti. Sem dieta, sem contar calorias.
 
-> Projeto de portefólio. A especificação está em [`docs/especificacao.md`](docs/especificacao.md) e a ordem de construção em [`docs/sessoes.md`](docs/sessoes.md).
+> Projeto de portefólio. A especificação está em [`docs/especificacao.md`](docs/especificacao.md), a arquitetura do código em [`docs/arquitetura.md`](docs/arquitetura.md) e a ordem de construção em [`docs/sessoes.md`](docs/sessoes.md). Todos os documentos: [`docs/README.md`](docs/README.md).
 
 ## O que já faz
 
@@ -58,7 +58,7 @@ cp .dev.vars.example .dev.vars   # preenche BETTER_AUTH_SECRET e IP_HASH_SECRET 
 npm run db:migrate:local
 npm run db:seed:local
 npm run dev                      # http://localhost:3000 (IA simulada)
-npx tsx --env-file=.dev.vars scripts/dev-session.ts   # sessão de teste local (cookie pp.session_token)
+npm run dev:session -- [email]   # sessão de teste local (cookie pp.session_token)
 npm run preview                  # build OpenNext + Worker local, igual a produção (:8787)
 ```
 

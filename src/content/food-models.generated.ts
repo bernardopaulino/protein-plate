@@ -1,4 +1,4 @@
-// Gerado por scripts/fetch-food-models.ts. Não editar à mão.
+// Gerado por scripts/assets/fetch-food-models.ts. Não editar à mão.
 // Modelos 3D: Kenney Food Kit (CC0), ver public/models/LICENSE-kenney.txt.
 
 /** Cada modelo otimizado, com o hash do conteúdo no nome (cache longa). */

@@ -6,6 +6,6 @@
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Modelos 3D (scripts/fetch-food-models.ts põe o hash no nome)
+# Modelos 3D (scripts/assets/fetch-food-models.ts põe o hash no nome)
 /models/*.glb
   Cache-Control: public, max-age=31536000, immutable

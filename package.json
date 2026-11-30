@@ -22,11 +22,12 @@
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:staging": "wrangler d1 migrations apply DB --remote --env staging",
     "db:migrate:production": "wrangler d1 migrations apply DB --remote --env production",
-    "content:check": "tsx scripts/content-check.ts",
-    "content:build": "tsx scripts/content-build.ts",
+    "content:check": "tsx scripts/content/check.ts",
+    "content:build": "tsx scripts/content/build.ts",
     "db:seed:local": "npm run content:build && wrangler d1 execute DB --local --file=.seed/foods.sql",
-    "eval:recipes": "tsx --env-file-if-exists=.dev.vars scripts/eval-recipes.ts",
-    "library:generate": "tsx --env-file-if-exists=.dev.vars scripts/library-generate.ts",
+    "dev:session": "tsx --env-file=.dev.vars scripts/dev/session.ts",
+    "eval:recipes": "tsx --env-file-if-exists=.dev.vars scripts/recipes/eval.ts",
+    "library:generate": "tsx --env-file-if-exists=.dev.vars scripts/recipes/library-generate.ts",
     "library:load:local": "wrangler d1 execute DB --local --file=.library/recipes.sql",
     "library:load:staging": "wrangler d1 execute DB --remote --env staging --file=.library/recipes.sql",
     "library:load:production": "wrangler d1 execute DB --remote --env production --file=.library/recipes.sql",
@@ -40,7 +41,7 @@
     "admin:deploy:staging": "wrangler deploy -c admin/wrangler.jsonc --env staging",
     "admin:deploy:production": "wrangler deploy -c admin/wrangler.jsonc --env production",
     "test:lighthouse": "lhci autorun",
-    "og:images": "node scripts/og-images.mjs"
+    "og:images": "node scripts/assets/og-images.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "3.0.137",

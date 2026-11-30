@@ -3,7 +3,7 @@
  * porções 5–500 g, uma porção default, ultraprocessados só nas exceções. Os marcadores TODO (valores
  * por confirmar na TCA) só passam com --allow-todo (desenvolvimento e staging); a produção não.
  */
-import { loadCatalog } from "./lib/content";
+import { loadCatalog } from "./catalog";
 
 const allowTodo = process.argv.includes("--allow-todo");
 const catalog = loadCatalog({ allowTodo });
