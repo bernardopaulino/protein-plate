@@ -7,7 +7,11 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { requireProfile } from "@/server/auth/guard";
 import { getDb } from "@/server/db/client";
-import { RECIPE_HISTORY_MAX, listRecentRecipes, listSavedRecipes } from "@/server/services/account";
+import {
+  RECIPE_HISTORY_MAX,
+  listRecentRecipes,
+  listSavedRecipes,
+} from "@/server/services/user-recipes";
 
 export const dynamic = "force-dynamic";
 

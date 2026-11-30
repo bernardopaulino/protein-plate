@@ -12,7 +12,8 @@ import { getBindings, getEnv } from "@/server/env";
 import { countRequestOps } from "@/server/services/request-ops";
 import { generateRecipeDay } from "@/server/recipes/generate-day";
 import { readRecipeBody } from "@/server/http/read-body";
-import { loadProfile, recordRecipeHistory } from "@/server/services/account";
+import { loadProfile } from "@/server/services/profile";
+import { recordRecipeHistory } from "@/server/services/user-recipes";
 
 export const dynamic = "force-dynamic";
 

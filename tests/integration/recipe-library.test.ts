@@ -9,7 +9,7 @@ import { usageCounters } from "@/server/db/schema";
 import { generateRecipe, type Actor, type GenerateDeps } from "@/server/recipes/generate";
 import { generateRecipeDay } from "@/server/recipes/generate-day";
 import { proteinPerServing } from "@/server/recipes/recipe-rules";
-import { recordRecipeHistory } from "@/server/services/account";
+import { recordRecipeHistory } from "@/server/services/user-recipes";
 import { getRecipe } from "@/server/recipes/queries";
 import { createTestD1, createUser, type TestD1 } from "./d1";
 

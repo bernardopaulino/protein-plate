@@ -3,7 +3,7 @@ import { mealTargets, type Meal } from "@/domain/meals";
 import { once, recipeOutcomeMetric } from "@/domain/ops-metrics";
 import { allowedFoods } from "@/domain/preferences";
 import { dayRecipeBases } from "@/domain/recipe-day";
-import { restrictionsOf } from "../services/account";
+import { restrictionsOf } from "../services/profile";
 import { GLOBAL_KEY, usageCount } from "../services/quota";
 import {
   fromCacheOrLibrary,
