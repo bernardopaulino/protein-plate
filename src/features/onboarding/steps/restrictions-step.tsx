@@ -1,0 +1,69 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { UI_IMAGES } from "@/content/food-images.generated";
+import { ALLERGENS } from "@/domain/food";
+import { DIETS, allowedFoods } from "@/domain/preferences";
+import { CATALOG } from "@/content/catalog";
+import { OptionCard } from "../ui";
+import { Section, StepHeader, type StepProps } from "./step-parts";
+
+/* ------------------------------------------------------------------ 3. Restrições */
+
+export function RestrictionsStep({ draft, update }: StepProps) {
+  const t = useTranslations("onboarding.restrictions");
+  const excluded = CATALOG.length - allowedFoods(CATALOG, draft).length;
+
+  return (
+    <div>
+      <StepHeader title={t("title")} lead={t("lead")} />
+      <Section title={t("diet")}>
+        <div role="radiogroup" aria-label={t("diet")} className="grid gap-3 sm:grid-cols-2">
+          {DIETS.map((diet) => (
+            <OptionCard
+              key={diet}
+              selected={draft.diet === diet}
+              onSelect={() => update({ diet })}
+              image={UI_IMAGES[`diet:${diet}`]}
+              title={t(`diets.${diet}.label`)}
+              detail={t(`diets.${diet}.detail`)}
+            />
+          ))}
+        </div>
+      </Section>
+
+      <Section title={t("allergies")} hint={t("allergiesHint")}>
+        <div
+          role="group"
+          aria-label={t("allergies")}
+          className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4"
+        >
+          {ALLERGENS.map((allergen) => {
+            const on = draft.allergies.includes(allergen);
+            return (
+              <OptionCard
+                key={allergen}
+                role="checkbox"
+                compact
+                selected={on}
+                onSelect={() =>
+                  update({
+                    allergies: on
+                      ? draft.allergies.filter((a) => a !== allergen)
+                      : ALLERGENS.filter((a) => a === allergen || draft.allergies.includes(a)),
+                  })
+                }
+                image={UI_IMAGES[`allergy:${allergen}`]}
+                title={t(`allergyNames.${allergen}`)}
+              />
+            );
+          })}
+        </div>
+        <p aria-live="polite" className="mt-3 text-sm font-semibold text-muted">
+          {t("excluded", { count: excluded })}
+        </p>
+        <p className="mt-1 text-sm text-muted">{t("safety")}</p>
+      </Section>
+    </div>
+  );
+}

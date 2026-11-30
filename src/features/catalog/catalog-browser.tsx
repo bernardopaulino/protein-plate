@@ -1,209 +1,33 @@
 "use client";
 
-import { ChevronDown, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
-import {
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type MouseEvent,
-  type ReactNode,
-  type SyntheticEvent,
-} from "react";
-import { Illustration } from "@/components/illustration";
-import { FoodCard } from "@/components/protein/food-card";
+import { useEffect, useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { FoodSection } from "@/domain/food-groups";
 import { MEALS, type Meal } from "@/domain/meals";
-import { formatProtein } from "@/domain/protein";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
-import { cn } from "@/lib/cn";
+import type { Locale } from "@/i18n/routing";
 import {
-  catalogImage,
-  type CatalogGroup,
-  type CatalogItem,
-  type CatalogSection,
-} from "./catalog-types";
-import { normalizeSearch } from "@/lib/search";
-
-type Sort = "protein" | "density" | "ease" | "name";
-type EaseFilter = "1" | "2" | "3";
-type SectionFilter = FoodSection | "all";
-
-const SORTERS: Record<Sort, (locale: Locale) => (a: CatalogItem, b: CatalogItem) => number> = {
-  protein: () => (a, b) => b.protein - a.protein,
-  density: () => (a, b) => b.density - a.density || b.protein - a.protein,
-  ease: () => (a, b) => a.ease - b.ease || b.protein - a.protein,
-  name: (locale) => (a, b) => a.name.localeCompare(b.name, locale),
-};
-
-/** Filtros de hoje guardados na sessão: ao voltar do detalhe, o catálogo está como estava. */
-const STATE_KEY = "protein-plate:catalog";
-interface SavedState {
-  section: SectionFilter;
-  meal: Meal | "";
-  ease: EaseFilter | "";
-  sort: Sort;
-}
-
-/** Um seletor nativo com cara de botão (acessível e sem nada a sair do ecrã). */
-function SelectPill<T extends string>({
-  label,
-  value,
-  onChange,
-  options,
-  active,
-}: {
-  label: string;
-  value: T;
-  onChange: (value: T) => void;
-  options: { value: T; label: string }[];
-  active: boolean;
-}) {
-  const id = useId();
-  return (
-    <div className="relative min-w-0">
-      <label htmlFor={id} className="sr-only">
-        {label}
-      </label>
-      <select
-        id={id}
-        value={value}
-        onChange={(e) => onChange(e.target.value as T)}
-        className={cn(
-          "h-11 w-full min-w-0 cursor-pointer appearance-none truncate rounded-full border pr-10 pl-4 text-sm font-semibold transition-colors duration-200",
-          active
-            ? "border-primary bg-primary-soft text-text"
-            : "border-border bg-surface text-text hover:border-primary/50",
-        )}
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown
-        aria-hidden
-        className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted"
-      />
-    </div>
-  );
-}
-
-function FoodGrid({
-  items,
-  basePath,
-  children,
-  showCategory = true,
-  showDensity = false,
-}: {
-  items: CatalogItem[];
-  /** "/alimentos" (ou "/en/alimentos"): o cartão leva a basePath/id */
-  basePath: string;
-  children?: ReactNode;
-  /** Dentro de um subgrupo a categoria repete o título: só a preparação. */
-  showCategory?: boolean;
-  /** Ordem "Mais proteína por caloria": o cartão diz quanto (em vez da categoria) */
-  showDensity?: boolean;
-}) {
-  const te = useTranslations("ease");
-  const tc = useTranslations("catalog");
-  const lang = HTML_LANG[useLocale() as Locale];
-  return (
-    <ul
-      className="grid grid-cols-1 gap-x-10 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
-      aria-label={typeof children === "string" ? children : undefined}
-    >
-      {items.map((item) => (
-        // Fora do ecrã, o browser não calcula nem pinta o cartão (são 168)
-        <li
-          key={item.id}
-          className="min-w-0 [contain-intrinsic-size:auto_5.5rem] [content-visibility:auto]"
-        >
-          <FoodCard
-            image={catalogImage(item)}
-            name={item.name}
-            portionLabel={item.portion}
-            protein={item.protein}
-            meta={
-              showDensity
-                ? tc("densityCard", { grams: formatProtein(item.density, lang) })
-                : showCategory
-                  ? `${item.category} · ${te(String(item.ease) as EaseFilter)}`
-                  : te(String(item.ease) as EaseFilter)
-            }
-            href={`${basePath}/${item.id}`}
-            renderLink={({ href, className, children: content }) => (
-              <a href={href} className={className} data-soft-nav="">
-                {content}
-              </a>
-            )}
-          />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/**
- * Navegação sem recarregar para os links dos cartões, com um só handler para a lista inteira: um
- * Link do Next por cartão eram 168 componentes a hidratar e a pré-carregar quando entram no ecrã.
- * Aqui pré-carrega-se o alimento quando o rato passa, o dedo toca ou o teclado foca o cartão.
- * Cliques com modificadores (abrir num separador) ficam com o browser.
- */
-function useSoftNavigation() {
-  const router = useRouter();
-  const prefetched = useRef(new Set<string>());
-  const linkOf = (e: SyntheticEvent) =>
-    e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("a[data-soft-nav]") : null;
-  const prefetch = (e: SyntheticEvent) => {
-    const href = linkOf(e)?.getAttribute("href");
-    if (!href || prefetched.current.has(href)) return;
-    prefetched.current.add(href);
-    router.prefetch(href);
-  };
-  const onClick = (e: MouseEvent) => {
-    const href = linkOf(e)?.getAttribute("href");
-    if (!href || e.defaultPrevented || e.button !== 0) return;
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    router.push(href);
-  };
-  return { onClick, onPointerOver: prefetch, onTouchStart: prefetch, onFocus: prefetch };
-}
-
-function GroupHeading({
-  id,
-  image,
-  title,
-  count,
-}: {
-  id: string;
-  image: string | undefined;
-  title: string;
-  count: string;
-}) {
-  return (
-    <h2 id={id} className="flex items-center gap-3 text-lg font-bold">
-      {image ? (
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft">
-          <Illustration src={image} size={28} />
-        </span>
-      ) : null}
-      <span>{title}</span>
-      <span className="text-sm font-semibold text-muted tabular">{count}</span>
-    </h2>
-  );
-}
+  STATE_KEY,
+  catalogResults,
+  filterItems,
+  groupResults,
+  searchIndex,
+  sectionCounts,
+  sectionIndex,
+  sorterFor,
+  validSavedState,
+  type EaseFilter,
+  type SectionFilter,
+  type Sort,
+} from "./catalog-filters";
+import { FoodGrid, GroupHeading, SectionTiles, SelectPill } from "./catalog-parts";
+import type { CatalogItem, CatalogSection } from "./catalog-types";
+import { useSoftNavigation } from "./use-soft-navigation";
 
 /**
  * Catálogo (ecrã 6): pesquisa; as 5 secções do formulário em cartões (sem nada a sair do ecrã);
  * refeição, preparação e ordem numa barra com nomes; os resultados agrupados por subgrupo (ou por
- * secção em "Todos"), com os de mais proteína primeiro.
+ * secção em "Todos"), com os de mais proteína primeiro. As regras estão em catalog-filters.ts.
  */
 export function CatalogBrowser({
   items,
@@ -221,7 +45,6 @@ export function CatalogBrowser({
   const te = useTranslations("ease");
   const locale = useLocale() as Locale;
   const searchId = useId();
-  const tilesId = useId();
 
   const [query, setQuery] = useState("");
   const [section, setSection] = useState<SectionFilter>("all");
@@ -231,14 +54,15 @@ export function CatalogBrowser({
 
   useEffect(() => {
     try {
-      const saved = JSON.parse(sessionStorage.getItem(STATE_KEY) ?? "null") as SavedState | null;
-      if (!saved) return;
+      const saved = validSavedState(
+        JSON.parse(sessionStorage.getItem(STATE_KEY) ?? "null"),
+        sectionList.map((s) => s.id),
+      );
       /* eslint-disable react-hooks/set-state-in-effect -- só existe no browser, depois da hidratação */
-      if (saved.section === "all" || sectionList.some((x) => x.id === saved.section))
-        setSection(saved.section);
-      if (saved.meal === "" || MEALS.includes(saved.meal as Meal)) setMeal(saved.meal);
-      if (["", "1", "2", "3"].includes(saved.ease)) setEase(saved.ease);
-      if (saved.sort in SORTERS) setSort(saved.sort);
+      if (saved.section !== undefined) setSection(saved.section);
+      if (saved.meal !== undefined) setMeal(saved.meal);
+      if (saved.ease !== undefined) setEase(saved.ease);
+      if (saved.sort !== undefined) setSort(saved.sort);
       /* eslint-enable react-hooks/set-state-in-effect */
     } catch {
       // armazenamento bloqueado ou valor estragado: começa do zero
@@ -254,65 +78,26 @@ export function CatalogBrowser({
     }
   }, [section, meal, ease, sort]);
 
-  const sectionOf = useMemo(() => {
-    const by = new Map<string, FoodSection>();
-    for (const s of sectionList) for (const g of s.subgroups) by.set(g.id, s.id);
-    return (item: CatalogItem) => by.get(item.subgroup);
-  }, [sectionList]);
-
-  // Refeição e preparação valem para tudo (também para as contagens das secções)
-  const filtered = useMemo(() => {
-    const mealBit = meal === "" ? 0 : 1 << MEALS.indexOf(meal);
-    return items.filter(
-      (f) =>
-        (mealBit === 0 || (f.meals & mealBit) !== 0) && (ease === "" || String(f.ease) === ease),
-    );
-  }, [items, meal, ease]);
-  const counts = useMemo(() => {
-    const by = new Map<SectionFilter, number>([["all", filtered.length]]);
-    for (const f of filtered) {
-      const s = sectionOf(f);
-      if (s) by.set(s, (by.get(s) ?? 0) + 1);
-    }
-    return by;
-  }, [filtered, sectionOf]);
+  const sectionOf = useMemo(() => sectionIndex(sectionList), [sectionList]);
+  const filtered = useMemo(() => filterItems(items, meal, ease), [items, meal, ease]);
+  const counts = useMemo(() => sectionCounts(filtered, sectionOf), [filtered, sectionOf]);
 
   const searching = query.trim() !== "";
-  // O texto da pesquisa de cada alimento (nome nos dois idiomas), só quando há pesquisa
-  const searchText = useMemo(
-    () =>
-      searching ? new Map(items.map((f) => [f.id, `${normalizeSearch(f.name)} ${f.en}`])) : null,
-    [items, searching],
+  // O índice da pesquisa só se monta quando há pesquisa
+  const search = useMemo(() => (searching ? searchIndex(items) : null), [items, searching]);
+  const sorter = useMemo(() => sorterFor(sort, locale), [sort, locale]);
+  const results = useMemo(
+    () => catalogResults({ filtered, query, search, section, sectionOf, sorter }),
+    [filtered, query, search, section, sectionOf, sorter],
   );
-  const sorter = SORTERS[sort](locale);
-  const results = useMemo(() => {
-    const q = normalizeSearch(query);
-    return (
-      searchText
-        ? filtered.filter((f) => searchText.get(f.id)?.includes(q))
-        : filtered.filter((f) => section === "all" || sectionOf(f) === section)
-    ).sort(sorter);
-  }, [filtered, query, searchText, section, sectionOf, sorter]);
-
-  // Grupos: por subgrupo dentro de uma secção; por secção em "Todos"; sem grupos na pesquisa
-  const groups = useMemo((): (CatalogGroup & { items: CatalogItem[] })[] | null => {
-    if (searching) return null;
-    if (section === "all") {
-      return sectionList
-        .map((s) => ({ ...s, items: results.filter((f) => sectionOf(f) === s.id) }))
-        .filter((g) => g.items.length > 0);
-    }
-    const subgroups = sectionList.find((s) => s.id === section)?.subgroups ?? [];
-    return subgroups
-      .map((g) => ({
-        ...g,
-        items: results
-          .filter((f) => f.subgroup === g.id)
-          .sort((a, b) => b.rank - a.rank || a.id.localeCompare(b.id))
-          .sort(sorter),
-      }))
-      .filter((g) => g.items.length > 0);
-  }, [results, searching, section, sectionList, sectionOf, sorter]);
+  // Sem grupos na pesquisa
+  const groups = useMemo(
+    () =>
+      searching
+        ? null
+        : groupResults({ results, section, sections: sectionList, sectionOf, sorter }),
+    [results, searching, section, sectionList, sectionOf, sorter],
+  );
   const softNav = useSoftNavigation();
 
   const hasFilters = meal !== "" || ease !== "";
@@ -361,48 +146,14 @@ export function CatalogBrowser({
       </div>
 
       {/* Secções: cartões que cabem sempre no ecrã (3 por linha no telemóvel, 6 no desktop) */}
-      <div
-        role="radiogroup"
-        aria-labelledby={tilesId}
-        aria-disabled={searching || undefined}
-        className={cn(
-          "transition-opacity duration-200",
-          searching && "pointer-events-none opacity-50",
-        )}
-      >
-        <p id={tilesId} className="sr-only">
-          {t("sections")}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {sections.map((s) => {
-            const on = section === s && !searching;
-            return (
-              <button
-                key={s}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                tabIndex={searching ? -1 : undefined}
-                onClick={() => setSection(s)}
-                className={cn(
-                  "relative inline-flex min-h-12 items-center gap-2 rounded-full border py-1.5 pr-4 pl-1.5 text-left transition-[border-color,background-color] duration-200 ease-out",
-                  on
-                    ? "border-primary bg-primary text-on-primary"
-                    : "border-border bg-surface hover:border-primary/60",
-                )}
-              >
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-bg">
-                  <Illustration src={sectionInfo(s).image} size={26} />
-                </span>
-                <span className="font-semibold">{sectionInfo(s).title}</span>
-                <span className={cn("text-sm tabular", on ? "opacity-85" : "text-muted")}>
-                  {counts.get(s) ?? 0}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <SectionTiles
+        sections={sections}
+        value={section}
+        onChange={setSection}
+        counts={counts}
+        info={sectionInfo}
+        disabled={searching}
+      />
 
       {/* Barra de filtros: cada controlo diz o que é; nada sai do ecrã */}
       <div className="flex flex-col gap-3 border-y border-border py-3 md:flex-row md:items-center md:justify-between">

@@ -1,29 +1,31 @@
 "use client";
 
-import { ChefHat, ChevronDown, Loader2, Minus, Plus, Sparkles, X } from "lucide-react";
+import { ChefHat, Loader2 } from "lucide-react";
 import { LazyMotion, MotionConfig, domMax } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
 import { FilterChips } from "@/components/protein/chips";
 import { Button } from "@/components/ui/button";
+import { CATALOG } from "@/content/catalog";
 import type { RecipeResponse } from "@/domain/contracts/recipe";
 import type { Allergen } from "@/domain/food";
-import { isLightMeal, isMeal, mealTargets, type Meal } from "@/domain/meals";
+import { isLightMeal, mealTargets, type Meal } from "@/domain/meals";
 import { allowedFoods, type Diet, type Equipment } from "@/domain/preferences";
 import { formatProtein } from "@/domain/protein";
-import { RECIPE_MAX_CHOSEN, servesLightMeal } from "@/domain/recipe-base";
-import {
-  MAX_MINUTES_OPTIONS,
-  RECIPE_TARGET,
-  type MaxMinutes,
-  type RecipeErrorCode,
-} from "@/domain/recipe-options";
-import { EquipmentPicker, EquipmentSummary, sameEquipment } from "./equipment-picker";
-import { CATALOG, FOOD_INDEX, foodName } from "@/content/catalog";
-import { FoodPicker } from "@/features/onboarding/food-picker";
+import { servesLightMeal } from "@/domain/recipe-base";
+import type { MaxMinutes, RecipeErrorCode } from "@/domain/recipe-options";
 import { useRouter } from "@/i18n/navigation";
 import { HTML_LANG, type Locale } from "@/i18n/routing";
-import { cn } from "@/lib/cn";
+import { EquipmentPicker, sameEquipment } from "./equipment-picker";
+import { ProteinTargetField, useProteinTarget } from "./protein-target";
+import { MoreOptions, RecipeFoodsField, RecipeSummary } from "./recipe-form-fields";
+import {
+  clampServings,
+  initialMealFor,
+  initialMinutesFor,
+  initialSelection,
+  recipeRequestBody,
+} from "./recipe-form-state";
 
 export interface RecipeProfile {
   dailyTargetG: number;
@@ -35,12 +37,6 @@ export interface RecipeProfile {
   likedFoods: string[];
   cookMinutes: MaxMinutes;
   equipment: Equipment[];
-}
-
-/** A proteína escolhida: inteiro, nos limites e em passos de 1 g (os botões andam de 5 em 5). */
-function clampTarget(value: number): number {
-  if (!Number.isFinite(value)) return RECIPE_TARGET.min;
-  return Math.min(RECIPE_TARGET.max, Math.max(RECIPE_TARGET.min, Math.round(value)));
 }
 
 /**
@@ -76,7 +72,7 @@ export function RecipeForm({
   const locale = useLocale() as Locale;
   const lang = HTML_LANG[locale];
   const router = useRouter();
-  const optionsId = useId();
+  const formId = useId();
 
   const foods = useMemo(
     () => allowedFoods(CATALOG, profile).filter((f) => f.role !== "pantry"),
@@ -84,22 +80,15 @@ export function RecipeForm({
   );
   const allowedIds = useMemo(() => new Set(foods.map((f) => f.id)), [foods]);
   const meals = profile.meals;
-  const [meal, setMeal] = useState<Meal>(
-    initialMeal && isMeal(initialMeal) && meals.includes(initialMeal)
-      ? initialMeal
-      : (meals[0] ?? "almoco"),
-  );
+  const [meal, setMeal] = useState<Meal>(() => initialMealFor(initialMeal, meals));
   const [selected, setSelected] = useState<string[]>(() =>
-    [...new Set(initialFoods)].filter((id) => allowedIds.has(id)).slice(0, RECIPE_MAX_CHOSEN),
+    initialSelection(initialFoods, allowedIds),
   );
   const [picking, setPicking] = useState(selected.length > 0);
-  const [minutes, setMinutes] = useState<MaxMinutes>(
-    initialMinutes !== null && (MAX_MINUTES_OPTIONS as readonly number[]).includes(initialMinutes)
-      ? (initialMinutes as MaxMinutes)
-      : profile.cookMinutes,
+  const [minutes, setMinutes] = useState(() =>
+    initialMinutesFor(initialMinutes, profile.cookMinutes),
   );
-  const [servings, setServings] = useState(Math.min(4, Math.max(1, Math.round(initialServings))));
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [servings, setServings] = useState(() => clampServings(initialServings));
   const [status, setStatus] = useState<"idle" | "loading">("idle");
   const [error, setError] = useState<RecipeErrorCode | null>(null);
 
@@ -111,21 +100,10 @@ export function RecipeForm({
   const post = profile.postWorkoutMeal;
   const pre = profile.preWorkoutMeal;
   const mealTarget = mealTargets(profile.dailyTargetG, meals, post).get(meal) ?? 0;
-
-  const [customTarget, setCustomTarget] = useState(initialTarget !== null);
-  const [target, setTarget] = useState(() =>
-    clampTarget(initialTarget ?? Math.round(mealTarget / RECIPE_TARGET.step) * RECIPE_TARGET.step),
-  );
-  const [targetText, setTargetText] = useState(String(target));
-  const updateTarget = (value: number) => {
-    const next = clampTarget(value);
-    setTarget(next);
-    setTargetText(String(next));
-  };
-  const proteinPerServing = customTarget ? target : mealTarget;
+  const protein = useProteinTarget(mealTarget, initialTarget);
+  const proteinPerServing = protein.custom ? protein.target : mealTarget;
 
   const [equipment, setEquipment] = useState<Equipment[]>(initialEquipment ?? profile.equipment);
-  const equipmentChanged = !sameEquipment(equipment, profile.equipment);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -136,17 +114,21 @@ export function RecipeForm({
       const response = await fetch("/api/recipes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          foodIds: picking ? selected : [],
-          meal,
-          maxMinutes: minutes,
-          servings,
-          locale,
-          variant: Math.min(3, Math.max(1, Math.round(variant))),
-          // Só vão quando mudam: sem eles, o servidor usa a meta da refeição e o perfil
-          ...(customTarget ? { targetProteinG: target } : {}),
-          ...(equipmentChanged ? { equipment } : {}),
-        }),
+        body: JSON.stringify(
+          recipeRequestBody({
+            meal,
+            picking,
+            selected,
+            minutes,
+            servings,
+            locale,
+            variant,
+            customTarget: protein.custom,
+            target: protein.target,
+            equipment,
+            equipmentChanged: !sameEquipment(equipment, profile.equipment),
+          }),
+        ),
       });
       const body = (await response.json()) as RecipeResponse;
       if (body.ok) {
@@ -196,109 +178,7 @@ export function RecipeForm({
               </p>
             </fieldset>
 
-            <fieldset className="min-w-0 border-t-2 border-text pt-4 [&>legend]:float-left [&>legend]:mb-3 [&>legend]:w-full [&>legend]:px-0 [&>legend~*]:clear-both">
-              <legend className="px-1 font-display text-lg font-bold">{t("protein")}</legend>
-              <div
-                role="radiogroup"
-                aria-label={t("protein")}
-                className="mt-2 grid gap-2 sm:grid-cols-2"
-              >
-                {[
-                  {
-                    custom: false,
-                    title: t("proteinMeal"),
-                    hint: t("proteinMealHint", { grams: formatProtein(mealTarget, lang) }),
-                  },
-                  { custom: true, title: t("proteinCustom"), hint: t("proteinCustomHint") },
-                ].map((option) => {
-                  const on = customTarget === option.custom;
-                  return (
-                    <button
-                      key={String(option.custom)}
-                      type="button"
-                      role="radio"
-                      aria-checked={on}
-                      onClick={() => {
-                        if (option.custom && !customTarget) {
-                          updateTarget(
-                            Math.round(mealTarget / RECIPE_TARGET.step) * RECIPE_TARGET.step,
-                          );
-                        }
-                        setCustomTarget(option.custom);
-                      }}
-                      className={cn(
-                        "flex min-h-14 flex-col justify-center rounded-card border-2 px-4 py-2 text-left transition-colors duration-200",
-                        on
-                          ? "border-primary bg-primary-soft"
-                          : "border-border hover:border-primary/50",
-                      )}
-                    >
-                      <span className="font-semibold">{option.title}</span>
-                      <span className="text-sm text-muted">{option.hint}</span>
-                    </button>
-                  );
-                })}
-              </div>
-              {customTarget ? (
-                <div className="mt-4">
-                  <div className="flex items-center gap-3">
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="icon"
-                      aria-label={t("proteinLess")}
-                      disabled={target <= RECIPE_TARGET.min}
-                      onClick={() => updateTarget(target - RECIPE_TARGET.step)}
-                    >
-                      <Minus aria-hidden />
-                    </Button>
-                    <label className="relative">
-                      <span className="sr-only">{t("proteinValue")}</span>
-                      <input
-                        type="number"
-                        inputMode="numeric"
-                        min={RECIPE_TARGET.min}
-                        max={RECIPE_TARGET.max}
-                        step={1}
-                        value={targetText}
-                        onChange={(e) => {
-                          setTargetText(e.target.value);
-                          const value = Number(e.target.value);
-                          if (
-                            e.target.value !== "" &&
-                            value >= RECIPE_TARGET.min &&
-                            value <= RECIPE_TARGET.max
-                          ) {
-                            setTarget(Math.round(value));
-                          }
-                        }}
-                        onBlur={() => updateTarget(Number(targetText))}
-                        className="h-14 w-28 rounded-card border-2 border-border bg-surface pr-9 pl-4 font-display text-2xl font-bold tabular outline-none focus:border-primary"
-                      />
-                      <span
-                        aria-hidden
-                        className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-muted"
-                      >
-                        g
-                      </span>
-                    </label>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="icon"
-                      aria-label={t("proteinMore")}
-                      disabled={target >= RECIPE_TARGET.max}
-                      onClick={() => updateTarget(target + RECIPE_TARGET.step)}
-                    >
-                      <Plus aria-hidden />
-                    </Button>
-                  </div>
-                  <p className="mt-2 text-sm text-muted">
-                    {t("proteinNote", { min: RECIPE_TARGET.min, max: RECIPE_TARGET.max })}
-                  </p>
-                </div>
-              ) : null}
-            </fieldset>
+            <ProteinTargetField value={protein} mealTarget={mealTarget} />
 
             <fieldset className="min-w-0 border-t-2 border-text pt-4 [&>legend]:float-left [&>legend]:mb-3 [&>legend]:w-full [&>legend]:px-0 [&>legend~*]:clear-both">
               <legend className="px-1 font-display text-lg font-bold">{t("equipment")}</legend>
@@ -311,171 +191,36 @@ export function RecipeForm({
               />
             </fieldset>
 
-            <section aria-labelledby={`${optionsId}-foods`} className="border-t-2 border-text pt-4">
-              <h2 id={`${optionsId}-foods`} className="font-display text-lg font-bold">
-                {t("foods")}
-              </h2>
-              {!picking ? (
-                <div className="mt-2 flex flex-col gap-3">
-                  <p className="flex gap-2 text-muted">
-                    <Sparkles aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />
-                    {t("autoFoods")}
-                  </p>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    className="h-auto min-h-11 self-start py-2 text-left whitespace-normal"
-                    onClick={() => setPicking(true)}
-                  >
-                    {t("pickFoods")}
-                  </Button>
-                </div>
-              ) : (
-                <div className="mt-2">
-                  <p className="text-sm text-muted">
-                    {t("pickHint", { max: RECIPE_MAX_CHOSEN })}
-                    {light ? ` ${t("pickHintLight")}` : null}
-                  </p>
-                  {selected.length > 0 ? (
-                    <ul className="mt-3 flex flex-wrap gap-2" aria-label={t("chosen")}>
-                      {selected.map((id) => (
-                        <li key={id}>
-                          <button
-                            type="button"
-                            onClick={() => setSelected(selected.filter((x) => x !== id))}
-                            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-3.5 text-sm font-semibold text-on-primary"
-                            aria-label={t("removeFood", {
-                              food: foodName(FOOD_INDEX.get(id)!, locale),
-                            })}
-                          >
-                            {foodName(FOOD_INDEX.get(id)!, locale)}
-                            <X aria-hidden className="size-4" />
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                  <div className="mt-4">
-                    <FoodPicker
-                      foods={pickable}
-                      selected={selected}
-                      onChange={(next) => setSelected(next.slice(0, RECIPE_MAX_CHOSEN))}
-                      max={RECIPE_MAX_CHOSEN}
-                      stickyClassName="top-16"
-                      status={
-                        <p className="text-muted tabular">
-                          {t("foodsCount", { count: selected.length, max: RECIPE_MAX_CHOSEN })}
-                        </p>
-                      }
-                    />
-                  </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="mt-3 h-auto min-h-11 py-2 text-left whitespace-normal"
-                    onClick={() => {
-                      setPicking(false);
-                      setSelected([]);
-                    }}
-                  >
-                    {t("autoInstead")}
-                  </Button>
-                </div>
-              )}
-            </section>
+            <RecipeFoodsField
+              headingId={`${formId}-foods`}
+              picking={picking}
+              onPickingChange={setPicking}
+              selected={selected}
+              onSelectedChange={setSelected}
+              pickable={pickable}
+              light={light}
+            />
 
-            <div className="border-y border-border">
-              <button
-                type="button"
-                aria-expanded={moreOpen}
-                aria-controls={`${optionsId}-more`}
-                onClick={() => setMoreOpen((o) => !o)}
-                className="flex min-h-14 w-full items-center justify-between gap-3 text-left"
-              >
-                <span>
-                  <span className="font-display text-lg font-bold">{t("more")}</span>
-                  <span className="block text-sm text-muted">
-                    {t("moreSummary", { minutes, servings })}
-                  </span>
-                </span>
-                <ChevronDown
-                  aria-hidden
-                  className={cn(
-                    "size-5 transition-transform duration-200",
-                    moreOpen && "rotate-180",
-                  )}
-                />
-              </button>
-              <div
-                id={`${optionsId}-more`}
-                hidden={!moreOpen}
-                className="grid gap-5 border-t border-border py-5 sm:grid-cols-2"
-              >
-                <fieldset className="min-w-0">
-                  <legend className="font-semibold">{t("time")}</legend>
-                  <FilterChips
-                    className="mt-2"
-                    label={t("time")}
-                    options={MAX_MINUTES_OPTIONS.map((m) => ({
-                      value: String(m),
-                      label: t("minutes", { minutes: m }),
-                    }))}
-                    selected={[String(minutes)]}
-                    onChange={(next) => next[0] && setMinutes(Number(next[0]) as MaxMinutes)}
-                  />
-                </fieldset>
-                <fieldset className="min-w-0">
-                  <legend className="font-semibold">{t("servings")}</legend>
-                  <FilterChips
-                    className="mt-2"
-                    label={t("servings")}
-                    options={["1", "2", "3", "4"].map((s) => ({ value: s, label: s }))}
-                    selected={[String(servings)]}
-                    onChange={(next) => next[0] && setServings(Number(next[0]))}
-                  />
-                </fieldset>
-              </div>
-            </div>
+            <MoreOptions
+              id={`${formId}-more`}
+              minutes={minutes}
+              onMinutesChange={setMinutes}
+              servings={servings}
+              onServingsChange={setServings}
+            />
           </div>
 
           {/* Desktop: o resumo e o botão ficam fixos ao lado; no telemóvel, no fim do formulário */}
           <div className="flex flex-col gap-4 lg:sticky lg:top-24">
-            <div className="hidden rounded-card border border-border bg-surface p-5 lg:block">
-              <p className="font-display text-lg font-bold">{t("summary")}</p>
-              <dl className="mt-3 flex flex-col gap-2 text-sm">
-                <div className="flex justify-between gap-3">
-                  <dt className="text-muted">{t("meal")}</dt>
-                  <dd className="text-right font-semibold">{tm(meal)}</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="text-muted">{t("summaryTarget")}</dt>
-                  <dd className="font-semibold tabular">
-                    {customTarget ? "" : "≈ "}
-                    {formatProtein(proteinPerServing, lang)} g
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="text-muted">{t("summaryEquipment")}</dt>
-                  <dd className="text-right font-semibold">
-                    <EquipmentSummary value={equipment} />
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="text-muted">{t("foods")}</dt>
-                  <dd className="text-right font-semibold">
-                    {picking && selected.length > 0
-                      ? t("summaryChosen", { count: selected.length })
-                      : t("summaryAuto")}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="text-muted">{t("more")}</dt>
-                  <dd className="text-right font-semibold">
-                    {t("moreSummary", { minutes, servings })}
-                  </dd>
-                </div>
-              </dl>
-            </div>
+            <RecipeSummary
+              meal={meal}
+              customTarget={protein.custom}
+              proteinPerServing={proteinPerServing}
+              equipment={equipment}
+              chosenCount={picking ? selected.length : 0}
+              minutes={minutes}
+              servings={servings}
+            />
 
             <div aria-live="assertive">
               {error ? (

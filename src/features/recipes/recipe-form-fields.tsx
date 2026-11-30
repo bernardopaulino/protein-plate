@@ -1,0 +1,243 @@
+"use client";
+
+import { ChevronDown, Sparkles, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+import { FilterChips } from "@/components/protein/chips";
+import { Button } from "@/components/ui/button";
+import { FOOD_INDEX, foodName } from "@/content/catalog";
+import type { Food } from "@/domain/food";
+import type { Meal } from "@/domain/meals";
+import type { Equipment } from "@/domain/preferences";
+import { formatProtein } from "@/domain/protein";
+import { RECIPE_MAX_CHOSEN } from "@/domain/recipe-base";
+import { MAX_MINUTES_OPTIONS, type MaxMinutes } from "@/domain/recipe-options";
+import { FoodPicker } from "@/features/onboarding/food-picker";
+import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { cn } from "@/lib/cn";
+import { EquipmentSummary } from "./equipment-picker";
+
+/* As partes do formulário "Nova receita" (recipe-form.tsx) que não precisam do estado todo. */
+
+/** Os alimentos: por defeito a app escolhe; "Escolher alimentos" abre o seletor. */
+export function RecipeFoodsField({
+  headingId,
+  picking,
+  onPickingChange,
+  selected,
+  onSelectedChange,
+  pickable,
+  light,
+}: {
+  headingId: string;
+  picking: boolean;
+  onPickingChange: (picking: boolean) => void;
+  selected: string[];
+  onSelectedChange: (selected: string[]) => void;
+  /** Os alimentos que o seletor mostra (numa refeição leve, só os de refeições leves) */
+  pickable: readonly Food[];
+  light: boolean;
+}) {
+  const t = useTranslations("recipes.form");
+  const locale = useLocale() as Locale;
+
+  return (
+    <section aria-labelledby={headingId} className="border-t-2 border-text pt-4">
+      <h2 id={headingId} className="font-display text-lg font-bold">
+        {t("foods")}
+      </h2>
+      {!picking ? (
+        <div className="mt-2 flex flex-col gap-3">
+          <p className="flex gap-2 text-muted">
+            <Sparkles aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />
+            {t("autoFoods")}
+          </p>
+          <Button
+            type="button"
+            variant="secondary"
+            className="h-auto min-h-11 self-start py-2 text-left whitespace-normal"
+            onClick={() => onPickingChange(true)}
+          >
+            {t("pickFoods")}
+          </Button>
+        </div>
+      ) : (
+        <div className="mt-2">
+          <p className="text-sm text-muted">
+            {t("pickHint", { max: RECIPE_MAX_CHOSEN })}
+            {light ? ` ${t("pickHintLight")}` : null}
+          </p>
+          {selected.length > 0 ? (
+            <ul className="mt-3 flex flex-wrap gap-2" aria-label={t("chosen")}>
+              {selected.map((id) => (
+                <li key={id}>
+                  <button
+                    type="button"
+                    onClick={() => onSelectedChange(selected.filter((x) => x !== id))}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-3.5 text-sm font-semibold text-on-primary"
+                    aria-label={t("removeFood", {
+                      food: foodName(FOOD_INDEX.get(id)!, locale),
+                    })}
+                  >
+                    {foodName(FOOD_INDEX.get(id)!, locale)}
+                    <X aria-hidden className="size-4" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <div className="mt-4">
+            <FoodPicker
+              foods={pickable}
+              selected={selected}
+              onChange={(next) => onSelectedChange(next.slice(0, RECIPE_MAX_CHOSEN))}
+              max={RECIPE_MAX_CHOSEN}
+              stickyClassName="top-16"
+              status={
+                <p className="text-muted tabular">
+                  {t("foodsCount", { count: selected.length, max: RECIPE_MAX_CHOSEN })}
+                </p>
+              }
+            />
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            className="mt-3 h-auto min-h-11 py-2 text-left whitespace-normal"
+            onClick={() => {
+              onPickingChange(false);
+              onSelectedChange([]);
+            }}
+          >
+            {t("autoInstead")}
+          </Button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** "Mais opções": o tempo e as doses, fechado por defeito (já vem com o que a pessoa disse). */
+export function MoreOptions({
+  id,
+  minutes,
+  onMinutesChange,
+  servings,
+  onServingsChange,
+}: {
+  id: string;
+  minutes: MaxMinutes;
+  onMinutesChange: (minutes: MaxMinutes) => void;
+  servings: number;
+  onServingsChange: (servings: number) => void;
+}) {
+  const t = useTranslations("recipes.form");
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="border-y border-border">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((o) => !o)}
+        className="flex min-h-14 w-full items-center justify-between gap-3 text-left"
+      >
+        <span>
+          <span className="font-display text-lg font-bold">{t("more")}</span>
+          <span className="block text-sm text-muted">
+            {t("moreSummary", { minutes, servings })}
+          </span>
+        </span>
+        <ChevronDown
+          aria-hidden
+          className={cn("size-5 transition-transform duration-200", open && "rotate-180")}
+        />
+      </button>
+      <div id={id} hidden={!open} className="grid gap-5 border-t border-border py-5 sm:grid-cols-2">
+        <fieldset className="min-w-0">
+          <legend className="font-semibold">{t("time")}</legend>
+          <FilterChips
+            className="mt-2"
+            label={t("time")}
+            options={MAX_MINUTES_OPTIONS.map((m) => ({
+              value: String(m),
+              label: t("minutes", { minutes: m }),
+            }))}
+            selected={[String(minutes)]}
+            onChange={(next) => next[0] && onMinutesChange(Number(next[0]) as MaxMinutes)}
+          />
+        </fieldset>
+        <fieldset className="min-w-0">
+          <legend className="font-semibold">{t("servings")}</legend>
+          <FilterChips
+            className="mt-2"
+            label={t("servings")}
+            options={["1", "2", "3", "4"].map((s) => ({ value: s, label: s }))}
+            selected={[String(servings)]}
+            onChange={(next) => next[0] && onServingsChange(Number(next[0]))}
+          />
+        </fieldset>
+      </div>
+    </div>
+  );
+}
+
+/** O resumo do pedido (só no desktop, ao lado do formulário). */
+export function RecipeSummary({
+  meal,
+  customTarget,
+  proteinPerServing,
+  equipment,
+  chosenCount,
+  minutes,
+  servings,
+}: {
+  meal: Meal;
+  customTarget: boolean;
+  proteinPerServing: number;
+  equipment: Equipment[];
+  /** Alimentos escolhidos pela pessoa; 0 = a app escolhe */
+  chosenCount: number;
+  minutes: MaxMinutes;
+  servings: number;
+}) {
+  const t = useTranslations("recipes.form");
+  const tm = useTranslations("meals");
+  const lang = HTML_LANG[useLocale() as Locale];
+
+  return (
+    <div className="hidden rounded-card border border-border bg-surface p-5 lg:block">
+      <p className="font-display text-lg font-bold">{t("summary")}</p>
+      <dl className="mt-3 flex flex-col gap-2 text-sm">
+        <div className="flex justify-between gap-3">
+          <dt className="text-muted">{t("meal")}</dt>
+          <dd className="text-right font-semibold">{tm(meal)}</dd>
+        </div>
+        <div className="flex justify-between gap-3">
+          <dt className="text-muted">{t("summaryTarget")}</dt>
+          <dd className="font-semibold tabular">
+            {customTarget ? "" : "≈ "}
+            {formatProtein(proteinPerServing, lang)} g
+          </dd>
+        </div>
+        <div className="flex justify-between gap-3">
+          <dt className="text-muted">{t("summaryEquipment")}</dt>
+          <dd className="text-right font-semibold">
+            <EquipmentSummary value={equipment} />
+          </dd>
+        </div>
+        <div className="flex justify-between gap-3">
+          <dt className="text-muted">{t("foods")}</dt>
+          <dd className="text-right font-semibold">
+            {chosenCount > 0 ? t("summaryChosen", { count: chosenCount }) : t("summaryAuto")}
+          </dd>
+        </div>
+        <div className="flex justify-between gap-3">
+          <dt className="text-muted">{t("more")}</dt>
+          <dd className="text-right font-semibold">{t("moreSummary", { minutes, servings })}</dd>
+        </div>
+      </dl>
+    </div>
+  );
+}

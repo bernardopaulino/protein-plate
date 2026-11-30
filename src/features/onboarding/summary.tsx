@@ -11,7 +11,7 @@ import { formatProtein } from "@/domain/protein";
 import { CATALOG, FOOD_INDEX, foodName } from "@/content/catalog";
 import { HTML_LANG, type Locale } from "@/i18n/routing";
 import { goalState, hasHealthData, likedForDraft, training, type Step } from "./draft";
-import { StepHeader, type StepProps } from "./steps";
+import { StepHeader, type StepProps } from "./steps/step-parts";
 import { AnimatedNumber, Illustration } from "./ui";
 
 function Row({
