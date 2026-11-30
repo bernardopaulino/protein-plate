@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { localeSchema, mealSchema, slugSchema } from "./common";
 
-import { EQUIPMENT } from "../preferences";
+import type { Meal } from "../meals";
+import { EQUIPMENT, type Equipment } from "../preferences";
 import { RECIPE_MAX_CHOSEN } from "../recipe-base";
 import { MAX_MINUTES_OPTIONS, RECIPE_ERROR_CODES, RECIPE_TARGET } from "../recipe-options";
 
@@ -100,6 +101,29 @@ export const recipeDayResponseSchema = z.union([
 export type RecipeDayResponse = z.infer<typeof recipeDayResponseSchema>;
 
 /** Limites do texto da receita (o schema do modelo usa os mesmos). */
+/**
+ * Uma receita guardada, como as páginas a mostram: a linha da D1 (imutável, sem dono) com os
+ * ingredientes por ordem. A proteína por dose foi calculada pela app, nunca pelo modelo.
+ */
+export interface StoredRecipe {
+  id: string;
+  title: string;
+  summary: string;
+  meal: Meal;
+  postWorkout: boolean;
+  servings: number;
+  /** "Gerar outra": 1 a 3 */
+  variant: number;
+  prepMinutes: number;
+  steps: string[];
+  proteinPerServingG: number;
+  mealTargetG: number;
+  customTarget: boolean;
+  /** Vazio = sem cozinhar; null nas receitas anteriores à migração 0005 */
+  equipment: Equipment[] | null;
+  ingredients: { foodId: string; grams: number }[];
+}
+
 export const RECIPE_LIMITS = {
   title: 60,
   summary: 140,
