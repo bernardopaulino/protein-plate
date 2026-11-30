@@ -7,6 +7,8 @@
   // nunca aparecem por pessoa (src/privacy.ts).
   "name": "protein-plate-admin",
   "main": "src/index.ts",
+  // O CSS (src/ui/styles.css) importa-se como texto e serve-se em /styles.css
+  "rules": [{ "type": "Text", "globs": ["**/*.css"], "fallthrough": true }],
   "compatibility_date": "2026-10-26",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   // Sem registos automáticos de pedidos (guardariam o IP), como o Worker da app

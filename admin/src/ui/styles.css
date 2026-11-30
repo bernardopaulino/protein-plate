@@ -7,7 +7,7 @@
  * tabulares, controlos de 36 px (44 px ao toque) e foco sempre visível. O vermelho só no que
  * apaga uma conta, nunca ligado à nutrição.
  */
-export const STYLES = `:root {
+:root {
   color-scheme: light;
   /* Os tokens da app (claro) */
   --bg: #fbf8f3;
@@ -53,7 +53,15 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 14px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font:
+    14px/1.5 system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 h1,
@@ -94,7 +102,13 @@ a {
   border-radius: 6px;
 }
 code {
-  font: 0.92em/1.2 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  font:
+    0.92em/1.2 ui-monospace,
+    "SF Mono",
+    "Cascadia Mono",
+    Menlo,
+    Consolas,
+    monospace;
   overflow-wrap: anywhere;
 }
 /* Nas tabelas, um modelo ou um ID fica numa linha (a tabela desloca-se) */
@@ -1804,4 +1818,3 @@ table.list th a:hover {
   color: var(--text-muted);
   font-size: 13px;
 }
-`;

@@ -79,7 +79,8 @@ admin/
     http/              Access, CSRF, cookies, avisos e as ações (POST)
     data/              consultas à D1 só de leitura: métricas, uso, contas, receitas, alimentos, preços
     pages/             o HTML de cada página: Painel, funcionamento, contas, receitas, alimentos
-    ui/                HTML: moldura, componentes, gráficos SVG, escape e CSS
+    ui/                HTML: moldura, componentes, gráficos SVG e escape; styles.css (importado
+                       como texto pela regra "Text" do wrangler.jsonc, servido em /styles.css)
   test/                testes no runtime dos Workers, com uma D1 real
 ```
 

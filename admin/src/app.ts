@@ -32,7 +32,7 @@ import {
 } from "./data/recipes";
 import { recipePage, recipesPage } from "./pages/recipes";
 import { requireAccess } from "./http/require-access";
-import { STYLES } from "./ui/styles";
+import STYLES from "./ui/styles.css";
 import type { AdminEnv, Loaded } from "./types";
 import {
   USER_SORTS,
