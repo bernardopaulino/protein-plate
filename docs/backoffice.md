@@ -13,7 +13,7 @@ O padrão é o do backoffice do Rejection Quest (`rejection-quest-api/admin`): H
 ## O que mostra
 
 - **Painel** (`/`), pela ordem do Rejection Quest:
-  - **Precisa de ti**: o que pede uma ação (os indicadores do funcionamento em atenção, modelos sem preço em `pricing.ts`, alimentos com valores provisórios da TCA); sem nada, "Tudo em ordem".
+  - **Precisa de ti**: o que pede uma ação (os indicadores do funcionamento em atenção, modelos sem preço em `admin/src/data/pricing.ts`, alimentos com valores provisórios da TCA); sem nada, "Tudo em ordem".
   - **Números principais**: utilizadores (novos nos últimos 7 dias e nos 7 anteriores), onboarding feito, ativos nos últimos 7 dias, receitas novas (com a variação face aos 7 dias anteriores) e custo da IA em 30 dias.
   - **Listas curtas**: as receitas mais guardadas e as mais postas no dia.
   - **Funcionamento** (período `?dias=7|14|30|90`): quatro indicadores a partir dos contadores diários da app (`ops_counters`): erros do servidor (atenção com algum desde ontem), receitas que falharam (atenção acima de 5% das pedidas ao modelo), receitas lentas (> 10 s; atenção acima de 10%) e o limite global (atenção se foi atingido desde ontem), cada um com o estado, o número, a razão, as colunas por dia (a âmbar os dias que pedem atenção) e a regra; e a tabela completa por dia, com o que cada coluna conta.
@@ -31,7 +31,7 @@ O padrão é o do backoffice do Rejection Quest (`rejection-quest-api/admin`): H
 - **Alimentos** (`/alimentos`): todo o catálogo com quantas pessoas o escolheram no onboarding, em quantos dias guardados aparece e quantas receitas o usam; pesquisa pelo nome (sem acentos), ordena por cada coluna e filtra pela categoria. Os ids que já não estão no catálogo aparecem no fim, marcados. A página de cada alimento (`/alimentos/:id`) tem os dados do catálogo (proteína, porções, base do peso, processamento, código da TCA ou "valores provisórios"), o uso em contagens e as 10 receitas mais recentes que o usam.
 - **Ações** (as únicas escritas): terminar todas as sessões de uma conta, apagar os dados de saúde de uma conta e apagar uma conta (ver "Ações").
 
-Os nomes dos alimentos vêm de `src/content/foods.generated.ts` (o mesmo catálogo da app, no momento do deploy do backoffice). O custo usa os preços de `admin/src/pricing.ts` (Claude Haiku 5.5: $0,10 por 1M de tokens de entrada e $0,50 por 1M de saída); um modelo sem preço (o `mock` do local) aparece como "sem preço". Muda o preço aí quando mudares o modelo ou a Anthropic mudar a tabela.
+Os nomes dos alimentos vêm de `src/content/foods.generated.ts` (o mesmo catálogo da app, no momento do deploy do backoffice). O custo usa os preços de `admin/src/data/pricing.ts` (Claude Haiku 5.5: $0,10 por 1M de tokens de entrada e $0,50 por 1M de saída); um modelo sem preço (o `mock` do local) aparece como "sem preço". Muda o preço aí quando mudares o modelo ou a Anthropic mudar a tabela.
 
 ## O que nunca mostra, e porquê
 
@@ -48,11 +48,11 @@ Sugestão para a política de privacidade (`/privacidade`): dizer que o respons�
 
 ## Segurança
 
-- **Cloudflare Access** à frente dos dois domínios, e o Worker valida também o token do Access em cada pedido (`Cf-Access-Jwt-Assertion`: RS256 com as chaves públicas da equipa, `aud`, `iss` e validade; `admin/src/access.ts` e `admin/src/require-access.ts`) e exige um email de `ADMIN_EMAILS`. Tudo passa por aqui, incluindo o CSS, o ícone e as páginas de erro.
+- **Cloudflare Access** à frente dos dois domínios, e o Worker valida também o token do Access em cada pedido (`Cf-Access-Jwt-Assertion`: RS256 com as chaves públicas da equipa, `aud`, `iss` e validade; `admin/src/http/access.ts` e `admin/src/http/require-access.ts`) e exige um email de `ADMIN_EMAILS`. Tudo passa por aqui, incluindo o CSS, o ícone e as páginas de erro.
 - **Fecha por defeito**: sem `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` e `ADMIN_EMAILS` válidos, responde 503 a tudo. A entrada sem Access (`ADMIN_DEV_BYPASS=1`) só existe na configuração local e só para pedidos a `localhost`/`127.0.0.1`; em staging e produção é `"0"`.
 - **Cabeçalhos**: CSP sem scripts (`default-src 'none'`, estilos e imagens só do próprio Worker, `form-action 'self'`, `frame-ancestors 'none'`), `Cache-Control: no-store`, `X-Robots-Tag: noindex, nofollow`, `Referrer-Policy: same-origin`, `X-Frame-Options: DENY`.
-- **Só leitura**: as páginas leem por uma D1 que só aceita um `SELECT` por instrução (sem `WITH`, sem `;`, sem `exec`, `dump` nem `withSession`; `admin/src/db.ts`). As ações usam a D1 do binding, só nos POST (`admin/src/actions.ts`).
-- **Ações com CSRF**, como no Rejection Quest (`admin/src/csrf.ts`): token aleatório no formulário igual ao do cookie (`__Host-pp-admin-csrf` em HTTPS, Secure, HttpOnly, SameSite=Strict; em `http://localhost` sem o prefixo), origem do próprio backoffice, `Sec-Fetch-Site` same-origin e corpo até 4 KB. Apagar uma conta pede uma página de confirmação onde se escreve o email da conta.
+- **Só leitura**: as páginas leem por uma D1 que só aceita um `SELECT` por instrução (sem `WITH`, sem `;`, sem `exec`, `dump` nem `withSession`; `admin/src/data/db.ts`). As ações usam a D1 do binding, só nos POST (`admin/src/http/actions.ts`).
+- **Ações com CSRF**, como no Rejection Quest (`admin/src/http/csrf.ts`): token aleatório no formulário igual ao do cookie (`__Host-pp-admin-csrf` em HTTPS, Secure, HttpOnly, SameSite=Strict; em `http://localhost` sem o prefixo), origem do próprio backoffice, `Sec-Fetch-Site` same-origin e corpo até 4 KB. Apagar uma conta pede uma página de confirmação onde se escreve o email da conta.
 - **Tudo o que vem da base é escapado** (nomes, emails, títulos e passos gerados pela IA).
 
 ## Ações
@@ -64,6 +64,26 @@ Sugestão para a política de privacidade (`/privacidade`): dizer que o respons�
   - os contadores das quotas (HMAC com `IP_HASH_SECRET`, que o backoffice não tem e que não se ligam à pessoa; o cron apaga-os em 2 dias);
   - numa conta da Apple, a ligação ao Apple ID: a revogação precisa do token cifrado com o segredo do Better Auth, por isso só a app a faz (a pessoa pode tirá-la nas definições do iPhone);
   - as cópias do Time Travel da D1 (expiram em até 30 dias).
+
+## Código
+
+```text
+admin/
+  wrangler.jsonc       o Worker (protein-plate-admin), staging e produção
+  src/
+    index.ts, app.ts   entrada e rotas (Hono)
+    types.ts           bindings e tipos partilhados
+    privacy.ts         as regras de privacidade (o que nunca aparece por pessoa)
+    format.ts          números, datas e dinheiro (em português, sempre em UTC)
+    labels.ts          os nomes em português, tipados pelo domínio da app
+    http/              Access, CSRF, cookies, avisos e as ações (POST)
+    data/              consultas à D1 só de leitura: métricas, uso, contas, receitas, alimentos, preços
+    pages/             o HTML de cada página: Painel, funcionamento, contas, receitas, alimentos
+    ui/                HTML: moldura, componentes, gráficos SVG, escape e CSS
+  test/                testes no runtime dos Workers, com uma D1 real
+```
+
+As páginas leem de `data/` e desenham com `ui/`; `data/` nunca importa de `ui/` nem de `pages/`. O catálogo e os nomes do domínio vêm de `src/` (`src/content/foods.generated.ts`, `src/domain/`), para o backoffice nunca divergir da app.
 
 ## Correr em local
 

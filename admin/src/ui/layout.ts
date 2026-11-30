@@ -1,9 +1,9 @@
 import { icon, type IconName } from "./charts";
 import { FAVICON_SVG } from "./favicon";
-import { timeLabel } from "./format";
+import { timeLabel } from "../format";
 import { escapeHtml } from "./html";
-import { MIN_GROUP } from "./privacy";
-import { alertBanner, avatar } from "./ui";
+import { MIN_GROUP } from "../privacy";
+import { alertBanner, avatar } from "./components";
 
 /**
  * A moldura das páginas, gerada no servidor: sem JavaScript e sem estilos inline (a CSP

@@ -1,4 +1,4 @@
-import { MEALS } from "../../src/domain/meals";
+import { MEALS } from "../../../src/domain/meals";
 import { isId, jsonStrings, type AdminDb, type SqlValue } from "./db";
 import { likePattern } from "./users";
 

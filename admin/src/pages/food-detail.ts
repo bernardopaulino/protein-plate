@@ -1,16 +1,16 @@
-import { FOODS } from "../../src/content/foods.generated";
-import { TODO } from "../../src/domain/contracts/food";
-import type { Food } from "../../src/domain/food";
-import { proteinForGrams } from "../../src/domain/protein";
-import { icon } from "./charts";
-import { isId, type AdminDb } from "./db";
-import { counted, dayLabel, grams, num } from "./format";
-import { escapeHtml } from "./html";
-import { CATEGORY_LABEL, ROLE_LABEL, mealLabel } from "./labels";
-import { pageShell } from "./layout";
-import { jsonList } from "./metrics";
-import { recipeHref } from "./recipes-page";
-import { card, cardMeta, detailsGrid, emptyState, note, pill, tableScroll } from "./ui";
+import { FOODS } from "../../../src/content/foods.generated";
+import { TODO } from "../../../src/domain/contracts/food";
+import type { Food } from "../../../src/domain/food";
+import { proteinForGrams } from "../../../src/domain/protein";
+import { icon } from "../ui/charts";
+import { isId, type AdminDb } from "../data/db";
+import { counted, dayLabel, grams, num } from "../format";
+import { escapeHtml } from "../ui/html";
+import { CATEGORY_LABEL, ROLE_LABEL, mealLabel } from "../labels";
+import { pageShell } from "../ui/layout";
+import { jsonList } from "../data/metrics";
+import { recipeHref } from "./recipes";
+import { card, cardMeta, detailsGrid, emptyState, note, pill, tableScroll } from "../ui/components";
 
 /**
  * A página de um alimento: os dados do catálogo (de content/foods, como a app os usa) e o que as

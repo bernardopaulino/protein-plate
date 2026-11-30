@@ -1,7 +1,7 @@
 import type { Context } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import { cookieName, cookieOptions } from "./cookies";
-import type { AdminEnv } from "./types";
+import type { AdminEnv } from "../types";
 
 /**
  * Os formulários das ações (terminar sessões, apagar uma conta) contra pedidos forjados por

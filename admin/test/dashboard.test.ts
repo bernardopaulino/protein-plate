@@ -1,13 +1,13 @@
 import { env } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
-import { PROVISIONAL_FOODS } from "../src/dashboard-page";
-import { adminDb } from "../src/db";
+import { PROVISIONAL_FOODS } from "../src/pages/dashboard";
+import { adminDb } from "../src/data/db";
 import { isoDay, signedPct } from "../src/format";
-import { preferencesMetrics, recipesMetrics } from "../src/metrics";
-import { healthTiles, opsMetrics } from "../src/ops";
-import { DEFAULT_RANGE, parseRange, rangeHref } from "../src/range";
-import { activeMetrics, cohortMetrics, funnelMetrics } from "../src/usage";
-import { heatStep } from "../src/usage-sections";
+import { preferencesMetrics, recipesMetrics } from "../src/data/metrics";
+import { healthTiles, opsMetrics } from "../src/pages/ops";
+import { DEFAULT_RANGE, parseRange, rangeHref } from "../src/data/range";
+import { activeMetrics, cohortMetrics, funnelMetrics } from "../src/data/usage";
+import { heatStep } from "../src/pages/usage-sections";
 import {
   DAY,
   NOW,

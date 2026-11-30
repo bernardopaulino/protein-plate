@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { jsonStrings } from "../src/db";
-import { parseFoodFilters, sortFoods, type FoodStat } from "../src/food-stats";
-import { foodName } from "../src/foods";
+import { jsonStrings } from "../src/data/db";
+import { parseFoodFilters, sortFoods, type FoodStat } from "../src/data/food-stats";
+import { foodName } from "../src/data/foods";
 import { agoLabel, dayLabel, grams, pct, usd, weekStartDay } from "../src/format";
-import { escapeHtml } from "../src/html";
+import { escapeHtml } from "../src/ui/html";
 import { labelOf, DIET_LABEL } from "../src/labels";
-import { lastDays, lastWeeks } from "../src/metrics";
-import { AI_PRICES_USD_PER_MTOK, estimatedCost } from "../src/pricing";
-import { publicRecipeUrl } from "../src/recipes";
-import { parsePage } from "../src/users";
+import { lastDays, lastWeeks } from "../src/data/metrics";
+import { AI_PRICES_USD_PER_MTOK, estimatedCost } from "../src/data/pricing";
+import { publicRecipeUrl } from "../src/data/recipes";
+import { parsePage } from "../src/data/users";
 
 describe("custo da IA", () => {
   it("usa os preços do Haiku 5.5 ($0,10 e $0,50 por milhão)", () => {
