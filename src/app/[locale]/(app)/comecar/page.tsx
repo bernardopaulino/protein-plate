@@ -5,7 +5,7 @@ import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { requireSession } from "@/server/auth/guard";
 import { getDb } from "@/server/db/client";
-import { loadProfile, toClientProfile } from "@/server/services/account";
+import { loadProfile, toClientProfile } from "@/server/services/profile";
 
 export const dynamic = "force-dynamic";
 

@@ -13,22 +13,16 @@ import { getSession } from "../auth/session";
 import { getDb } from "../db/client";
 import { getEnv } from "../env";
 import { countedAction } from "../services/request-ops";
+import { addDayItem, applyRecipeToDay, applyRecipesToDay, saveDayItems } from "../services/day";
 import {
-  addDayItem,
-  applyRecipeToDay,
-  applyRecipesToDay,
   listRecentRecipes,
   recipeStateFor,
   setRecipeFavorite,
-  exportUserData,
-  loadProfile,
-  recordConsent,
-  restrictionsOf,
-  saveDayItems,
-  savePreferences,
   setRecipeSaved,
-  setShowKcal,
-} from "../services/account";
+} from "../services/user-recipes";
+import { exportUserData } from "../services/data-export";
+import { loadProfile, recordConsent, restrictionsOf, setShowKcal } from "../services/profile";
+import { savePreferences } from "../services/preferences";
 
 // Server Actions: o user ID vem sempre da sessão; tudo o que chega do cliente passa por Zod.
 // Todas passam por `countedAction` (contadores do funcionamento: recusas e exceções).

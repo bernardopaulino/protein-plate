@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { OnboardingWizard } from "@/features/onboarding/onboarding-wizard";
 import type { Locale } from "@/i18n/routing";
 import { requireProfile } from "@/server/auth/guard";
-import { toClientProfile } from "@/server/services/account";
+import { toClientProfile } from "@/server/services/profile";
 
 export const dynamic = "force-dynamic";
 

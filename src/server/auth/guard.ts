@@ -2,7 +2,7 @@ import "server-only";
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getDb } from "../db/client";
-import { loadProfile, type Profile } from "../services/account";
+import { loadProfile, type Profile } from "../services/profile";
 import { getSession, type AppSession } from "./session";
 
 /** Caminhos internos aceites em `?next=` (nunca um endereço de fora). */

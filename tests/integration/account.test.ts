@@ -20,25 +20,25 @@ import {
 } from "@/server/db/schema";
 import {
   RECIPE_HISTORY_MAX,
-  addDayItem,
-  applyRecipeToDay,
-  applyRecipesToDay,
-  exportUserData,
   listRecentRecipes,
-  loadMealRecipes,
   recipeStateFor,
   recordRecipeHistory,
   setRecipeFavorite,
   isRecipeSaved,
   listSavedRecipes,
-  loadDay,
-  loadProfile,
-  recordConsent,
-  saveDayItems,
-  savePreferences,
   setRecipeSaved,
-  setShowKcal,
-} from "@/server/services/account";
+} from "@/server/services/user-recipes";
+import {
+  addDayItem,
+  applyRecipeToDay,
+  applyRecipesToDay,
+  loadMealRecipes,
+  loadDay,
+  saveDayItems,
+} from "@/server/services/day";
+import { exportUserData } from "@/server/services/data-export";
+import { loadProfile, recordConsent, setShowKcal } from "@/server/services/profile";
+import { savePreferences } from "@/server/services/preferences";
 import { cleanUpExpiredRows } from "@/server/services/cleanup";
 import { createTestD1, createUser, type TestD1 } from "./d1";
 

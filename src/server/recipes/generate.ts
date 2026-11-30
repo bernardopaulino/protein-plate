@@ -12,7 +12,7 @@ import { languageModel, mockModel } from "../ai/model";
 import { PROMPT_VERSION, type RecipePromptInput } from "../ai/prompts/recipe.v5";
 import type { Db } from "../db/client-core";
 import { recipeIngredients, recipes } from "../db/schema";
-import { restrictionsOf, type Profile } from "../services/account";
+import { restrictionsOf, type Profile } from "../services/profile";
 import { GLOBAL_KEY, countUsage, quotaKey, usageCount } from "../services/quota";
 import { libraryCandidates, seenLibraryIds, storeLibraryCopy } from "./library";
 import { mockRecipe } from "./mock-recipe";

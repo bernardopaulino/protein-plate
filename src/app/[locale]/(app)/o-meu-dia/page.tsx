@@ -4,7 +4,7 @@ import { DayView } from "@/features/day/day-view";
 import type { Locale } from "@/i18n/routing";
 import { requireProfile } from "@/server/auth/guard";
 import { getDb } from "@/server/db/client";
-import { loadDay, loadMealRecipes } from "@/server/services/account";
+import { loadDay, loadMealRecipes } from "@/server/services/day";
 
 export const dynamic = "force-dynamic";
 
