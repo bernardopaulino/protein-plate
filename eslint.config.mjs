@@ -3,6 +3,42 @@ import nextTs from "eslint-config-next/typescript";
 import prettier from "eslint-config-prettier/flat";
 import { defineConfig, globalIgnores } from "eslint/config";
 
+/**
+ * Camadas de src/ (docs/arquitetura.md): cada uma diz o que não pode importar. Cada ficheiro só
+ * pode ter uma regra no-restricted-imports (a última substitui as outras), por isso cada camada
+ * junta a sua lista à regra do three.
+ */
+const ARCH = "Quebra as camadas de src/ (ver docs/arquitetura.md).";
+const UI = ["@/features/*", "@/components/*", "@/app/*"];
+
+// O three só chega pelo chunk lazy (src/features/plate-3d/lazy-plate.tsx): importá-lo noutro sítio
+// metia-o no JavaScript da página (e nos prefetches dos links para ela)
+const THREE = [
+  {
+    group: ["three", "three/*", "@react-three/*"],
+    message: "O three só se importa em src/features/plate-3d/plate-3d.tsx e scene/.",
+  },
+  {
+    group: ["**/scene/plate-scene", "**/scene/model-library", "**/plate-3d/plate-3d", "./plate-3d"],
+    message: "Usa o LazyPlate3D (lazy-plate.tsx): o chunk do three só se pede quando deve.",
+  },
+];
+const THREE_FILES = ["src/features/plate-3d/plate-3d.tsx", "src/features/plate-3d/scene/**"];
+
+function layer(files, forbidden, { three = true, ignores = [] } = {}) {
+  return {
+    files,
+    ignores,
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [...forbidden, ...(three ? THREE : [])] }],
+    },
+  };
+}
+
+const SERVER = { group: ["@/server/*"], message: ARCH };
+// As features só chegam ao servidor pelas Server Actions
+const SERVER_EXCEPT_ACTIONS = { regex: "^@/server/(?!actions/)", message: ARCH };
+
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -16,60 +52,45 @@ export default defineConfig([
       "no-console": ["error", { allow: ["warn", "error", "log"] }],
     },
   },
-  {
-    // O domínio é puro: sem I/O nem código do servidor ou da UI
-    files: ["src/domain/**/*.ts"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            "@/server/*",
-            "@/features/*",
-            "@/components/*",
-            "@/app/*",
-            "next/*",
-            "react",
-            "node:*",
-          ],
-        },
-      ],
-    },
-  },
-  {
-    // O three só chega pelo chunk lazy (src/features/plate-3d/lazy-plate.tsx): importá-lo noutro
-    // sítio metia-o no JavaScript da página (e nos prefetches dos links para ela)
-    files: ["src/**/*.{ts,tsx}"],
-    // (o domínio já tem a sua regra, mais restrita: uma segunda substituía-a)
-    ignores: [
-      "src/domain/**",
-      "src/features/plate-3d/plate-3d.tsx",
-      "src/features/plate-3d/scene/**",
+  // A regra do three em tudo o que não tem camada própria (app/, i18n/)
+  layer(["src/**/*.{ts,tsx}"], []),
+  layer(
+    ["src/domain/**/*.ts"],
+    [
+      {
+        group: [
+          ...UI,
+          "@/server/*",
+          "@/content/*",
+          "@/lib/*",
+          "@/i18n/*",
+          "next/*",
+          "react",
+          "node:*",
+        ],
+        message: "O domínio é puro: sem I/O, sem React nem Next e sem outras camadas.",
+      },
     ],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: ["three", "three/*", "@react-three/*"],
-              message: "O three só se importa em src/features/plate-3d/plate-3d.tsx e scene/.",
-            },
-            {
-              group: [
-                "**/scene/plate-scene",
-                "**/scene/model-library",
-                "**/plate-3d/plate-3d",
-                "./plate-3d",
-              ],
-              message:
-                "Usa o LazyPlate3D (lazy-plate.tsx): o chunk do three só se pede quando deve.",
-            },
-          ],
-        },
-      ],
+    // os testes usam o catálogo real
+    { ignores: ["src/domain/**/*.test.ts"] },
+  ),
+  layer(["src/content/**/*.ts"], [SERVER, { group: UI, message: ARCH }]),
+  layer(["src/lib/**/*.ts"], [SERVER, { group: [...UI, "@/content/*"], message: ARCH }]),
+  layer(
+    ["src/components/**/*.{ts,tsx}"],
+    [SERVER, { group: ["@/features/*", "@/app/*"], message: ARCH }],
+  ),
+  layer(
+    ["src/features/**/*.{ts,tsx}"],
+    [SERVER_EXCEPT_ACTIONS, { group: ["@/app/*"], message: ARCH }],
+    {
+      ignores: THREE_FILES,
     },
-  },
+  ),
+  layer(THREE_FILES, [SERVER_EXCEPT_ACTIONS, { group: ["@/app/*"], message: ARCH }], {
+    three: false,
+  }),
+  layer(["src/server/**/*.ts"], [{ group: UI, message: ARCH }]),
   globalIgnores([
     ".next/**",
     ".claude/**",
