@@ -1,4 +1,4 @@
-// Gerado por scripts/content-build.ts a partir de content/foods. Não editar.
+// Gerado por scripts/content/build.ts a partir de content/foods. Não editar.
 import type { Food } from "@/domain/food";
 
 export const FOOD_DATA_VERSION = 3;

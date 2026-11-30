@@ -10,15 +10,15 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createAnthropic } from "@ai-sdk/anthropic";
-import { FOODS } from "../src/content/foods.generated";
-import type { MaxMinutes } from "../src/domain/contracts/recipe";
-import { indexFoods } from "../src/domain/food";
-import type { Meal } from "../src/domain/meals";
-import type { Equipment } from "../src/domain/preferences";
-import { AI_EFFORT, AI_THINKING } from "../src/server/ai/model";
-import { PROMPT_VERSION } from "../src/server/ai/prompts/recipe.v5";
-import { callRecipeModel } from "../src/server/recipes/model-call";
-import { proteinPerServing, type RecipeOutput } from "../src/server/recipes/recipe-rules";
+import { FOODS } from "../../src/content/foods.generated";
+import type { MaxMinutes } from "../../src/domain/contracts/recipe";
+import { indexFoods } from "../../src/domain/food";
+import type { Meal } from "../../src/domain/meals";
+import type { Equipment } from "../../src/domain/preferences";
+import { AI_EFFORT, AI_THINKING } from "../../src/server/ai/model";
+import { PROMPT_VERSION } from "../../src/server/ai/prompts/recipe.v5";
+import { callRecipeModel } from "../../src/server/recipes/model-call";
+import { proteinPerServing, type RecipeOutput } from "../../src/server/recipes/recipe-rules";
 
 interface Case {
   foods: string[];
@@ -336,7 +336,7 @@ const summary = {
 };
 console.log("\nResumo:", summary);
 
-const dir = join(import.meta.dirname, "..", "eval-results");
+const dir = join(import.meta.dirname, "..", "..", "eval-results");
 mkdirSync(dir, { recursive: true });
 const file = join(
   dir,

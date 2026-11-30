@@ -8,7 +8,7 @@ const ROOT = join(import.meta.dirname, "..", "..", "..");
 export const ONBOARDED_STATE = join(ROOT, "tests", "e2e", ".auth", "onboarded.json");
 
 /**
- * Entra sem passar pelo Google: cria a pessoa e uma sessão na D1 local (scripts/dev-session.ts) e
+ * Entra sem passar pelo Google: cria a pessoa e uma sessão na D1 local (scripts/dev/session.ts) e
  * põe o cookie assinado no browser. `fresh` apaga o perfil, para o formulário aparecer de novo.
  */
 export async function signIn(
@@ -19,7 +19,7 @@ export async function signIn(
 ) {
   const out = execFileSync(
     "npx",
-    ["tsx", "--env-file=.dev.vars", "scripts/dev-session.ts", email, ...(fresh ? ["--fresh"] : [])],
+    ["tsx", "--env-file=.dev.vars", "scripts/dev/session.ts", email, ...(fresh ? ["--fresh"] : [])],
     { cwd: ROOT, encoding: "utf8", shell: process.platform === "win32" },
   );
   const { name, value } = JSON.parse(out.trim().split("\n").at(-1)!) as {

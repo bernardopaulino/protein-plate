@@ -3,14 +3,14 @@
  * converte-as para WebP 160×160 em public/images/{foods,ui} e gera
  * src/content/food-images.generated.ts.
  *
- * Correr com: npx tsx scripts/fetch-food-images.ts [--force]
+ * Correr com: npx tsx scripts/assets/fetch-food-images.ts [--force]
  * Sem --force, as imagens que já existem não voltam a ser descarregadas.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 
-const root = join(import.meta.dirname, "..");
+const root = join(import.meta.dirname, "..", "..");
 const force = process.argv.includes("--force");
 
 const REPO = "microsoft/fluentui-emoji";
@@ -396,7 +396,7 @@ const property = (key: string) => (/^[a-z_$][\w$]*$/i.test(key) ? key : JSON.str
 const entries = (map: Record<string, string>, folder: string, order: string[]) =>
   order.map((key) => `  ${property(key)}: "/images/${folder}/${slug(map[key]!)}.webp",`).join("\n");
 
-const moduleSource = `// Gerado por scripts/fetch-food-images.ts. Não editar à mão.
+const moduleSource = `// Gerado por scripts/assets/fetch-food-images.ts. Não editar à mão.
 // Ilustrações: Microsoft Fluent Emoji 3D (licença MIT), ver public/images/LICENSE-fluent-emoji.txt.
 
 export const FOOD_IMAGE_FALLBACK = "/images/foods/${slug(FALLBACK_EMOJI)}.webp";

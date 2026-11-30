@@ -7,7 +7,7 @@
  *
  * A Kenney não deixa descarregar o pacote por script: descarrega-o à mão em
  * https://kenney.nl/assets/food-kit e corre
- *   npx tsx scripts/fetch-food-models.ts [caminho/para/kenney_food-kit.zip]
+ *   npx tsx scripts/assets/fetch-food-models.ts [caminho/para/kenney_food-kit.zip]
  * (por omissão procura kenney_food-kit.zip nas Transferências).
  */
 import { execFileSync } from "node:child_process";
@@ -24,10 +24,10 @@ import {
 } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { foodSubgroup, type FoodSubgroup } from "../src/domain/food-groups";
-import type { Food } from "../src/domain/food";
+import { foodSubgroup, type FoodSubgroup } from "../../src/domain/food-groups";
+import type { Food } from "../../src/domain/food";
 
-const root = join(import.meta.dirname, "..");
+const root = join(import.meta.dirname, "..", "..");
 const outDir = join(root, "public", "models");
 const zipPath =
   process.argv.slice(2).find((a) => !a.startsWith("--")) ??
@@ -327,7 +327,7 @@ rmSync(extracted, { recursive: true, force: true });
 const q = (s: string) => JSON.stringify(s);
 // Chaves sem aspas quando não são precisas (como o Prettier as escreve)
 const key = (s: string) => (/^[A-Za-z_$][\w$]*$/.test(s) ? s : q(s));
-const moduleSource = `// Gerado por scripts/fetch-food-models.ts. Não editar à mão.
+const moduleSource = `// Gerado por scripts/assets/fetch-food-models.ts. Não editar à mão.
 // Modelos 3D: Kenney Food Kit (CC0), ver public/models/LICENSE-kenney.txt.
 
 /** Cada modelo otimizado, com o hash do conteúdo no nome (cache longa). */

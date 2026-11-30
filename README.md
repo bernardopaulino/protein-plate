@@ -71,7 +71,7 @@ cp .dev.vars.example .dev.vars   # fill in BETTER_AUTH_SECRET and IP_HASH_SECRET
 npm run db:migrate:local
 npm run db:seed:local
 npm run dev                      # http://localhost:3000 (mocked AI)
-npx tsx --env-file=.dev.vars scripts/dev-session.ts   # local test session (pp.session_token cookie)
+npm run dev:session -- [email]   # local test session (pp.session_token cookie)
 npm run preview                  # OpenNext build + local Worker, same as production (:8787)
 ```
 
@@ -81,4 +81,4 @@ npm run test:e2e                                 # Playwright
 npm run eval:recipes                             # against the real model (ANTHROPIC_API_KEY)
 ```
 
-The project specification (in Portuguese) is in [`docs/especificacao.md`](docs/especificacao.md).
+The project specification (in Portuguese) is in [`docs/especificacao.md`](docs/especificacao.md) and the code architecture (layers, dependency rules, where new code goes) in [`docs/arquitetura.md`](docs/arquitetura.md). All docs: [`docs/README.md`](docs/README.md).
