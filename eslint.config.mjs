@@ -25,12 +25,22 @@ const THREE = [
 ];
 const THREE_FILES = ["src/features/plate-3d/plate-3d.tsx", "src/features/plate-3d/scene/**"];
 
+// As regras das camadas só veem o "@/": um import relativo que sai da camada (../../x, ou ../server
+// a partir de um ficheiro no topo de uma camada) passava por baixo delas
+const RELATIVE = {
+  regex: String.raw`^(\.\./)+(\.\./|(app|features|components|server|content|domain|lib|i18n|messages)(/|$))`,
+  message: 'Entre camadas importa-se por "@/" (as regras das camadas só veem o alias).',
+};
+
 function layer(files, forbidden, { three = true, ignores = [] } = {}) {
   return {
     files,
     ignores,
     rules: {
-      "no-restricted-imports": ["error", { patterns: [...forbidden, ...(three ? THREE : [])] }],
+      "no-restricted-imports": [
+        "error",
+        { patterns: [RELATIVE, ...forbidden, ...(three ? THREE : [])] },
+      ],
     },
   };
 }
@@ -91,6 +101,24 @@ export default defineConfig([
     three: false,
   }),
   layer(["src/server/**/*.ts"], [{ group: UI, message: ARCH }]),
+  // O backoffice (outro Worker, sem Next) só reutiliza o domínio e o catálogo gerado
+  {
+    files: ["admin/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: String.raw`^(\.\./){2,}src/(?!domain/|content/)`,
+              message:
+                "O backoffice só importa src/domain/ e src/content/ (ver docs/backoffice.md).",
+            },
+          ],
+        },
+      ],
+    },
+  },
   globalIgnores([
     ".next/**",
     ".claude/**",

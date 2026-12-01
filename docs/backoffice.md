@@ -84,7 +84,7 @@ admin/
   test/                testes no runtime dos Workers, com uma D1 real
 ```
 
-As páginas leem de `data/` e desenham com `ui/`; `data/` nunca importa de `ui/` nem de `pages/`. O catálogo e os nomes do domínio vêm de `src/` (`src/content/foods.generated.ts`, `src/domain/`), para o backoffice nunca divergir da app.
+As páginas leem de `data/` e desenham com `ui/`; `data/` nunca importa de `ui/` nem de `pages/`. O catálogo e os nomes do domínio vêm de `src/` (`src/content/foods.generated.ts`, `src/domain/`), para o backoffice nunca divergir da app. Do resto de `src/` não importa nada (o servidor da app depende do Next e do OpenNext): o ESLint recusa.
 
 ## Correr em local
 
