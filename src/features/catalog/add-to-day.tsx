@@ -9,11 +9,7 @@ import type { Meal } from "@/domain/meals";
 import { formatProtein, portionProtein } from "@/domain/protein";
 import { Link } from "@/i18n/navigation";
 import { HTML_LANG, type Locale } from "@/i18n/routing";
-import {
-  addToDayAction,
-  addToDayContextAction,
-  type AddToDayContext,
-} from "@/server/actions/day";
+import { addToDayAction, addToDayContextAction, type AddToDayContext } from "@/server/actions/day";
 
 /**
  * "Adicionar ao meu dia" no detalhe (página pública e estática): pergunta à conta as refeições da
