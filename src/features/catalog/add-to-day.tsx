@@ -13,7 +13,7 @@ import {
   addToDayAction,
   addToDayContextAction,
   type AddToDayContext,
-} from "@/server/actions/account";
+} from "@/server/actions/day";
 
 /**
  * "Adicionar ao meu dia" no detalhe (página pública e estática): pergunta à conta as refeições da

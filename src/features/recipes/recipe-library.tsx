@@ -9,7 +9,7 @@ import { MealGlyph } from "@/components/wheel/sector-glyph";
 import { MEALS, type Meal } from "@/domain/meals";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
-import { setRecipeFavoriteAction } from "@/server/actions/account";
+import { setRecipeFavoriteAction } from "@/server/actions/recipes";
 
 export interface LibraryRecipe {
   id: string;
