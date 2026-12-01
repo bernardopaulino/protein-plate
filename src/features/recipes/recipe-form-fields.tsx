@@ -12,7 +12,7 @@ import type { Equipment } from "@/domain/preferences";
 import { formatProtein } from "@/domain/protein";
 import { RECIPE_MAX_CHOSEN } from "@/domain/recipe-base";
 import { MAX_MINUTES_OPTIONS, type MaxMinutes } from "@/domain/recipe-options";
-import { FoodPicker } from "@/features/onboarding/food-picker";
+import { FoodPicker } from "@/components/food-picker/food-picker";
 import { HTML_LANG, type Locale } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { EquipmentSummary } from "./equipment-picker";

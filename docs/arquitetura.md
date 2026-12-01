@@ -49,8 +49,8 @@ src/
   app/          rotas: páginas, layouts, Route Handlers, sitemap, robots, manifest
   features/     UI por funcionalidade: account, catalog, day, dev, landing, legal,
                 onboarding, plate-3d, recipes
-  components/   UI partilhada: ui/ (shadcn), layout/, protein/, wheel/, seo/,
-                illustration.tsx, count-up.tsx
+  components/   UI partilhada: ui/ (shadcn), layout/, protein/, wheel/, seo/, food-picker/,
+                illustration.tsx, option-card.tsx, count-up.tsx
   server/       só no servidor: actions/, ai/, auth/, db/, http/,
                 recipes/, services/, env.ts
   content/      o catálogo: foods.generated.ts, food-images/models.generated.ts, catalog.ts
@@ -79,7 +79,7 @@ flowchart TD
 | `content/` | O catálogo tipado (gerado) e os acessores (`CATALOG`, `FOOD_INDEX`, `foodName`…) | `domain/`, `lib/`, `i18n/` | `server/`, `features/`, `components/`, `app/` |
 | `lib/` | Utilitários sem I/O do servidor | `domain/`, `i18n/` | `server/`, `features/`, `components/`, `app/`, `content/` |
 | `components/` | UI reutilizada por várias funcionalidades | `lib/`, `domain/`, `content/`, `i18n/` | `features/`, `server/`, `app/` |
-| `features/` | UI de uma funcionalidade (Client e Server Components) | `components/`, `lib/`, `domain/`, `content/`, `i18n/`, `server/actions/` | `app/` e o resto de `server/` |
+| `features/` | UI de uma funcionalidade (Client e Server Components) | `components/`, `lib/`, `domain/`, `content/`, `i18n/`, `server/actions/`, as entradas públicas do `plate-3d` | `app/`, o resto de `server/` e outras features |
 | `server/` | D1, auth, IA, serviços, Server Actions, helpers HTTP | `domain/`, `content/`, `lib/`, `i18n/` | `features/`, `components/`, `app/` |
 | `app/` | Rotas finas: sessão, dados do servidor, composição das features | tudo | — |
 
@@ -87,6 +87,7 @@ Estas regras estão no `eslint.config.mjs` (`no-restricted-imports` por camada):
 
 Regras à parte, também no ESLint:
 
+- Uma feature não importa outra: o que passa a servir duas sobe para `components/` (foi o caso do `FoodPicker` e do `OptionCard`, do formulário de boas-vindas para as receitas). A exceção é o `plate-3d`, que três features usam, e só pelas suas entradas públicas (`lazy-plate`, `food-3d`, `day-plate`, `support`, `view`). Dentro da própria feature importa-se com caminhos relativos.
 - O `three` só se importa em `features/plate-3d/plate-3d.tsx` e `scene/`; o resto usa o `LazyPlate3D`, para o chunk do 3D nunca entrar no JavaScript de outra página.
 - Os módulos de `server/` que dependem do Next ou do pedido (`env.ts`, `db/client.ts`, `auth/guard.ts`, `auth/session.ts`…) importam `server-only`. Os que também correm no cron do Worker ou nos scripts (`db/client-core.ts`, `services/cleanup.ts`, `recipes/model-call.ts`, `recipes/recipe-rules.ts`…) não o podem importar (o `server-only` rebenta fora do Next); a regra das camadas impede na mesma que o browser lhes chegue.
 

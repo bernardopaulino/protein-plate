@@ -48,6 +48,13 @@ function layer(files, forbidden, { three = true, ignores = [] } = {}) {
 const SERVER = { group: ["@/server/*"], message: ARCH };
 // As features só chegam ao servidor pelas Server Actions
 const SERVER_EXCEPT_ACTIONS = { regex: "^@/server/(?!actions/)", message: ARCH };
+// Uma feature não importa outra (o que serve duas sobe para components/). A exceção é o 3D, pelas
+// suas entradas públicas: o resto do plate-3d puxava o three para fora do chunk lazy
+const OTHER_FEATURES = {
+  regex: "^@/features/(?!plate-3d/(lazy-plate|food-3d|day-plate|support|view)$)",
+  message:
+    "Uma feature não importa outra: o que serve duas sobe para components/ (ver docs/arquitetura.md).",
+};
 
 export default defineConfig([
   ...nextVitals,
@@ -92,7 +99,7 @@ export default defineConfig([
   ),
   layer(
     ["src/features/**/*.{ts,tsx}"],
-    [SERVER_EXCEPT_ACTIONS, { group: ["@/app/*"], message: ARCH }],
+    [SERVER_EXCEPT_ACTIONS, OTHER_FEATURES, { group: ["@/app/*"], message: ARCH }],
     {
       ignores: THREE_FILES,
     },

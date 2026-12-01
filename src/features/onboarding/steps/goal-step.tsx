@@ -5,7 +5,8 @@ import { useId } from "react";
 import { UI_IMAGES } from "@/content/food-images.generated";
 import { INTENSITY_KEYS, MANUAL_TARGET_LIMITS } from "@/domain/goal";
 import { goalState } from "../draft";
-import { AnimatedNumber, Illustration, OptionCard } from "../ui";
+import { OptionCard } from "@/components/option-card";
+import { AnimatedNumber, Illustration } from "../ui";
 import { Section, StepHeader, input, type StepProps } from "./step-parts";
 
 /* ------------------------------------------------------------------ 1. Meta */
