@@ -12,7 +12,7 @@ import { defaultPortion } from "@/domain/food";
 import { foodSubgroup, subgroupSection } from "@/domain/food-groups";
 import { SectionGlyph } from "@/components/wheel/sector-glyph";
 import { formatProtein, portionProtein } from "@/domain/protein";
-import { AddToDay } from "@/features/catalog/add-to-day";
+import { AddToDay } from "./add-to-day";
 import { FOOD_INDEX, LISTED_FOODS, defaultPortionProtein, foodName } from "@/content/catalog";
 import { Food3D } from "@/features/plate-3d/food-3d";
 import { Link } from "@/i18n/navigation";
