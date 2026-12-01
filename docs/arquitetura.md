@@ -83,7 +83,7 @@ flowchart TD
 | `server/` | D1, auth, IA, serviços, Server Actions, helpers HTTP | `domain/`, `content/`, `lib/`, `i18n/` | `features/`, `components/`, `app/` |
 | `app/` | Rotas finas: sessão, dados do servidor, composição das features | tudo | — |
 
-Estas regras estão no `eslint.config.mjs` (`no-restricted-imports` por camada): o `npm run lint` falha quando uma importação as quebra. Os tipos partilhados entre o servidor e o browser (por exemplo `ClientProfile`) vivem em `domain/contracts/`, não numa feature.
+Estas regras estão no `eslint.config.mjs` (`no-restricted-imports` por camada): o `npm run lint` falha quando uma importação as quebra. Entre camadas importa-se sempre por `@/`: as regras só veem o alias, por isso um import relativo que sai da camada (`../../server/…`, ou `../server/…` a partir do topo de uma camada) também falha. O esbuild do Worker resolve o `@/` pelo `tsconfig.json`, por isso o mesmo vale para os módulos que o cron usa. Os tipos partilhados entre o servidor e o browser (por exemplo `ClientProfile`) vivem em `domain/contracts/`, não numa feature.
 
 Regras à parte, também no ESLint:
 
