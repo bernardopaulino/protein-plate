@@ -50,13 +50,15 @@ Antes de instalar, confirma as versões estáveis atuais e fixa-as no lockfile.
 
 ## Estrutura
 
+Resumo; a árvore completa, as camadas e onde pôr código novo estão em `docs/arquitetura.md` (a fonte de verdade).
+
 ```text
 src/
   app/[locale]/(site)/      landing, privacidade, termos
   app/[locale]/(app)/       entrar, comecar (formulário de boas-vindas), alimentos, o-meu-dia, receitas, conta
-  app/api/                  auth/[...all] (Better Auth), recipes (POST), health
-  features/                 UI por funcionalidade (account, catalog, day, landing, legal, onboarding, plate-3d, recipes)
-  components/               UI partilhada: ui/ (shadcn), layout/, protein/, wheel/, seo/
+  app/api/                  auth/[...all] (Better Auth), recipes (POST), recipes/day (POST, o dia completo), health
+  features/                 UI por funcionalidade (account, catalog, day, dev, landing, legal, onboarding, plate-3d, recipes)
+  components/               UI partilhada ou do sistema de design: ui/ (shadcn), layout/, protein/, wheel/, seo/, food-picker/
   server/                   só no servidor: actions, ai, auth, db, http, recipes, services
   content/                  catálogo tipado (gerado de content/foods) e acessores (catalog.ts)
   domain/                   funções puras + testes, SEM I/O; contracts/ = schemas Zod partilhados
@@ -69,7 +71,7 @@ tests/                      e2e/, integration/ (D1 local real), unit/ (transvers
 migrations/  worker/  docs/
 ```
 
-Camadas (o ESLint recusa o resto): `app` → `features` → `components`; `features` só chegam ao servidor por `server/actions`; `server` nunca importa UI; `content` → `domain`; `domain` não importa nenhuma outra camada. Tipos partilhados entre servidor e browser vão para `domain/contracts/`.
+Camadas (o ESLint recusa o resto): `app` → `features` → `components`; `features` só chegam ao servidor por `server/actions` e não importam outras features (exceto as entradas públicas do `plate-3d`); entre camadas importa-se por `@/`; `server` nunca importa UI; `content` → `domain`; `domain` não importa nenhuma outra camada. Tipos partilhados entre servidor e browser vão para `domain/contracts/`.
 
 ## Regras que nunca se quebram
 
