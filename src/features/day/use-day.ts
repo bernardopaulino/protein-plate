@@ -6,7 +6,7 @@ import type { Food } from "@/domain/food";
 import type { Meal } from "@/domain/meals";
 import { addItem, removeItem, setItemCount, type NewItem } from "@/domain/plan";
 import type { PlanItem } from "@/domain/protein";
-import { saveDayAction } from "@/server/actions/account";
+import { saveDayAction } from "@/server/actions/day";
 
 /** O que o "Hoje" precisa do perfil (vem do servidor). */
 export interface DayProfile {

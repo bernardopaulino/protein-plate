@@ -45,6 +45,7 @@ async function freshModules() {
   return {
     service: await import("@/server/services/ops-counters"),
     request: await import("@/server/services/request-ops"),
+    actions: await import("@/server/actions/shared"),
   };
 }
 
@@ -159,13 +160,13 @@ describe("ops_counters: pedidos e Server Actions", () => {
   });
 
   it("countedAction conta as recusas e as exceções sem mudar o resultado", async () => {
-    const { service, request } = await freshModules();
+    const { service, actions } = await freshModules();
     const writes: Promise<unknown>[] = [];
     cf.context = { env: { DB: t.d1 }, ctx: { waitUntil: (p) => void writes.push(p) } };
-    const action = request.countedAction(async (input: number) =>
+    const action = actions.countedAction(async (input: number) =>
       input > 0 ? { ok: true as const, data: input } : { ok: false as const, code: "invalid" },
     );
-    const failing = request.countedAction(async (): Promise<{ ok: true }> => {
+    const failing = actions.countedAction(async (): Promise<{ ok: true }> => {
       throw new RangeError("inesperado");
     });
 

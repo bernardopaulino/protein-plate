@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { MIN_LIKED_PROTEINS, allowedFoods, proteinCount } from "@/domain/preferences";
 import { CATALOG, FOOD_INDEX } from "@/content/catalog";
 import { likedForDraft } from "../draft";
-import { FoodPicker } from "../food-picker";
+import { FoodPicker } from "@/components/food-picker/food-picker";
 import { StepHeader, type StepProps } from "./step-parts";
 
 /* ------------------------------------------------------------------ 4. Alimentos */

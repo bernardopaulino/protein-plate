@@ -26,24 +26,3 @@ export function countRequestOps(metrics: OpsCounts): void {
     );
   }
 }
-
-/**
- * Server Action com contadores: `actions.rejected` quando devolve uma recusa (`ok: false`: sessão,
- * validação, dono, perfil em falta) e `actions.error` quando lança uma exceção (que segue como
- * antes). O resultado e os argumentos não mudam.
- */
-export function countedAction<Args extends unknown[], R extends { ok: boolean }>(
-  action: (...args: Args) => Promise<R>,
-): (...args: Args) => Promise<R> {
-  return async (...args) => {
-    let result: R;
-    try {
-      result = await action(...args);
-    } catch (err) {
-      countRequestOps({ "actions.error": 1 });
-      throw err;
-    }
-    if (!result.ok) countRequestOps({ "actions.rejected": 1 });
-    return result;
-  };
-}

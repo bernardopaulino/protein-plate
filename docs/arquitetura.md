@@ -49,8 +49,8 @@ src/
   app/          rotas: páginas, layouts, Route Handlers, sitemap, robots, manifest
   features/     UI por funcionalidade: account, catalog, day, dev, landing, legal,
                 onboarding, plate-3d, recipes
-  components/   UI partilhada: ui/ (shadcn), layout/, protein/, wheel/, seo/,
-                illustration.tsx, count-up.tsx
+  components/   UI partilhada: ui/ (shadcn), layout/, protein/, wheel/, seo/, food-picker/,
+                illustration.tsx, option-card.tsx
   server/       só no servidor: actions/, ai/, auth/, db/, http/,
                 recipes/, services/, env.ts
   content/      o catálogo: foods.generated.ts, food-images/models.generated.ts, catalog.ts
@@ -78,15 +78,16 @@ flowchart TD
 | `domain/` | Regras puras (meta, refeições, proteína, dia exemplo, receitas), contratos Zod | só `domain/` e `zod` | React, Next, `node:*`, qualquer outra camada (os testes podem usar o catálogo real) |
 | `content/` | O catálogo tipado (gerado) e os acessores (`CATALOG`, `FOOD_INDEX`, `foodName`…) | `domain/`, `lib/`, `i18n/` | `server/`, `features/`, `components/`, `app/` |
 | `lib/` | Utilitários sem I/O do servidor | `domain/`, `i18n/` | `server/`, `features/`, `components/`, `app/`, `content/` |
-| `components/` | UI reutilizada por várias funcionalidades | `lib/`, `domain/`, `content/`, `i18n/` | `features/`, `server/`, `app/` |
-| `features/` | UI de uma funcionalidade (Client e Server Components) | `components/`, `lib/`, `domain/`, `content/`, `i18n/`, `server/actions/` | `app/` e o resto de `server/` |
+| `components/` | UI reutilizada por várias funcionalidades, ou peça do sistema de design que está na montra `/dev/ui` (`features/dev/ui-showcase.tsx`) | `lib/`, `domain/`, `content/`, `i18n/` | `features/`, `server/`, `app/` |
+| `features/` | UI de uma funcionalidade (Client e Server Components) | `components/`, `lib/`, `domain/`, `content/`, `i18n/`, `server/actions/`, as entradas públicas do `plate-3d` | `app/`, o resto de `server/` e outras features |
 | `server/` | D1, auth, IA, serviços, Server Actions, helpers HTTP | `domain/`, `content/`, `lib/`, `i18n/` | `features/`, `components/`, `app/` |
 | `app/` | Rotas finas: sessão, dados do servidor, composição das features | tudo | — |
 
-Estas regras estão no `eslint.config.mjs` (`no-restricted-imports` por camada): o `npm run lint` falha quando uma importação as quebra. Os tipos partilhados entre o servidor e o browser (por exemplo `ClientProfile`) vivem em `domain/contracts/`, não numa feature.
+Estas regras estão no `eslint.config.mjs` (`no-restricted-imports` por camada): o `npm run lint` falha quando uma importação as quebra. Entre camadas importa-se sempre por `@/`: as regras só veem o alias, por isso um import relativo que sai da camada (`../../server/…`, ou `../server/…` a partir do topo de uma camada) também falha. O esbuild do Worker resolve o `@/` pelo `tsconfig.json`, por isso o mesmo vale para os módulos que o cron usa. Os tipos partilhados entre o servidor e o browser (por exemplo `ClientProfile`) vivem em `domain/contracts/`, não numa feature.
 
 Regras à parte, também no ESLint:
 
+- Uma feature não importa outra: o que passa a servir duas sobe para `components/` (foi o caso do `FoodPicker` e do `OptionCard`, do formulário de boas-vindas para as receitas). A exceção é o `plate-3d`, que três features usam, e só pelas suas entradas públicas (`lazy-plate`, `food-3d`, `day-plate`, `support`, `view`). Dentro da própria feature importa-se com caminhos relativos.
 - O `three` só se importa em `features/plate-3d/plate-3d.tsx` e `scene/`; o resto usa o `LazyPlate3D`, para o chunk do 3D nunca entrar no JavaScript de outra página.
 - Os módulos de `server/` que dependem do Next ou do pedido (`env.ts`, `db/client.ts`, `auth/guard.ts`, `auth/session.ts`…) importam `server-only`. Os que também correm no cron do Worker ou nos scripts (`db/client-core.ts`, `services/cleanup.ts`, `recipes/model-call.ts`, `recipes/recipe-rules.ts`…) não o podem importar (o `server-only` rebenta fora do Next); a regra das camadas impede na mesma que o browser lhes chegue.
 
@@ -94,19 +95,19 @@ Regras à parte, também no ESLint:
 
 | Pasta | O que tem |
 | --- | --- |
-| `actions/` | Server Actions (a única porta do browser para escritas): Zod à entrada, user id só da sessão |
+| `actions/` | Server Actions (a única porta do browser para escritas): Zod à entrada, user id só da sessão. Por assunto, como os serviços: `account.ts` (termos, consentimento, preferências, exportação), `day.ts` (o dia), `recipes.ts` (guardadas, favoritas, histórico, usar no dia). `shared.ts` (sem `"use server"`) tem o `Result`, as recusas comuns e o `countedAction` |
 | `auth/` | Better Auth (config, allowlist de endpoints, Apple ES256), `guard.ts` e `session.ts` |
 | `db/` | Schema Drizzle, cliente por pedido (`client.ts`) e o cliente sem Next (`client-core.ts`, para o cron) |
 | `ai/` | Modelo e prompts versionados (`prompts/recipe.vN.ts`) |
 | `recipes/` | Geração de receitas (uma e o dia completo), biblioteca, regras depois do modelo, leituras (`queries.ts`) |
-| `services/` | A conta, por assunto: `profile.ts` (perfil, consentimento) ← `day.ts` (o dia, receitas nas refeições) ← `preferences.ts` (o formulário muda perfil e dia), `user-recipes.ts` (guardadas, favoritas, histórico), `data-export.ts` (RGPD). E quotas, limpeza e contadores do funcionamento (`ops-counters.ts`, `request-ops.ts`) |
+| `services/` | A conta, por assunto: `profile.ts` (perfil, consentimento) ← `day.ts` (o dia, receitas nas refeições) ← `preferences.ts` (o formulário muda perfil e dia), `user-recipes.ts` (guardadas, favoritas, histórico), `data-export.ts` (RGPD). E quotas, limpeza e contadores do funcionamento (`ops-counters.ts`, `request-ops.ts`: os dos Route Handlers e das actions) |
 | `http/` | Helpers dos Route Handlers: origem do pedido, leitura do corpo com limites |
 
 ## Fluxos principais
 
 **Gerar uma receita** (`POST /api/recipes`): `app/api/recipes/route.ts` → `server/http/read-body.ts` (origem, tamanho, JSON) → contrato Zod (`domain/contracts/recipe.ts`) → sessão → `server/recipes/generate.ts`: base completada pela app (`domain/recipe-base.ts`) → rate limiting → cache → biblioteca (`server/recipes/library.ts`) → quotas (`server/services/quota.ts`) → modelo (`server/recipes/model-call.ts`, prompt em `server/ai/`) → `server/recipes/recipe-rules.ts` valida e a proteína é calculada pela app (`domain/protein.ts`) → D1 → `server/services/request-ops.ts` conta o resultado.
 
-**Mudar o dia** (`/o-meu-dia`): `features/day/use-day.ts` aplica a mudança logo no ecrã e chama `saveDayAction` (`server/actions/account.ts`), que valida com Zod, confirma a ownership pela sessão e grava em `server/services/day.ts`.
+**Mudar o dia** (`/o-meu-dia`): `features/day/use-day.ts` aplica a mudança logo no ecrã e chama `saveDayAction` (`server/actions/day.ts`), que valida com Zod, confirma a ownership pela sessão e grava em `server/services/day.ts`.
 
 **Conteúdo dos alimentos:** `content/foods/*.json` → `npm run content:check` (Zod) → `npm run content:build` → `src/content/foods.generated.ts` (o build da app) e `.seed/foods.sql` (`npm run db:seed:local`).
 
@@ -136,7 +137,7 @@ Cada script tem um comando no `package.json`; usa o comando, não o caminho.
 1. Uma regra de nutrição, de refeições ou de receitas sem I/O → `src/domain/`, com teste ao lado.
 2. Uma forma de dados que cruza o servidor e o browser → `src/domain/contracts/` (schema Zod e tipo).
 3. Uma leitura ou escrita na D1 → `src/server/services/` (ou `server/recipes/` se for das receitas); se o browser a pede, uma Server Action em `server/actions/`.
-4. Um ecrã ou parte de um ecrã → `src/features/<funcionalidade>/`; se passar a servir duas funcionalidades, sobe para `src/components/`. As regras do ecrã (filtros, valores iniciais, o corpo de um pedido) vão para um módulo `.ts` sem React ao lado, com testes; o componente fica com o estado e o JSX. Um componente acima de ~250 linhas parte-se em peças.
+4. Um ecrã ou parte de um ecrã → `src/features/<funcionalidade>/`; se passar a servir duas funcionalidades, sobe para `src/components/`. Também vai para `components/` uma peça do sistema de design (os cartões, os chips, o progresso da meta…), mesmo que só uma feature a use: entra na montra `/dev/ui`, onde se vê em claro e escuro. O que não é nenhuma das duas coisas fica na feature. As regras do ecrã (filtros, valores iniciais, o corpo de um pedido) vão para um módulo `.ts` sem React ao lado, com testes; o componente fica com o estado e o JSX. Um componente acima de ~250 linhas parte-se em peças.
 5. Uma página → `src/app/[locale]/(site|app)/…`, fina: lê a sessão e os dados, compõe a feature.
 6. Texto novo → `src/messages/pt.json` e `en.json`.
 

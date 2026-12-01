@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { UI_IMAGES } from "@/content/food-images.generated";
 import { EQUIPMENT, type Equipment } from "@/domain/preferences";
-import { OptionCard } from "@/features/onboarding/ui";
+import { OptionCard } from "@/components/option-card";
 
 /** O mesmo conjunto de equipamento, sem olhar à ordem. */
 export function sameEquipment(a: readonly Equipment[], b: readonly Equipment[]): boolean {
