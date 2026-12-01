@@ -17,7 +17,8 @@ import { formatProtein } from "@/domain/protein";
 import { HTML_LANG, type Locale } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { goalState, training } from "../draft";
-import { Illustration, OptionCard, Segmented } from "../ui";
+import { OptionCard } from "@/components/option-card";
+import { Illustration, Segmented } from "../ui";
 import { Section, StepHeader, type StepProps } from "./step-parts";
 
 /* ------------------------------------------------------------------ 2. Refeições */

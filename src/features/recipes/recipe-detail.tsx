@@ -6,7 +6,7 @@ import { formatKcal, kcalPerServingOf } from "@/domain/calories";
 import { EQUIPMENT } from "@/domain/preferences";
 import { formatProtein } from "@/domain/protein";
 import { FOOD_INDEX, foodName } from "@/content/catalog";
-import { RecipeActions } from "@/features/recipes/recipe-actions";
+import { RecipeActions } from "./recipe-actions";
 import { MealGlyph } from "@/components/wheel/sector-glyph";
 import { MEALS } from "@/domain/meals";
 import { Link } from "@/i18n/navigation";

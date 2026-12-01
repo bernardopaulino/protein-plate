@@ -13,7 +13,7 @@ import {
   setRecipeFavoriteAction,
   setRecipeSavedAction,
   type RecipeState,
-} from "@/server/actions/account";
+} from "@/server/actions/recipes";
 
 type SignedIn = Extract<RecipeState, { signedIn: true }>;
 

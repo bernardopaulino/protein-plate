@@ -1,5 +1,5 @@
 import { lt, sql } from "drizzle-orm";
-import { opsDay, type OpsCounts } from "../../domain/ops-metrics";
+import { opsDay, type OpsCounts } from "@/domain/ops-metrics";
 import type { Db } from "../db/client-core";
 import { opsCounters } from "../db/schema";
 

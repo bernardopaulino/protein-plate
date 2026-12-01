@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Meal } from "@/domain/meals";
 import { Link } from "@/i18n/navigation";
-import { applyRecipeDayAction } from "@/server/actions/account";
+import { applyRecipeDayAction } from "@/server/actions/recipes";
 
 /** "Pôr o dia todo no meu dia": cada refeição passa a ter uma dose da sua receita. */
 export function ApplyDay({ recipes }: { recipes: { recipeId: string; meal: Meal }[] }) {

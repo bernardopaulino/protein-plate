@@ -5,7 +5,7 @@ import { UI_IMAGES } from "@/content/food-images.generated";
 import { ALLERGENS } from "@/domain/food";
 import { DIETS, allowedFoods } from "@/domain/preferences";
 import { CATALOG } from "@/content/catalog";
-import { OptionCard } from "../ui";
+import { OptionCard } from "@/components/option-card";
 import { Section, StepHeader, type StepProps } from "./step-parts";
 
 /* ------------------------------------------------------------------ 3. Restrições */

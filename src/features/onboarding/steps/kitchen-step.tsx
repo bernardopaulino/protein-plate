@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { UI_IMAGES } from "@/content/food-images.generated";
 import { EQUIPMENT } from "@/domain/preferences";
 import { MAX_MINUTES_OPTIONS } from "@/domain/recipe-options";
-import { OptionCard } from "../ui";
+import { OptionCard } from "@/components/option-card";
 import { Section, StepHeader, type StepProps } from "./step-parts";
 
 /* ------------------------------------------------------------------ 5. Cozinha */
