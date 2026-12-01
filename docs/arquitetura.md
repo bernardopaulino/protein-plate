@@ -95,19 +95,19 @@ Regras à parte, também no ESLint:
 
 | Pasta | O que tem |
 | --- | --- |
-| `actions/` | Server Actions (a única porta do browser para escritas): Zod à entrada, user id só da sessão |
+| `actions/` | Server Actions (a única porta do browser para escritas): Zod à entrada, user id só da sessão. Por assunto, como os serviços: `account.ts` (termos, consentimento, preferências, exportação), `day.ts` (o dia), `recipes.ts` (guardadas, favoritas, histórico, usar no dia). `shared.ts` (sem `"use server"`) tem o `Result`, as recusas comuns e o `countedAction` |
 | `auth/` | Better Auth (config, allowlist de endpoints, Apple ES256), `guard.ts` e `session.ts` |
 | `db/` | Schema Drizzle, cliente por pedido (`client.ts`) e o cliente sem Next (`client-core.ts`, para o cron) |
 | `ai/` | Modelo e prompts versionados (`prompts/recipe.vN.ts`) |
 | `recipes/` | Geração de receitas (uma e o dia completo), biblioteca, regras depois do modelo, leituras (`queries.ts`) |
-| `services/` | A conta, por assunto: `profile.ts` (perfil, consentimento) ← `day.ts` (o dia, receitas nas refeições) ← `preferences.ts` (o formulário muda perfil e dia), `user-recipes.ts` (guardadas, favoritas, histórico), `data-export.ts` (RGPD). E quotas, limpeza e contadores do funcionamento (`ops-counters.ts`, `request-ops.ts`) |
+| `services/` | A conta, por assunto: `profile.ts` (perfil, consentimento) ← `day.ts` (o dia, receitas nas refeições) ← `preferences.ts` (o formulário muda perfil e dia), `user-recipes.ts` (guardadas, favoritas, histórico), `data-export.ts` (RGPD). E quotas, limpeza e contadores do funcionamento (`ops-counters.ts`, `request-ops.ts`: os dos Route Handlers e das actions) |
 | `http/` | Helpers dos Route Handlers: origem do pedido, leitura do corpo com limites |
 
 ## Fluxos principais
 
 **Gerar uma receita** (`POST /api/recipes`): `app/api/recipes/route.ts` → `server/http/read-body.ts` (origem, tamanho, JSON) → contrato Zod (`domain/contracts/recipe.ts`) → sessão → `server/recipes/generate.ts`: base completada pela app (`domain/recipe-base.ts`) → rate limiting → cache → biblioteca (`server/recipes/library.ts`) → quotas (`server/services/quota.ts`) → modelo (`server/recipes/model-call.ts`, prompt em `server/ai/`) → `server/recipes/recipe-rules.ts` valida e a proteína é calculada pela app (`domain/protein.ts`) → D1 → `server/services/request-ops.ts` conta o resultado.
 
-**Mudar o dia** (`/o-meu-dia`): `features/day/use-day.ts` aplica a mudança logo no ecrã e chama `saveDayAction` (`server/actions/account.ts`), que valida com Zod, confirma a ownership pela sessão e grava em `server/services/day.ts`.
+**Mudar o dia** (`/o-meu-dia`): `features/day/use-day.ts` aplica a mudança logo no ecrã e chama `saveDayAction` (`server/actions/day.ts`), que valida com Zod, confirma a ownership pela sessão e grava em `server/services/day.ts`.
 
 **Conteúdo dos alimentos:** `content/foods/*.json` → `npm run content:check` (Zod) → `npm run content:build` → `src/content/foods.generated.ts` (o build da app) e `.seed/foods.sql` (`npm run db:seed:local`).
 

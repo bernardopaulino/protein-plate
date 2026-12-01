@@ -366,7 +366,7 @@ O prato do dia em 3D, para a ideia se perceber num segundo (com comida de verdad
 - `recipes.error.<código>`, um por código de `RECIPE_ERROR_CODES` (`invalid_request`, `unknown_food`, `restricted_food`, `needs_cooking`, `unauthorized`, `onboarding_required`, `rate_limited`, `quota_exceeded`, `generation_failed`, `service_unavailable`);
 - `recipes.retry` (houve segunda tentativa), `recipes.retry_skipped` (não arrancou por causa do prazo de 14 s), `recipes.slow` (receita nova com mais de 10 s de modelo), `recipes.5xx` (exceção em `POST /api/recipes`; a resposta continua a ser a do Next);
 - `auth.400`, `auth.401`, `auth.403`, `auth.404`, `auth.413`, `auth.429` e `auth.5xx` (respostas de `/api/auth/*`, os 5xx e as exceções juntos);
-- `actions.rejected` (Server Action devolveu `ok: false`) e `actions.error` (lançou uma exceção), via `countedAction`.
+- `actions.rejected` (Server Action devolveu `ok: false`) e `actions.error` (lançou uma exceção), via `countedAction` (`src/server/actions/shared.ts`).
 
 ## 13. Backoffice
 
