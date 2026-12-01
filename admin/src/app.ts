@@ -43,7 +43,8 @@ import {
   userDetail,
   type UserSort,
 } from "./data/users";
-import { deletePage, parseUserTab, userHref, userPage, usersPage } from "./pages/users";
+import { parseUserTab, userHref, usersPage } from "./pages/users";
+import { deletePage, userPage } from "./pages/user-detail";
 
 /**
  * Cada fonte do Painel lê-se à parte: se uma falhar, o resto aparece e o que dependia dela diz
