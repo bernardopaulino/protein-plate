@@ -2,7 +2,7 @@
 
 import { useLocale } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { CountUp } from "@/components/count-up";
+import { CountUp } from "./count-up";
 import { Illustration } from "@/components/illustration";
 import { ProteinNumber } from "@/components/protein/protein-number";
 import { MealGlyph, mealColor } from "@/components/wheel/sector-glyph";

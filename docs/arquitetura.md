@@ -50,7 +50,7 @@ src/
   features/     UI por funcionalidade: account, catalog, day, dev, landing, legal,
                 onboarding, plate-3d, recipes
   components/   UI partilhada: ui/ (shadcn), layout/, protein/, wheel/, seo/, food-picker/,
-                illustration.tsx, option-card.tsx, count-up.tsx
+                illustration.tsx, option-card.tsx
   server/       só no servidor: actions/, ai/, auth/, db/, http/,
                 recipes/, services/, env.ts
   content/      o catálogo: foods.generated.ts, food-images/models.generated.ts, catalog.ts
@@ -78,7 +78,7 @@ flowchart TD
 | `domain/` | Regras puras (meta, refeições, proteína, dia exemplo, receitas), contratos Zod | só `domain/` e `zod` | React, Next, `node:*`, qualquer outra camada (os testes podem usar o catálogo real) |
 | `content/` | O catálogo tipado (gerado) e os acessores (`CATALOG`, `FOOD_INDEX`, `foodName`…) | `domain/`, `lib/`, `i18n/` | `server/`, `features/`, `components/`, `app/` |
 | `lib/` | Utilitários sem I/O do servidor | `domain/`, `i18n/` | `server/`, `features/`, `components/`, `app/`, `content/` |
-| `components/` | UI reutilizada por várias funcionalidades | `lib/`, `domain/`, `content/`, `i18n/` | `features/`, `server/`, `app/` |
+| `components/` | UI reutilizada por várias funcionalidades, ou peça do sistema de design que está na montra `/dev/ui` (`features/dev/ui-showcase.tsx`) | `lib/`, `domain/`, `content/`, `i18n/` | `features/`, `server/`, `app/` |
 | `features/` | UI de uma funcionalidade (Client e Server Components) | `components/`, `lib/`, `domain/`, `content/`, `i18n/`, `server/actions/`, as entradas públicas do `plate-3d` | `app/`, o resto de `server/` e outras features |
 | `server/` | D1, auth, IA, serviços, Server Actions, helpers HTTP | `domain/`, `content/`, `lib/`, `i18n/` | `features/`, `components/`, `app/` |
 | `app/` | Rotas finas: sessão, dados do servidor, composição das features | tudo | — |
@@ -137,7 +137,7 @@ Cada script tem um comando no `package.json`; usa o comando, não o caminho.
 1. Uma regra de nutrição, de refeições ou de receitas sem I/O → `src/domain/`, com teste ao lado.
 2. Uma forma de dados que cruza o servidor e o browser → `src/domain/contracts/` (schema Zod e tipo).
 3. Uma leitura ou escrita na D1 → `src/server/services/` (ou `server/recipes/` se for das receitas); se o browser a pede, uma Server Action em `server/actions/`.
-4. Um ecrã ou parte de um ecrã → `src/features/<funcionalidade>/`; se passar a servir duas funcionalidades, sobe para `src/components/`. As regras do ecrã (filtros, valores iniciais, o corpo de um pedido) vão para um módulo `.ts` sem React ao lado, com testes; o componente fica com o estado e o JSX. Um componente acima de ~250 linhas parte-se em peças.
+4. Um ecrã ou parte de um ecrã → `src/features/<funcionalidade>/`; se passar a servir duas funcionalidades, sobe para `src/components/`. Também vai para `components/` uma peça do sistema de design (os cartões, os chips, o progresso da meta…), mesmo que só uma feature a use: entra na montra `/dev/ui`, onde se vê em claro e escuro. O que não é nenhuma das duas coisas fica na feature. As regras do ecrã (filtros, valores iniciais, o corpo de um pedido) vão para um módulo `.ts` sem React ao lado, com testes; o componente fica com o estado e o JSX. Um componente acima de ~250 linhas parte-se em peças.
 5. Uma página → `src/app/[locale]/(site|app)/…`, fina: lê a sessão e os dados, compõe a feature.
 6. Texto novo → `src/messages/pt.json` e `en.json`.
 
