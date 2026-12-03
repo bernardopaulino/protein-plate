@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { ONBOARDED_STATE, completeOnboarding, signIn } from "./support/auth";
+import { openMeal } from "./support/day";
 
 test.use({ storageState: ONBOARDED_STATE });
 
@@ -7,10 +8,8 @@ test("gerar uma receita (modelo simulado) a partir de uma refeição do dia", as
   await page.goto("/o-meu-dia");
   await expect(page.getByRole("heading", { name: "O meu dia" })).toBeVisible();
 
-  const meal = page
-    .locator("section[id^='refeicao-']")
-    .filter({ has: page.getByRole("link", { name: "Cozinhar isto" }) })
-    .first();
+  // Lunch in the example day has at least two foods, so it can become a recipe
+  const meal = await openMeal(page, "Almoço");
   await meal.getByRole("link", { name: "Cozinhar isto" }).click();
   await expect(page).toHaveURL(/\/receitas\/nova\?/);
   await expect(page.getByRole("heading", { name: "Nova receita" })).toBeVisible();
@@ -63,7 +62,9 @@ test.describe("conta própria (o limite é de 5 receitas por minuto por conta)",
       "true",
     );
     await page.goto("/o-meu-dia");
-    await expect(page.locator("#refeicao-jantar").getByText(`Receita: ${title}`)).toBeVisible();
+    await expect(
+      (await openMeal(page, "Jantar")).getByRole("link", { name: `Receita: ${title}` }),
+    ).toBeVisible();
     await page.goto("/receitas");
     // The book opens on the saved ones (there is one); the recent ones are in the other tab
     await expect(page.getByRole("tab", { name: /^Guardadas/ })).toHaveAttribute(
@@ -133,7 +134,13 @@ test.describe("dia completo e proteína à escolha (conta própria)", () => {
     await page.getByRole("button", { name: "Pôr o dia todo no meu dia" }).click();
     await expect(page.getByText("Feito: o teu dia já tem estas receitas.")).toBeVisible();
     await page.goto("/o-meu-dia");
-    expect(await page.getByText(/^Receita: /).count()).toBeGreaterThanOrEqual(2);
+    // Meals made from a recipe show it in their line of the agenda
+    expect(
+      await page
+        .getByRole("list", { name: "Refeições do dia" })
+        .getByText(/^Receita: /)
+        .count(),
+    ).toBeGreaterThanOrEqual(2);
   });
 
   test("proteína à escolha e sem cozinhar", async ({ context, page, baseURL }, testInfo) => {

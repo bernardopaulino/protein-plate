@@ -54,5 +54,10 @@ export async function completeOnboarding(page: Page) {
   await page.getByLabel(/Autorizo o Protein Plate/).check();
   await page.getByRole("button", { name: "Criar o meu plano" }).click();
   await expect(page).toHaveURL(/\/o-meu-dia$/, { timeout: 20_000 });
-  await expect(page.getByText(/Meta atingida/).first()).toBeVisible();
+  await expect(
+    page
+      .getByText(/Meta atingida/)
+      .filter({ visible: true })
+      .first(),
+  ).toBeVisible();
 }
