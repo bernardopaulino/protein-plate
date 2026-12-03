@@ -5,7 +5,7 @@ import { escapeHtml } from "../ui/html";
 import { CATEGORY_LABEL, mealLabel } from "../labels";
 import { pageShell } from "../ui/layout";
 import { estimatedCost } from "../data/pricing";
-import { MEALS } from "../../../src/domain/meals";
+import { MEALS } from "@/domain/meals";
 import {
   RECIPES_PAGE_SIZE,
   hasRecipeFilters,

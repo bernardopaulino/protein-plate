@@ -1,4 +1,4 @@
-import { RECIPE_ERROR_CODES } from "../../../src/domain/recipe-options";
+import { RECIPE_ERROR_CODES } from "@/domain/recipe-options";
 import { columnChart, type Column, type IconName } from "../ui/charts";
 import type { AdminDb } from "../data/db";
 import { DAY_MS, dayLabel, isoDay, isoDayMs, num, pct, plural } from "../format";

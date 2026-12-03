@@ -1,5 +1,5 @@
-import { FOODS } from "../../../src/content/foods.generated";
-import { TODO } from "../../../src/domain/contracts/food";
+import { FOODS } from "@/content/foods.generated";
+import { TODO } from "@/domain/contracts/food";
 import { icon, type IconName } from "../ui/charts";
 import { counted, num, plural } from "../format";
 import { escapeHtml } from "../ui/html";

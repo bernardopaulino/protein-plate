@@ -1,6 +1,6 @@
-import type { Allergen, Category, Role } from "../../src/domain/food";
-import type { Meal } from "../../src/domain/meals";
-import type { Diet, Equipment } from "../../src/domain/preferences";
+import type { Allergen, Category, Role } from "@/domain/food";
+import type { Meal } from "@/domain/meals";
+import type { Diet, Equipment } from "@/domain/preferences";
 
 /**
  * Nomes em português para o backoffice, os mesmos que a app mostra (tipados pelo domínio: um

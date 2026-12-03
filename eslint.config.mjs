@@ -117,9 +117,13 @@ export default defineConfig([
         {
           patterns: [
             {
-              regex: String.raw`^(\.\./){2,}src/(?!domain/|content/)`,
+              regex: String.raw`^@/(?!domain/|content/)`,
               message:
                 "O backoffice só importa src/domain/ e src/content/ (ver docs/backoffice.md).",
+            },
+            {
+              regex: String.raw`^(\.\./){2,}src/`,
+              message: "A app importa-se por @/ (@/domain/…, @/content/…).",
             },
           ],
         },
