@@ -3,8 +3,9 @@ import { isId, jsonStrings, type AdminDb, type SqlValue } from "./db";
 import { likePattern } from "./users";
 
 /**
- * As receitas geradas (imutáveis e sem dono: não dizem quem as pediu). O texto vem do modelo de
- * IA, por isso tudo o que daqui sai para o HTML é escapado; a proteína é a que a app calculou.
+ * Generated recipes (immutable and ownerless: they don't say who requested them). The text comes
+ * from the AI model, so everything that goes from here into HTML is escaped; the protein is the one
+ * the app calculated.
  */
 
 export const RECIPES_PAGE_SIZE = 50;
@@ -72,23 +73,23 @@ const LIST_COLUMNS = `r.id as id, r.title as title, r.meal as meal, r.post_worko
 export const RECIPE_SORTS = ["recentes", "guardadas", "proteina", "tokens"] as const;
 export type RecipeSort = (typeof RECIPE_SORTS)[number];
 
-/** A pesquisa, os filtros, a ordem e a página da lista (?q=, ?refeicao=, …). */
+/** The list's search, filters, sort and page (?q=, ?refeicao=, …). */
 export interface RecipeFilters {
-  /** Parte do título (já limpo com cleanQuery). */
+  /** Part of the title (already cleaned with cleanQuery). */
   q: string;
-  /** Vazio: todas as refeições. */
+  /** Empty: all meals. */
   meal: string;
-  /** Vazio: todos os modelos. */
+  /** Empty: all models. */
   model: string;
-  /** null: todas as versões do prompt. */
+  /** null: all prompt versions. */
   prompt: number | null;
-  /** Vazio: todas; "sim": só pós-treino; "nao": sem as de pós-treino. */
+  /** Empty: all; "sim": post-workout only; "nao": excluding post-workout. */
   post: "" | "sim" | "nao";
   sort: RecipeSort;
   page: number;
 }
 
-/** Os valores válidos de cada filtro (outro texto fica sem filtro, sem erro). */
+/** The valid values for each filter (any other text means no filter, without an error). */
 export function parseRecipeFilters(query: {
   q: string;
   refeicao?: string | undefined;
@@ -106,7 +107,7 @@ export function parseRecipeFilters(query: {
   return { q: query.q, meal, model, prompt, post, sort, page: query.page };
 }
 
-/** Há algum filtro ou pesquisa (a ordem e a página não contam). */
+/** Whether any filter or search is set (sort and page don't count). */
 export const hasRecipeFilters = (f: RecipeFilters) =>
   f.q !== "" || f.meal !== "" || f.model !== "" || f.prompt !== null || f.post !== "";
 
@@ -160,7 +161,7 @@ export async function listRecipes(db: AdminDb, f: RecipeFilters): Promise<Recipe
   return { total, page: current, pages, items: rows.map(listItem) };
 }
 
-/** Os modelos e as versões do prompt que já geraram receitas (as opções dos filtros). */
+/** The models and prompt versions that have generated recipes (the filter options). */
 export async function recipeFacets(db: AdminDb): Promise<{ models: string[]; prompts: number[] }> {
   const [models, prompts] = await Promise.all([
     db.all<{ model: string }>("select distinct model from recipes order by model"),
@@ -223,7 +224,7 @@ export async function recipeDetail(db: AdminDb, id: string): Promise<RecipeDetai
   };
 }
 
-/** O endereço público da receita na app, ou null se APP_URL não for um endereço válido. */
+/** The recipe's public URL in the app, or null if APP_URL isn't a valid URL. */
 export function publicRecipeUrl(appUrl: string | undefined, id: string): string | null {
   if (!appUrl) return null;
   try {

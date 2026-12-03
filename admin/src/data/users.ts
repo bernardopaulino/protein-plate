@@ -2,28 +2,28 @@ import { isId, jsonStrings, type AdminDb, type SqlValue } from "./db";
 import { ACTIVITY } from "./usage";
 
 /**
- * As contas, uma a uma: a lista com pesquisa e a ficha de cada pessoa. As consultas daqui nunca
- * pedem as colunas `weight_kg` nem `allergies` dos perfis (dados de saúde), nem a `intensity`
- * (com a meta, dava o peso), nem o IP ou o user agent das sessões: o que não se lê não aparece
- * (privacy.ts; os testes confirmam-no no HTML).
+ * Accounts, one by one: the searchable list and each person's detail page. Queries here never
+ * request the profiles' `weight_kg` or `allergies` columns (health data), nor `intensity` (with the
+ * goal, it would give away the weight), nor the sessions' IP or user agent: what isn't read can't
+ * show up (privacy.ts; the tests check it in the HTML).
  */
 
 export const USERS_PAGE_SIZE = 25;
-/** A ficha mostra no máximo estas receitas guardadas (as mais recentes). */
+/** The detail page shows at most this many saved recipes (the most recent). */
 export const SAVED_LIMIT = 50;
 
-/** A ficha mostra no máximo estas receitas pedidas (as mais recentes). */
+/** The detail page shows at most this many requested recipes (the most recent). */
 export const HISTORY_LIMIT = 20;
 
 export const USER_SORTS = ["recentes", "antigas", "atividade", "receitas"] as const;
 export type UserSort = (typeof USER_SORTS)[number];
 
-/** O texto da pesquisa, limpo e curto; vazio: sem filtro. */
+/** The search text, cleaned and short; empty: no filter. */
 export function cleanQuery(value: string | undefined): string {
   const text = (value ?? "").trim().replace(/\s+/g, " ");
   const encoder = new TextEncoder();
   let out = "";
-  let bytes = 2; // os dois % à volta
+  let bytes = 2; // the two surrounding %
   for (const char of text) {
     const size = encoder.encode(escapeLike(char)).length;
     if (bytes + size > LIKE_MAX_BYTES) break;
@@ -34,20 +34,20 @@ export function cleanQuery(value: string | undefined): string {
 }
 
 /**
- * A D1 recusa um padrão LIKE com mais de 50 bytes ("LIKE or GLOB pattern too complex"), e
- * cada linha da pesquisa usa um: o texto procurado fica por aí (48 letras sem acentos).
+ * D1 rejects a LIKE pattern longer than 50 bytes ("LIKE or GLOB pattern too complex"), and each
+ * search row uses one: the search text is capped around there (48 unaccented letters).
  */
 export const LIKE_MAX_BYTES = 50;
 export const QUERY_MAX_CHARS = LIKE_MAX_BYTES - 2;
 
 const escapeLike = (text: string) => text.replace(/[\\%_]/g, (c) => `\\${c}`);
 
-/** Um padrão LIKE que procura o texto tal como está (o %, o _ e o \ deixam de ser especiais). */
+/** A LIKE pattern that matches the text literally (%, _ and \ are no longer special). */
 export function likePattern(text: string): string {
   return `%${escapeLike(text)}%`;
 }
 
-/** Um número de página válido (outro texto fica na primeira). */
+/** A valid page number (any other text falls back to the first). */
 export function parsePage(value: string | undefined): number {
   if (!value || !/^\d{1,6}$/.test(value)) return 1;
   return Math.max(1, Number(value));
@@ -67,9 +67,9 @@ export interface UserListItem {
   providers: string[];
   onboardedAt: number | null;
   savedRecipes: number;
-  /** Receitas pedidas (novas ou da cache). */
+  /** Requested recipes (new or cached). */
   requestedRecipes: number;
-  /** A última coisa feita na app (usage.ts: ACTIVITY), ou null. */
+  /** The last thing done in the app (usage.ts: ACTIVITY), or null. */
   lastActiveAt: number | null;
 }
 
@@ -80,7 +80,7 @@ export interface UserList {
   items: UserListItem[];
 }
 
-/** A pesquisa: parte do nome ou do email, ou o ID exato. */
+/** The search: part of the name or email, or the exact ID. */
 function searchFilter(q: string): { where: string; params: SqlValue[] } {
   if (q === "") return { where: "1 = 1", params: [] };
   const pattern = likePattern(q);
@@ -150,7 +150,7 @@ export async function listUsers(db: AdminDb, { q, sort, page }: UserListParams):
   };
 }
 
-/** As preferências da ficha: sem o peso, as alergias nem a intensidade (ver o topo). */
+/** The detail page's preferences: without weight, allergies or intensity (see the top). */
 export interface UserProfile {
   dailyTargetG: number;
   meals: string[];
@@ -163,7 +163,7 @@ export interface UserProfile {
   locale: string;
   consentVersion: number | null;
   consentedAt: number | null;
-  /** Só a data do consentimento de dados de saúde: nunca os dados. */
+  /** Only the date of the health-data consent: never the data. */
   healthConsentAt: number | null;
   onboardedAt: number | null;
   updatedAt: number;
@@ -177,7 +177,7 @@ export interface SavedRecipe {
   savedAt: number;
 }
 
-/** Uma receita pedida (o histórico "Recentes" da pessoa). */
+/** A requested recipe (the person's "Recentes" history). */
 export interface RequestedRecipe {
   id: string;
   title: string;
@@ -186,7 +186,7 @@ export interface RequestedRecipe {
   requestedAt: number;
 }
 
-/** Um alimento do dia guardado da pessoa. */
+/** A food from the person's saved day. */
 export interface DayItem {
   meal: string;
   foodId: string;
@@ -194,7 +194,7 @@ export interface DayItem {
   count: number;
 }
 
-/** A receita posta numa refeição do dia ("Pôr no meu dia"). */
+/** The recipe added to a meal of the day ("Pôr no meu dia"). */
 export interface MealRecipe {
   meal: string;
   recipeId: string;
@@ -208,22 +208,22 @@ export interface UserDetail {
   email: string;
   createdAt: number;
   providers: { id: string; createdAt: number }[];
-  /** Sessões ainda válidas e a mais recente (a data de entrada; as sessões não guardam IP). */
+  /** Sessions still valid and the latest one (the sign-in date; sessions don't store the IP). */
   sessions: { active: number; lastCreatedAt: number | null; lastSeenAt: number | null };
-  /** null: a conta ainda não tem perfil (não chegou a guardar nada). */
+  /** null: the account has no profile yet (never saved anything). */
   profile: UserProfile | null;
   saved: SavedRecipe[];
   savedTotal: number;
-  /** Os alimentos do dia guardado (o que o apagar leva). */
+  /** The saved day's foods (what deleting removes). */
   planItems: number;
-  /** O dia guardado, pela ordem das refeições e dos alimentos. */
+  /** The saved day, in meal and food order. */
   dayItems: DayItem[];
-  /** A última mudança do dia (null: sem dia guardado). */
+  /** The day's last change (null: no saved day). */
   dayUpdatedAt: number | null;
   mealRecipes: MealRecipe[];
   history: RequestedRecipe[];
   historyTotal: number;
-  /** A última coisa feita na app (usage.ts: ACTIVITY), ou null. */
+  /** The last thing done in the app (usage.ts: ACTIVITY), or null. */
   lastActiveAt: number | null;
 }
 
@@ -246,7 +246,7 @@ export async function userDetail(db: AdminDb, id: string, now: number): Promise<
         id,
         now,
       ),
-      // As colunas uma a uma: nunca weight_kg, allergies nem intensity
+      // Columns one by one: never weight_kg, allergies or intensity
       db.first<{
         daily_target_g: number;
         meals: string;
@@ -394,7 +394,7 @@ export async function userDetail(db: AdminDb, id: string, now: number): Promise<
   };
 }
 
-/** Para as ações: o email de uma conta (para confirmar o apagar), ou null se não existe. */
+/** For the actions: an account's email (to confirm deletion), or null if it doesn't exist. */
 export async function accountEmail(db: AdminDb, id: string): Promise<string | null> {
   if (!isId(id)) return null;
   const row = await db.first<{ email: string }>(`select email from "user" where id = ?`, id);

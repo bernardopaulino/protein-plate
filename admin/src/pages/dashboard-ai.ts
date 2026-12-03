@@ -5,9 +5,9 @@ import { AI_PRICES_USD_PER_MTOK } from "../data/pricing";
 import type { Loaded } from "../types";
 import { FAILED_NOTE, arrowLink, card, note, row, tableScroll } from "../ui/components";
 
-/** O HTML do bloco da IA do Painel: os tokens e o custo por modelo e as receitas guardadas. */
+/** HTML for the dashboard's AI block: tokens and cost per model, and saved recipes. */
 
-/* ---------------------------------------------------------------- IA e receitas */
+/* ---------------------------------------------------------------- AI and recipes */
 
 function modelTable(caption: string, w: TokenWindow): string {
   if (w.byModel.length === 0) return note("Nenhuma receita gerada neste período.");

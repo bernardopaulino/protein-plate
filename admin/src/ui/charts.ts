@@ -1,31 +1,33 @@
 import { escapeHtml } from "./html";
 
 /**
- * Gráficos em SVG inline, gerados no servidor, como no backoffice do Rejection Quest. A CSP
- * recusa estilos inline mas não os atributos de geometria do SVG: as posições vão em
- * percentagem da largura (o gráfico estica com o cartão) e as alturas em píxeis exatos. As cores
- * vêm das classes de styles.css. Cada marca tem um <title> (aparece ao passar o rato, sem
- * JavaScript); os valores estão também na tabela de cada gráfico, que é o que os leitores de
- * ecrã leem.
+ * Inline SVG charts, rendered on the server, as in the Rejection Quest back office. The CSP rejects
+ * inline styles but not SVG geometry attributes: positions are percentages of the width (the chart
+ * stretches with the card) and heights are exact pixels. Colors come from the classes in
+ * styles.css. Each mark has a <title> (shown on hover, without JavaScript); the values are also in
+ * each chart's table, which is what screen readers read.
  */
 
-/** Atributos curtos: três casas chegam para percentagens e píxeis. */
+/** Short attributes: three decimal places are enough for percentages and pixels. */
 const fmt = (value: number) => String(Number(value.toFixed(3)));
 
 export interface Column {
   value: number;
-  /** O texto que aparece ao passar o rato (o dia ou a semana e o valor). */
+  /** The hover text (the day or week and the value). */
   title: string;
-  /** Dia ou semana ainda a decorrer: mais claro. */
+  /** Day or week still in progress: lighter. */
   partial?: boolean;
-  /** Pede atenção (o funcionamento): na cor de aviso. */
+  /** Needs attention (operations): in the warning color. */
   attention?: boolean;
 }
 
-/** O raio do topo das colunas; a base fica reta (o arredondado de baixo sai da área e é cortado). */
+/**
+ * The radius of the column tops; the base stays straight (the bottom rounding falls outside the
+ * area and is clipped).
+ */
 const TOP_RADIUS = 3;
 
-/** Colunas a partir de zero, uma por dia ou semana, da mais antiga para a atual. */
+/** Columns from zero, one per day or week, oldest to current. */
 export function columnChart(
   columns: readonly Column[],
   {
@@ -34,13 +36,13 @@ export function columnChart(
     grid = true,
     label,
   }: {
-    /** Altura da área do gráfico, em píxeis. */
+    /** Height of the chart area, in pixels. */
     height: number;
-    /** A parte de cada intervalo que a coluna ocupa (o resto é ar). */
+    /** The share of each interval the column takes up (the rest is spacing). */
     fill?: number;
-    /** O que o gráfico mostra, para os leitores de ecrã. */
+    /** What the chart shows, for screen readers. */
     label: string;
-    /** A linha tracejada no topo da escala (sem ela nos gráficos pequenos do funcionamento). */
+    /** The dashed line at the top of the scale (omitted in the small operations charts). */
     grid?: boolean;
   },
 ): string {
@@ -51,7 +53,7 @@ export function columnChart(
     .map((column, i) => {
       let bar = "";
       if (column.value > 0) {
-        // Altura exata; um valor acima de zero nunca desaparece (no mínimo 2 px)
+        // Exact height; a value above zero never disappears (at least 2 px)
         const h = Math.max((column.value / top) * height, 2);
         const classes = [
           "mark",
@@ -62,14 +64,14 @@ export function columnChart(
           .join(" ");
         bar = `<rect class="${classes}" x="${fmt(i * slot + (slot - width) / 2)}%" y="${fmt(height - h)}" width="${fmt(width)}%" height="${fmt(h + TOP_RADIUS)}" rx="${TOP_RADIUS}"/>`;
       }
-      // A área que responde ao rato é o intervalo inteiro, não só a coluna
+      // The hover area is the whole interval, not just the column
       return `<g><title>${escapeHtml(column.title)}</title><rect class="hit" x="${fmt(i * slot)}%" y="0" width="${fmt(slot)}%" height="${height}"/>${bar}</g>`;
     })
     .join("");
   return `<svg class="columns" width="100%" height="${height}" role="img" aria-label="${escapeHtml(label)}">${grid ? `<line class="gridline" x1="0" y1="0.5" x2="100%" y2="0.5"/>` : ""}${marks}<line class="baseline" x1="0" y1="${fmt(height - 0.5)}" x2="100%" y2="${fmt(height - 0.5)}"/></svg>`;
 }
 
-/** Uma barra horizontal sobre a sua calha (a calha inteira é o máximo da lista). */
+/** A horizontal bar on its track (the full track is the list's maximum). */
 export function hbar(fraction: number): string {
   const width = fmt(Math.min(Math.max(fraction, 0), 1) * 100);
   const mark = fraction <= 0 ? "" : `<rect class="mark" width="${width}%" height="8" rx="4"/>`;
@@ -99,10 +101,10 @@ export type IconName =
   | "clock"
   | "gauge";
 
-/** O traço dos ícones de linha (os da moldura, das listas e das ações). */
+/** The stroke of the line icons (the frame's, the lists' and the actions'). */
 const LINE = `fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"`;
 
-/** Ícones desenhados (16 × 16, traço de 1,5 a 2), na cor do texto ao lado. */
+/** Drawn icons (16 × 16, stroke of 1.5 to 2), in the color of the adjacent text. */
 const ICONS: Record<IconName, string> = {
   ok: `<path d="M3.4 8.6 6.5 11.6 12.6 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
   attention: `<path d="M8 2.2 14.6 13.8H1.4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 6.3v3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="11.8" r="1" fill="currentColor"/>`,

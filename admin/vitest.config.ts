@@ -5,9 +5,9 @@ import { defineConfig } from "vitest/config";
 // The app modules (domain, catalog) are imported by "@/", as in admin/tsconfig.json and wrangler
 const src = fileURLToPath(new URL("../src", import.meta.url).href);
 
-// Testes do backoffice, no runtime dos Workers com a configuração do admin e uma D1 local real
-// (corre a partir da raiz do repo: npm run admin:test), como no Rejection Quest. As migrações da
-// app aplicam-se antes de cada ficheiro (test/apply-migrations.ts); cada ficheiro tem a sua base
+// Back office tests, in the Workers runtime with the admin config and a real local D1 (run from the
+// repo root: npm run admin:test), as in Rejection Quest. The app's migrations are applied before
+// each file (test/apply-migrations.ts); each file has its own database
 export default defineConfig(async () => {
   const migrations = await readD1Migrations("./migrations");
   return {

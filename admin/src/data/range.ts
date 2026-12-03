@@ -1,12 +1,12 @@
 /**
- * Os períodos do Painel, escolhidos por links (?dias= e ?semanas=), como no backoffice do
- * Rejection Quest. Só valem os valores da lista: qualquer outro texto fica no valor por omissão,
- * sem erro.
+ * Dashboard periods, picked via links (?dias= and ?semanas=), as in the Rejection Quest back
+ * office. Only values from the list are valid: any other text falls back to the default, without an
+ * error.
  */
 
-/** Dias do funcionamento. 90 é o que os contadores guardam (OPS_RETENTION_DAYS da app). */
+/** Operations days. 90 is what the counters keep (the app's OPS_RETENTION_DAYS). */
 export const HEALTH_DAYS = [7, 14, 30, 90] as const;
-/** Semanas do crescimento (contas novas e receitas por semana). */
+/** Growth weeks (new accounts and recipes per week). */
 export const GROWTH_WEEKS = [12, 26, 52] as const;
 
 export type HealthDays = (typeof HEALTH_DAYS)[number];
@@ -20,7 +20,7 @@ export interface Range {
 export const DEFAULT_RANGE: Range = { days: 14, weeks: 12 };
 
 function pick<T extends number>(options: readonly T[], value: string | undefined, fallback: T): T {
-  // Comparação de texto exata: "014", "14.0", " 14" ou "14abc" não entram
+  // Exact string comparison: "014", "14.0", " 14" or "14abc" don't match
   return options.find((option) => String(option) === value) ?? fallback;
 }
 
@@ -34,7 +34,7 @@ export function parseRange(query: {
   };
 }
 
-/** O endereço do Painel com estes períodos (os valores por omissão não aparecem). */
+/** The dashboard URL with these periods (defaults are omitted). */
 export function rangeHref(range: Range): string {
   const params = new URLSearchParams();
   if (range.days !== DEFAULT_RANGE.days) params.set("dias", String(range.days));

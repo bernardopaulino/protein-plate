@@ -3,24 +3,24 @@ import { DAY_MS, dayOf, weekStartDay } from "../format";
 import { estimatedCost } from "./pricing";
 
 /**
- * As contas do Painel: só totais e contagens por grupo, nunca uma linha de uma pessoa. "Os
- * últimos 7 dias" são as 7 × 24 h antes da leitura; os dias e as semanas (de segunda a domingo)
- * são em UTC. As preferências contam só as contas com o onboarding feito (antes dele, o perfil
- * tem os valores por omissão). As alergias contam só perfis com o consentimento de dados de
- * saúde e aparecem com o limite de privacy.ts.
+ * The dashboard's numbers: only totals and per-group counts, never a row for a person. "The last 7
+ * days" are the 7 × 24 h before the read; days and weeks (Monday to Sunday) are in UTC. Preferences
+ * count only accounts that completed onboarding (before it, the profile has the defaults).
+ * Allergies count only profiles with health-data consent and are shown with the threshold from
+ * privacy.ts.
  */
 
-/** Semanas dos gráficos do crescimento por omissão e dias das séries por dia (o atual incluído). */
+/** Default weeks for the growth charts and days for the daily series (the current one included). */
 export const WEEKS = 12;
 export const DAYS = 30;
 
-/** Uma contagem nos últimos 7 dias e nos 7 anteriores (para a faixa de números). */
+/** A count over the last 7 days and the 7 before (for the stats strip). */
 export interface Window {
   recent: number;
   previous: number;
 }
 
-/** As duas somas de uma janela, em SQL: `recent` desde `cut`, `previous` nos 7 dias antes. */
+/** A window's two sums, in SQL: `recent` since `cut`, `previous` over the 7 days before. */
 const windowColumns = (column: string) =>
   `coalesce(sum(case when ${column} >= ? then 1 else 0 end), 0) as recent,
   coalesce(sum(case when ${column} >= ? and ${column} < ? then 1 else 0 end), 0) as previous`;
@@ -30,34 +30,34 @@ const toWindow = (row: { recent: number; previous: number } | null): Window => (
   previous: Number(row?.previous ?? 0),
 });
 
-/** As últimas `count` semanas (o dia de cada segunda-feira), da mais antiga para a atual. */
+/** The last `count` weeks (each Monday's day), oldest to current. */
 export function lastWeeks(now: number, count = WEEKS): number[] {
   const current = weekStartDay(now);
   return Array.from({ length: count }, (_, i) => current - (count - 1 - i) * 7);
 }
 
-/** Os últimos `count` dias (desde 1/1/1970, UTC), do mais antigo para o atual. */
+/** The last `count` days (since 1/1/1970, UTC), oldest to current. */
 export function lastDays(now: number, count = DAYS): number[] {
   const current = dayOf(now);
   return Array.from({ length: count }, (_, i) => current - (count - 1 - i));
 }
 
-/** Uma série com zero nos intervalos sem linhas. */
+/** A series with zero in the intervals without rows. */
 function series(keys: readonly number[], rows: readonly { k: number; n: number }[]): number[] {
   const byKey = new Map(rows.map((r) => [Number(r.k), Number(r.n)]));
   return keys.map((key) => byKey.get(key) ?? 0);
 }
 
-/** A semana (o dia da segunda-feira) de uma coluna em epoch ms, em SQL (divisão inteira). */
+/** The week (the Monday's day) of an epoch-ms column, in SQL (integer division). */
 const weekOf = (column: string) => `(${column} / 86400000) - ((${column} / 86400000 + 3) % 7)`;
 
 export interface UsersMetrics {
   total: number;
   new7: number;
   new30: number;
-  /** Contas novas nos últimos 7 dias e nos 7 anteriores. */
+  /** New accounts in the last 7 days and the 7 before. */
   created: Window;
-  /** Contas com o onboarding feito. */
+  /** Accounts that completed onboarding. */
   onboarded: number;
   weeks: number[];
   createdPerWeek: number[];
@@ -109,9 +109,9 @@ export interface ModelUsage {
   recipes: number;
   input: number;
   output: number;
-  /** Receitas sem tokens guardados (geradas antes de os guardar, ou sem resposta do modelo). */
+  /** Recipes without stored tokens (generated before tokens were stored, or no model response). */
   missing: number;
-  /** null se o modelo não tem preço (pricing.ts). */
+  /** null if the model has no price (pricing.ts). */
   cost: number | null;
 }
 
@@ -119,7 +119,7 @@ export interface TokenWindow {
   recipes: number;
   input: number;
   output: number;
-  /** O custo dos modelos com preço. */
+  /** The cost of the priced models. */
   cost: number;
   byModel: ModelUsage[];
 }
@@ -129,13 +129,13 @@ export interface RecipesMetrics {
   today: number;
   d7: number;
   d30: number;
-  /** Receitas novas nos últimos 7 dias e nos 7 anteriores. */
+  /** New recipes in the last 7 days and the 7 before. */
   created: Window;
   weeks: number[];
   perWeek: number[];
   saved: number;
   saved7: number;
-  /** Pessoas com pelo menos uma receita guardada. */
+  /** People with at least one saved recipe. */
   savers: number;
   last30: TokenWindow;
   allTime: TokenWindow;
@@ -153,8 +153,8 @@ function tokenWindow(rows: readonly ModelUsage[]): TokenWindow {
 }
 
 /**
- * Só as receitas originais (do modelo ou pré-geradas): as cópias da biblioteca (migração 0006) não
- * gastaram tokens e não são receitas novas.
+ * Only original recipes (from the model or pre-generated): library copies (migration 0006) spent no
+ * tokens and aren't new recipes.
  */
 const ORIGINAL = "source_recipe_id is null";
 
@@ -256,28 +256,28 @@ export async function recipesMetrics(
   };
 }
 
-/** Uma contagem por valor (dieta, número de refeições, minutos, equipamento). */
+/** A count per value (diet, number of meals, minutes, equipment). */
 export interface Bucket {
   key: string;
   n: number;
 }
 
 export interface PreferencesMetrics {
-  /** Contas com o onboarding feito (a base de todas as contagens daqui). */
+  /** Accounts that completed onboarding (the base for every count here). */
   onboarded: number;
   diets: Bucket[];
   mealCounts: Bucket[];
-  /** Com uma refeição pré-treino, pós-treino, ou alguma das duas. */
+  /** With a pre-workout meal, a post-workout meal, or either. */
   training: { any: number; pre: number; post: number };
   cookMinutes: Bucket[];
   equipment: Bucket[];
-  /** Com "Calorias" ligado no "Hoje" (só informação). */
+  /** With "Calorias" on in "Hoje" (information only). */
   showKcal: number;
 }
 
 const ONBOARDED = "p.onboarded_at is not null";
 
-/** Uma coluna JSON, ou uma lista vazia se o texto não for JSON (o json_each falharia). */
+/** A JSON column, or an empty list if the text isn't JSON (json_each would fail). */
 export const jsonList = (column: string) =>
   `(case when json_valid(${column}) then ${column} else '[]' end)`;
 
@@ -332,14 +332,14 @@ export async function preferencesMetrics(db: AdminDb): Promise<PreferencesMetric
   };
 }
 
-/** Quantos alimentos aparecem nas listas do Painel. */
+/** How many foods appear in the dashboard lists. */
 export const TOP_FOODS = 15;
 
 export interface TopFoodsMetrics {
-  /** Pessoas que escolheram pelo menos um alimento. */
+  /** People who picked at least one food. */
   choosers: number;
   liked: Bucket[];
-  /** Receitas com cada alimento. */
+  /** Recipes with each food. */
   inRecipes: Bucket[];
 }
 
@@ -369,15 +369,15 @@ export async function topFoodsMetrics(db: AdminDb): Promise<TopFoodsMetrics> {
 }
 
 export interface HealthMetrics {
-  /** Perfis com o consentimento de dados de saúde. */
+  /** Profiles with health-data consent. */
   consented: number;
-  /** Desses, com pelo menos uma alergia. */
+  /** Of those, with at least one allergy. */
   withAllergies: number;
-  /** Pessoas por alergénio (só para mostrar com o limite de privacy.ts). */
+  /** People per allergen (only to be shown with the threshold from privacy.ts). */
   byAllergen: Map<string, number>;
 }
 
-/** Só contagens: nunca uma linha de uma pessoa (o limite dos 5 aplica-se ao mostrar). */
+/** Counts only: never a row for a person (the threshold of 5 applies when displaying). */
 export async function healthMetrics(db: AdminDb): Promise<HealthMetrics> {
   const [base, byAllergen] = await Promise.all([
     db.first<{ n: number; allergic: number | null }>(
@@ -399,7 +399,7 @@ export async function healthMetrics(db: AdminDb): Promise<HealthMetrics> {
   };
 }
 
-/** Quantas receitas aparecem nas listas curtas do Painel. */
+/** How many recipes appear in the dashboard's short lists. */
 export const SHORT_LIST = 5;
 
 export interface TopRecipe {
@@ -410,9 +410,9 @@ export interface TopRecipe {
 }
 
 export interface TopRecipesMetrics {
-  /** As mais guardadas (por número de pessoas). */
+  /** The most saved (by number of people). */
   saved: TopRecipe[];
-  /** As mais postas no dia ("Pôr no meu dia"; uma por refeição e por pessoa). */
+  /** The most added to the day ("Pôr no meu dia"; one per meal and per person). */
   inDay: TopRecipe[];
 }
 

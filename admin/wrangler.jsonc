@@ -1,30 +1,31 @@
 {
   "$schema": "../node_modules/wrangler/config-schema.json",
-  // Backoffice do Protein Plate (docs/backoffice.md): o painel, os utilizadores, as receitas e os
-  // alimentos, para o dono gerir o serviço. Fica atrás do Cloudflare Access e o Worker valida
-  // também o token do Access em cada pedido (src/http/require-access.ts). Sem ACCESS_TEAM_DOMAIN,
-  // ACCESS_AUD e ADMIN_EMAILS válidos, recusa tudo (503). Os dados de saúde (peso e alergias)
-  // nunca aparecem por pessoa (src/privacy.ts).
+  // Protein Plate back office (docs/backoffice.md): the dashboard, users, recipes and foods, for
+  // the owner to run the service. It sits behind Cloudflare Access and the Worker also validates
+  // the Access token on every request (src/http/require-access.ts). Without valid
+  // ACCESS_TEAM_DOMAIN, ACCESS_AUD and ADMIN_EMAILS, it refuses everything (503). Health data
+  // (weight and allergies) never shows per person (src/privacy.ts).
   "name": "protein-plate-admin",
   "main": "src/index.ts",
-  // O CSS (src/ui/styles.css) importa-se como texto e serve-se em /styles.css
+  // The CSS (src/ui/styles.css) is imported as text and served at /styles.css
   "rules": [{ "type": "Text", "globs": ["**/*.css"], "fallthrough": true }],
   "compatibility_date": "2026-10-26",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  // Sem registos automáticos de pedidos (guardariam o IP), como o Worker da app
+  // No automatic request logs (they would store the IP), like the app's Worker
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },
-  // Um deploy sem --env não fica acessível (e falha: a base "local" não existe na Cloudflare)
+  // A deploy without --env isn't reachable (and fails: no "local" database exists on Cloudflare)
   "workers_dev": false,
   "preview_urls": false,
 
-  // Local (npm run admin:dev): a mesma D1 local da app (.wrangler/state na raiz) e entrada sem
-  // Access só em pedidos a localhost. As vars não se herdam: ADMIN_DEV_BYPASS é "0" fora daqui
+  // Local (npm run admin:dev): the same local D1 as the app (.wrangler/state at the root) and
+  // sign-in without Access only on requests to localhost. Vars aren't inherited: ADMIN_DEV_BYPASS
+  // is "0" everywhere else
   "vars": {
     "ADMIN_DEV_BYPASS": "1",
     "ACCESS_TEAM_DOMAIN": "",
     "ACCESS_AUD": "",
     "ADMIN_EMAILS": "",
-    // A app, para os links das receitas públicas (/receitas/<id>)
+    // The app, for links to public recipes (/receitas/<id>)
     "APP_URL": "http://localhost:3000",
   },
   "d1_databases": [
@@ -41,9 +42,9 @@
       "workers_dev": false,
       "preview_urls": false,
       "routes": [{ "pattern": "admin-staging.protein-plate.app", "custom_domain": true }],
-      // Aplicação "Protein Plate Backoffice" do Access (equipa dawn-sun-e5a0, a mesma do Rejection
-      // Quest; política "Só o dono"), com os dois domínios: a AUD é a mesma nos dois ambientes.
-      // Nenhum é segredo. Se a aplicação for recriada, a AUD muda (docs/backoffice.md)
+      // Access application "Protein Plate Backoffice" (team dawn-sun-e5a0, the same as Rejection
+      // Quest's; policy "Só o dono"), with both domains: the AUD is the same in both environments.
+      // None of it is secret. If the application is recreated, the AUD changes (docs/backoffice.md)
       "vars": {
         "ADMIN_DEV_BYPASS": "0",
         "ACCESS_TEAM_DOMAIN": "dawn-sun-e5a0",
@@ -64,7 +65,7 @@
       "workers_dev": false,
       "preview_urls": false,
       "routes": [{ "pattern": "admin.protein-plate.app", "custom_domain": true }],
-      // A mesma aplicação do Access que o staging (ver acima)
+      // The same Access application as staging (see above)
       "vars": {
         "ADMIN_DEV_BYPASS": "0",
         "ACCESS_TEAM_DOMAIN": "dawn-sun-e5a0",

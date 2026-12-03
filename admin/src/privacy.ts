@@ -1,28 +1,28 @@
 import { dateTimeLabel, num } from "./format";
 
 /**
- * As regras de privacidade do backoffice (docs/backoffice.md):
+ * The back office privacy rules (docs/backoffice.md):
  *
- * - Os dados de saúde (o peso e as alergias, guardados só com o consentimento explícito do
- *   art. 9.º do RGPD) nunca aparecem por pessoa. Nenhuma consulta da ficha pede as colunas
- *   `weight_kg` nem `allergies` (os testes confirmam-no no HTML): a ficha diz só se há dados de
- *   saúde guardados e desde quando há consentimento.
- * - A intensidade do treino também não aparece na ficha: com a meta em gramas, dava o peso
- *   (a meta é o peso vezes 1,6 a 2,2 g por kg, conforme a intensidade).
- * - As alergias só aparecem no Painel, em contagens de pessoas por alergénio, e só a partir de
- *   MIN_GROUP pessoas; abaixo disso (incluindo zero) aparece "<5".
- * - As sessões não guardam IP nem user agent, e a ficha não os pede.
+ * - Health data (weight and allergies, stored only with explicit consent under GDPR art. 9)
+ *   never shows per person. No detail page query requests the `weight_kg` or `allergies` columns
+ *   (the tests check it in the HTML): the detail page only says whether health data is stored
+ *   and since when there's consent.
+ * - Training intensity doesn't show on the detail page either: with the goal in grams, it would
+ *   give away the weight (the goal is weight times 1.6 to 2.2 g per kg, depending on intensity).
+ * - Allergies only show on the dashboard, as counts of people per allergen, and only from
+ *   MIN_GROUP people up; below that (zero included) it shows "<5".
+ * - Sessions don't store the IP or user agent, and the detail page doesn't request them.
  */
 
-/** Abaixo disto, uma contagem de pessoas com um dado de saúde aparece como "<5". */
+/** Below this, a count of people with a piece of health data shows as "<5". */
 export const MIN_GROUP = 5;
 
-/** Uma contagem de dados de saúde: exata a partir de MIN_GROUP, "<5" abaixo (o zero também). */
+/** A health-data count: exact from MIN_GROUP up, "<5" below (zero too). */
 export function healthCount(count: number): string {
   return count >= MIN_GROUP ? num(count) : `<${MIN_GROUP}`;
 }
 
-/** A linha da ficha sobre os dados de saúde: só se existem e desde quando, nunca quais. */
+/** The detail page's health-data line: only whether any exists and since when, never which. */
 export function healthLine(healthConsentAt: number | null): string {
   return healthConsentAt === null
     ? "Sem dados de saúde"
