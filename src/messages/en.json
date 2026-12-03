@@ -505,7 +505,9 @@
   "error": {
     "title": "Something went wrong",
     "body": "It's not you, it's us. Try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "home": "Go to the home page",
+    "reference": "Error reference: {digest}"
   },
   "onboarding": {
     "title": "Let's build your plan",
