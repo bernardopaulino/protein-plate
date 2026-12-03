@@ -92,10 +92,17 @@ describe("conta", () => {
     expect(issues({ ...preferences, notes: "x" }).length).toBeGreaterThan(0);
   });
 
-  it("gravar o dia leva só os itens", () => {
-    expect(saveDayInputSchema.safeParse({ items: [] }).success).toBe(true);
-    expect(saveDayInputSchema.safeParse({ items: [], profile: {} }).success).toBe(false);
-    expect(saveDayInputSchema.safeParse({ owner: "u1", items: [] }).success).toBe(false);
+  it("gravar o dia leva só os itens e a revisão em que se baseiam", () => {
+    expect(saveDayInputSchema.safeParse({ items: [], revision: 0 }).success).toBe(true);
+    expect(saveDayInputSchema.safeParse({ items: [] }).success).toBe(false);
+    expect(saveDayInputSchema.safeParse({ items: [], revision: -1 }).success).toBe(false);
+    expect(saveDayInputSchema.safeParse({ items: [], revision: 1.5 }).success).toBe(false);
+    expect(saveDayInputSchema.safeParse({ items: [], revision: 0, profile: {} }).success).toBe(
+      false,
+    );
+    expect(saveDayInputSchema.safeParse({ owner: "u1", items: [], revision: 0 }).success).toBe(
+      false,
+    );
   });
 
   it("adicionar ao dia: refeição, alimento, porção dele e número de porções", () => {

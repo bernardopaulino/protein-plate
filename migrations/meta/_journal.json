@@ -57,6 +57,13 @@
       "when": 1793982086140,
       "tag": "0007_show_kcal",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1796314072606,
+      "tag": "0008_day_revision",
+      "breakpoints": true
     }
   ]
 }

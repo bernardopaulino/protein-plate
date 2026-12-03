@@ -2,7 +2,7 @@ import { eq, inArray } from "drizzle-orm";
 import { user } from "../db/auth-schema";
 import type { Db } from "../db/client-core";
 import { profiles, recipeIngredients } from "../db/schema";
-import { loadItems, loadMealRecipes } from "./day";
+import { loadDayState, loadMealRecipes } from "./day";
 import { RECIPE_HISTORY_MAX, listRecentRecipes, listSavedRecipes } from "./user-recipes";
 
 /* ------------------------------------------------------------ Exportar dados */
@@ -16,7 +16,7 @@ export async function exportUserData(db: Db, userId: string) {
     .from(user)
     .where(eq(user.id, userId));
   const [row] = await db.select().from(profiles).where(eq(profiles.userId, userId));
-  const { items } = await loadItems(db, userId);
+  const { items } = await loadDayState(db, userId);
   const saved = await listSavedRecipes(db, userId);
   const ingredients = saved.length
     ? await db

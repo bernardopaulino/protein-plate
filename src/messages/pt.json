@@ -178,6 +178,7 @@
     "editGoal": "Mudar preferências",
     "syncError": "Não conseguimos guardar.",
     "synced": "Guardado na tua conta.",
+    "conflict": "O teu dia mudou noutro separador ou dispositivo. Já estás a ver a versão mais recente.",
     "item": {
       "portions": "{count} × {portion}",
       "decrease": "Menos meia porção de {food}",

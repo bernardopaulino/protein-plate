@@ -1,6 +1,6 @@
 "use client";
 
-import { CloudAlert, CloudCheck, Loader2, Pencil } from "lucide-react";
+import { CloudAlert, CloudCheck, Loader2, Pencil, RefreshCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -17,6 +17,11 @@ function SaveIndicator({ status, onRetry }: { status: SaveStatus; onRetry: () =>
         <>
           <Loader2 aria-hidden className="size-4 animate-spin" />
           {t("saving")}
+        </>
+      ) : status === "conflict" ? (
+        <>
+          <RefreshCcw aria-hidden className="size-4" />
+          {t("conflict")}
         </>
       ) : status === "error" ? (
         <>

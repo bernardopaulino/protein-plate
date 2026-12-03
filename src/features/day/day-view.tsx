@@ -38,7 +38,7 @@ export function DayView({
   mealRecipes = {},
   showKcal = false,
 }: {
-  day: { profile: DayProfile; items: PlanItem[] };
+  day: { profile: DayProfile; items: PlanItem[]; revision: number };
   preferences: DayPreferences;
   /** Ver as calorias (preferência da conta; só informação) */
   showKcal?: boolean;
@@ -71,7 +71,7 @@ export function DayView({
     remove,
     otherOptions,
     retry,
-  } = useDay({ initialItems: day.items, profile, personal });
+  } = useDay({ initialItems: day.items, initialRevision: day.revision, profile, personal });
 
   // Versões antigas guardavam uma cópia do dia (com o peso) no browser: deixa de ser precisa
   useEffect(() => clearLegacyStorage(), []);

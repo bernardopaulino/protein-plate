@@ -131,6 +131,9 @@ export const dayPlans = sqliteTable(
     name: text("name").notNull(),
     position: integer("position").notNull().default(0),
     updatedAt: integer("updated_at").notNull(),
+    // Optimistic concurrency: every write moves it forward by exactly one. The trigger in migration
+    // 0008 aborts a write based on an older revision (another tab or device saved in between).
+    revision: integer("revision").notNull().default(0),
   },
   (t) => [unique("day_plans_user_name_unique").on(t.userId, t.name)],
 );
