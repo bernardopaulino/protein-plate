@@ -6,7 +6,6 @@
 | [`arquitetura.md`](arquitetura.md) | Como o código está organizado: camadas de `src/`, quem pode importar o quê (verificado pelo ESLint), fluxos principais, onde pôr código novo. |
 | [`setup.md`](setup.md) | Contas, segredos e ambientes (local, staging, produção) e a checklist de lançamento. |
 | [`backoffice.md`](backoffice.md) | O painel do dono (`admin/`): o que mostra, o que nunca mostra, segurança, Cloudflare Access. |
-| [`sessoes.md`](sessoes.md) | Histórico: a ordem de construção e o objetivo de cada sessão (os caminhos são os da altura). |
 | [`case-study.md`](case-study.md) · [`case-study.en.md`](case-study.en.md) | O case study do projeto, em português e em inglês. |
 | [`alimentos.csv`](alimentos.csv) | A lista aprovada dos 168 alimentos (curadoria inicial). A fonte de verdade é `content/foods/`. |
 | [`screenshots/`](screenshots) | Capturas usadas nos READMEs e no case study. |
