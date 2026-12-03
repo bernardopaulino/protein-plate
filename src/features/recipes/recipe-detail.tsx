@@ -14,7 +14,7 @@ import { Link } from "@/i18n/navigation";
 import { HTML_LANG, type Locale } from "@/i18n/routing";
 import type { StoredRecipe } from "@/domain/contracts/recipe";
 
-/** Uma receita: proteína por dose, ingredientes (com a despensa), passos e ações. */
+/** A recipe: protein per serving, ingredients (with the pantry), steps and actions. */
 export async function RecipeDetail({ recipe, locale }: { recipe: StoredRecipe; locale: Locale }) {
   const t = await getTranslations("recipes.detail");
   const tm = await getTranslations("meals");

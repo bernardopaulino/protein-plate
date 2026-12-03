@@ -21,7 +21,7 @@ import { OptionCard } from "@/components/option-card";
 import { Illustration, Segmented } from "../ui";
 import { Section, StepHeader, type StepProps } from "./step-parts";
 
-/* ------------------------------------------------------------------ 2. Refeições */
+/* ------------------------------------------------------------------ 2. Meals */
 
 export function MealsStep({ draft, update }: StepProps) {
   const t = useTranslations("onboarding.meals");
@@ -122,7 +122,7 @@ export function MealsStep({ draft, update }: StepProps) {
                   onChange={(meal) =>
                     update({
                       postWorkoutMeal: meal,
-                      // A mesma refeição não pode ser as duas: fica a pós-treino
+                      // The same meal can't be both: post-workout wins
                       ...(meal !== null && meal === draft.preWorkoutMeal
                         ? { preWorkoutMeal: null }
                         : {}),

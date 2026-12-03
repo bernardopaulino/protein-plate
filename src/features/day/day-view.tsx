@@ -29,8 +29,8 @@ export interface DayPreferences {
 }
 
 /**
- * "Hoje" (secção 10, ecrã 3): o dia da pessoa, carregado da conta. As mudanças aparecem logo e
- * gravam-se a seguir; só aparecem alimentos que a pessoa pode comer.
+ * "Hoje": the person's day, loaded from the account. Changes show at once and are saved right
+ * after; only foods the person can eat appear.
  */
 export function DayView({
   day,
@@ -40,9 +40,9 @@ export function DayView({
 }: {
   day: { profile: DayProfile; items: PlanItem[]; revision: number };
   preferences: DayPreferences;
-  /** Ver as calorias (preferência da conta; só informação) */
+  /** Show calories (account preference; informational only) */
   showKcal?: boolean;
-  /** A receita usada em cada refeição ("Pôr no meu dia" na página da receita). */
+  /** The recipe used in each meal ("Pôr no meu dia" on the recipe page). */
   mealRecipes?: Partial<Record<Meal, { id: string; title: string }>>;
 }) {
   const t = useTranslations("today");
@@ -73,7 +73,7 @@ export function DayView({
     retry,
   } = useDay({ initialItems: day.items, initialRevision: day.revision, profile, personal });
 
-  // Versões antigas guardavam uma cópia do dia (com o peso) no browser: deixa de ser precisa
+  // Older versions kept a copy of the day (with the weight) in the browser: no longer needed
   useEffect(() => clearLegacyStorage(), []);
 
   const target = profile.dailyTargetG;
@@ -84,7 +84,7 @@ export function DayView({
   const pre = profile.preWorkoutMeal;
   const targets = mealTargets(target, meals, post);
   const total = totalProtein(items, FOOD_INDEX);
-  // O prato 3D recalcula a disposição só quando o dia muda (não a cada render)
+  // The 3D plate recomputes the layout only when the day changes (not on every render)
   const plateItems = useMemo(
     () => allItems.filter((i) => personal.foods.some((f) => f.id === i.foodId)),
     [allItems, personal.foods],
@@ -110,10 +110,10 @@ export function DayView({
       />
 
       {/*
-        Telemóvel: uma coluna (progresso fixo em cima, refeições, fechar a meta). Desktop: as
-        refeições à esquerda (duas colunas em ecrãs largos) e o progresso com "Para fechar a meta"
-        numa coluna fixa à direita. No telemóvel a coluna lateral é display: contents e a ordem vem
-        do order-*.
+        Mobile: one column (sticky progress on top, meals, close the goal). Desktop: the meals on
+        the left (two columns on wide screens) and the progress with "Para fechar a meta" in a
+        sticky column on the right. On mobile the side column is display: contents and the order
+        comes from order-*.
       */}
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-6 2xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="contents lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-4">

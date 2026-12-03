@@ -21,7 +21,7 @@ export interface StoryMeal {
   items: StoryItem[];
 }
 
-/** O capítulo de uma refeição: o nome, a proteína e os alimentos. */
+/** A meal's chapter: its name, protein and foods. */
 export function MealChapter({
   meal,
   index,
@@ -29,7 +29,7 @@ export function MealChapter({
 }: {
   meal: StoryMeal;
   index: number;
-  /** As refeições pela ordem do dia (para o símbolo da fatia). */
+  /** The meals in day order (for the slice symbol). */
   order: Meal[];
 }) {
   return (
@@ -66,7 +66,7 @@ export function MealChapter({
   );
 }
 
-/** O último capítulo: o total do dia, a meta atingida e o fecho. */
+/** The last chapter: the day's total, the goal reached and the closing. */
 export function TotalChapter({
   totalLabel,
   total,

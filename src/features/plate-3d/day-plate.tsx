@@ -13,7 +13,7 @@ import { canUse3D, mightUse3D } from "./support";
 
 const DESKTOP = "(min-width: 1024px)";
 
-/** lg em diante (o prato vai na coluna fixa); null até se saber, no cliente. */
+/** lg and up (the plate goes in the sticky column); null until known, on the client. */
 function useDesktop(): boolean | null {
   const [desktop, setDesktop] = useState<boolean | null>(null);
   useEffect(() => {
@@ -27,10 +27,10 @@ function useDesktop(): boolean | null {
 }
 
 /**
- * O prato do dia no "O meu dia": no desktop (lg) na coluna fixa, por baixo do GoalProgress; no
- * telemóvel num bloco recolhível por cima das refeições, fechado por omissão (o three só se pede ao
- * abrir). Os dois sítios existem no HTML, mas só um tem canvas de cada vez. Sem WebGL ou com
- * poupança de dados não aparece nada.
+ * The day's plate on "O meu dia": on desktop (lg) in the sticky column, below GoalProgress; on
+ * mobile in a collapsible block above the meals, closed by default (three is only requested on
+ * open). Both spots exist in the HTML, but only one has a canvas at a time. Without WebGL or with
+ * data saver on, nothing shows.
  */
 export function DayPlate({
   placement,
@@ -58,14 +58,14 @@ export function DayPlate({
   const tt = useTranslations("today");
 
   useEffect(() => {
-    // Só no browser, depois de hidratar. No desktop o prato aparece logo: o teste completo (com um
-    // contexto WebGL) faz-se já; no telemóvel, só ao abrir o bloco
+    // Browser only, after hydration. On desktop the plate shows right away, so the full check (with
+    // a WebGL context) runs now; on mobile, only when the block is opened
     const shownNow = placement === "sidebar" && window.matchMedia(DESKTOP).matches;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSupported(shownNow ? canUse3D() : mightUse3D());
   }, [placement]);
 
-  // A legenda do "×N": os itens com mais porções do que peças no prato
+  // The "×N" caption: items with more portions than pieces on the plate
   const legend = useMemo(
     () =>
       items
@@ -90,7 +90,7 @@ export function DayPlate({
           onReady={() => setReady(true)}
           onUnavailable={() => setSupported(false)}
         />
-        {/* O cubo da roda: o total do dia (o GoalProgress em HTML continua a ser a fonte de verdade) */}
+        {/* The wheel hub: the day's total (the HTML GoalProgress remains the source of truth) */}
         {ready ? (
           <div aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
             <div className="grid aspect-[1/0.8] w-[27%] place-items-center rounded-[50%] bg-surface text-center shadow-[0_12px_26px_-14px_rgb(31_27_22/0.5)]">

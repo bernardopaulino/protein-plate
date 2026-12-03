@@ -2,7 +2,7 @@
 
 import { CountUp } from "./count-up";
 
-/** O centro da roda: a proteína da refeição em foco ou o total do dia. */
+/** The wheel's hub: the focused meal's protein or the day's total. */
 export function StoryHub({
   value,
   label,
@@ -15,7 +15,8 @@ export function StoryHub({
   format: (n: number) => string;
 }) {
   return (
-    // O cubo deitado como a roda (elipse com a mesma inclinação), para não tapar a comida da frente
+    // The hub lies flat like the wheel (an ellipse with the same tilt), so it doesn't hide the food
+    // in front
     <div className="grid aspect-[1/0.8] w-[36%] place-items-center rounded-[50%] bg-surface text-center shadow-[0_18px_36px_-16px_rgb(31_27_22/0.5)]">
       <div className="px-2">
         <p className="truncate font-display text-[clamp(0.85rem,1.5vw,1.2rem)] font-bold text-muted">

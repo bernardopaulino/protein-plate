@@ -13,10 +13,10 @@ import { clearLegacyStorage } from "@/lib/legacy-storage";
 import { exportDataAction } from "@/server/actions/account";
 import { ProviderButtons } from "./provider-buttons";
 
-/** Apagar a conta exige uma sessão criada há menos disto (igual ao freshAge do Better Auth). */
+/** Deleting the account requires a session younger than this (matches Better Auth's freshAge). */
 const FRESH_MS = 5 * 60 * 1000;
 
-/** Conta (ecrã 9): meta e preferências, exportar, sair e apagar conta. */
+/** Account: goal and preferences, export, sign out and delete account. */
 export function AccountView({
   name,
   sessionCreatedAt,

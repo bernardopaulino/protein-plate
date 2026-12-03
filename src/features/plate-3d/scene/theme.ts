@@ -2,19 +2,19 @@ import { useEffect, useState, type RefObject } from "react";
 import { byMeal, type Meal } from "@/domain/meals";
 import { EASE_OUT, cubicBezier, parseCubicBezier, type Easing } from "@/lib/easing";
 
-/** As cores do prato, do anel e da luz, lidas dos tokens CSS (claro ou escuro). */
+/** The plate, ring and light colors, read from the CSS tokens (light or dark). */
 export interface PlateColors {
   plate: string;
   track: string;
   primary: string;
   accent: string;
-  /** A luz que vem do chão (o fundo da página). */
+  /** The light coming from the ground (the page background). */
   ground: string;
 }
 
 export interface PlateTheme {
   colors: PlateColors;
-  /** A cor da fatia de cada refeição (--meal-*). */
+  /** Each meal's slice color (--meal-*). */
   meals: Record<Meal, string>;
   ease: Easing;
 }
@@ -44,8 +44,8 @@ export function readPlateTheme(element: Element): PlateTheme {
 }
 
 /**
- * As cores dos tokens no elemento (null até montar), atualizadas quando o tema do sistema muda ou
- * quando uma classe .dark/.light muda no documento.
+ * The token colors on the element (null until mounted), updated when the system theme changes or
+ * a .dark/.light class changes on the document.
  */
 export function usePlateTheme(ref: RefObject<Element | null>): PlateTheme | null {
   const [theme, setTheme] = useState<PlateTheme | null>(null);

@@ -12,8 +12,9 @@ import { HTML_LANG } from "@/i18n/routing";
 import { addToDayAction, addToDayContextAction, type AddToDayContext } from "@/server/actions/day";
 
 /**
- * "Adicionar ao meu dia" no detalhe (página pública e estática): pergunta à conta as refeições da
- * pessoa e grava lá. Sem sessão, sem plano ou com um alimento fora das restrições, explica porquê.
+ * "Adicionar ao meu dia" on the detail page (public and static): asks the account for the person's
+ * meals and saves there. Without a session, without a plan, or with a food outside the
+ * restrictions, it explains why.
  */
 export function AddToDay({ foodId, food }: { foodId: string; food: Food }) {
   const t = useTranslations("food");

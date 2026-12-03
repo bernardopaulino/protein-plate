@@ -5,10 +5,10 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Illustration } from "@/components/illustration";
 import { cn } from "@/lib/cn";
 
-// A ilustração vive em components/ (as páginas públicas usam-na sem trazer o motion)
+// The illustration lives in components/ (public pages use it without pulling in motion)
 export { Illustration };
 
-/** Número que conta até ao valor novo (sem animação com prefers-reduced-motion). */
+/** A number that counts up to the new value (no animation with prefers-reduced-motion). */
 export function AnimatedNumber({
   value,
   format = (n) => String(Math.round(n)),
@@ -48,7 +48,7 @@ export function AnimatedNumber({
   );
 }
 
-/** Seletor segmentado (número de refeições, tempo): botões com aria-pressed e um fundo que desliza. */
+/** Segmented control (number of meals, time): aria-pressed buttons with a sliding background. */
 export function Segmented<T extends string | number>({
   label,
   options,

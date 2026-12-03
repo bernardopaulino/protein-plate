@@ -9,7 +9,7 @@ import type { SocialProvider } from "@/lib/auth-providers";
 import { acceptTermsAction } from "@/server/actions/account";
 import { ProviderButtons } from "./provider-buttons";
 
-/** A roda por trás do cartão: um dia a meio, à espera de ser completado (decorativa). */
+/** The wheel behind the card: a half-finished day, waiting to be completed (decorative). */
 const WHEEL = [
   { key: "pequeno-almoco", foods: ["iogurte-grego-natural", "banana"] },
   { key: "almoco", foods: ["peito-frango", "grao-bico"] },
@@ -20,9 +20,9 @@ const WHEEL = [
 const BENEFITS = ["goal", "day", "recipes"] as const;
 
 /**
- * "Entrar": uma só porta para contas novas e existentes. Ao continuar, a pessoa aceita os termos
- * (cookie curto que o Better Auth exige para criar a conta). O título e o texto aparecem logo (são
- * o LCP); o resto entra com animações CSS, sem a biblioteca de motion.
+ * "Entrar": a single door for new and existing accounts. Continuing means accepting the terms (a
+ * short-lived cookie Better Auth requires to create the account). The title and text show at once
+ * (they are the LCP); the rest comes in with CSS animations, without the motion library.
  */
 export function SignIn({
   providers,
@@ -36,7 +36,7 @@ export function SignIn({
   const t = useTranslations("signIn");
   const tm = useTranslations("meals");
   const locale = useLocale();
-  // O Better Auth volta para um caminho absoluto: com o idioma (o inglês vive em /en)
+  // Better Auth returns to an absolute path, with the locale (English lives under /en)
   const callbackURL = `${getPathname({ href: "/conta/bem-vindo", locale })}?next=${encodeURIComponent(next)}`;
 
   return (
@@ -91,7 +91,7 @@ export function SignIn({
         </div>
       </div>
 
-      {/* A roda inteira (um dia a meio), ao lado da porta de entrada; no telemóvel não aparece */}
+      {/* The full wheel (a half-finished day), beside the entrance; hidden on mobile */}
       <div
         aria-hidden
         className="pointer-events-none hidden animate-in duration-700 ease-out fade-in-0 fill-mode-both zoom-in-95 md:block"

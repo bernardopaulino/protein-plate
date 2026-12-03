@@ -17,9 +17,9 @@ import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { EquipmentSummary } from "./equipment-picker";
 
-/* As partes do formulário "Nova receita" (recipe-form.tsx) que não precisam do estado todo. */
+/* The parts of the "Nova receita" form (recipe-form.tsx) that don't need the whole state. */
 
-/** Os alimentos: por defeito a app escolhe; "Escolher alimentos" abre o seletor. */
+/** The foods: by default the app picks; "Escolher alimentos" opens the picker. */
 export function RecipeFoodsField({
   headingId,
   picking,
@@ -34,7 +34,7 @@ export function RecipeFoodsField({
   onPickingChange: (picking: boolean) => void;
   selected: string[];
   onSelectedChange: (selected: string[]) => void;
-  /** Os alimentos que o seletor mostra (numa refeição leve, só os de refeições leves) */
+  /** The foods the picker shows (for a light meal, only light-meal foods) */
   pickable: readonly Food[];
   light: boolean;
 }) {
@@ -117,7 +117,7 @@ export function RecipeFoodsField({
   );
 }
 
-/** "Mais opções": o tempo e as doses, fechado por defeito (já vem com o que a pessoa disse). */
+/** "Mais opções": time and servings, closed by default (prefilled with what the person said). */
 export function MoreOptions({
   id,
   minutes,
@@ -186,7 +186,7 @@ export function MoreOptions({
   );
 }
 
-/** O resumo do pedido (só no desktop, ao lado do formulário). */
+/** The request summary (desktop only, beside the form). */
 export function RecipeSummary({
   meal,
   customTarget,
@@ -200,7 +200,7 @@ export function RecipeSummary({
   customTarget: boolean;
   proteinPerServing: number;
   equipment: Equipment[];
-  /** Alimentos escolhidos pela pessoa; 0 = a app escolhe */
+  /** Foods chosen by the person; 0 = the app picks */
   chosenCount: number;
   minutes: MaxMinutes;
   servings: number;

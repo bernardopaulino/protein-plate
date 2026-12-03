@@ -9,9 +9,9 @@ const RING_MS = 250;
 const RING_SEGMENTS = 160;
 
 /**
- * O GoalProgress em 3D: a faixa da aba é o fundo (--track; --accent ao chegar à meta, só como
- * fundo, como no 2D) e o anel enche em --primary, no sentido dos ponteiros do relógio a partir de
- * cima. Materiais sem luz: as cores ficam iguais às dos tokens.
+ * GoalProgress in 3D: the rim band is the track (--track; --accent once the goal is reached, only
+ * as background, as in 2D) and the ring fills in --primary, clockwise from the top. Unlit
+ * materials: the colors match the tokens exactly.
  */
 export function GoalRing({
   progress,
@@ -46,7 +46,7 @@ export function GoalRing({
 
   const apply = (value: number) => {
     shown.current = value;
-    // Cada segmento são 2 triângulos (6 índices), pela ordem do ângulo
+    // Each segment is 2 triangles (6 indices), in angle order
     fill.setDrawRange(0, Math.round(value * RING_SEGMENTS) * 6);
   };
 
@@ -58,7 +58,7 @@ export function GoalRing({
       tween.current = { from: shown.current, start: null };
     }
     invalidate();
-    // apply só mexe na geometria memorizada
+    // apply only touches the memoized geometry
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, motion, invalidate]);
 
@@ -74,7 +74,7 @@ export function GoalRing({
   });
 
   return (
-    // Deitado na aba; o -1 em x troca o sentido para o dos ponteiros do relógio
+    // Lying on the rim; the -1 on x flips the direction to clockwise
     <group position-y={RIM_TOP + 0.001} rotation-x={-Math.PI / 2} scale={[-1, 1, 1]}>
       <mesh geometry={band}>
         <meshBasicMaterial

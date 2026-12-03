@@ -30,9 +30,9 @@ export interface DayMeal {
 }
 
 /**
- * Dia completo (/receitas/dia): mostra as refeições do plano com a meta de cada uma, deixa escolher
- * o tempo, as doses e os eletrodomésticos e gera todas as receitas de uma vez. Avisa antes se a
- * quota de hoje não chega para o dia todo.
+ * Full day (/receitas/dia): shows the plan's meals with each one's goal, lets the person choose the
+ * time, servings and appliances, and generates every recipe at once. Warns beforehand if today's
+ * quota isn't enough for the whole day.
  */
 export function DayRecipeForm({
   meals,
@@ -45,7 +45,7 @@ export function DayRecipeForm({
   dailyTargetG: number;
   cookMinutes: MaxMinutes;
   profileEquipment: Equipment[];
-  /** Receitas novas que ainda dá para gerar hoje. */
+  /** New recipes that can still be generated today. */
   remaining: number;
 }) {
   const t = useTranslations("recipes.day");

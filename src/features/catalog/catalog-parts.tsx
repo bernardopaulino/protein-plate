@@ -11,9 +11,9 @@ import { cn } from "@/lib/cn";
 import { catalogImage, type CatalogItem } from "./catalog-types";
 import type { SectionFilter } from "./catalog-filters";
 
-/* As peças do catálogo (catalog-browser.tsx): seletores, a grelha de cartões e os títulos dos grupos. */
+/* Catalog building blocks (catalog-browser.tsx): selects, the card grid and the group headings. */
 
-/** Um seletor nativo com cara de botão (acessível e sem nada a sair do ecrã). */
+/** A native select styled as a button (accessible, never overflows the screen). */
 export function SelectPill<T extends string>({
   label,
   value,
@@ -69,12 +69,12 @@ export function FoodGrid({
   showDensity = false,
 }: {
   items: CatalogItem[];
-  /** "/alimentos" (ou "/en/alimentos"): o cartão leva a basePath/id */
+  /** "/alimentos" (or "/en/alimentos"): the card links to basePath/id */
   basePath: string;
   children?: ReactNode;
-  /** Dentro de um subgrupo a categoria repete o título: só a preparação. */
+  /** Within a subgroup the category repeats the heading: preparation only. */
   showCategory?: boolean;
-  /** Ordem "Mais proteína por caloria": o cartão diz quanto (em vez da categoria) */
+  /** "Mais proteína por caloria" sort: the card shows how much (instead of the category) */
   showDensity?: boolean;
 }) {
   const te = useTranslations("ease");
@@ -86,7 +86,7 @@ export function FoodGrid({
       aria-label={typeof children === "string" ? children : undefined}
     >
       {items.map((item) => (
-        // Fora do ecrã, o browser não calcula nem pinta o cartão (são 168)
+        // Off screen, the browser neither lays out nor paints the card (there are 168)
         <li
           key={item.id}
           className="min-w-0 [contain-intrinsic-size:auto_5.5rem] [content-visibility:auto]"
@@ -140,7 +140,7 @@ export function GroupHeading({
   );
 }
 
-/** As secções: botões que cabem sempre no ecrã; com pesquisa ficam inativas (a pesquisa é em tudo). */
+/** The sections: buttons that always fit on screen; inactive while searching (it covers all). */
 export function SectionTiles({
   sections,
   value,

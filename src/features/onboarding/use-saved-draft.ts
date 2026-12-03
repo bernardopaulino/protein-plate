@@ -60,18 +60,18 @@ function readSavedDraft(userId: string): { draft: Draft; step: number } | null {
   }
 }
 
-/** Esquece o rascunho (depois de gravar as preferências). */
+/** Forgets the draft (after the preferences are saved). */
 export function clearSavedDraft(): void {
   try {
     sessionStorage.removeItem(DRAFT_KEY);
   } catch {
-    // ignorar
+    // ignore
   }
 }
 
 /**
- * Guarda o rascunho do formulário de boas-vindas no sessionStorage e repõe-no depois da hidratação.
- * Só no modo "onboarding" e até a gravação acabar.
+ * Keeps the onboarding form draft in sessionStorage and restores it after hydration. Only in
+ * "onboarding" mode and until the save finishes.
  */
 export function useSavedDraft({
   enabled,
@@ -90,7 +90,7 @@ export function useSavedDraft({
 }) {
   const restored = useRef(false);
 
-  // Um refresh a meio não perde o que já foi escolhido (só nesta aba e nesta conta)
+  // A refresh midway keeps what was already chosen (only in this tab and this account)
   useEffect(() => {
     if (restored.current || !enabled) return;
     restored.current = true;
@@ -106,7 +106,7 @@ export function useSavedDraft({
     try {
       sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ userId, draft, step: index }));
     } catch {
-      // armazenamento bloqueado: segue sem guardar
+      // storage blocked: carry on without saving
     }
   }, [draft, index, enabled, userId]);
 }

@@ -5,7 +5,7 @@ import type { Easing } from "@/lib/easing";
 
 const SPIN_MS = 850;
 
-/** Gira o prato até à rotação pedida, pelo caminho mais curto e com a curva da app. */
+/** Turns the plate to the requested rotation, along the shortest path and with the app's curve. */
 export function SpinGroup({
   yaw,
   smooth,
@@ -29,7 +29,7 @@ export function SpinGroup({
       node.rotation.y = yaw;
     } else {
       const from = node.rotation.y;
-      // O caminho mais curto até ao mesmo ângulo (a roda não dá voltas inteiras)
+      // The shortest path to the same angle (the wheel never makes full turns)
       const turn = Math.PI * 2;
       const to = from + ((((yaw - from) % turn) + turn * 1.5) % turn) - turn / 2;
       tween.current = { from, to, start: null };
