@@ -1,9 +1,9 @@
 import type { Category, Food } from "./food";
 
 /**
- * Grupos e subgrupos para escolher alimentos (formulário de boas-vindas e receitas). Os subgrupos
- * são o nível em que se escolhe depressa ("Aves" escolhe frango, peru e pato); os alimentos ficam
- * lá dentro para afinar. A despensa (azeite, especiarias) não entra.
+ * Groups and subgroups for picking foods (welcome form and recipes). Subgroups are the level for
+ * picking quickly ("Aves" picks chicken, turkey and duck); the foods sit inside them for
+ * fine-tuning. The pantry (olive oil, spices) is left out.
  */
 export const FOOD_SECTIONS = ["protein", "carb", "fruit", "vegetable", "nuts"] as const;
 export type FoodSection = (typeof FOOD_SECTIONS)[number];
@@ -40,7 +40,7 @@ export type FoodSubgroup = (typeof FOOD_SUBGROUPS)[number]["id"];
 
 const SECTION_OF = new Map<FoodSubgroup, FoodSection>(FOOD_SUBGROUPS.map((g) => [g.id, g.section]));
 
-/** Subgrupo por defeito de cada categoria (um alimento novo cai aqui sem mais nada). */
+/** Default subgroup for each category (a new food lands here with nothing else to do). */
 const BY_CATEGORY: Record<Exclude<Category, "despensa">, FoodSubgroup> = {
   carne: "carne",
   peixe: "peixe",
@@ -59,15 +59,15 @@ const BY_CATEGORY: Record<Exclude<Category, "despensa">, FoodSubgroup> = {
   sementes: "sementes",
 };
 
-/** As exceções ao subgrupo da categoria. */
+/** Exceptions to the category's subgroup. */
 const BY_ID: Record<string, FoodSubgroup> = {
-  // carne
+  // meat
   "peito-frango": "aves",
   "coxa-frango": "aves",
   "peito-peru": "aves",
   "carne-picada-peru": "aves",
   "peito-pato": "aves",
-  // laticínios
+  // dairy
   "queijo-fresco": "queijos",
   requeijao: "queijos",
   "queijo-cottage": "queijos",
@@ -77,7 +77,7 @@ const BY_ID: Record<string, FoodSubgroup> = {
   "queijo-sao-jorge": "queijos",
   parmesao: "queijos",
   "queijo-cabra-curado": "queijos",
-  // cereais
+  // grains
   "pao-integral": "pao",
   "pao-mistura": "pao",
   "pao-centeio": "pao",
@@ -86,7 +86,7 @@ const BY_ID: Record<string, FoodSubgroup> = {
   "arroz-integral": "arroz-massa",
   "massa-trigo": "arroz-massa",
   "massa-integral": "arroz-massa",
-  // fruta
+  // fruit
   morangos: "frutos-vermelhos",
   mirtilos: "frutos-vermelhos",
   framboesas: "frutos-vermelhos",
@@ -102,7 +102,7 @@ const BY_ID: Record<string, FoodSubgroup> = {
   roma: "fruta-outras",
   tamaras: "fruta-outras",
   abacate: "fruta-outras",
-  // legumes
+  // vegetables
   alface: "folhas",
   rucula: "folhas",
   espinafres: "folhas",
@@ -117,18 +117,19 @@ const BY_ID: Record<string, FoodSubgroup> = {
   cenoura: "salada",
   beterraba: "salada",
   cebola: "salada",
-  // frutos secos
+  // nuts
   amendoim: "amendoim",
   "manteiga-amendoim": "amendoim",
 };
 
-/** O subgrupo de um alimento (null para a despensa). */
+/** A food's subgroup (null for the pantry). */
 export function foodSubgroup(food: Pick<Food, "id" | "category">): FoodSubgroup | null {
   if (food.category === "despensa") return null;
   return BY_ID[food.id] ?? BY_CATEGORY[food.category];
 }
 
 export function subgroupSection(subgroup: FoodSubgroup): FoodSection {
+  // SECTION_OF is built from FOOD_SUBGROUPS, the list FoodSubgroup comes from: every id is there
   return SECTION_OF.get(subgroup)!;
 }
 
@@ -138,9 +139,8 @@ export interface SubgroupFoods {
 }
 
 /**
- * Os alimentos de uma secção, por subgrupo e pela ordem de FOOD_SUBGROUPS (dentro de cada um, os
- * mais usados primeiro). Subgrupos sem alimentos (por exemplo, para quem é vegetariano) não
- * aparecem.
+ * A section's foods, by subgroup and in FOOD_SUBGROUPS order (within each, the most used first).
+ * Subgroups with no foods (for a vegetarian, for example) don't appear.
  */
 export function groupFoods(foods: readonly Food[], section: FoodSection): SubgroupFoods[] {
   const by = new Map<FoodSubgroup, Food[]>();
@@ -149,21 +149,23 @@ export function groupFoods(foods: readonly Food[], section: FoodSection): Subgro
     if (!subgroup || subgroupSection(subgroup) !== section) continue;
     by.set(subgroup, [...(by.get(subgroup) ?? []), food]);
   }
-  return FOOD_SUBGROUPS.filter((g) => g.section === section && by.has(g.id)).map((g) => ({
-    id: g.id,
-    foods: by.get(g.id)!.sort((a, b) => b.exampleRank - a.exampleRank || a.id.localeCompare(b.id)),
-  }));
+  return FOOD_SUBGROUPS.flatMap((g) => {
+    const list = g.section === section ? by.get(g.id) : undefined;
+    if (!list) return [];
+    list.sort((a, b) => b.exampleRank - a.exampleRank || a.id.localeCompare(b.id));
+    return [{ id: g.id, foods: list }];
+  });
 }
 
 export type Selection = "all" | "some" | "none";
 
-/** Quantos alimentos de um grupo estão escolhidos (para o botão "Todos"). */
+/** How many of a group's foods are chosen (for the "Todos" button). */
 export function selectionOf(ids: readonly string[], chosen: ReadonlySet<string>): Selection {
   const n = ids.filter((id) => chosen.has(id)).length;
   return n === 0 ? "none" : n === ids.length ? "all" : "some";
 }
 
-/** Escolhe ou tira um grupo inteiro: se já estava todo escolhido, tira; senão, junta o que falta. */
+/** Toggles a whole group: if it was all chosen, removes it; otherwise adds what is missing. */
 export function toggleAll(chosen: readonly string[], ids: readonly string[]): string[] {
   const set = new Set(chosen);
   if (selectionOf(ids, set) === "all") return chosen.filter((id) => !ids.includes(id));
@@ -171,15 +173,15 @@ export function toggleAll(chosen: readonly string[], ids: readonly string[]): st
 }
 
 export interface LikedSummary {
-  /** Escolheu tudo o que pode comer. */
+  /** Chose everything they can eat. */
   everything: boolean;
-  /** Subgrupos escolhidos por inteiro. */
+  /** Fully chosen subgroups. */
   groups: FoodSubgroup[];
-  /** Os outros alimentos escolhidos (de subgrupos só em parte). */
+  /** The other chosen foods (from partly chosen subgroups). */
   foods: string[];
 }
 
-/** Resumo legível do que a pessoa escolheu: "Como de tudo", grupos inteiros e o resto. */
+/** Readable summary of what the person chose: "Como de tudo", whole groups and the rest. */
 export function summarizeLiked(liked: readonly string[], allowed: readonly Food[]): LikedSummary {
   const chosen = new Set(liked);
   const everything = allowed.length > 0 && allowed.every((f) => chosen.has(f.id));

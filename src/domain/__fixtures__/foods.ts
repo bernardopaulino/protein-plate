@@ -1,7 +1,7 @@
 import type { Food, Portion } from "../food";
 import type { Meal } from "../meals";
 
-/** Alimentos de teste (independentes da curadoria em content/foods). */
+/** Test foods (independent of the curation in content/foods). */
 export function fixtureFood(
   partial: Partial<Food> & Pick<Food, "id">,
   portions?: Array<Omit<Portion, "id"> & { slug: string }>,

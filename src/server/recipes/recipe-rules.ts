@@ -5,9 +5,9 @@ import { proteinPerServingOf } from "@/domain/recipe-fit";
 import { RECIPE_TARGET_ACCEPT } from "@/domain/recipe-options";
 
 /**
- * Schema da resposta do modelo, IGUAL em todos os pedidos (secção 6). A API compila uma gramática
- * por schema e guarda-a 24 h: um schema por pedido (ids ou tempo máximo dentro do schema) pagava
- * essa compilação em cada receita. Os ids permitidos e o tempo máximo verificam-se depois, em
+ * Schema of the model's response, the SAME for every request. The API compiles one grammar per
+ * schema and caches it for 24 h: a per-request schema (ids or max time inside the schema) would pay
+ * for that compilation on every recipe. Allowed ids and max time are checked afterwards, in
  * `recipeProblem`.
  */
 export const recipeOutputSchema = z.object({
@@ -36,8 +36,8 @@ export const recipeOutputSchema = z.object({
 export type RecipeOutput = z.infer<typeof recipeOutputSchema>;
 
 /**
- * Junta os ingredientes repetidos (soma as gramas, mantém a ordem da primeira vez). É um erro que a
- * app corrige sem custo, em vez de gastar uma segunda chamada ao modelo.
+ * Merges duplicate ingredients (sums the grams, keeps first-occurrence order). It's an error the
+ * app fixes at no cost, instead of spending a second model call.
  */
 export function mergeDuplicateIngredients(output: RecipeOutput): RecipeOutput {
   const merged = new Map<string, number>();
@@ -51,26 +51,26 @@ export function mergeDuplicateIngredients(output: RecipeOutput): RecipeOutput {
   };
 }
 
-/** Proteína por dose, calculada pela app a partir da TCA (nunca pela IA). */
+/** Protein per serving, computed by the app from the TCA (never by the AI). */
 export const proteinPerServing = proteinPerServingOf;
 
 /**
- * Validação depois do modelo (secção 6): só ingredientes da lista enviada, tempo dentro do pedido,
- * todas as fontes de proteína escolhidas presentes, sem ingredientes repetidos, gramas por dose
- * ≤ 3 × porção default, proteína por dose entre 1 e 120 g e, com a proteína escolhida pela pessoa,
- * a menos de 20% do pedido (depois do ajuste da app). Devolve a descrição do problema (para a
- * segunda tentativa) ou null.
+ * Post-model validation: only ingredients from the list sent, time within the request, every
+ * chosen protein source present, no duplicate ingredients, grams per serving ≤ 3 × default portion,
+ * protein per serving between 1 and 120 g and, when the user chose the protein, within 20% of the
+ * request (after the app's adjustment). Returns the problem description (for the second attempt)
+ * or null.
  */
 export function recipeProblem(
   output: RecipeOutput,
   context: {
-    /** Os ids enviados ao modelo (base + despensa permitida). */
+    /** The ids sent to the model (base + allowed pantry). */
     allowedIds: ReadonlySet<string>;
     maxMinutes: MaxMinutes;
     proteinIds: readonly string[];
     servings: number;
     foods: FoodIndex;
-    /** Só com a proteína escolhida pela pessoa: o pedido por dose, em gramas. */
+    /** Only when the user chose the protein: the requested amount per serving, in grams. */
     requiredProteinG?: number;
   },
 ): string | null {
@@ -106,16 +106,16 @@ export function recipeProblem(
   return null;
 }
 
-/** cache_key = SHA-256 de tudo o que muda a receita (secção 6). */
+/** cache_key = SHA-256 of everything that changes the recipe. */
 export async function recipeCacheKey(parts: {
   foodIds: readonly string[];
   meal: string;
   postWorkout: boolean;
   preWorkout: boolean;
   mealTargetG: number;
-  /** A proteína foi escolhida pela pessoa (o texto do prompt muda). */
+  /** The protein was chosen by the user (the prompt text changes). */
   customTarget: boolean;
-  /** Despensa permitida (muda com as restrições da pessoa) e equipamento. */
+  /** Allowed pantry (changes with the user's restrictions) and equipment. */
   pantryIds: readonly string[];
   equipment: readonly string[];
   maxMinutes: number;
@@ -149,7 +149,7 @@ export async function recipeCacheKey(parts: {
 
 const ALPHABET = "0123456789abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
 
-/** Id curto e público da receita (10 caracteres, ~58 bits). */
+/** Short public recipe id (10 characters, ~58 bits). */
 export function shortId(length = 10): string {
   const bytes = crypto.getRandomValues(new Uint8Array(length));
   return [...bytes].map((b) => ALPHABET[b % ALPHABET.length]).join("");

@@ -11,7 +11,6 @@
 | `docs/arquitetura.md` | Camadas de `src/`, quem pode importar o quê (verificado pelo ESLint), fluxos e onde pôr código novo. Ler antes de criar ficheiros ou pastas. |
 | `docs/setup.md` | Contas, segredos e ambientes a configurar. |
 | `docs/backoffice.md` | O backoffice (`admin/`): o que mostra, privacidade, Access, código. |
-| `docs/sessoes.md` | Histórico: ordem de construção e o objetivo de cada sessão. |
 | `PRODUCT.md` / `DESIGN.md` | Contexto de produto e sistema de design (lidos pelo skill impeccable; ficam na raiz). |
 | `docs/alimentos.csv` | Lista aprovada de 168 alimentos (nomes, categoria, papel, processamento, porção típica). Os valores nutricionais vêm da TCA do INSA durante a curadoria. |
 
@@ -36,7 +35,8 @@ Antes de instalar, confirma as versões estáveis atuais e fixa-as no lockfile.
 | --- | --- |
 | `npm run dev` | Next.js em desenvolvimento com bindings locais |
 | `npm run preview` | Build OpenNext + Worker local com Wrangler (igual a produção) |
-| `npm run lint` / `typecheck` / `test` / `test:e2e` | Qualidade (também no CI) |
+| `npm run lint` / `typecheck` / `knip` / `test` / `test:e2e` | Qualidade (também no CI); `knip` encontra ficheiros, exportações e dependências sem uso |
+| `npm run test:coverage` | Os mesmos testes com cobertura: o domínio fica a 100% (o CI corre este) |
 | `npm run db:generate` | Gera migração a partir do schema Drizzle |
 | `npm run db:migrate:local` / `:staging` / `:production` | Aplica migrações |
 | `npm run content:check` | Valida `content/foods/*.json` com Zod |
@@ -59,7 +59,7 @@ src/
   app/api/                  auth/[...all] (Better Auth), recipes (POST), recipes/day (POST, o dia completo), health
   features/                 UI por funcionalidade (account, catalog, day, dev, landing, legal, onboarding, plate-3d, recipes)
   components/               UI partilhada ou do sistema de design: ui/ (shadcn), layout/, protein/, wheel/, seo/, food-picker/
-  server/                   só no servidor: actions, ai, auth, db, http, recipes, services
+  server/                   só no servidor: actions, ai, auth, db, http, recipes, services, log.ts (registos)
   content/                  catálogo tipado (gerado de content/foods) e acessores (catalog.ts)
   domain/                   funções puras + testes, SEM I/O; contracts/ = schemas Zod partilhados
   lib/                      utilitários partilhados (env, seo, search, cn, auth)
@@ -90,6 +90,7 @@ Camadas (o ESLint recusa o resto): `app` → `features` → `components`; `featu
 
 - No início de cada sessão: lê a secção relevante da especificação, mostra um plano curto e espera confirmação. Depois implementa a sessão completa sem parar a cada ficheiro.
 - Pergunta quando houver ambiguidade em vez de assumir.
-- Código em inglês; textos da UI em `src/messages/pt.json` e `src/messages/en.json` (inglês dos EUA).
+- Código e comentários em inglês (sem referências a secções da especificação, que mudam); textos da UI em `src/messages/pt.json` e `src/messages/en.json` (inglês dos EUA).
+- Sem casts para calar o TypeScript (`as X`, `!`): valores de fora (formulários, storage, D1, respostas) passam por Zod ou por guardas (`isOneOf`, `isMeal`…).
 - Commits pequenos com Conventional Commits; `lint`, `typecheck` e `test` verdes antes de cada commit.
 - Reutiliza os padrões do Rejection Quest (`rejection-quest-api`): allowlist de endpoints do Better Auth, testes de integração numa D1 local real com dois utilizadores por rota, cron de limpeza, client secret ES256 da Apple, sessões sem IP nem user agent.

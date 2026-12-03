@@ -64,7 +64,7 @@ describe("subgrupos dos alimentos", () => {
     expect(protein[0]?.id).toBe("aves");
     const ranks = protein[0]!.foods.map((f) => f.exampleRank);
     expect([...ranks].sort((a, b) => b - a)).toEqual(ranks);
-    // Vegetariano: sem aves, carne, peixe, conservas nem marisco
+    // Vegetarian: no poultry, meat, fish, canned fish or shellfish
     const vegetarian = groupFoods(
       allowedFoods(FOODS, { diet: "vegetarian", allergies: [] }),
       "protein",

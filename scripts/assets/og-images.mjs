@@ -1,5 +1,5 @@
-// Imagens de partilha (Open Graph, 1200 × 630) em public/og/pt.png e public/og/en.png, com o
-// Playwright: npm run og:images (correr outra vez quando mudar o texto ou a marca).
+// Share images (Open Graph, 1200 × 630) at public/og/pt.png and public/og/en.png, rendered with
+// Playwright: npm run og:images (rerun whenever the copy or the branding changes).
 import { chromium } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";

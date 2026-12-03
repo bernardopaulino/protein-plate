@@ -3,6 +3,7 @@ import type { FoodIndex } from "@/domain/food";
 import { fitProtein } from "@/domain/recipe-fit";
 import { AI_DEADLINE_MS, AI_EFFORT, AI_MIN_RETRY_MS, AI_THINKING } from "../ai/model";
 import { buildRecipePrompt, type RecipePromptInput } from "../ai/prompts/recipe.v5";
+import { errorName, type Log } from "../log";
 import {
   mergeDuplicateIngredients,
   recipeOutputSchema,
@@ -11,14 +12,14 @@ import {
 } from "./recipe-rules";
 
 export interface RecipeModelResult {
-  /** A receita validada, ou null se nenhuma tentativa passou. */
+  /** The validated recipe, or null if no attempt passed. */
   output: RecipeOutput | null;
-  /** O problema da última tentativa (null quando há receita). */
+  /** The last attempt's problem (null when there is a recipe). */
   problem: string | null;
-  /** Os problemas de todas as tentativas, por ordem (para as avaliações). */
+  /** The problems of every attempt, in order (for the evals). */
   problems: string[];
   attempts: number;
-  /** A segunda tentativa não arrancou por já faltar pouco para o fim do prazo. */
+  /** The second attempt didn't start because the deadline was too close. */
   retrySkipped: boolean;
   inputTokens: number;
   outputTokens: number;
@@ -26,21 +27,21 @@ export interface RecipeModelResult {
 }
 
 /**
- * A chamada ao modelo, partilhada pelo servidor e pelo `eval:recipes` (as avaliações medem
- * exatamente o que corre em produção). Secção 6:
- * - schema fixo (a gramática fica em cache do lado da API), effort baixo e sem thinking;
- * - os repetidos juntam-se na app e as fontes de proteína ajustam-se para a proteína por dose chegar
- *   ao alvo (a meta da refeição ou a escolhida); o resto dos problemas leva a 1 nova tentativa com o
- *   erro descrito;
- * - prazo total de `AI_DEADLINE_MS` para as duas tentativas: a segunda só arranca se ainda houver
- *   pelo menos `AI_MIN_RETRY_MS`, e cada uma tem como timeout o tempo que falta.
+ * The model call, shared by the server and `eval:recipes` (the evals measure exactly what runs in
+ * production):
+ * - fixed schema (the grammar is cached on the API side), low effort and no thinking;
+ * - duplicates are merged in the app and the protein sources are adjusted so protein per serving
+ *   hits the target (the meal target or the chosen one); any other problem leads to 1 retry with
+ *   the error described;
+ * - total deadline of `AI_DEADLINE_MS` for both attempts: the second only starts if at least
+ *   `AI_MIN_RETRY_MS` is left, and each one's timeout is the time remaining.
  */
 export async function callRecipeModel(params: {
   model: LanguageModel;
   prompt: Omit<RecipePromptInput, "previousError">;
   foods: FoodIndex;
   now?: () => number;
-  log?: (event: Record<string, unknown>) => void;
+  log?: Log;
 }): Promise<RecipeModelResult> {
   const now = params.now ?? Date.now;
   const log = params.log ?? (() => {});
@@ -99,11 +100,7 @@ export async function callRecipeModel(params: {
       if (!problem) output = candidate;
     } catch (err) {
       problem = "a resposta não seguiu o formato pedido";
-      log({
-        msg: "recipe_attempt_error",
-        attempt,
-        name: err instanceof Error ? err.name : "unknown",
-      });
+      log({ level: "warn", msg: "recipe_attempt_error", attempt, name: errorName(err) });
     }
     if (problem) problems.push(problem);
     log({ msg: "recipe_attempt", attempt, valid: output !== null, problem });

@@ -24,7 +24,7 @@ test("gerar uma receita (modelo simulado) a partir de uma refeição do dia", as
   await expect(page.getByRole("heading", { name: "Ingredientes" })).toBeVisible();
   await expect(page.getByText(/Gerada por IA/)).toBeVisible();
 
-  // A página da receita abre sem conta e tem cache pública longa
+  // The recipe page opens without an account and has a long public cache
   const response = await page.request.get(page.url(), { headers: { cookie: "" } });
   expect(response.headers()["cache-control"]).toContain("public");
 });
@@ -42,16 +42,17 @@ test.describe("conta própria (o limite é de 5 receitas por minuto por conta)",
     });
     await completeOnboarding(page);
 
-    // Sem escolher nada: a app escolhe a base
+    // Without choosing anything: the app picks the base
     await page.goto("/receitas/nova");
     await expect(page.getByRole("heading", { name: "Nova receita" })).toBeVisible();
     await page.getByRole("button", { name: "Gerar receita" }).click();
     await expect(page).toHaveURL(/\/receitas\/[0-9a-zA-Z]{10}$/, { timeout: 20_000 });
     await expect(page.getByRole("heading", { name: "Ingredientes" })).toBeVisible();
 
-    // A receita vai para o dia, fica favorita e aparece no livro de receitas
+    // The recipe goes into the day, becomes a favorite and shows up in the recipe book
     const title = (await page.getByRole("heading", { level: 1 }).innerText()).trim();
-    // O id (do endereço) identifica esta receita mesmo que a conta tenha outra com o mesmo título
+    // The id (from the URL) identifies this recipe even if the account has another one with the
+    // same title
     const recipeId = new URL(page.url()).pathname.split("/").at(-1)!;
     await page.getByLabel("Em que refeição").selectOption({ label: "Jantar" });
     await page.getByRole("button", { name: "Pôr no meu dia" }).click();
@@ -64,7 +65,7 @@ test.describe("conta própria (o limite é de 5 receitas por minuto por conta)",
     await page.goto("/o-meu-dia");
     await expect(page.locator("#refeicao-jantar").getByText(`Receita: ${title}`)).toBeVisible();
     await page.goto("/receitas");
-    // O livro abre nas guardadas (há uma); as recentes estão no outro separador
+    // The book opens on the saved ones (there is one); the recent ones are in the other tab
     await expect(page.getByRole("tab", { name: /^Guardadas/ })).toHaveAttribute(
       "aria-selected",
       "true",
@@ -82,12 +83,12 @@ test.describe("conta própria (o limite é de 5 receitas por minuto por conta)",
     await page.getByRole("tab", { name: /^Recentes/ }).click();
     await expect(panel.locator(`a[href$="/receitas/${recipeId}"]`)).toBeVisible();
 
-    // Com um alimento escolhido pelos grupos
+    // With a food chosen through the groups
     await page.goto("/receitas/nova");
     await page.getByRole("button", { name: "Quero usar alimentos que tenho" }).click();
-    // Abre no pequeno-almoço (refeição leve): o seletor só mostra alimentos de refeições leves
+    // Opens at breakfast (a light meal): the picker only shows light-meal foods
     await expect(page.getByText(/Como é uma refeição leve/)).toBeVisible();
-    // Brócolos são de prato: ao jantar
+    // Broccoli is a main-plate food: at dinner
     await page
       .getByRole("group", { name: "Refeição" })
       .getByRole("button", { name: /^Jantar/ })

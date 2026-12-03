@@ -1,0 +1,24 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/**/*.test.ts",
+    "tests/{unit,integration}/**/*.test.ts",
+    "tests/e2e/**/*.{spec,setup}.ts",
+    "scripts/**/*.{ts,mjs}",
+    "admin/test/**/*.ts",
+    "src/i18n/app-config.ts",
+    "open-next.config.ts",
+    "lighthouserc.cjs"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "tests/**/*.ts",
+    "scripts/**/*.{ts,mjs}",
+    "worker/**/*.ts",
+    "admin/{src,test}/**/*.ts",
+    "src/**/*.css"
+  ],
+  "ignore": ["src/content/*.generated.ts"],
+  "ignoreDependencies": ["@gltf-transform/cli"],
+  "ignoreExportsUsedInFile": true
+}

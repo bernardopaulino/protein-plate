@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
-# O token da CI só lê o repositório
+# The CI token can only read the repository
 permissions:
   contents: read
 concurrency:
@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      # Ações fixadas pelo commit (uma tag pode mudar de sítio); a versão fica no comentário
+      # Actions pinned by commit (a tag can move); the version goes in the comment
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -27,19 +27,22 @@ jobs:
       - run: npx prettier --check .
       - run: npm run lint
       - run: npm run typecheck
-      # Os alimentos são válidos (TODO aceite até acabar a curadoria; a produção corre sem a flag)
+      # Nothing unused: files, exports or dependencies
+      - run: npm run knip
+      # The foods are valid (TODO allowed until curation is done; production runs without the flag)
       - run: npm run content:check -- --allow-todo
-      # O módulo tipado está atualizado com content/foods
+      # The typed module is up to date with content/foods
       - run: npm run content:build && git diff --exit-code -- src/content
-      - run: npm test
-      # O backoffice (admin/): tipos do Worker, testes no runtime dos Workers com uma D1 local e
-      # o bundle de produção (sem publicar)
+      # Every test, and the domain (pure functions) stays at 100% coverage
+      - run: npm run test:coverage
+      # The backoffice (admin/): Worker types, tests in the Workers runtime with a local D1, and
+      # the production bundle (without publishing)
       - run: npm run admin:typecheck
       - run: npm run admin:test
       - run: npx wrangler deploy -c admin/wrangler.jsonc --dry-run --env production
-      # O schema e as migrações batem certo
+      # The schema and the migrations match
       - run: npx drizzle-kit generate && git diff --exit-code -- migrations
-      # Os tipos do Worker batem com o wrangler.jsonc
+      # The Worker types match wrangler.jsonc
       - run: npx wrangler types cloudflare-env.d.ts --env-interface CloudflareEnv --env-file .dev.vars.example --check
       - run: npx opennextjs-cloudflare build
       - run: npx wrangler deploy --dry-run --env production
@@ -49,8 +52,8 @@ jobs:
           path: .open-next
           include-hidden-files: true
           retention-days: 1
-      # Nenhuma vulnerabilidade alta ou crítica no código que corre no Worker (o CLI do OpenNext,
-      # o wrangler e o drizzle-kit são ferramentas de build: ficam em devDependencies)
+      # No high or critical vulnerabilities in the code that runs on the Worker (the OpenNext CLI,
+      # wrangler and drizzle-kit are build tools: they live in devDependencies)
       - run: npm audit --omit=dev --audit-level=high
 
   e2e:
@@ -71,7 +74,7 @@ jobs:
           name: open-next
           path: .open-next
       - run: npx playwright install --with-deps chromium
-      # Segredos só de teste (o .dev.vars não existe na CI)
+      # Test-only secrets (.dev.vars does not exist in CI)
       - run: |
           cp .dev.vars.example .dev.vars
           sed -i "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$(openssl rand -base64 32)|" .dev.vars
@@ -91,7 +94,7 @@ jobs:
           retention-days: 7
 
   deploy-staging:
-    # Merge em main → staging + migrações (precisa de CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID)
+    # Merge to main → staging + migrations (needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID)
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [check, e2e]
     runs-on: ubuntu-latest

@@ -1,5 +1,5 @@
 /**
- * O endereço público da app (produção). Serve de base aos URLs absolutos dos metadados
- * (canonical, Open Graph). O staging aponta o canonical para a produção de propósito.
+ * The app's public URL (production). Base for the absolute URLs in the metadata (canonical,
+ * Open Graph). Staging points the canonical at production on purpose.
  */
 export const SITE_URL = "https://protein-plate.app";

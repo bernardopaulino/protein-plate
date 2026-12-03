@@ -15,8 +15,8 @@ describe("dailyTarget", () => {
   it("multiplica o peso pela intensidade e arredonda a múltiplos de 5", () => {
     expect(dailyTarget(80, "alta")).toBe(160);
     expect(dailyTarget(80, "base")).toBe(130); // 128
-    expect(dailyTarget(72, "moderada")).toBe(130); // 129,6
-    expect(dailyTarget(63, "maxima")).toBe(140); // 138,6
+    expect(dailyTarget(72, "moderada")).toBe(130); // 129.6
+    expect(dailyTarget(63, "maxima")).toBe(140); // 138.6
   });
 
   it("usa os fatores da especificação", () => {

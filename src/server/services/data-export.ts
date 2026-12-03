@@ -2,21 +2,21 @@ import { eq, inArray } from "drizzle-orm";
 import { user } from "../db/auth-schema";
 import type { Db } from "../db/client-core";
 import { profiles, recipeIngredients } from "../db/schema";
-import { loadItems, loadMealRecipes } from "./day";
+import { loadDayState, loadMealRecipes } from "./day";
 import { RECIPE_HISTORY_MAX, listRecentRecipes, listSavedRecipes } from "./user-recipes";
 
-/* ------------------------------------------------------------ Exportar dados */
+/* ------------------------------------------------------------ Data export */
 
 const iso = (ms: number | null | undefined) => (ms ? new Date(ms).toISOString() : null);
 
-/** Tudo o que a app guarda sobre a pessoa (RGPD: direito de acesso e portabilidade). */
+/** Everything the app stores about the user (GDPR: right of access and portability). */
 export async function exportUserData(db: Db, userId: string) {
   const [account] = await db
     .select({ name: user.name, email: user.email, createdAt: user.createdAt })
     .from(user)
     .where(eq(user.id, userId));
   const [row] = await db.select().from(profiles).where(eq(profiles.userId, userId));
-  const { items } = await loadItems(db, userId);
+  const { items } = await loadDayState(db, userId);
   const saved = await listSavedRecipes(db, userId);
   const ingredients = saved.length
     ? await db

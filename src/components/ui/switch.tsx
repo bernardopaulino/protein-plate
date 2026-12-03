@@ -5,9 +5,9 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * Interruptor (Radix, role="switch"). O nome vem de um <label> à volta, que também dá a área de
- * toque de 44 px. Desligado, a calha tem borda e o polegar é escuro; ligado, verde com o polegar
- * claro: contraste de pelo menos 3:1 nos dois estados (WCAG 1.4.11).
+ * Switch (Radix, role="switch"). The name comes from a wrapping <label>, which also provides the 44
+ * px touch area. Off, the track has a border and the thumb is dark; on, green with a light thumb:
+ * at least 3:1 contrast in both states (WCAG 1.4.11).
  */
 export function Switch({ className, ...props }: ComponentProps<typeof SwitchPrimitive.Root>) {
   return (

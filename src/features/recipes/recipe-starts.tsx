@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { SectorGlyph } from "@/components/wheel/sector-glyph";
 import { Link } from "@/i18n/navigation";
 
-/** As duas entradas das receitas: "Uma receita" e "O dia todo". */
+/** The two recipe entry points: "Uma receita" and "O dia todo". */
 export async function RecipeStarts() {
   const t = await getTranslations("recipes");
   const starts = [

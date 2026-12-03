@@ -20,7 +20,7 @@ const item = (id: string, meal: Meal, count = 1, foodId = "ovo"): PlateItem => (
   count,
 });
 
-/** Um dia realista: até 6 refeições, até 8 alimentos por refeição, 0,5 a 4 porções. */
+/** A realistic day: up to 6 meals, up to 8 foods per meal, 0.5 to 4 portions. */
 const dayArb = fc
   .array(
     fc.record({

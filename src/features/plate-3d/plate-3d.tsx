@@ -21,25 +21,25 @@ export interface Plate3DProps {
   dropInitial?: boolean;
   showRing?: boolean;
   view?: PlateView;
-  /** A vista gira com a curva da app (a roda da página inicial). */
+  /** The view turns with the app's curve (the home page wheel). */
   smoothView?: boolean;
-  /** A fatia em foco (índice pela ordem das refeições); as outras esbatem-se. */
+  /** The focused slice (index in meal order); the others dim. */
   activeSector?: number | null;
-  /** Raio a enquadrar; "content" enquadra só as peças (o visualizador do detalhe). */
+  /** Radius to frame; "content" frames only the pieces (the detail page viewer). */
   frame?: number | "content";
   elevation?: number;
   className?: string;
-  /** Contexto WebGL perdido: quem usa o prato deixa de o mostrar. */
+  /** WebGL context lost: the caller stops showing the plate. */
   onUnavailable?: () => void;
-  /** Os modelos chegaram e o prato já desenhou (para trocar uma versão sem 3D por esta). */
+  /** The models arrived and the plate has drawn (to swap a non-3D version for this one). */
   onReady?: () => void;
 }
 
 /**
- * O canvas do prato (só no cliente, carregado com next/dynamic). É decorativo (aria-hidden): o
- * GoalProgress em HTML é a fonte de verdade e o que os leitores de ecrã leem. O wrapper diz quantas
- * peças há (data-pieces), se os modelos já chegaram (data-ready) e se alguma se mexe
- * (data-animating), para os testes.
+ * The plate canvas (client only, loaded with next/dynamic). It is decorative (aria-hidden): the
+ * HTML GoalProgress is the source of truth and what screen readers read. For the tests, the wrapper
+ * exposes how many pieces there are (data-pieces), whether the models have arrived (data-ready) and
+ * whether any is moving (data-animating).
  */
 export default function Plate3D({
   items,
@@ -91,7 +91,7 @@ export default function Plate3D({
     readyProp.current?.();
   }, []);
   const progress = target > 0 ? total / target : 0;
-  // A mesma regra do GoalProgress: atingida quando o que falta, arredondado, é 0
+  // Same rule as GoalProgress: reached when what's left, rounded, is 0
   const reached = target > 0 && roundForDisplay(Math.max(0, target - total)) === 0;
 
   if (lost) return null;

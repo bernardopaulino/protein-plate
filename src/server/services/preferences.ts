@@ -15,16 +15,16 @@ import { profiles } from "../db/schema";
 import {
   itemsForProfile,
   loadDay,
-  loadItems,
-  planIdFor,
+  loadDayState,
   replaceItemsQueries,
+  retryOnDayConflict,
   type StoredDay,
 } from "./day";
 import { loadProfile, restrictionsOf, type Profile } from "./profile";
 
-/* O formulário de boas-vindas e "As minhas preferências": o perfil e o dia mudam juntos. */
+/* The welcome form and "As minhas preferências": the profile and the day change together. */
 
-/** O dia exemplo da pessoa: só alimentos permitidos, com os de que gosta primeiro. */
+/** The user's example day: only allowed foods, with the ones they like first. */
 export function personalExampleDay(
   profile: Pick<
     Profile,
@@ -54,9 +54,9 @@ export type SavePreferencesResult =
   { ok: true; day: StoredDay } | { ok: false; code: "liked_foods" };
 
 /**
- * Formulário de boas-vindas e "As minhas preferências". A meta calcula-se aqui a partir do peso
- * (ou é a manual). Na primeira vez, o dia passa a ser o exemplo da pessoa; depois, o dia mantém-se
- * sem os itens que deixaram de caber (e volta ao exemplo se ficar vazio).
+ * Welcome form and "As minhas preferências". The target is computed here from the weight (or is
+ * the manual one). The first time, the day becomes the user's example day; afterwards, the day is
+ * kept minus the items that no longer fit (and goes back to the example if it ends up empty).
  */
 export async function savePreferences(
   db: Db,
@@ -74,9 +74,11 @@ export async function savePreferences(
   const meals = sortMeals(input.meals);
   const training = normalizeTraining(meals, input.preWorkoutMeal, input.postWorkoutMeal);
   const manual = input.manualTargetG !== null;
-  const dailyTargetG = manual
-    ? input.manualTargetG!
-    : dailyTarget(input.weightKg!, input.intensity);
+  const dailyTargetG =
+    input.manualTargetG ??
+    (input.weightKg !== null ? dailyTarget(input.weightKg, input.intensity) : null);
+  // The schema already refuses a form with neither (preferencesInputSchema)
+  if (dailyTargetG === null) throw new Error("preferences without a weight or a manual target");
   const weightKg = input.weightKg;
   const hasHealthData = weightKg !== null || input.allergies.length > 0;
 
@@ -98,20 +100,21 @@ export async function savePreferences(
     onboardedAt: previous?.onboardedAt ?? now,
     updatedAt: now,
   };
-  // O formulário não mexe nas calorias: ficam como estavam
+  // The form doesn't touch the calories setting: it stays as it was
   const profile: Profile = { ...values, showKcal: previous?.showKcal ?? false };
 
-  const { items: current } = await loadItems(db, userId);
-  const kept = previous?.onboardedAt ? itemsForProfile(current, profile, foods) : [];
-  const items = kept.length > 0 ? kept : personalExampleDay(profile, catalog);
-  const planId = await planIdFor(db, userId);
-
-  await db.batch([
-    db
-      .insert(profiles)
-      .values({ userId, locale: "pt", ...values })
-      .onConflictDoUpdate({ target: profiles.userId, set: values }),
-    ...replaceItemsQueries(db, userId, planId, items, now),
-  ] as never);
+  // The profile and the day change in one write (again from the latest day if it changes in between)
+  await retryOnDayConflict(async () => {
+    const day = await loadDayState(db, userId);
+    const kept = previous?.onboardedAt ? itemsForProfile(day.items, profile, foods) : [];
+    const items = kept.length > 0 ? kept : personalExampleDay(profile, catalog);
+    await db.batch([
+      db
+        .insert(profiles)
+        .values({ userId, locale: "pt", ...values })
+        .onConflictDoUpdate({ target: profiles.userId, set: values }),
+      ...replaceItemsQueries(db, userId, day, items, now),
+    ]);
+  });
   return { ok: true, day: await loadDay(db, userId) };
 }

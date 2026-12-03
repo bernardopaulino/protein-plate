@@ -49,14 +49,16 @@ src/
   app/          rotas: páginas, layouts, Route Handlers, sitemap, robots, manifest
   features/     UI por funcionalidade: account, catalog, day, dev, landing, legal,
                 onboarding, plate-3d, recipes
-  components/   UI partilhada: ui/ (shadcn), layout/, protein/, wheel/, seo/, food-picker/,
-                illustration.tsx, option-card.tsx
+  components/   UI partilhada: ui/ (shadcn), layout/ (inclui o logo.tsx), protein/, wheel/, seo/,
+                food-picker/, illustration.tsx, option-card.tsx
   server/       só no servidor: actions/, ai/, auth/, db/, http/,
-                recipes/, services/, env.ts
+                recipes/, services/, env.ts, log.ts
   content/      o catálogo: foods.generated.ts, food-images/models.generated.ts, catalog.ts
-  domain/       regras puras e contratos Zod (contracts/), com os testes ao lado
+  domain/       regras puras e contratos Zod (contracts/), com os testes ao lado; one-of.ts
+                (isOneOf, a guarda das listas fechadas)
   lib/          utilitários partilhados: env (schema), seo, site, search, cn, easing, auth
-  i18n/         routing e navegação do next-intl
+  i18n/         routing e navegação do next-intl; app-config.ts tipa o Locale e as mensagens
+                (as chaves de t() são verificadas pelo TypeScript)
   messages/     pt.json e en.json
 ```
 
@@ -89,7 +91,7 @@ Regras à parte, também no ESLint:
 
 - Uma feature não importa outra: o que passa a servir duas sobe para `components/` (foi o caso do `FoodPicker` e do `OptionCard`, do formulário de boas-vindas para as receitas). A exceção é o `plate-3d`, que três features usam, e só pelas suas entradas públicas (`lazy-plate`, `food-3d`, `day-plate`, `support`, `view`). Dentro da própria feature importa-se com caminhos relativos.
 - O `three` só se importa em `features/plate-3d/plate-3d.tsx` e `scene/`; o resto usa o `LazyPlate3D`, para o chunk do 3D nunca entrar no JavaScript de outra página.
-- Os módulos de `server/` que dependem do Next ou do pedido (`env.ts`, `db/client.ts`, `auth/guard.ts`, `auth/session.ts`…) importam `server-only`. Os que também correm no cron do Worker ou nos scripts (`db/client-core.ts`, `services/cleanup.ts`, `recipes/model-call.ts`, `recipes/recipe-rules.ts`…) não o podem importar (o `server-only` rebenta fora do Next); a regra das camadas impede na mesma que o browser lhes chegue.
+- Os módulos de `server/` que dependem do Next ou do pedido (`env.ts`, `db/client.ts`, `auth/guard.ts`, `auth/session.ts`…) importam `server-only`. Os que também correm no cron do Worker ou nos scripts (`db/client-core.ts`, `log.ts`, `services/cleanup.ts`, `recipes/model-call.ts`, `recipes/recipe-rules.ts`…) não o podem importar (o `server-only` rebenta fora do Next); a regra das camadas impede na mesma que o browser lhes chegue.
 
 ### Dentro de `server/`
 
@@ -102,6 +104,7 @@ Regras à parte, também no ESLint:
 | `recipes/` | Geração de receitas (uma e o dia completo), biblioteca, regras depois do modelo, leituras (`queries.ts`) |
 | `services/` | A conta, por assunto: `profile.ts` (perfil, consentimento) ← `day.ts` (o dia, receitas nas refeições) ← `preferences.ts` (o formulário muda perfil e dia), `user-recipes.ts` (guardadas, favoritas, histórico), `data-export.ts` (RGPD). E quotas, limpeza e contadores do funcionamento (`ops-counters.ts`, `request-ops.ts`: os dos Route Handlers e das actions) |
 | `http/` | Helpers dos Route Handlers: origem do pedido, leitura do corpo com limites |
+| `log.ts` | Os registos (Workers Logs): uma linha JSON por evento, `withContext` junta a rota e o id do pedido, `errorName` (de um erro só sai o nome). Todo o registo do servidor e do Worker passa por aqui |
 
 ## Fluxos principais
 
@@ -135,7 +138,7 @@ Cada script tem um comando no `package.json`; usa o comando, não o caminho.
 ## Onde pôr código novo
 
 1. Uma regra de nutrição, de refeições ou de receitas sem I/O → `src/domain/`, com teste ao lado.
-2. Uma forma de dados que cruza o servidor e o browser → `src/domain/contracts/` (schema Zod e tipo).
+2. Uma forma de dados que cruza o servidor e o browser → `src/domain/contracts/` (schema Zod e tipo). O que o browser valida usa `zod/mini` (por exemplo `recipe-response.ts`, as respostas das rotas das receitas), para o bundle levar só as verificações usadas.
 3. Uma leitura ou escrita na D1 → `src/server/services/` (ou `server/recipes/` se for das receitas); se o browser a pede, uma Server Action em `server/actions/`.
 4. Um ecrã ou parte de um ecrã → `src/features/<funcionalidade>/`; se passar a servir duas funcionalidades, sobe para `src/components/`. Também vai para `components/` uma peça do sistema de design (os cartões, os chips, o progresso da meta…), mesmo que só uma feature a use: entra na montra `/dev/ui`, onde se vê em claro e escuro. O que não é nenhuma das duas coisas fica na feature. As regras do ecrã (filtros, valores iniciais, o corpo de um pedido) vão para um módulo `.ts` sem React ao lado, com testes; o componente fica com o estado e o JSX. Um componente acima de ~250 linhas parte-se em peças.
 5. Uma página → `src/app/[locale]/(site|app)/…`, fina: lê a sessão e os dados, compõe a feature.

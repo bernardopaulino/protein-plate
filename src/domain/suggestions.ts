@@ -9,11 +9,11 @@ import {
   type PlanItem,
 } from "./protein";
 
-/** Quantas sugestões o painel "Para fechar a meta" mostra. */
+/** How many suggestions the "Para fechar a meta" panel shows. */
 export const SUGGESTION_COUNT = 3;
-/** Máximo de porções numa sugestão. */
+/** Max portions in a suggestion. */
 const MAX_COUNT = 2;
-/** Penalização (g) por cada nível de facilidade acima de 1 (cozinhar pesa mais do que abrir). */
+/** Penalty (g) per ease level above 1 (cooking costs more than opening a pack). */
 const EASE_PENALTY_G = 4;
 
 export interface Suggestion {
@@ -21,9 +21,9 @@ export interface Suggestion {
   portionId: string;
   count: number;
   protein: number;
-  /** Refeição onde a sugestão entra (a que mais falta para o seu alvo, entre as compatíveis). */
+  /** The meal the suggestion goes into (the compatible one furthest from its target). */
   meal: Meal;
-  /** true quando a sugestão cobre sozinha o que falta. */
+  /** true when the suggestion alone covers what is missing. */
   covers: boolean;
 }
 
@@ -40,12 +40,12 @@ export type CloseGoalResult =
   | { reached: true; missing: 0; suggestions: [] }
   | { reached: false; missing: number; suggestions: Suggestion[] };
 
-/** O que falta (nunca negativo). */
+/** What is missing (never negative). */
 export function missingProtein(target: number, total: number): number {
   return Math.max(0, target - total);
 }
 
-/** A refeição compatível onde mais falta para o seu alvo (a primeira do dia em caso de empate). */
+/** The compatible meal furthest from its target (the earliest in the day on a tie). */
 function bestMealFor(food: Food, gaps: ReadonlyMap<Meal, number>): Meal | undefined {
   let best: Meal | undefined;
   let bestGap = Number.NEGATIVE_INFINITY;
@@ -59,9 +59,9 @@ function bestMealFor(food: Food, gaps: ReadonlyMap<Meal, number>): Meal | undefi
 }
 
 /**
- * Fechar a meta (secção 3): para cada fonte de proteína, as porções (até 2) que cobrem o que falta;
- * ordena pela diferença ao alvo, penalizando o que dá mais trabalho; devolve 3 de categorias
- * diferentes. Se nenhuma cobre tudo, as que mais se aproximam.
+ * Closing the goal: for each protein source, the portions (up to 2) that cover what is missing;
+ * sorts by distance from the target, penalizing what takes more work; returns 3 from different
+ * categories. If none covers it all, the ones that come closest.
  */
 export function closeTheGoal(input: CloseGoalInput): CloseGoalResult {
   const total = totalProtein(input.items, input.foodIndex);
@@ -91,7 +91,7 @@ export function closeTheGoal(input: CloseGoalInput): CloseGoalResult {
       const score =
         Math.abs(protein - missing) +
         EASE_PENALTY_G * (food.ease - 1) +
-        // O que já está no dia fica atrás (variedade), sem ser excluído
+        // What is already in the day ranks lower (variety), without being excluded
         (inPlan.has(food.id) ? 2 : 0);
       return [
         {

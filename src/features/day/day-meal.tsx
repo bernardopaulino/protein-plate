@@ -15,9 +15,9 @@ import { findPortion } from "@/domain/food";
 import type { Meal } from "@/domain/meals";
 import { formatCount, itemProtein, type PlanItem } from "@/domain/protein";
 import { Link } from "@/i18n/navigation";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 
-/** Um alimento da refeição: nome, porções, proteína e o passo para mudar as porções. */
+/** A food in the meal: name, portions, protein and the stepper to change the portions. */
 function DayItemRow({
   item,
   kcalText,
@@ -25,13 +25,13 @@ function DayItemRow({
   remove,
 }: {
   item: PlanItem;
-  /** Só com "Calorias" ligado. */
+  /** Only with "Calorias" on. */
   kcalText?: (kcal: number) => string;
   setCount: (id: string, count: number) => void;
   remove: (id: string) => void;
 }) {
   const t = useTranslations("today");
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const lang = HTML_LANG[locale];
   const kcalOn = kcalText !== undefined;
   const food = FOOD_INDEX.get(item.foodId);
@@ -58,7 +58,7 @@ function DayItemRow({
               })
             : null}
         </p>
-        {/* Linha própria: no telemóvel a porção já ocupa as 2 linhas do clamp */}
+        {/* Own line: on mobile the portion already fills the clamp's 2 lines */}
         {portion && kcalOn ? (
           <p className="text-sm leading-snug whitespace-nowrap text-muted tabular">
             {kcalText(itemKcal(item, FOOD_INDEX))}
@@ -78,7 +78,7 @@ function DayItemRow({
   );
 }
 
-/** Uma refeição do "Hoje": os alimentos, "Adicionar alimento" e, com dois ou mais, "Receita". */
+/** A meal in "Hoje": its foods, "Adicionar alimento" and, with two or more, "Receita". */
 export function DayMeal({
   meal,
   items,
@@ -95,7 +95,7 @@ export function DayMeal({
   remove,
 }: {
   meal: Meal;
-  /** Só os desta refeição. */
+  /** Only this meal's items. */
   items: PlanItem[];
   title: string;
   glyph: ReactNode;
@@ -104,7 +104,7 @@ export function DayMeal({
   targetLabel: string;
   kcalLabel?: string;
   kcalText?: (kcal: number) => string;
-  /** A receita usada nesta refeição ("Pôr no meu dia" na página da receita). */
+  /** The recipe used in this meal ("Pôr no meu dia" on the recipe page). */
   recipe?: { id: string; title: string };
   onAddFood: () => void;
   setCount: (id: string, count: number) => void;

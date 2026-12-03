@@ -24,7 +24,7 @@ import type { MaxMinutes } from "@/domain/recipe-options";
 export const STEPS = ["goal", "meals", "restrictions", "foods", "kitchen", "summary"] as const;
 export type Step = (typeof STEPS)[number];
 
-/** O que a pessoa vai escolhendo (os números ficam em texto enquanto escreve). */
+/** What the person is choosing (numbers stay as text while they type). */
 export interface Draft {
   weightText: string;
   weightConfirmed: boolean;
@@ -94,7 +94,7 @@ export interface GoalState {
   weightOk: boolean;
   needsConfirm: boolean;
   manualOk: boolean;
-  /** A meta, se o passo estiver completo. */
+  /** The goal, if the step is complete. */
   target: number | null;
 }
 
@@ -114,7 +114,7 @@ export function goalState(d: Draft): GoalState {
   return { weight, weightOk, needsConfirm, manualOk, target };
 }
 
-/** As refeições à volta do treino, já coerentes com as escolhidas. */
+/** The meals around the workout, already consistent with the chosen meals. */
 export function training(d: Draft) {
   if (!d.trains) return { preWorkoutMeal: null, postWorkoutMeal: null };
   return normalizeTraining(d.meals, d.preWorkoutMeal, d.postWorkoutMeal);
@@ -145,7 +145,7 @@ export function stepIsValid(step: Step, d: Draft, foods: FoodIndex): boolean {
   }
 }
 
-/** O pedido para o servidor (savePreferencesAction). */
+/** The request for the server (savePreferencesAction). */
 export function toInput(d: Draft, foods: FoodIndex): PreferencesInput {
   const goal = goalState(d);
   const meals = sortMeals(d.meals);

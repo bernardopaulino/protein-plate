@@ -22,7 +22,7 @@ import {
 
 const app = () => createAdminApp();
 
-/** Uma conta com linhas em todas as tabelas que o apagar tem de limpar. */
+/** An account with rows in every table the delete has to clean up. */
 async function seedAccount(id: string, email: string): Promise<void> {
   await seedUser({
     id,
@@ -35,7 +35,7 @@ async function seedAccount(id: string, email: string): Promise<void> {
   await seedSaved(id, "r1");
 }
 
-/** As linhas da conta em cada tabela que tem o ID dela. */
+/** The account's rows in each table that holds its ID. */
 async function rowsOf(id: string): Promise<Record<string, number>> {
   return {
     user: await countRows('"user"', "id", id),
@@ -79,7 +79,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** O token e o cookie, como o navegador os recebe ao abrir a ficha. */
+/** The token and the cookie, as the browser receives them when opening the detail page. */
 async function formToken(id = "uDel"): Promise<{ token: string; cookie: string }> {
   const res = await app().request(`${ORIGIN}/utilizadores/${id}`, {}, localBindings());
   expect(res.status).toBe(200);
@@ -87,7 +87,8 @@ async function formToken(id = "uDel"): Promise<{ token: string; cookie: string }
   const token = /name="csrf" value="([^"]+)"/.exec(page)?.[1] ?? "";
   const cookie = (res.headers.get("Set-Cookie") ?? "").split(";")[0] ?? "";
   expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
-  // Em http://localhost o cookie é o local (sem __Host-, que o navegador recusaria em http)
+  // On http://localhost the cookie is the local one (no __Host-, which the browser would reject
+  // over http)
   expect(cookie).toBe(`${CSRF_COOKIE_LOCAL}=${token}`);
   return { token, cookie };
 }
@@ -104,13 +105,13 @@ function post(path: string, fields: Record<string, string>, headers: Record<stri
   );
 }
 
-/** O cookie do aviso que uma ação deixou ("nome=valor"). */
+/** The notice cookie an action left behind ("name=value"). */
 function noticeOf(res: Response): string {
   const cookie = res.headers.get("Set-Cookie") ?? "";
   return new RegExp(`(?:^|, )(${NOTICE_COOKIE}=[^;]*)`).exec(cookie)?.[1] ?? "";
 }
 
-/** Os registos não levam o ID, o email nem o corpo do pedido. */
+/** Logs don't carry the ID, the email or the request body. */
 function expectCleanLogs(): void {
   const text = JSON.stringify(logs);
   for (const secret of ["uDel", "uKeep", "apagar@example.test", "Apagar@Example.test", "csrf"]) {
@@ -211,12 +212,12 @@ describe("terminar as sessões", () => {
 
     const notice = noticeOf(res);
     expect(notice).toBe(`${NOTICE_COOKIE}=sessions.2.uDel`);
-    // O aviso só aparece na ficha desta conta, e na outra ficha não
+    // The notice only shows on this account's detail page, not on the other one
     expect(await html("/utilizadores/uKeep", notice)).not.toContain("sessões terminadas");
     const page = await html("/utilizadores/uDel?separador=gestao", notice);
     expect(page).toContain("2 sessões terminadas.");
     expect(page).toContain('role="status"');
-    // A ficha já não tem o botão (não há sessões)
+    // The detail page no longer has the button (there are no sessions)
     expect(page).not.toContain('action="/utilizadores/uDel/sessoes"');
 
     expect(logs).toContainEqual(["admin_action", { action: "end_sessions" }]);
@@ -274,7 +275,7 @@ describe("apagar os dados de saúde", () => {
       manual_target: 1,
       daily_target_g: before?.daily_target_g,
     });
-    // A outra conta fica igual, e o resto desta também
+    // The other account is unchanged, and so is the rest of this one
     expect((await healthOf("uKeep"))?.weight_kg).toBe(70);
     expect(await rowsOf("uDel")).toEqual(FULL);
 
@@ -287,7 +288,7 @@ describe("apagar os dados de saúde", () => {
     expect(logs).toContainEqual(["admin_action", { action: "remove_health_data" }]);
     expectCleanLogs();
 
-    // Uma segunda vez não muda nada e diz que não havia dados
+    // A second time changes nothing and says there was no data
     const again = await post(
       "/utilizadores/uDel/saude",
       { csrf: token },
@@ -330,7 +331,7 @@ describe("apagar uma conta", () => {
     expect(res.status).toBe(303);
     expect(res.headers.get("Location")).toBe("/utilizadores");
     expect(await rowsOf("uDel")).toEqual(EMPTY);
-    // A outra conta fica inteira, e a receita (sem dono) também
+    // The other account stays intact, and so does the recipe (it has no owner)
     expect(await rowsOf("uKeep")).toEqual(FULL);
     expect(await countRows("recipes", "id", "r1")).toBe(1);
     expect(await countRows("saved_recipes", "recipe_id", "r1")).toBe(1);
@@ -340,7 +341,7 @@ describe("apagar uma conta", () => {
     const list = await html("/utilizadores", notice);
     expect(list).toContain("Conta apagada, com todos os dados.");
     expect(list).not.toContain("Apagar@Example.test");
-    // A ficha já não existe
+    // The detail page no longer exists
     const gone = await app().request(`${ORIGIN}/utilizadores/uDel`, {}, localBindings());
     expect(gone.status).toBe(404);
 
@@ -357,7 +358,7 @@ describe("apagar uma conta", () => {
       { csrf: token, confirmar: "apagar@example.test" },
       { Origin: ORIGIN, Cookie: cookie },
     );
-    // As tabelas com uma coluna user_id, a partir do CREATE TABLE (a D1 não deixa usar pragmas)
+    // Tables with a user_id column, from the CREATE TABLE (D1 doesn't allow pragmas)
     const { results } = await env.DB.prepare(
       "select name, sql from sqlite_master where type = 'table' and sql is not null",
     ).all<{ name: string; sql: string }>();

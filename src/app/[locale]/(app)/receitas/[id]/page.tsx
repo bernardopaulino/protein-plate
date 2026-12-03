@@ -9,7 +9,7 @@ import { absoluteUrl, ogImage } from "@/lib/seo";
 import { getDb } from "@/server/db/client";
 import { getRecipe } from "@/server/recipes/queries";
 
-// Dinâmica, mas sem nada da pessoa: o Worker acrescenta cache pública longa (receitas imutáveis)
+// Dynamic but with nothing user-specific: the Worker adds a long public cache (immutable recipes)
 export const dynamic = "force-dynamic";
 
 const RECIPE_ID = /^[0-9a-zA-Z]{6,20}$/;
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: recipe.title,
     description,
-    // Receitas geradas por IA, sem curadoria: partilham-se, mas não vão para o Google
+    // AI-generated, uncurated recipes: shareable, but kept out of Google
     robots: { index: false, follow: true },
     openGraph: {
       type: "article",

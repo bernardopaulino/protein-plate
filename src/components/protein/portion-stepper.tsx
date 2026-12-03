@@ -3,10 +3,10 @@
 import { Minus, Plus } from "lucide-react";
 import { useLocale } from "next-intl";
 import { PORTION_COUNT, formatCount } from "@/domain/protein";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 
-/** Stepper de meia porção (0,5 a 4). Com 0,5 porções, o "−" tira o alimento (se onRemove existir). */
+/** Half-portion stepper (0.5 to 4). At 0.5 portions, "−" removes the food (if onRemove is set). */
 export function PortionStepper({
   count,
   onChange,
@@ -24,7 +24,7 @@ export function PortionStepper({
   removeLabel?: string;
   className?: string;
 }) {
-  const locale = HTML_LANG[useLocale() as Locale];
+  const locale = HTML_LANG[useLocale()];
   const atMin = count <= PORTION_COUNT.min;
   const atMax = count >= PORTION_COUNT.max;
   const button =

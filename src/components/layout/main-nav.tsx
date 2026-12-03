@@ -19,8 +19,8 @@ function useActive() {
 }
 
 /**
- * Navegação: barra inferior no telemóvel, superior no desktop (secção 10). As quatro secções são
- * as quatro fatias de uma roda (como o logótipo): a ativa acende a sua.
+ * Navigation: bottom bar on mobile, top bar on desktop. The four sections are the four slices of a
+ * wheel (like the logo): the active one lights up its slice.
  */
 export function TopNav() {
   const t = useTranslations("nav");
@@ -58,7 +58,7 @@ export function TopNav() {
   );
 }
 
-/** Ecrãs com a sua própria barra de ações em baixo (o formulário inicial) ou sem app ainda. */
+/** Screens with their own bottom action bar (the onboarding form) or with no app yet. */
 const WITHOUT_BOTTOM_NAV = ["/comecar", "/conta/preferencias", "/entrar"];
 
 export function BottomNav() {

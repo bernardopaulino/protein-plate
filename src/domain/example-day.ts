@@ -1,32 +1,32 @@
 import { defaultPortion, type Food, type Portion } from "./food";
-import { MEALS, mealTargets, normalizeTraining, sortMeals, type Meal } from "./meals";
+import { MEALS, byMeal, mealTargets, normalizeTraining, sortMeals, type Meal } from "./meals";
 import { clamp, portionProtein, roundToHalf, type PlanItem } from "./protein";
 
-/** O dia exemplo fica entre 100% e 110% da meta. */
+/** The example day stays between 100% and 110% of the target. */
 export const EXAMPLE_DAY_BAND = { min: 1, max: 1.1 } as const;
 
-/** Número máximo de porções de cada alimento no dia exemplo (1; 1,5; 2). */
+/** Max portions of each food in the example day (1; 1.5; 2). */
 const MAX_COUNT = 2;
 const MIN_COUNT = 0.5;
-/** Quantos dos mais fáceis entram na rotação de "Outras opções". */
+/** How many of the easiest foods enter the "Outras opções" rotation. */
 const ROTATION = 3;
 const MAX_ITERATIONS = 60;
-/** Uma fonte "chega" à meta da refeição se der pelo menos isto dela. */
+/** A source "reaches" the meal target if it provides at least this share of it. */
 const REACH_MIN = 0.85;
 
 export interface ExampleDayInput {
   target: number;
   meals: readonly Meal[];
   postWorkoutMeal?: Meal | null;
-  /** Refeição antes do treino: leve e rápida, com hidratos. */
+  /** Pre-workout meal: light and quick, with carbs. */
   preWorkoutMeal?: Meal | null;
   /**
-   * Só os alimentos que a pessoa pode comer (as restrições já aplicadas). Com `preferred`, os
-   * escolhidos por ela vêm primeiro; os outros só entram quando faltam opções para uma refeição.
+   * Only the foods the person can eat (restrictions already applied). With `preferred`, the ones
+   * they chose come first; the others only come in when a meal runs out of options.
    */
   foods: readonly Food[];
   preferred?: ReadonlySet<string>;
-  /** 0 = os mais fáceis; "Outras opções" incrementa a seed (determinístico). */
+  /** 0 = the easiest; "Outras opções" increments the seed (deterministic). */
   seed?: number;
 }
 
@@ -41,15 +41,15 @@ interface Entry {
 }
 
 interface Move {
-  /** A refeição onde o movimento mexe (para crescer primeiro onde mais falta). */
+  /** The meal the move touches (to grow first where the most is missing). */
   meal: Meal;
-  /** 0 = mudar uma porção existente, 1 = acrescentar um alimento */
+  /** 0 = change an existing portion, 1 = add a food */
   rank: 0 | 1;
-  /** 0 = alimento escolhido pela pessoa (ou mudança de porção), 1 = outro */
+  /** 0 = a food chosen by the person (or a portion change), 1 = another */
   pref: 0 | 1;
-  /** 1 = na refeição pré-treino (que fica leve: só cresce se não houver outra opção) */
+  /** 1 = in the pre-workout meal (kept light: it only grows if there is no other option) */
   light: 0 | 1;
-  /** Facilidade do alimento (1 = sem preparação); 0 para mudanças de porção */
+  /** The food's ease (1 = no preparation); 0 for portion changes */
   ease: number;
   delta: number;
   apply: (entries: Entry[]) => Entry[];
@@ -62,7 +62,7 @@ const proteinOf = (e: Pick<Entry, "food" | "portion" | "count">) =>
 
 const totalOf = (entries: readonly Entry[]) => entries.reduce((s, e) => s + proteinOf(e), 0);
 
-/** Sem ultraprocessados no que a app propõe sozinha (a whey só entra se a pessoa a escolher). */
+/** The app never proposes ultra-processed foods by itself (whey only if the person chose it). */
 const proposable = (f: Food) => f.processing !== "ultra";
 
 function rotate<T>(pool: readonly T[], seed: number): T | undefined {
@@ -70,14 +70,14 @@ function rotate<T>(pool: readonly T[], seed: number): T | undefined {
   return pool[seed % Math.min(pool.length, ROTATION)];
 }
 
-/** Os escolhidos pela pessoa, se houver algum entre os candidatos; senão, todos. */
+/** The person's picks, if any are among the candidates; otherwise all of them. */
 function preferredFirst(candidates: Food[], preferred: ReadonlySet<string> | undefined): Food[] {
   if (!preferred || preferred.size === 0) return candidates;
   const mine = candidates.filter((f) => preferred.has(f.id));
   return mine.length > 0 ? mine : candidates;
 }
 
-/** Filtra sem esvaziar: se nenhum candidato passar, ficam todos. */
+/** Filters without emptying: if no candidate passes, all of them stay. */
 function narrow(candidates: Food[], keep: (f: Food) => boolean): Food[] {
   const kept = candidates.filter(keep);
   return kept.length > 0 ? kept : candidates;
@@ -103,10 +103,10 @@ function pickProteinSource(
       .sort(byRank),
     ctx.preferred,
   );
-  // Pós-treino: opções rápidas (sem preparação) primeiro; pré-treino: rápidas e leves
+  // Post-workout: quick options (no preparation) first; pre-workout: quick and light
   if (meal === ctx.post) candidates = narrow(candidates, (f) => f.ease === 1);
   if (meal === ctx.pre) candidates = narrow(candidates, (f) => f.ease <= 2 && f.fatPer100g <= 10);
-  // Fontes que chegam à meta da refeição com as porções do dia exemplo (2 ovos não fazem um jantar)
+  // Sources that reach the meal target with the example day's portions (2 eggs aren't a dinner)
   candidates = narrow(
     candidates,
     (f) => portionProtein(f, defaultPortion(f).id, MAX_COUNT) >= need * REACH_MIN,
@@ -133,7 +133,7 @@ function pickSide(
       .sort(byRank),
     ctx.preferred,
   );
-  // Antes do treino, hidratos (fruta, pão, aveia)
+  // Before a workout, carbs (fruit, bread, oats)
   if (meal === ctx.pre) candidates = narrow(candidates, (f) => f.role === "carb");
   const unused = candidates.filter((f) => !used.has(f.id));
   return rotate(unused.length > 0 ? unused : candidates, seed);
@@ -251,8 +251,8 @@ function decreaseMoves(entries: readonly Entry[]): Move[] {
 }
 
 /**
- * Ordem estável entre movimentos: primeiro mudar porções, depois acrescentar; entre alimentos novos,
- * os sem preparação primeiro ("o snack com mais proteína por porção"); depois o maior passo.
+ * Stable order between moves: first change portions, then add; among new foods, the ones with no
+ * preparation first ("the snack with the most protein per portion"); then the biggest step.
  */
 const preferBig = (a: Move, b: Move) =>
   a.rank - b.rank || a.pref - b.pref || a.ease - b.ease || Math.abs(b.delta) - Math.abs(a.delta);
@@ -266,13 +266,14 @@ function adjust(
   targets: ReadonlyMap<Meal, number>,
 ): Entry[] {
   const { preferred, pre } = ctx;
+  // Meals outside the person's day have no target (and no entries)
+  const target = byMeal((meal) => targets.get(meal) ?? 0);
   let current = entries;
   for (let i = 0; i < MAX_ITERATIONS; i++) {
     const total = totalOf(current);
-    // O que falta (positivo) ou sobra (negativo) em cada refeição face à sua meta
-    const gap = (meal: Meal) =>
-      (targets.get(meal) ?? 0) - totalOf(current.filter((e) => e.meal === meal));
-    // Ordem estável: cresce primeiro onde mais falta; reduz primeiro onde mais sobra
+    // What is missing (positive) or left over (negative) in each meal against its target
+    const gap = (meal: Meal) => target[meal] - totalOf(current.filter((e) => e.meal === meal));
+    // Stable order: grow first where the most is missing; shrink first where the most is left over
     const byNeed = (a: Move, b: Move) => gap(b.meal) - gap(a.meal);
     const bySurplus = (a: Move, b: Move) => gap(a.meal) - gap(b.meal);
     if (total >= low - 1e-9 && total <= high + 1e-9) return current;
@@ -280,9 +281,9 @@ function adjust(
 
     if (total < low) {
       const ups = increaseMoves(current, foods, preferred, pre).sort(preferBig);
-      // Primeiro mais meia porção do que já está no prato; só depois um alimento novo
-      // Os alimentos escolhidos pela pessoa vêm antes dos outros, mesmo que encaixem pior, e a
-      // refeição pré-treino só cresce quando nenhuma outra pode
+      // First another half portion of what is already on the plate; only then a new food
+      // Foods chosen by the person come before the others, even if they fit worse, and the
+      // pre-workout meal only grows when no other one can
       const tier = (rank: 0 | 1, pref: 0 | 1) => {
         for (const light of [0, 1]) {
           const moves = ups
@@ -299,7 +300,7 @@ function adjust(
         current = next.apply(current);
         continue;
       }
-      // Tudo passa dos 110%: subir uma coisa e baixar outra
+      // Everything overshoots 110%: raise one thing and lower another
       const pair = bestPair(current, total, inBand, ups, (es) => decreaseMoves(es));
       if (pair) return pair;
       const smallest = [...ups].sort((a, b) => a.delta - b.delta)[0];
@@ -307,7 +308,7 @@ function adjust(
       current = smallest.apply(current);
     } else {
       const downs = decreaseMoves(current).sort(preferBig).sort(bySurplus);
-      // "Acima de 110%, reduz o maior passo"
+      // "Above 110%, reduce the biggest step"
       const landing = downs.find((m) => inBand(total + m.delta));
       if (landing) return landing.apply(current);
       const fitting = downs.find((m) => total + m.delta > high);
@@ -318,11 +319,11 @@ function adjust(
       const pair = bestPair(current, total, inBand, downs, (es) =>
         increaseMoves(es, foods, preferred, pre),
       );
-      // Nenhum passo cai entre 100% e 110%: fica acima da meta, o mais perto possível
+      // No step lands between 100% and 110%: stay above the target, as close as possible
       return pair ?? current;
     }
   }
-  /* v8 ignore next -- limite de segurança: cada iteração aproxima o total da faixa */
+  /* v8 ignore next -- safety limit: every iteration brings the total closer to the band */
   return current;
 }
 
@@ -344,9 +345,9 @@ function bestPair(
 }
 
 /**
- * Dia exemplo determinístico (secção 3): em cada refeição, a fonte de proteína mais fácil para esse
- * momento e um acompanhamento; a fonte ajusta-se em meias porções até ao alvo da refeição; abaixo
- * da meta acrescenta proteína, acima de 110% reduz o maior passo.
+ * Deterministic example day: in each meal, the easiest protein source for that moment and a side;
+ * the source is adjusted in half portions up to the meal's target; below the target it adds
+ * protein, above 110% it reduces the biggest step.
  */
 export function buildExampleDay(input: ExampleDayInput): PlanItem[] {
   const seed = Math.max(0, Math.floor(input.seed ?? 0));

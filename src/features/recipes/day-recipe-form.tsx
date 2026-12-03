@@ -8,17 +8,18 @@ import { FilterChips } from "@/components/protein/chips";
 import { Illustration } from "@/components/illustration";
 import { Button } from "@/components/ui/button";
 import { UI_IMAGES } from "@/content/food-images.generated";
-import type { RecipeDayResponse } from "@/domain/contracts/recipe";
+import { recipeDayResponseSchema } from "@/domain/contracts/recipe-response";
 import type { Meal } from "@/domain/meals";
 import type { Equipment } from "@/domain/preferences";
 import { formatProtein } from "@/domain/protein";
 import {
   MAX_MINUTES_OPTIONS,
+  isMaxMinutes,
   type MaxMinutes,
   type RecipeErrorCode,
 } from "@/domain/recipe-options";
 import { useRouter } from "@/i18n/navigation";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { EquipmentPicker, sameEquipment } from "./equipment-picker";
 
 export interface DayMeal {
@@ -29,9 +30,9 @@ export interface DayMeal {
 }
 
 /**
- * Dia completo (/receitas/dia): mostra as refeições do plano com a meta de cada uma, deixa escolher
- * o tempo, as doses e os eletrodomésticos e gera todas as receitas de uma vez. Avisa antes se a
- * quota de hoje não chega para o dia todo.
+ * Full day (/receitas/dia): shows the plan's meals with each one's goal, lets the person choose the
+ * time, servings and appliances, and generates every recipe at once. Warns beforehand if today's
+ * quota isn't enough for the whole day.
  */
 export function DayRecipeForm({
   meals,
@@ -44,14 +45,14 @@ export function DayRecipeForm({
   dailyTargetG: number;
   cookMinutes: MaxMinutes;
   profileEquipment: Equipment[];
-  /** Receitas novas que ainda dá para gerar hoje. */
+  /** New recipes that can still be generated today. */
   remaining: number;
 }) {
   const t = useTranslations("recipes.day");
   const tf = useTranslations("recipes.form");
   const te = useTranslations("recipes.errors");
   const tm = useTranslations("meals");
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const lang = HTML_LANG[locale];
   const router = useRouter();
 
@@ -79,7 +80,8 @@ export function DayRecipeForm({
           ...(sameEquipment(equipment, profileEquipment) ? {} : { equipment }),
         }),
       });
-      const body = (await response.json()) as RecipeDayResponse;
+      // An unexpected body (a proxy error page, an older deploy) ends up in the catch below
+      const body = recipeDayResponseSchema.parse(await response.json());
       if (body.ok) {
         const done = body.recipes.filter((r) => r.ok);
         const failed = body.recipes.filter((r) => !r.ok).map((r) => r.meal);
@@ -162,7 +164,10 @@ export function DayRecipeForm({
                       label: tf("minutes", { minutes: m }),
                     }))}
                     selected={[String(minutes)]}
-                    onChange={(next) => next[0] && setMinutes(Number(next[0]) as MaxMinutes)}
+                    onChange={(next) => {
+                      const value = Number(next[0]);
+                      if (isMaxMinutes(value)) setMinutes(value);
+                    }}
                   />
                 </fieldset>
                 <fieldset className="min-w-0">

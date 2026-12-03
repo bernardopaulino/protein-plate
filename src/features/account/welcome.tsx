@@ -8,8 +8,8 @@ import { useRouter } from "@/i18n/navigation";
 import { welcomeAction } from "@/server/actions/account";
 
 /**
- * /conta/bem-vindo, depois do login: regista o consentimento (contas novas) e segue para o
- * formulário de boas-vindas ou para onde a pessoa ia.
+ * /conta/bem-vindo, after sign-in: records consent (new accounts) and moves on to the onboarding
+ * form or wherever the person was headed.
  */
 export function Welcome({ next }: { next: string }) {
   const t = useTranslations("account.welcome");

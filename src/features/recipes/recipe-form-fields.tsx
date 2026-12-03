@@ -5,21 +5,21 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { FilterChips } from "@/components/protein/chips";
 import { Button } from "@/components/ui/button";
-import { FOOD_INDEX, foodName } from "@/content/catalog";
+import { foodNameById } from "@/content/catalog";
 import type { Food } from "@/domain/food";
 import type { Meal } from "@/domain/meals";
 import type { Equipment } from "@/domain/preferences";
 import { formatProtein } from "@/domain/protein";
 import { RECIPE_MAX_CHOSEN } from "@/domain/recipe-base";
-import { MAX_MINUTES_OPTIONS, type MaxMinutes } from "@/domain/recipe-options";
+import { MAX_MINUTES_OPTIONS, isMaxMinutes, type MaxMinutes } from "@/domain/recipe-options";
 import { FoodPicker } from "@/components/food-picker/food-picker";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { EquipmentSummary } from "./equipment-picker";
 
-/* As partes do formulário "Nova receita" (recipe-form.tsx) que não precisam do estado todo. */
+/* The parts of the "Nova receita" form (recipe-form.tsx) that don't need the whole state. */
 
-/** Os alimentos: por defeito a app escolhe; "Escolher alimentos" abre o seletor. */
+/** The foods: by default the app picks; "Escolher alimentos" opens the picker. */
 export function RecipeFoodsField({
   headingId,
   picking,
@@ -34,12 +34,12 @@ export function RecipeFoodsField({
   onPickingChange: (picking: boolean) => void;
   selected: string[];
   onSelectedChange: (selected: string[]) => void;
-  /** Os alimentos que o seletor mostra (numa refeição leve, só os de refeições leves) */
+  /** The foods the picker shows (for a light meal, only light-meal foods) */
   pickable: readonly Food[];
   light: boolean;
 }) {
   const t = useTranslations("recipes.form");
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
 
   return (
     <section aria-labelledby={headingId} className="border-t-2 border-text pt-4">
@@ -76,10 +76,10 @@ export function RecipeFoodsField({
                     onClick={() => onSelectedChange(selected.filter((x) => x !== id))}
                     className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-3.5 text-sm font-semibold text-on-primary"
                     aria-label={t("removeFood", {
-                      food: foodName(FOOD_INDEX.get(id)!, locale),
+                      food: foodNameById(id, locale),
                     })}
                   >
-                    {foodName(FOOD_INDEX.get(id)!, locale)}
+                    {foodNameById(id, locale)}
                     <X aria-hidden className="size-4" />
                   </button>
                 </li>
@@ -117,7 +117,7 @@ export function RecipeFoodsField({
   );
 }
 
-/** "Mais opções": o tempo e as doses, fechado por defeito (já vem com o que a pessoa disse). */
+/** "Mais opções": time and servings, closed by default (prefilled with what the person said). */
 export function MoreOptions({
   id,
   minutes,
@@ -165,7 +165,10 @@ export function MoreOptions({
               label: t("minutes", { minutes: m }),
             }))}
             selected={[String(minutes)]}
-            onChange={(next) => next[0] && onMinutesChange(Number(next[0]) as MaxMinutes)}
+            onChange={(next) => {
+              const value = Number(next[0]);
+              if (isMaxMinutes(value)) onMinutesChange(value);
+            }}
           />
         </fieldset>
         <fieldset className="min-w-0">
@@ -183,7 +186,7 @@ export function MoreOptions({
   );
 }
 
-/** O resumo do pedido (só no desktop, ao lado do formulário). */
+/** The request summary (desktop only, beside the form). */
 export function RecipeSummary({
   meal,
   customTarget,
@@ -197,14 +200,14 @@ export function RecipeSummary({
   customTarget: boolean;
   proteinPerServing: number;
   equipment: Equipment[];
-  /** Alimentos escolhidos pela pessoa; 0 = a app escolhe */
+  /** Foods chosen by the person; 0 = the app picks */
   chosenCount: number;
   minutes: MaxMinutes;
   servings: number;
 }) {
   const t = useTranslations("recipes.form");
   const tm = useTranslations("meals");
-  const lang = HTML_LANG[useLocale() as Locale];
+  const lang = HTML_LANG[useLocale()];
 
   return (
     <div className="hidden rounded-card border border-border bg-surface p-5 lg:block">

@@ -1,10 +1,10 @@
 /**
- * Descarrega as ilustrações dos alimentos e da UI (Microsoft Fluent Emoji 3D, licença MIT),
- * converte-as para WebP 160×160 em public/images/{foods,ui} e gera
+ * Downloads the food and UI illustrations (Microsoft Fluent Emoji 3D, MIT license), converts them
+ * to 160×160 WebP in public/images/{foods,ui} and generates
  * src/content/food-images.generated.ts.
  *
- * Correr com: npx tsx scripts/assets/fetch-food-images.ts [--force]
- * Sem --force, as imagens que já existem não voltam a ser descarregadas.
+ * Run with: npx tsx scripts/assets/fetch-food-images.ts [--force]
+ * Without --force, images that already exist are not downloaded again.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -14,8 +14,8 @@ const root = join(import.meta.dirname, "..", "..");
 const force = process.argv.includes("--force");
 
 const REPO = "microsoft/fluentui-emoji";
-// O jsDelivr recusa ficheiros que ainda não tem em cache (o repositório passa o limite de 50 MB),
-// por isso há fallback para o raw do GitHub.
+// jsDelivr rejects files it has not cached yet (the repository exceeds the 50 MB limit), hence
+// the fallback to GitHub raw.
 const SOURCES = [
   `https://cdn.jsdelivr.net/gh/${REPO}@main/assets/`,
   `https://raw.githubusercontent.com/${REPO}/main/assets/`,
@@ -25,9 +25,9 @@ const LICENSE_URL = `https://raw.githubusercontent.com/${REPO}/main/LICENSE`;
 const SIZE = 160;
 const QUALITY = 80;
 
-// Alimento → nome da pasta do emoji em microsoft/fluentui-emoji/assets.
+// Food → emoji folder name in microsoft/fluentui-emoji/assets.
 const FOOD_EMOJI: Record<string, string> = {
-  // carne
+  // meat
   "peito-frango": "Poultry leg",
   "peito-peru": "Poultry leg",
   "carne-picada-vaca": "Cut of meat",
@@ -43,7 +43,7 @@ const FOOD_EMOJI: Record<string, string> = {
   "peito-pato": "Poultry leg",
   presunto: "Bacon",
 
-  // cereais
+  // grains
   "aveia-flocos": "Bowl with spoon",
   "arroz-branco": "Cooked rice",
   "massa-trigo": "Spaghetti",
@@ -58,7 +58,7 @@ const FOOD_EMOJI: Record<string, string> = {
   "pao-centeio": "Bread",
   "broa-milho": "Ear of corn",
 
-  // conservas
+  // canned goods
   "atum-lata-natural": "Fish",
   "sardinhas-lata": "Fish",
   "salmao-fumado": "Fish",
@@ -66,7 +66,7 @@ const FOOD_EMOJI: Record<string, string> = {
   "cavala-lata": "Fish",
   "mexilhao-conserva": "Oyster",
 
-  // despensa
+  // pantry
   azeite: "Olive",
   alho: "Garlic",
   limao: "Lemon",
@@ -89,7 +89,7 @@ const FOOD_EMOJI: Record<string, string> = {
   "leite-coco": "Coconut",
   mostarda: "Jar",
 
-  // fruta
+  // fruit
   banana: "Banana",
   maca: "Red apple",
   pera: "Pear",
@@ -112,7 +112,7 @@ const FOOD_EMOJI: Record<string, string> = {
   tamaras: "Chestnut",
   abacate: "Avocado",
 
-  // frutos secos (os de árvore usam a castanha, como o ícone da alergia)
+  // nuts (tree nuts use the chestnut, like the allergy icon)
   amendoa: "Chestnut",
   "manteiga-amendoim": "Peanuts",
   noz: "Chestnut",
@@ -121,7 +121,7 @@ const FOOD_EMOJI: Record<string, string> = {
   avela: "Chestnut",
   pistacio: "Chestnut",
 
-  // laticínios
+  // dairy
   "leite-meio-gordo": "Glass of milk",
   "iogurte-grego-natural": "Bowl with spoon",
   "skyr-natural": "Bowl with spoon",
@@ -139,7 +139,7 @@ const FOOD_EMOJI: Record<string, string> = {
   parmesao: "Cheese wedge",
   "queijo-cabra-curado": "Cheese wedge",
 
-  // legumes
+  // vegetables
   brocolos: "Broccoli",
   espinafres: "Leafy green",
   tomate: "Tomato",
@@ -161,7 +161,7 @@ const FOOD_EMOJI: Record<string, string> = {
   abobora: "Roasted sweet potato",
   beterraba: "Onion",
 
-  // leguminosas
+  // legumes
   "grao-bico-lata": "Beans",
   "feijao-lata": "Beans",
   tremocos: "Beans",
@@ -176,7 +176,7 @@ const FOOD_EMOJI: Record<string, string> = {
   favas: "Pea pod",
   "massa-lentilhas": "Spaghetti",
 
-  // marisco
+  // shellfish
   camarao: "Shrimp",
   polvo: "Octopus",
   lulas: "Squid",
@@ -184,12 +184,12 @@ const FOOD_EMOJI: Record<string, string> = {
   mexilhao: "Oyster",
   ameijoas: "Oyster",
 
-  // ovos
+  // eggs
   ovo: "Egg",
   "claras-ovo": "Cooking",
   "ovos-codorniz": "Nest with eggs",
 
-  // peixe
+  // fish
   salmao: "Fish",
   pescada: "Fish",
   "bacalhau-demolhado": "Fish",
@@ -204,7 +204,7 @@ const FOOD_EMOJI: Record<string, string> = {
   linguado: "Fish",
   truta: "Fish",
 
-  // sementes
+  // seeds
   "sementes-abobora": "Seedling",
   "sementes-girassol": "Sunflower",
   "sementes-chia": "Seedling",
@@ -213,25 +213,25 @@ const FOOD_EMOJI: Record<string, string> = {
   sesamo: "Seedling",
   tahini: "Jar",
 
-  // soja
+  // soy
   "tofu-firme": "Beans",
   edamame: "Pea pod",
   tempeh: "Beans",
   "soja-grao": "Beans",
 
-  // suplementos
+  // supplements
   "whey-sem-sabor": "Glass of milk",
 
-  // tubérculos
+  // tubers
   batata: "Potato",
   "batata-doce": "Roasted sweet potato",
   mandioca: "Potato",
 };
 
-// Imagem genérica para alimentos sem ilustração própria.
+// Generic image for foods without their own illustration.
 const FALLBACK_EMOJI = "Fork and knife with plate";
 
-// Ícones da UI (refeições, intensidades, dietas, alergias, equipamento, celebração).
+// UI icons (meals, intensities, diets, allergies, equipment, celebration).
 const UI_EMOJI: Record<string, string> = {
   "meal:pequeno-almoco": "Hot beverage",
   "meal:meio-da-manha": "Croissant",
@@ -268,7 +268,7 @@ const UI_EMOJI: Record<string, string> = {
   "equipment:airfryer": "Dashing away",
   "equipment:blender": "Tropical drink",
 
-  // Subgrupos de alimentos (src/domain/food-groups.ts): uma imagem diferente por subgrupo
+  // Food subgroups (src/domain/food-groups.ts): a different image per subgroup
   "group:aves": "Poultry leg",
   "group:carne": "Cut of meat",
   "group:peixe": "Fish",
@@ -309,7 +309,7 @@ const slug = (emoji: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-// Caminhos possíveis do PNG 3D: normal, ou a variante "Default" dos emojis com tom de pele.
+// Possible paths of the 3D PNG: the plain one, or the "Default" variant of skin-tone emojis.
 function candidatePaths(emoji: string): string[] {
   const file = emoji.toLowerCase().replace(/ /g, "_");
   const folder = encodeURIComponent(emoji);
@@ -341,7 +341,7 @@ async function writeWebp(emoji: string, dir: string): Promise<void> {
   console.log(`  ${target.slice(root.length + 1)}`);
 }
 
-// Ids do catálogo, pela ordem dos ficheiros em content/foods.
+// Catalog ids, in the order of the files in content/foods.
 function catalogIds(): string[] {
   const dir = join(root, "content", "foods");
   return readdirSync(dir)
@@ -353,7 +353,7 @@ function catalogIds(): string[] {
     });
 }
 
-// Apaga WebPs que já não são usados (só nas pastas geridas por este script).
+// Deletes WebPs that are no longer used (only in the folders this script manages).
 function prune(dir: string, keep: Set<string>): void {
   for (const file of readdirSync(dir)) {
     if (file.endsWith(".webp") && !keep.has(file)) {
@@ -391,7 +391,7 @@ const license = await fetch(LICENSE_URL);
 if (!license.ok) throw new Error(`LICENSE: HTTP ${license.status}`);
 writeFileSync(join(root, "public", "images", "LICENSE-fluent-emoji.txt"), await license.text());
 
-// Chaves sem aspas quando possível, para o ficheiro sair já no formato do Prettier.
+// Unquoted keys when possible, so the file comes out already in Prettier's format.
 const property = (key: string) => (/^[a-z_$][\w$]*$/i.test(key) ? key : JSON.stringify(key));
 const entries = (map: Record<string, string>, folder: string, order: string[]) =>
   order.map((key) => `  ${property(key)}: "/images/${folder}/${slug(map[key]!)}.webp",`).join("\n");

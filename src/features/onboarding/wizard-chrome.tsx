@@ -8,7 +8,7 @@ import { SectorGlyph } from "@/components/wheel/sector-glyph";
 import { cn } from "@/lib/cn";
 import { STEPS } from "./draft";
 
-/** O passo atual (símbolo, "Passo 2 de 6") e a barra de progresso com o nome dos passos. */
+/** The current step (symbol, "Passo 2 de 6") and the progress bar with the step names. */
 export function ProgressHeader({
   index,
   onBack,
@@ -67,7 +67,7 @@ export function ProgressHeader({
   );
 }
 
-/** Barra de ações fixa em baixo (o polegar chega lá): voltar e continuar/gravar. */
+/** Action bar fixed at the bottom (within thumb reach): back and continue/save. */
 export function ActionBar({
   onBack,
   onNext,

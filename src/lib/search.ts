@@ -1,4 +1,4 @@
-/** Normaliza para pesquisa: minúsculas e sem acentos ("grao" encontra "grão"). */
+/** Normalizes for search: lowercase and no accents ("grao" matches "grão"). */
 export function normalizeSearch(text: string): string {
   return text
     .normalize("NFD")

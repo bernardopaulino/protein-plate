@@ -24,8 +24,8 @@ export async function generateMetadata({
 }
 
 /**
- * Receitas (ecrã 10): duas entradas claras no topo ("Uma receita" e "O dia todo") e, por baixo, o
- * livro de receitas (guardadas e recentes, filtráveis por refeição).
+ * Recipes: two clear entry points at the top ("Uma receita" and "O dia todo") and, below, the
+ * recipe book (saved and recent, filterable by meal).
  */
 export default async function RecipesPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;

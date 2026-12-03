@@ -24,8 +24,8 @@ const TEXT = {
 } as const;
 
 /**
- * Receita simulada (AI_MODE=mock): válida e determinística, a partir dos alimentos escolhidos, no
- * idioma do pedido. Serve o desenvolvimento local, os testes e o e2e sem gastar no modelo real.
+ * Mock recipe (AI_MODE=mock): valid and deterministic, built from the chosen foods, in the
+ * request's language. Serves local development, tests and e2e without spending on the real model.
  */
 export function mockRecipe(
   request: Pick<RecipeRequest, "servings" | "maxMinutes" | "variant"> & {

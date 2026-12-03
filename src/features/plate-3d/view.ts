@@ -1,10 +1,10 @@
 /**
- * A vista do prato (sem three: os componentes da página importam isto sem trazer o chunk do 3D).
+ * The plate view (no three: page components import this without pulling in the 3D chunk).
  */
 export interface PlateView {
-  /** Rotação do prato em torno do eixo vertical (radianos). */
+  /** Plate rotation around the vertical axis (radians). */
   yaw: number;
-  /** Inclinação extra da câmara (radianos; 0 = a vista de origem). */
+  /** Extra camera tilt (radians; 0 = the default view). */
   pitch: number;
 }
 

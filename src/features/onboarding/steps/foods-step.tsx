@@ -8,7 +8,7 @@ import { likedForDraft } from "../draft";
 import { FoodPicker } from "@/components/food-picker/food-picker";
 import { StepHeader, type StepProps } from "./step-parts";
 
-/* ------------------------------------------------------------------ 4. Alimentos */
+/* ------------------------------------------------------------------ 4. Foods */
 
 export function FoodsStep({ draft, update }: StepProps) {
   const t = useTranslations("onboarding.foods");

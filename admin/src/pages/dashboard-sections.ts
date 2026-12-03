@@ -1,4 +1,4 @@
-import { ALLERGENS } from "../../../src/domain/food";
+import { ALLERGENS } from "@/domain/food";
 import { catalogFood, foodName } from "../data/foods";
 import { counted, num, pct } from "../format";
 import { escapeHtml } from "../ui/html";
@@ -19,11 +19,11 @@ import {
   type BarItem,
 } from "../ui/components";
 
-/** O HTML dos blocos de baixo do Painel: as preferências, os alimentos e a saúde (só agregada). */
+/** HTML for the dashboard's lower blocks: preferences, foods and health (aggregated only). */
 
-/* ---------------------------------------------------------------- Preferências */
+/* ---------------------------------------------------------------- Preferences */
 
-/** "12 · 40%": a contagem e a parte das contas com o onboarding feito. */
+/** "12 · 40%": the count and the share of accounts that completed onboarding. */
 const share = (n: number, base: number) => (base > 0 ? `${num(n)} · ${pct(n / base)}` : num(n));
 
 function bucketsCard(
@@ -112,7 +112,7 @@ ${kcalCard}</div>`,
   );
 }
 
-/* ---------------------------------------------------------------- Alimentos */
+/* ---------------------------------------------------------------- Foods */
 
 function foodItems(buckets: readonly Bucket[]): BarItem[] {
   return buckets.map((b) => {
@@ -168,7 +168,7 @@ export function foodsRow(loaded: Loaded<TopFoodsMetrics>): string {
   );
 }
 
-/* ---------------------------------------------------------------- Saúde (só agregado) */
+/* ---------------------------------------------------------------- Health (aggregated only) */
 
 export function healthDataRow(loaded: Loaded<HealthMetrics>): string {
   if (!loaded.ok) return row("saude", "Dados de saúde", "", FAILED_NOTE);

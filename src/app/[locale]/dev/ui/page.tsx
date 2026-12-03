@@ -3,7 +3,7 @@ import { setRequestLocale } from "next-intl/server";
 import { UiShowcase } from "@/features/dev/ui-showcase";
 import type { Locale } from "@/i18n/routing";
 
-/** Página interna com todos os componentes em claro e escuro (só em desenvolvimento). */
+/** Internal page with every component in light and dark mode (development only). */
 export default async function DevUiPage({ params }: { params: Promise<{ locale: Locale }> }) {
   if (process.env.NODE_ENV !== "development") notFound();
   const { locale } = await params;

@@ -90,7 +90,7 @@ describe("closeTheGoal", () => {
   });
 
   it("põe a sugestão na refeição compatível onde mais falta", () => {
-    // Faltam 21 g; o atum (lata de 15 g) cobre com 1,5 e só serve ao almoço e ao jantar
+    // 21 g missing; the tuna (15 g can) covers it with 1.5 and only fits lunch and dinner
     const result = closeTheGoal({
       target: 90,
       items: [lunch],

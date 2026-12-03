@@ -6,17 +6,17 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { formatProtein } from "@/domain/protein";
 import { Link, getPathname, useRouter } from "@/i18n/navigation";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { authClient } from "@/lib/auth-client";
 import { PROVIDER_NAMES, type SocialProvider } from "@/lib/auth-providers";
 import { clearLegacyStorage } from "@/lib/legacy-storage";
 import { exportDataAction } from "@/server/actions/account";
 import { ProviderButtons } from "./provider-buttons";
 
-/** Apagar a conta exige uma sessão criada há menos disto (igual ao freshAge do Better Auth). */
+/** Deleting the account requires a session younger than this (matches Better Auth's freshAge). */
 const FRESH_MS = 5 * 60 * 1000;
 
-/** Conta (ecrã 9): meta e preferências, exportar, sair e apagar conta. */
+/** Account: goal and preferences, export, sign out and delete account. */
 export function AccountView({
   name,
   sessionCreatedAt,
@@ -32,7 +32,7 @@ export function AccountView({
 }) {
   const t = useTranslations("account");
   const tc = useTranslations("common");
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const lang = HTML_LANG[locale];
   const router = useRouter();
   const [deleting, setDeleting] = useState(deleteRequested);

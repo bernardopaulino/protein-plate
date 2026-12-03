@@ -29,11 +29,11 @@ export default async function FoodsPage({ params }: { params: Promise<{ locale: 
   const common = await getTranslations("common");
   const tc = await getTranslations("categories");
   const tf = await getTranslations("onboarding.foods");
-  // O browser recebe só o índice do catálogo (nomes, porção, proteína, filtros), já traduzido
-  const items = catalogItems(locale, (c) => tc(c as Parameters<typeof tc>[0]));
+  // The browser only gets the catalog index (names, portion, protein, filters), already translated
+  const items = catalogItems(locale, (c) => tc(c));
   const sections = catalogSections(
-    (s) => tf(`sections.${s}` as Parameters<typeof tf>[0]),
-    (s) => tf(`subgroups.${s}` as Parameters<typeof tf>[0]),
+    (s) => tf(`sections.${s}`),
+    (s) => tf(`subgroups.${s}`),
   );
   return (
     <div className="pb-8">

@@ -11,6 +11,7 @@ import type { AppEnv } from "@/lib/env";
 import { languageModel, mockModel } from "../ai/model";
 import { PROMPT_VERSION, type RecipePromptInput } from "../ai/prompts/recipe.v5";
 import type { Db } from "../db/client-core";
+import type { Log } from "../log";
 import { recipeIngredients, recipes } from "../db/schema";
 import { restrictionsOf, type Profile } from "../services/profile";
 import { GLOBAL_KEY, countUsage, quotaKey, usageCount } from "../services/quota";
@@ -19,7 +20,7 @@ import { mockRecipe } from "./mock-recipe";
 import { callRecipeModel } from "./model-call";
 import { proteinPerServing, recipeCacheKey, shortId } from "./recipe-rules";
 
-/** Quem pede: sempre uma conta com o formulário de boas-vindas concluído. */
+/** The requester: always an account with the welcome form completed. */
 export interface Actor {
   userId: string;
   profile: Pick<
@@ -35,7 +36,7 @@ export interface Actor {
   >;
 }
 
-/** De onde veio a receita: o modelo, a cache (o mesmo pedido) ou a biblioteca (outra, reajustada). */
+/** Recipe origin: the model, the cache (same request) or the library (another one, rescaled). */
 export type RecipeSource = "model" | "cache" | "library";
 
 export type GenerateFailure = { ok: false; code: RecipeErrorCode; status: number };
@@ -48,28 +49,28 @@ export interface GenerateDeps {
   foods: readonly Food[];
   foodIndex: FoodIndex;
   foodDataVersion: number;
-  /** Rate limiting por chave (binding RECIPE_LIMITER) */
+  /** Rate limiting per key (RECIPE_LIMITER binding) */
   rateLimit: (key: string) => Promise<boolean>;
-  /** Modelo a usar (os testes injetam um simulado) */
+  /** Model to use (tests inject a mock) */
   model?: (prompt: { chosen: readonly Food[]; pantry: readonly Food[] }) => LanguageModel;
-  /** Procurar na biblioteca antes do modelo (por defeito, sim; os testes do modelo desligam-na). */
+  /** Look in the library before the model (on by default; the model tests turn it off). */
   library?: boolean;
   now?: () => number;
-  /** Para variar a base quando a pessoa não escolhe alimentos (os testes fixam-na). */
+  /** To vary the base when the user picks no foods (tests pin it). */
   random?: () => number;
-  log?: (event: Record<string, unknown>) => void;
-  /** Contadores do funcionamento (resultado, novas tentativas, lentas); por defeito, nenhum. */
+  log?: Log;
+  /** Ops counters (outcome, retries, slow responses); none by default. */
   count?: (metrics: OpsCounts) => void;
 }
 
-/** Um pedido validado e resolvido: a base, a despensa permitida, o contexto do prompt. */
+/** A validated, resolved request: the base, the allowed pantry, the prompt context. */
 export interface PreparedRecipe {
-  /** O pedido com a base completa (o que vai para o modelo e para a cache). */
+  /** The request with the full base (what goes to the model and the cache). */
   request: RecipeRequest;
   context: RecipePromptInput["context"];
   chosen: Food[];
   pantry: Food[];
-  /** Só o que a pessoa escolheu (a biblioteca tem de o ter todo). */
+  /** Only what the user picked (a library recipe must include all of it). */
   pickedIds: string[];
   restrictions: Restrictions;
   equipment: readonly Equipment[];
@@ -83,10 +84,10 @@ const fail = (code: RecipeErrorCode, status: number): GenerateFailure => ({
 });
 
 /**
- * Pipeline das receitas (secção 6): validação (refeição da pessoa, alimentos permitidos) → base
- * completada pela app → rate limiting → cache → biblioteca → quotas → modelo (uma nova tentativa
- * com o erro descrito) → proteína calculada pela app → D1. Conta o resultado de cada pedido
- * (`recipes.ok.*` ou `recipes.error.<código>`).
+ * Recipe pipeline: validation (the user's meal, allowed foods) → base completed by the app → rate
+ * limiting → cache → library → quotas → model (one retry with the error described) → protein
+ * computed by the app → D1. Counts the outcome of each request (`recipes.ok.*` or
+ * `recipes.error.<code>`).
  */
 export async function generateRecipe(
   input: RecipeRequest,
@@ -115,7 +116,7 @@ async function pipeline(
   const ready = await fromCacheOrLibrary(prepared.value, actor, deps);
   if (ready) return ready;
 
-  // Quotas: por pessoa e global (acima do global, só cache e biblioteca)
+  // Quotas: per user and global (past the global one, only cache and library)
   const [used, usedGlobal] = await Promise.all([
     usageCount(deps.db, personKey, now()),
     usageCount(deps.db, GLOBAL_KEY, now()),
@@ -131,8 +132,8 @@ export function personQuotaKey(actor: Actor, env: AppEnv, now: number): Promise<
 }
 
 /**
- * Valida o pedido e resolve a base (secção 6). `base`: a base já escolhida pelo dia completo (a
- * pessoa não escolheu nada; a biblioteca não a exige, o modelo usa-a).
+ * Validates the request and resolves the base. `base`: the base already chosen by the full day (the
+ * user picked nothing; the library doesn't require it, the model uses it).
  */
 export async function prepareRecipe(
   input: RecipeRequest,
@@ -143,18 +144,18 @@ export async function prepareRecipe(
   const { profile } = actor;
   if (!profile.meals.includes(input.meal)) return fail("invalid_request", 400);
 
-  // Alimentos: todos têm de existir e caber nas restrições; a despensa entra sempre como opcional
+  // Foods: all must exist and fit the restrictions; the pantry is always added as optional
   const restrictions = restrictionsOf(profile);
-  const picked = input.foodIds.map((id) => deps.foodIndex.get(id));
-  if (picked.some((f) => !f || f.role === "pantry")) return fail("unknown_food", 400);
-  if ((picked as Food[]).some((f) => !isAllowed(f, restrictions)))
-    return fail("restricted_food", 400);
-  // Equipamento: o escolhido para esta receita ou o do perfil; vazio = "Sem cozinhar" (só alimentos
-  // que se comem sem preparação)
+  const picked = input.foodIds.flatMap((id) => deps.foodIndex.get(id) ?? []);
+  if (picked.length !== input.foodIds.length || picked.some((f) => f.role === "pantry"))
+    return fail("unknown_food", 400);
+  if (picked.some((f) => !isAllowed(f, restrictions))) return fail("restricted_food", 400);
+  // Equipment: the one chosen for this recipe or the profile's; empty = "Sem cozinhar" (only foods
+  // eaten without preparation)
   const equipment = input.equipment ?? profile.equipment;
   const noCooking = equipment.length === 0;
-  if (noCooking && (picked as Food[]).some((f) => f.ease === 3)) return fail("needs_cooking", 400);
-  // Proteína por dose: a escolhida pela pessoa ou a meta da refeição (do perfil)
+  if (noCooking && picked.some((f) => f.ease === 3)) return fail("needs_cooking", 400);
+  // Protein per serving: the user's choice or the meal target (from the profile)
   const customTarget = input.targetProteinG !== undefined;
   const targetG =
     input.targetProteinG ??
@@ -164,12 +165,12 @@ export async function prepareRecipe(
       ? [...base]
       : recipeBase({
           meal: input.meal,
-          chosen: picked as Food[],
+          chosen: picked,
           foods: allowedFoods(deps.foods, restrictions).filter((f) => f.role !== "pantry"),
           preferred: new Set(profile.likedFoods),
           preWorkout: input.meal === profile.preWorkoutMeal,
-          // Com alimentos escolhidos, a base é estável (a cache funciona) e muda com a variante; sem
-          // nada escolhido, cada pedido traz uma combinação nova
+          // With picked foods, the base is stable (so the cache works) and changes with the
+          // variant; with nothing picked, each request brings a new combination
           seed:
             input.foodIds.length > 0
               ? input.variant - 1
@@ -218,8 +219,8 @@ export async function prepareRecipe(
 const modelIdOf = (env: AppEnv) => (env.AI_MODE === "mock" ? "mock" : env.AI_MODEL);
 
 /**
- * Sem custo: o mesmo pedido já gerado (cache) ou uma receita da biblioteca que sirva a pessoa,
- * reajustada às doses e à proteína dela. `avoid`: fontes de proteína a evitar (dia completo).
+ * At no cost: the same request already generated (cache) or a library recipe that suits the user,
+ * rescaled to their servings and protein. `avoid`: protein sources to avoid (full day).
  */
 export async function fromCacheOrLibrary(
   prepared: PreparedRecipe,
@@ -290,7 +291,7 @@ export async function fromCacheOrLibrary(
   return { ok: true, id, cached: true, source: "library", proteinIds };
 }
 
-/** Uma receita nova do modelo (as quotas já foram verificadas por quem chama). */
+/** A new recipe from the model (the caller has already checked the quotas). */
 export async function fromModel(
   prepared: PreparedRecipe,
   personKey: string,
@@ -323,7 +324,7 @@ export async function fromModel(
   if (output && latencyMs > RECIPE_SLOW_MS) modelOps["recipes.slow"] = 1;
   count(modelOps);
 
-  // Falhou dentro do prazo: erro amigável, não conta para a quota
+  // Failed within the deadline: friendly error, doesn't count toward the quota
   if (!output) {
     log({ msg: "recipe_failed", model: modelId, latencyMs, inputTokens, outputTokens });
     return fail("generation_failed", 422);
@@ -367,7 +368,7 @@ export async function fromModel(
       ),
     ]);
   } catch (err) {
-    // Dois pedidos iguais em simultâneo: o segundo usa a receita do primeiro
+    // Two identical concurrent requests: the second uses the first one's recipe
     const [existing] = await db
       .select({ id: recipes.id })
       .from(recipes)

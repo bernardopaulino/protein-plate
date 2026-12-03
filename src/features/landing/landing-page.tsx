@@ -19,7 +19,7 @@ import { SITE_URL } from "@/lib/site";
 const EXAMPLE = { target: 160, meals: DEFAULT_COMBINATIONS[4] } as const;
 const FAQ = ["diet", "account", "allergies", "numbers", "supplements"] as const;
 
-/** A página inicial: o dia exemplo na roda, os três passos, as perguntas frequentes e o fecho. */
+/** The home page: the example day on the wheel, the three steps, the FAQ and the closing. */
 export async function Landing({ locale }: { locale: Locale }) {
   const t = await getTranslations("landing");
   const tm = await getTranslations("meals");
@@ -37,8 +37,9 @@ export async function Landing({ locale }: { locale: Locale }) {
       key: meal,
       label: tm(meal),
       protein: items.reduce((s, i) => s + itemProtein(i, FOOD_INDEX), 0),
-      items: items.map((i) => {
-        const food = FOOD_INDEX.get(i.foodId)!;
+      items: items.flatMap((i) => {
+        const food = FOOD_INDEX.get(i.foodId);
+        if (!food) return [];
         const portion = food.portions.find((p) => p.id === i.portionId) ?? defaultPortion(food);
         return {
           id: i.id,
@@ -54,7 +55,7 @@ export async function Landing({ locale }: { locale: Locale }) {
   });
   const faq = FAQ;
   const ts = await getTranslations("seo");
-  // Dados estruturados: o site, a app (gratuita, na web) e as perguntas frequentes
+  // Structured data: the site, the app (free, on the web) and the FAQ
   const structured = [
     {
       "@context": "https://schema.org",

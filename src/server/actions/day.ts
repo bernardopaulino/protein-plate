@@ -1,7 +1,11 @@
 "use server";
 
 import { z } from "zod";
-import { addToDayInputSchema, saveDayInputSchema } from "@/domain/contracts/account";
+import {
+  addToDayInputSchema,
+  saveDayInputSchema,
+  type SaveDayOutcome,
+} from "@/domain/contracts/account";
 import { slugSchema } from "@/domain/contracts/common";
 import type { Meal } from "@/domain/meals";
 import { isAllowed } from "@/domain/preferences";
@@ -12,25 +16,35 @@ import { addDayItem, saveDayItems } from "../services/day";
 import { loadProfile, restrictionsOf } from "../services/profile";
 import { countedAction, invalid, unauthorized, type Result } from "./shared";
 
-// Server Actions: o user ID vem sempre da sessão; tudo o que chega do cliente passa por Zod.
-// Todas passam por `countedAction` (contadores do funcionamento: recusas e exceções).
+// Server Actions: the user ID always comes from the session; everything from the client goes
+// through Zod. All of them go through `countedAction` (ops counters: rejections and exceptions).
 
-/** Guarda o dia do "Hoje" (com debounce no browser). */
-export const saveDayAction = countedAction(async (input: unknown): Promise<Result<null>> => {
-  const session = await getSession();
-  if (!session) return unauthorized;
-  const parsed = saveDayInputSchema.safeParse(input);
-  if (!parsed.success) return invalid;
-  const saved = await saveDayItems(getDb(), session.user.id, parsed.data.items, FOOD_INDEX);
-  return saved ? { ok: true, data: null } : { ok: false, code: "no_profile" };
-});
+/**
+ * Saves the "Today" day (debounced in the browser). A conflict (the day changed in another tab or
+ * device) is not a refusal: it comes back with the latest day for the screen to show.
+ */
+export const saveDayAction = countedAction(
+  async (input: unknown): Promise<Result<SaveDayOutcome>> => {
+    const session = await getSession();
+    if (!session) return unauthorized;
+    const parsed = saveDayInputSchema.safeParse(input);
+    if (!parsed.success) return invalid;
+    const { items, revision } = parsed.data;
+    const outcome = await saveDayItems(getDb(), session.user.id, items, FOOD_INDEX, {
+      baseRevision: revision,
+    });
+    return outcome.status === "no_profile"
+      ? { ok: false, code: "no_profile" }
+      : { ok: true, data: outcome };
+  },
+);
 
 export type AddToDayContext =
   | { signedIn: false }
   | { signedIn: true; onboarded: false }
   | { signedIn: true; onboarded: true; meals: Meal[]; allowed: boolean };
 
-/** "Adicionar ao meu dia" no detalhe de um alimento (página pública): as refeições da pessoa. */
+/** "Adicionar ao meu dia" on a food's detail page (public page): the user's meals. */
 export const addToDayContextAction = countedAction(
   async (input: unknown): Promise<Result<AddToDayContext>> => {
     const parsed = z.object({ foodId: slugSchema }).strict().safeParse(input);

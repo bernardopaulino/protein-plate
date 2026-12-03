@@ -1,7 +1,7 @@
-import { FOODS } from "../../../src/content/foods.generated";
-import { indexFoods } from "../../../src/domain/food";
-import { MEALS } from "../../../src/domain/meals";
-import { itemProtein } from "../../../src/domain/protein";
+import { FOODS } from "@/content/foods.generated";
+import { indexFoods } from "@/domain/food";
+import { MEALS } from "@/domain/meals";
+import { itemProtein } from "@/domain/protein";
 import { icon } from "../ui/charts";
 import { foodName } from "../data/foods";
 import { agoLabel, counted, dayLabel, grams, num } from "../format";
@@ -11,7 +11,7 @@ import { recipeHref } from "./recipes";
 import { HISTORY_LIMIT, SAVED_LIMIT, type UserDetail } from "../data/users";
 import { card, cardMeta, note } from "../ui/components";
 
-/** Os cartões do separador "Dia e receitas" da ficha: o dia, as receitas pedidas e as guardadas. */
+/** Cards for the detail page's "Dia e receitas" tab: the day, requested and saved recipes. */
 
 const FOOD_INDEX = indexFoods(FOODS);
 
@@ -38,7 +38,7 @@ export function savedCard(u: UserDetail): string {
 
 const MEAL_ORDER = new Map<string, number>(MEALS.map((m, i) => [m, i]));
 
-/** O dia guardado da pessoa: as refeições, os alimentos e a proteína de cada uma (pela app). */
+/** The person's saved day: the meals, the foods and each meal's protein (computed by the app). */
 export function dayCard(u: UserDetail, now: number): string {
   if (u.dayItems.length === 0) {
     return card({ id: "ficha-dia", title: "O dia", body: note("Sem dia guardado.") });

@@ -15,7 +15,7 @@ test("inglês em /en: textos, lang, hreflang e o seletor de idioma", async ({ pa
     "https://protein-plate.app/en",
   );
 
-  // O catálogo e o detalhe também em inglês, e o seletor leva à mesma página em português
+  // The catalog and detail pages in English too; the switcher goes to the same page in Portuguese
   await page.goto("/en/alimentos/ovo");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Egg");
   await page.getByRole("link", { name: "Português" }).click();

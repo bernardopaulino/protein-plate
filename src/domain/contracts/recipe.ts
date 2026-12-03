@@ -4,70 +4,55 @@ import { localeSchema, mealSchema, slugSchema } from "./common";
 import type { Meal } from "../meals";
 import { EQUIPMENT, type Equipment } from "../preferences";
 import { RECIPE_MAX_CHOSEN } from "../recipe-base";
-import { MAX_MINUTES_OPTIONS, RECIPE_ERROR_CODES, RECIPE_TARGET } from "../recipe-options";
+import { MAX_MINUTES_OPTIONS, RECIPE_TARGET } from "../recipe-options";
 
-export {
-  MAX_MINUTES_OPTIONS,
-  RECIPE_ERROR_CODES,
-  RECIPE_TARGET,
-  type MaxMinutes,
-  type RecipeErrorCode,
-} from "../recipe-options";
+export { MAX_MINUTES_OPTIONS, type MaxMinutes, type RecipeErrorCode } from "../recipe-options";
 
-export const RECIPE_VARIANTS = [1, 2, 3] as const;
-
-const maxMinutesSchema = z.union(
-  MAX_MINUTES_OPTIONS.map((m) => z.literal(m)) as [
-    z.ZodLiteral<10>,
-    z.ZodLiteral<20>,
-    z.ZodLiteral<30>,
-    z.ZodLiteral<45>,
-  ],
-);
+const maxMinutesSchema = z.literal(MAX_MINUTES_OPTIONS);
 
 /**
- * Equipamento para esta receita (em vez do do perfil). Vazio = "Sem cozinhar": só se monta, com
- * alimentos que se comem sem preparação.
+ * Equipment for this recipe (instead of the profile's). Empty = "Sem cozinhar": assembly only,
+ * with foods that are eaten without preparation.
  */
 const equipmentSchema = z
   .array(z.enum(EQUIPMENT))
   .max(EQUIPMENT.length)
   .refine((list) => new Set(list).size === list.length, "equipamento repetido");
 
-/** Pedido de receita: só campos fechados, sem texto livre; exige login (secção 6). */
+/** Recipe request: closed fields only, no free text; requires login. */
 export const recipeRequestSchema = z
   .object({
-    /** Opcional: o que a pessoa quer usar (a app completa com o que ela gosta). */
+    /** Optional: what the person wants to use (the app fills in with foods they like). */
     foodIds: z
       .array(slugSchema)
       .max(RECIPE_MAX_CHOSEN)
       .refine((ids) => new Set(ids).size === ids.length, "alimentos repetidos"),
-    /** Uma das refeições da pessoa; a meta da refeição e o treino vêm do perfil. */
+    /** One of the person's meals; the meal target and the workout come from the profile. */
     meal: mealSchema,
     maxMinutes: maxMinutesSchema,
     servings: z.number().int().min(1).max(4),
     locale: localeSchema,
-    /** "Gerar outra": 1 a 3 (cada variante tem a sua entrada na cache). */
+    /** "Gerar outra": 1 to 3 (each variant has its own cache entry). */
     variant: z.number().int().min(1).max(3).default(1),
-    /** Opcional: proteína por dose à escolha (senão, a meta da refeição do perfil). */
+    /** Optional: a chosen protein per serving (otherwise, the profile's meal target). */
     targetProteinG: z.number().int().min(RECIPE_TARGET.min).max(RECIPE_TARGET.max).optional(),
-    /** Opcional: equipamento para esta receita (senão, o do perfil). */
+    /** Optional: equipment for this recipe (otherwise, the profile's). */
     equipment: equipmentSchema.optional(),
   })
   .strict();
 
 export type RecipeRequest = z.infer<typeof recipeRequestSchema>;
 
-export const recipeResponseSchema = z.union([
-  z.object({ ok: z.literal(true), id: z.string(), cached: z.boolean() }),
-  z.object({ ok: z.literal(false), code: z.enum(RECIPE_ERROR_CODES) }),
-]);
-export type RecipeResponse = z.infer<typeof recipeResponseSchema>;
+export {
+  recipeResponseSchema,
+  type RecipeDayResponse,
+  type RecipeResponse,
+} from "./recipe-response";
 
 /**
- * Dia completo (`POST /api/recipes/day`): uma receita por refeição da pessoa, cada uma com a meta
- * dessa refeição. As refeições, as metas e o treino vêm do perfil; o pedido só escolhe o tempo, as
- * doses e (opcional) o equipamento.
+ * Full day (`POST /api/recipes/day`): one recipe per meal of the person, each with that meal's
+ * target. Meals, targets and the workout come from the profile; the request only picks the time,
+ * the servings and (optionally) the equipment.
  */
 export const recipeDayRequestSchema = z
   .object({
@@ -80,30 +65,10 @@ export const recipeDayRequestSchema = z
 
 export type RecipeDayRequest = z.infer<typeof recipeDayRequestSchema>;
 
-/** Cada refeição traz a receita ou o erro dela (o resto do dia continua a valer). */
-export const recipeDayResponseSchema = z.union([
-  z.object({
-    ok: z.literal(true),
-    recipes: z.array(
-      z.union([
-        z.object({ meal: mealSchema, ok: z.literal(true), id: z.string() }),
-        z.object({ meal: mealSchema, ok: z.literal(false), code: z.enum(RECIPE_ERROR_CODES) }),
-      ]),
-    ),
-  }),
-  z.object({
-    ok: z.literal(false),
-    code: z.enum(RECIPE_ERROR_CODES),
-    /** Com quota_exceeded: quantas receitas novas ainda dá para gerar hoje. */
-    remaining: z.number().int().min(0).optional(),
-  }),
-]);
-export type RecipeDayResponse = z.infer<typeof recipeDayResponseSchema>;
-
-/** Limites do texto da receita (o schema do modelo usa os mesmos). */
+/** Recipe text limits (the model's schema uses the same ones). */
 /**
- * Uma receita guardada, como as páginas a mostram: a linha da D1 (imutável, sem dono) com os
- * ingredientes por ordem. A proteína por dose foi calculada pela app, nunca pelo modelo.
+ * A stored recipe as the pages show it: the D1 row (immutable, ownerless) with the ingredients in
+ * order. Protein per serving was computed by the app, never by the model.
  */
 export interface StoredRecipe {
   id: string;
@@ -112,14 +77,14 @@ export interface StoredRecipe {
   meal: Meal;
   postWorkout: boolean;
   servings: number;
-  /** "Gerar outra": 1 a 3 */
+  /** "Gerar outra": 1 to 3 */
   variant: number;
   prepMinutes: number;
   steps: string[];
   proteinPerServingG: number;
   mealTargetG: number;
   customTarget: boolean;
-  /** Vazio = sem cozinhar; null nas receitas anteriores à migração 0005 */
+  /** Empty = no cooking; null in recipes older than migration 0005 */
   equipment: Equipment[] | null;
   ingredients: { foodId: string; grams: number }[];
 }
@@ -132,7 +97,7 @@ export const RECIPE_LIMITS = {
   stepsMin: 2,
   stepsMax: 8,
   step: 240,
-  /** Gramas por dose de cada ingrediente: no máximo 3 × a porção por defeito. */
+  /** Grams per serving of each ingredient: at most 3 × the default portion. */
   portionMultiplier: 3,
   proteinPerServing: { min: 1, max: 120 },
 } as const;

@@ -2,15 +2,15 @@ import type { Context } from "hono";
 import type { AdminEnv } from "../types";
 
 /**
- * Os cookies do backoffice (o token dos formulários e o aviso depois de uma ação). Em HTTPS (o
- * backoffice publicado) levam o prefixo `__Host-` (só HTTPS, só este endereço, sem Domain), e só
- * esses contam. Em http://localhost (desenvolvimento, já só com a entrada local) o navegador
- * recusa-os, por isso lá vão sem o prefixo nem o Secure. Sempre HttpOnly e SameSite=Strict.
+ * The back office cookies (the form token and the notice after an action). Over HTTPS (the deployed
+ * back office) they carry the `__Host-` prefix (HTTPS only, this host only, no Domain), and only
+ * those count. On http://localhost (development, which only uses the local bypass) the browser
+ * rejects them, so there they go without the prefix or Secure. Always HttpOnly and SameSite=Strict.
  */
 
 export const isHttps = (c: Context<AdminEnv>) => new URL(c.req.url).protocol === "https:";
 
-/** O nome do cookie neste pedido: `__Host-<nome>` em HTTPS, só o nome em http. */
+/** The cookie name for this request: `__Host-<name>` over HTTPS, just the name over http. */
 export function cookieName(c: Context<AdminEnv>, name: string): string {
   return isHttps(c) ? `__Host-${name}` : name;
 }

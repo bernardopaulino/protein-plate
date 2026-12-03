@@ -1,23 +1,22 @@
 /**
- * As únicas escritas do backoffice, cada uma num POST com o token do formulário (csrf.ts) e
- * atrás do Access: terminar as sessões de uma conta, apagar os dados de saúde de uma conta e
- * apagar uma conta. Usam a D1 tal como vem
- * do binding (as páginas leem pela D1 só de leitura, db.ts).
+ * The back office's only writes, each a POST with the form token (csrf.ts) and behind Access:
+ * ending an account's sessions, deleting an account's health data and deleting an account. They use
+ * the D1 as it comes from the binding (the pages read through the read-only D1, db.ts).
  */
 
-/** Termina todas as sessões da conta: no próximo pedido, a app pede para entrar de novo. */
+/** Ends all the account's sessions: on the next request, the app asks to sign in again. */
 export async function endSessions(d1: D1Database, userId: string): Promise<number> {
   const result = await d1.prepare("delete from session where user_id = ?").bind(userId).run();
   return result.meta.changes ?? 0;
 }
 
 /**
- * Apaga a conta como o "Apagar conta" da app (o deleteUser do Better Auth): as sessões, as
- * ligações ao Google e à Apple e a conta, num só batch. O resto sai em cascata pelas chaves
- * estrangeiras (perfil, dias, itens dos dias e receitas guardadas). As receitas geradas ficam
- * (não têm dono). Ficam de fora, sem forma de as ligar à pessoa: os contadores das quotas (HMAC
- * com IP_HASH_SECRET, que o backoffice não tem; o cron apaga-os em 2 dias) e a revogação dos
- * tokens da Apple (cifrados com o segredo do Better Auth; só a app a faz).
+ * Deletes the account like the app's "Apagar conta" (Better Auth's deleteUser): the sessions, the
+ * Google and Apple links and the account, in a single batch. The rest cascades through the foreign
+ * keys (profile, days, day items and saved recipes). Generated recipes stay (they have no owner).
+ * Left out, with no way to link them to the person: the quota counters (HMAC with IP_HASH_SECRET,
+ * which the back office doesn't have; the cron deletes them within 2 days) and revoking the Apple
+ * tokens (encrypted with the Better Auth secret; only the app does it).
  */
 export async function deleteAccount(d1: D1Database, userId: string): Promise<void> {
   await d1.batch([
@@ -28,10 +27,10 @@ export async function deleteAccount(d1: D1Database, userId: string): Promise<voi
 }
 
 /**
- * Apaga os dados de saúde a pedido da pessoa (RGPD, art. 9.º): o peso, as alergias e o
- * consentimento, como quando a pessoa os tira nas preferências da app, sem apagar a conta. A meta
- * diária fica a que estava e passa a manual (calculava-se a partir do peso). Devolve se havia
- * dados para apagar.
+ * Deletes the health data at the person's request (GDPR, art. 9): weight, allergies and consent,
+ * just like when the person removes them in the app's preferences, without deleting the account.
+ * The daily goal stays where it was and becomes manual (it was calculated from the weight). Returns
+ * whether there was data to delete.
  */
 export async function removeHealthData(
   d1: D1Database,

@@ -20,7 +20,7 @@ export async function generateMetadata({
   return { title: t("title"), robots: { index: false } };
 }
 
-/** Dia completo (secção 6): uma receita para cada refeição do plano da pessoa. */
+/** Full day: one recipe for each meal in the user's plan. */
 export default async function DayRecipesPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -28,7 +28,7 @@ export default async function DayRecipesPage({ params }: { params: Promise<{ loc
   const t = await getTranslations("recipes");
   const td = await getTranslations("disclaimer");
 
-  // Quantas receitas novas ainda dá para gerar hoje (a mesma chave da quota do servidor)
+  // How many new recipes can still be generated today (same key as the server-side quota)
   const env = getEnv();
   const used = await usageCount(
     getDb(),

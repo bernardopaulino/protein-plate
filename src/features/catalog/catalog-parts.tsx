@@ -6,14 +6,14 @@ import { useId, type ReactNode } from "react";
 import { Illustration } from "@/components/illustration";
 import { FoodCard } from "@/components/protein/food-card";
 import { formatProtein } from "@/domain/protein";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { catalogImage, type CatalogItem } from "./catalog-types";
-import type { EaseFilter, SectionFilter } from "./catalog-filters";
+import type { SectionFilter } from "./catalog-filters";
 
-/* As peças do catálogo (catalog-browser.tsx): seletores, a grelha de cartões e os títulos dos grupos. */
+/* Catalog building blocks (catalog-browser.tsx): selects, the card grid and the group headings. */
 
-/** Um seletor nativo com cara de botão (acessível e sem nada a sair do ecrã). */
+/** A native select styled as a button (accessible, never overflows the screen). */
 export function SelectPill<T extends string>({
   label,
   value,
@@ -36,7 +36,10 @@ export function SelectPill<T extends string>({
       <select
         id={id}
         value={value}
-        onChange={(e) => onChange(e.target.value as T)}
+        onChange={(e) => {
+          const option = options.find((o) => o.value === e.target.value);
+          if (option) onChange(option.value);
+        }}
         className={cn(
           "h-11 w-full min-w-0 cursor-pointer appearance-none truncate rounded-full border pr-10 pl-4 text-sm font-semibold transition-colors duration-200",
           active
@@ -66,24 +69,24 @@ export function FoodGrid({
   showDensity = false,
 }: {
   items: CatalogItem[];
-  /** "/alimentos" (ou "/en/alimentos"): o cartão leva a basePath/id */
+  /** "/alimentos" (or "/en/alimentos"): the card links to basePath/id */
   basePath: string;
   children?: ReactNode;
-  /** Dentro de um subgrupo a categoria repete o título: só a preparação. */
+  /** Within a subgroup the category repeats the heading: preparation only. */
   showCategory?: boolean;
-  /** Ordem "Mais proteína por caloria": o cartão diz quanto (em vez da categoria) */
+  /** "Mais proteína por caloria" sort: the card shows how much (instead of the category) */
   showDensity?: boolean;
 }) {
   const te = useTranslations("ease");
   const tc = useTranslations("catalog");
-  const lang = HTML_LANG[useLocale() as Locale];
+  const lang = HTML_LANG[useLocale()];
   return (
     <ul
       className="grid grid-cols-1 gap-x-10 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
       aria-label={typeof children === "string" ? children : undefined}
     >
       {items.map((item) => (
-        // Fora do ecrã, o browser não calcula nem pinta o cartão (são 168)
+        // Off screen, the browser neither lays out nor paints the card (there are 168)
         <li
           key={item.id}
           className="min-w-0 [contain-intrinsic-size:auto_5.5rem] [content-visibility:auto]"
@@ -97,8 +100,8 @@ export function FoodGrid({
               showDensity
                 ? tc("densityCard", { grams: formatProtein(item.density, lang) })
                 : showCategory
-                  ? `${item.category} · ${te(String(item.ease) as EaseFilter)}`
-                  : te(String(item.ease) as EaseFilter)
+                  ? `${item.category} · ${te(`${item.ease}`)}`
+                  : te(`${item.ease}`)
             }
             href={`${basePath}/${item.id}`}
             renderLink={({ href, className, children: content }) => (
@@ -137,7 +140,7 @@ export function GroupHeading({
   );
 }
 
-/** As secções: botões que cabem sempre no ecrã; com pesquisa ficam inativas (a pesquisa é em tudo). */
+/** The sections: buttons that always fit on screen; inactive while searching (it covers all). */
 export function SectionTiles({
   sections,
   value,

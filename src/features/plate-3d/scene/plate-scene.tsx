@@ -13,9 +13,9 @@ import { SpinGroup } from "./spin-group";
 import type { PlateColors } from "./theme";
 
 /**
- * A cena do prato (dentro de um <Canvas> do @react-three/fiber, com frameloop="demand"): o prato,
- * o anel da meta na borda e as peças dos alimentos. Sem dependências do Next: só React, three e o
- * domínio. Nada anda sozinho; cada animação pede os frames de que precisa (invalidate) e para.
+ * The plate scene (inside an @react-three/fiber <Canvas>, with frameloop="demand"): the plate, the
+ * goal ring on the rim and the food pieces. No Next dependencies: only React, three and the domain.
+ * Nothing runs on its own; each animation requests the frames it needs (invalidate) and stops.
  */
 
 export interface PlateSceneProps {
@@ -24,24 +24,27 @@ export interface PlateSceneProps {
   library: ModelLibrary;
   colors: PlateColors;
   ease: Easing;
-  /** Proteína do dia sobre a meta (0 a 1). */
+  /** The day's protein over the goal (0 to 1). */
   progress: number;
   reached: boolean;
-  /** false com prefers-reduced-motion: tudo aparece logo no sítio. */
+  /** false with prefers-reduced-motion: everything appears in place at once. */
   motion: boolean;
-  /** As peças do primeiro desenho também caem (página inicial); senão só as novas. */
+  /** Pieces in the first draw drop too (home page); otherwise only new ones do. */
   dropInitial?: boolean;
   showRing?: boolean;
-  /** Cores das fatias (uma por refeição, pela ordem dos setores da disposição). */
+  /** Slice colors (one per meal, in layout sector order). */
   sectorColors?: readonly string[];
-  /** A fatia em foco (as outras esbatem-se); null = todas acesas. */
+  /** The focused slice (the others dim); null = all lit. */
   activeSector?: number | null;
   view?: PlateView;
-  /** A vista muda com a curva da app (a página inicial gira a roda); senão, logo (arrastar). */
+  /**
+   * The view changes with the app's curve (the home page turns the wheel); otherwise instantly
+   * (dragging).
+   */
   smoothView?: boolean;
-  /** Raio (em unidades do prato) que a câmara enquadra. */
+  /** Radius (in plate units) the camera frames. */
   frame?: number;
-  /** Inclinação da câmara: 0 = de lado, π/2 = de cima. */
+  /** Camera tilt: 0 = side on, π/2 = top down. */
   elevation?: number;
   onReady?: () => void;
   onAnimatingChange?: (animating: boolean) => void;
@@ -84,7 +87,7 @@ export function PlateScene({
         .then((model) => {
           if (alive) setTemplates((current) => new Map(current).set(url, model));
         })
-        // Sem o modelo (rede), a peça não aparece; o resto do prato continua
+        // Without the model (network), the piece doesn't show; the rest of the plate carries on
         .catch(() => undefined);
     }
     return () => {
@@ -92,8 +95,8 @@ export function PlateScene({
     };
   }, [urls, templates, library]);
 
-  // As peças que já estavam no primeiro desenho completo não caem (exceto na página inicial)
-  // (estado derivado no render: decide-se uma vez, quando os modelos chegam pela primeira vez)
+  // Pieces already in the first complete draw don't drop (except on the home page)
+  // (state derived during render: decided once, when the models first arrive)
   const [settled, setSettled] = useState<ReadonlySet<string> | null>(null);
   if (!settled && ready) setSettled(new Set(dropInitial ? [] : pieces.map((p) => p.key)));
 
@@ -104,7 +107,7 @@ export function PlateScene({
     }
   }, [ready, settled, invalidate, onReady]);
 
-  // Quantas peças estão a mexer-se (para o data-animating do wrapper e para os testes)
+  // How many pieces are moving (for the wrapper's data-animating and for the tests)
   const moving = useRef(0);
   const report = useRef(onAnimatingChange);
   useEffect(() => {
@@ -122,8 +125,8 @@ export function PlateScene({
     [],
   );
 
-  // Luz branca quente (um toque do --accent), igual nos dois temas: a comida tem as cores dela; o
-  // chão reflete o --bg (no escuro, sombras mais fundas)
+  // Warm white light (a touch of --accent), the same in both themes: the food keeps its own colors;
+  // the ground reflects --bg (deeper shadows in dark mode)
   const light = useMemo(
     () => "#" + new Color("#ffffff").lerp(new Color(colors.accent), 0.12).getHexString(),
     [colors.accent],

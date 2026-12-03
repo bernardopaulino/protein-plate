@@ -9,27 +9,27 @@ import { formatProtein } from "@/domain/protein";
 import { LazyPlate3D } from "@/features/plate-3d/lazy-plate";
 import { canUse3D, whenIdleAfterLcp } from "@/features/plate-3d/support";
 import { DEFAULT_VIEW } from "@/features/plate-3d/view";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { MealChapter, TotalChapter, type StoryMeal } from "./story-chapters";
 import { StoryHub } from "./story-hub";
 import { useStoryChapter } from "./use-story-chapter";
 
-export type { StoryItem, StoryMeal } from "./story-chapters";
+export type { StoryMeal } from "./story-chapters";
 
-/** A roda inclina-se como um prato visto da mesa; o 3D usa a mesma inclinação. */
+/** The wheel tilts like a plate seen from the table; the 3D uses the same tilt. */
 const TILT_DEG = 38;
 const ELEVATION = Math.asin(Math.cos((TILT_DEG * Math.PI) / 180));
 const DESKTOP = "(min-width: 64rem)";
-/** O prato 3D enquadrado com folga, para as legendas do aro (em SVG, por cima) ficarem por fora. */
+/** The 3D plate framed with some margin, so the rim labels (SVG, on top) stay outside it. */
 const PLATE_FRAME = 1.12;
 
 /**
- * A história da página inicial: o hero e o dia exemplo à esquerda; a roda fixa à direita, que gira
- * para trazer à frente a refeição que se está a ler, acende a fatia dela e esbate as outras, e no
- * fim mostra o dia inteiro. No desktop (lg), depois do LCP e com o browser livre, a roda passa a
- * ser o prato 3D com os alimentos do dia; no telemóvel fica a roda em SVG, por baixo do título, sem
- * pedir o three. O texto é a fonte de verdade: a roda é decorativa.
+ * The home page story: the hero and the example day on the left; the sticky wheel on the right,
+ * which turns to bring the meal being read to the front, lights its slice and dims the others, and
+ * at the end shows the whole day. On desktop (lg), after the LCP and once the browser is idle, the
+ * wheel becomes the 3D plate with the day's foods; on mobile the SVG wheel stays, below the title,
+ * without loading three. The text is the source of truth: the wheel is decorative.
  */
 export function LandingStory({
   hero,
@@ -53,15 +53,15 @@ export function LandingStory({
   meals: StoryMeal[];
   total: number;
   target: number;
-  /** O fecho do capítulo do total (o botão). */
+  /** The closing of the total chapter (the button). */
   close: ReactNode;
 }) {
-  const lang = HTML_LANG[useLocale() as Locale];
+  const lang = HTML_LANG[useLocale()];
   const format = useCallback((n: number) => formatProtein(n, lang), [lang]);
   const order = useMemo(() => meals.map((m) => m.key), [meals]);
   const { active, rotation, chapters } = useStoryChapter(meals.length);
 
-  // O prato 3D: só no desktop, depois do LCP, com WebGL e sem poupança de dados
+  // The 3D plate: desktop only, after the LCP, with WebGL and without data saver
   const [show3D, setShow3D] = useState(false);
   const [ready3D, setReady3D] = useState(false);
   useEffect(() => {
@@ -113,7 +113,7 @@ export function LandingStory({
           {hero}
         </div>
 
-        {/* Telemóvel e tablet: a roda por baixo do título (SVG, sem three) */}
+        {/* Mobile and tablet: the wheel below the title (SVG, no three) */}
         <div aria-hidden className="mx-auto mt-10 w-[min(100%,26rem)] lg:hidden">
           <Wheel {...wheelProps} active={null} rotation={0} tilt={28} idPrefix="roda-m">
             {hub}
@@ -146,7 +146,7 @@ export function LandingStory({
         </section>
       </div>
 
-      {/* Desktop: a roda fixa ao lado, que gira com a leitura (e passa a 3D quando o three chega) */}
+      {/* Desktop: the sticky wheel alongside, turning as you read (3D once three arrives) */}
       <div aria-hidden className="hidden lg:block">
         <div className="sticky top-16 flex h-[calc(100svh-4rem)] items-center">
           <div className="relative w-[118%] shrink-0">

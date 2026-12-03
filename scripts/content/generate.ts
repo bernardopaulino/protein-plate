@@ -28,9 +28,9 @@ const FOOD_COLUMNS = [
 ];
 
 /**
- * Seed da D1: substitui o catálogo inteiro (alimentos, porções e momentos). Os alimentos usam
- * upsert; plan_items e recipe_ingredients não têm chave estrangeira para foods, por isso retirar um
- * alimento nunca apaga dados das pessoas.
+ * D1 seed: replaces the whole catalog (foods, portions and moments). Foods are upserted;
+ * plan_items and recipe_ingredients have no foreign key to foods, so removing a food never
+ * deletes users' data.
  */
 export function toSeedSql(foods: readonly Food[], foodDataVersion: number): string {
   const lines: string[] = [
@@ -91,7 +91,7 @@ export function toSeedSql(foods: readonly Food[], foodDataVersion: number): stri
   return `${lines.join("\n")}\n`;
 }
 
-/** Módulo TypeScript tipado (páginas estáticas e cálculos no browser). */
+/** Typed TypeScript module (static pages and in-browser calculations). */
 export function toTypedModule(
   foods: readonly Food[],
   foodDataVersion: number,

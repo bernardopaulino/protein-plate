@@ -2,27 +2,28 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/** A rotação (graus) que traz a fatia `index` para a frente (o fundo da roda inclinada). */
+/** The rotation (degrees) that brings slice `index` to the front (the tilted wheel's bottom). */
 function frontRotation(index: number, count: number): number {
   return 180 - ((index + 0.5) * 360) / count;
 }
 
-/** O passo mais curto entre duas rotações (a roda nunca dá a volta inteira para lá chegar). */
+/** The shortest step between two rotations (the wheel never does a full turn to get there). */
 function nearest(previous: number, target: number): number {
   const delta = ((((target - previous) % 360) + 540) % 360) - 180;
   return previous + delta;
 }
 
 /**
- * O capítulo que está a meio do ecrã (o índice da refeição, ou null no hero e no total) e a rotação
- * da roda que o traz para a frente. Os capítulos são os filhos com `data-chapter` de `chapters`.
+ * The chapter in the middle of the screen (the meal index, or null for the hero and the total) and
+ * the wheel rotation that brings it to the front. Chapters are the children of `chapters` with
+ * `data-chapter`.
  */
 export function useStoryChapter(count: number) {
   const [active, setActive] = useState<number | null>(null);
   const [rotation, setRotation] = useState(0);
   const chapters = useRef<HTMLDivElement>(null);
 
-  // A refeição que está a meio do ecrã comanda a roda (a manivela é o scroll)
+  // The meal in the middle of the screen drives the wheel (scrolling is the crank)
   useEffect(() => {
     const root = chapters.current;
     if (!root) return;
@@ -30,7 +31,8 @@ export function useStoryChapter(count: number) {
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          const value = (entry.target as HTMLElement).dataset.chapter;
+          const value =
+            entry.target instanceof HTMLElement ? entry.target.dataset.chapter : undefined;
           const index = value === undefined || value === "" ? null : Number(value);
           setActive(index !== null && index < count ? index : null);
         }
@@ -42,7 +44,7 @@ export function useStoryChapter(count: number) {
   }, [count]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- a rotação acumula a anterior
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- accumulates the previous rotation
     setRotation((previous) =>
       nearest(previous, active === null ? 0 : frontRotation(active, count)),
     );

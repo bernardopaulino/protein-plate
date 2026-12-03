@@ -1,10 +1,10 @@
-import type { Allergen, Category, Role } from "../../src/domain/food";
-import type { Meal } from "../../src/domain/meals";
-import type { Diet, Equipment } from "../../src/domain/preferences";
+import type { Allergen, Category, Role } from "@/domain/food";
+import type { Meal } from "@/domain/meals";
+import type { Diet, Equipment } from "@/domain/preferences";
 
 /**
- * Nomes em português para o backoffice, os mesmos que a app mostra (tipados pelo domínio: um
- * valor novo em src/domain obriga a nomeá-lo aqui).
+ * Portuguese names for the back office, the same ones the app shows (typed by the domain: a new
+ * value in src/domain forces naming it here).
  */
 
 export const MEAL_LABEL: Record<Meal, string> = {
@@ -72,7 +72,7 @@ export const ROLE_LABEL: Record<Role, string> = {
   pantry: "Despensa",
 };
 
-/** Um valor de uma lista fechada, com o nome; um valor desconhecido aparece tal como está. */
+/** A value from a closed list, with its name; an unknown value shows as is. */
 export function labelOf<K extends string>(labels: Record<K, string>, value: string): string {
   return Object.hasOwn(labels, value) ? labels[value as K] : value;
 }

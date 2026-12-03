@@ -18,10 +18,10 @@ const DRAG_SPEED = 0.01;
 const clampPitch = (pitch: number) => Math.min(PITCH.max, Math.max(PITCH.min, pitch));
 
 /**
- * "Ver em 3D" no detalhe de um alimento: o three e o modelo só se pedem depois do clique. Mostra o
- * alimento na porção típica (`count` unidades, por exemplo 2 ovos); roda ao arrastar ou com as
- * setas (o quadro tem foco) e "Repor vista" volta ao início. Sem WebGL ou com poupança de dados,
- * o botão desaparece e a página fica como sempre.
+ * "Ver em 3D" on a food's detail page: three and the model are only requested after the click.
+ * Shows the food in its typical portion (`count` units, e.g. 2 eggs); rotates by dragging or with
+ * the arrow keys (the viewer takes focus) and "Repor vista" resets it. Without WebGL or with data
+ * saver on, the button disappears and the page stays as it always was.
  */
 export function Food3D({
   foodId,
@@ -30,9 +30,9 @@ export function Food3D({
   className,
 }: {
   foodId: string;
-  /** Peças a mostrar (unidades da porção típica; 1 para o que não se conta). */
+  /** Pieces to show (units in the typical portion; 1 for things that aren't counted). */
   count: number;
-  /** "Ovo, 1 ovo médio" (nome acessível do quadro). */
+  /** "Ovo, 1 ovo médio" (the viewer's accessible name). */
   label: string;
   className?: string;
 }) {
@@ -45,8 +45,8 @@ export function Food3D({
   const panelId = useId();
 
   useEffect(() => {
-    // Decide-se depois de hidratar (o HTML estático tem sempre o botão: sem saltos no layout); o
-    // teste com um contexto WebGL a sério só no clique
+    // Decided after hydration (the static HTML always has the button: no layout shift); the check
+    // with a real WebGL context only happens on click
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!mightUse3D()) setSupported(false);
   }, []);

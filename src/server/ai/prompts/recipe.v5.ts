@@ -4,17 +4,17 @@ import type { Diet, Equipment } from "@/domain/preferences";
 import type { RecipeRequest } from "@/domain/contracts/recipe";
 
 /**
- * Incrementa a cada mudança do prompt (entra na cache e nas avaliações). A 2 junta o pré-treino, o
- * equipamento e a dieta da pessoa; a 3, a proteína à escolha, o equipamento escolhido para a receita
- * (ou "sem cozinhar") e passos sem quantidades (a app pode ajustar as gramas depois); a 4, sem
- * fogão, nada de tachos nem água a ferver (o que se coze entra já cozido); a 5, o prompt inteiro em
- * inglês para as receitas em inglês (o português fica igual).
+ * Bumped on every prompt change (part of the cache key and the evals). v2 adds the user's
+ * pre-workout, equipment and diet; v3, a chosen protein target, the equipment chosen for the
+ * recipe (or "no cooking") and steps without quantities (the app can adjust the grams later); v4,
+ * without a stove, no pots or boiling water (anything boiled comes in already cooked); v5, the
+ * whole prompt in English for English recipes (the Portuguese one is unchanged).
  */
 export const PROMPT_VERSION = 5;
 
 type Lang = "pt" | "en";
 
-/** Os textos do prompt em cada idioma: a receita sai no idioma da pessoa. */
+/** The prompt text in each language: the recipe comes out in the user's language. */
 const COPY = {
   pt: {
     meals: {
@@ -153,16 +153,16 @@ const COPY = {
 
 export interface RecipePromptInput {
   request: Pick<RecipeRequest, "meal" | "maxMinutes" | "servings" | "variant"> & {
-    /** O idioma da receita (por defeito, português). */
+    /** The recipe's language (Portuguese by default). */
     locale?: Lang;
   };
-  /** Do perfil da pessoa (nunca do pedido). */
+  /** From the user's profile (never from the request). */
   context: {
-    /** Proteína por dose a apontar: a meta da refeição ou a que a pessoa escolheu. */
+    /** Protein per serving to aim for: the meal target or the one the user chose. */
     mealTargetG: number;
-    /** A pessoa escolheu a proteína (em vez da meta da refeição). */
+    /** The user chose the protein (instead of the meal target). */
     customTarget?: boolean;
-    /** A pessoa escolheu o equipamento desta receita (em vez do do perfil). */
+    /** The user chose this recipe's equipment (instead of the profile's). */
     equipmentChosen?: boolean;
     postWorkout: boolean;
     preWorkout: boolean;
@@ -170,17 +170,17 @@ export interface RecipePromptInput {
     diet: Diet;
   };
   chosen: readonly Food[];
-  /** A despensa já sem o que as restrições excluem. */
+  /** The pantry, minus whatever the restrictions exclude. */
   pantry: readonly Food[];
-  /** Erro da tentativa anterior (só na segunda tentativa). */
+  /** The previous attempt's error (second attempt only). */
   previousError?: string;
 }
 
 /**
- * Prompt versionado (secção 6), no idioma da receita. A IA só recebe ids e nomes de alimentos, a
- * refeição, o equipamento e a dieta: nunca o nome, o peso nem as alergias da pessoa (os alimentos
- * com alergénios já não chegam à lista). Quantidades para a receita completa; a app calcula a
- * proteína a partir da TCA.
+ * Versioned prompt, in the recipe's language. The AI only receives food ids and names, the meal,
+ * the equipment and the diet: never the user's name, weight or allergies (foods with allergens are
+ * already filtered out of the list). Quantities are for the whole recipe; the app computes protein
+ * from the TCA.
  */
 export function buildRecipePrompt(input: RecipePromptInput): { system: string; prompt: string } {
   const { request, context, chosen, pantry } = input;

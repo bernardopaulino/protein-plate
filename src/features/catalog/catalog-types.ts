@@ -2,33 +2,33 @@ import type { Ease } from "@/domain/food";
 import type { FoodSection, FoodSubgroup } from "@/domain/food-groups";
 
 /**
- * Um alimento do catálogo como o browser o recebe (ver catalogItems). Compacto de propósito: vai
- * no HTML da página, 168 vezes.
+ * A catalog food as the browser receives it (see catalogItems). Deliberately compact: it ships in
+ * the page HTML, 168 times.
  */
 export interface CatalogItem {
   id: string;
   name: string;
-  /** Nome em inglês, normalizado (a pesquisa também o encontra) */
+  /** English name, normalized (search matches it too) */
   en: string;
-  /** A porção por defeito */
+  /** The default portion */
   portion: string;
-  /** Proteína da porção por defeito (calculada pela app) */
+  /** Protein in the default portion (computed by the app) */
   protein: number;
-  /** Gramas de proteína por 100 kcal, com uma casa decimal (0 se não tiver calorias) */
+  /** Grams of protein per 100 kcal, one decimal place (0 if it has no calories) */
   density: number;
-  /** Categoria já traduzida */
+  /** Category, already translated */
   category: string;
   ease: Ease;
-  /** Refeições em que encaixa: o bit i é MEALS[i] */
+  /** Meals it fits: bit i is MEALS[i] */
   meals: number;
   subgroup: FoodSubgroup;
-  /** Nos empates dentro de um subgrupo, os mais usados primeiro */
+  /** For ties within a subgroup, the most used first */
   rank: number;
-  /** Ilustração: o nome do ficheiro em /images/foods, sem extensão */
+  /** Illustration: the file name in /images/foods, without extension */
   image: string;
 }
 
-/** A ilustração de um alimento do índice. */
+/** The illustration of an index food. */
 export function catalogImage(item: Pick<CatalogItem, "image">): string {
   return `/images/foods/${item.image}.webp`;
 }

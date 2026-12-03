@@ -1,13 +1,13 @@
 "use client";
 
-import { CloudAlert, CloudCheck, Loader2, Pencil } from "lucide-react";
+import { CloudAlert, CloudCheck, Loader2, Pencil, RefreshCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Link } from "@/i18n/navigation";
 import type { SaveStatus } from "./use-day";
 
-/** Estado da gravação, sempre visível e anunciado aos leitores de ecrã. */
+/** Save status, always visible and announced to screen readers. */
 function SaveIndicator({ status, onRetry }: { status: SaveStatus; onRetry: () => void }) {
   const t = useTranslations("today");
   const tCommon = useTranslations("common");
@@ -17,6 +17,11 @@ function SaveIndicator({ status, onRetry }: { status: SaveStatus; onRetry: () =>
         <>
           <Loader2 aria-hidden className="size-4 animate-spin" />
           {t("saving")}
+        </>
+      ) : status === "conflict" ? (
+        <>
+          <RefreshCcw aria-hidden className="size-4" />
+          {t("conflict")}
         </>
       ) : status === "error" ? (
         <>
@@ -40,7 +45,7 @@ function SaveIndicator({ status, onRetry }: { status: SaveStatus; onRetry: () =>
   );
 }
 
-/** Título do "Hoje", estado da gravação, "Calorias" e "Editar meta". */
+/** The "Hoje" title, save status, "Calorias" and "Editar meta". */
 export function DayHeader({
   status,
   onRetry,
