@@ -7,9 +7,9 @@ import { HTML_LANG, type Locale } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 
 /**
- * Mudar de idioma: a mesma página na outra língua (o português sem prefixo, o inglês em /en). Um
- * link a sério (o Google e os leitores de ecrã veem o hreflang). Sem a pesquisa da página: o
- * useSearchParams obrigava as páginas estáticas a renderizar no cliente.
+ * Language switch: the same page in the other language (Portuguese without a prefix, English under
+ * /en). A real link (Google and screen readers see the hreflang). Without the page's query string:
+ * useSearchParams would force static pages to render on the client.
  */
 export function LanguageSwitch({ className }: { className?: string }) {
   const t = useTranslations("lang");

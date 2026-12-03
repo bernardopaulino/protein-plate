@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
 export const buttonVariants = cva(
-  // Alvos de pelo menos 44 px; transições curtas (desligadas com prefers-reduced-motion)
+  // Targets of at least 44 px; short transitions (off with prefers-reduced-motion)
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-base font-semibold whitespace-nowrap transition-[background-color,color,transform,box-shadow] duration-200 ease-out select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0",
   {
     variants: {

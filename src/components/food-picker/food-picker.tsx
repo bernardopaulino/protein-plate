@@ -13,9 +13,9 @@ import { cn } from "@/lib/cn";
 import { FoodChip, SelectionMark, SubgroupCard } from "./food-picker-parts";
 
 /**
- * Escolher alimentos por secções (proteína, hidratos, fruta, legumes, frutos secos) e subgrupos.
- * No formulário de boas-vindas, cada subgrupo escolhe-se inteiro ("Aves") e afina-se lá dentro;
- * com `max` (receitas), escolhem-se só alguns alimentos e os subgrupos só abrem.
+ * Pick foods by section (protein, carbs, fruit, vegetables, nuts) and subgroup. In the welcome
+ * form, each subgroup is picked whole ("Aves") and refined inside; with `max` (recipes), only a few
+ * foods are picked and subgroups only expand.
  */
 export function FoodPicker({
   foods,
@@ -26,14 +26,14 @@ export function FoodPicker({
   everything = false,
   stickyClassName = "top-0",
 }: {
-  /** Só os alimentos que a pessoa pode comer (sem despensa). */
+  /** Only the foods the person can eat (no pantry). */
   foods: readonly Food[];
   selected: readonly string[];
   onChange: (next: string[]) => void;
   max?: number;
-  /** Linha de estado na barra fixa (contagem, aviso). */
+  /** Status line in the sticky bar (count, notice). */
   status?: ReactNode;
-  /** Mostra "Como de tudo". */
+  /** Shows "Como de tudo". */
   everything?: boolean;
   stickyClassName?: string;
 }) {

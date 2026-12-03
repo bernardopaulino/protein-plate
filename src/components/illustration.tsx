@@ -1,10 +1,10 @@
 import { cn } from "@/lib/cn";
 
 /**
- * Ilustração (Fluent Emoji 3D, WebP 160 px). Decorativa: o texto ao lado diz o que é. Um `<img>`
- * simples e não o next/image: as imagens não passam pelo otimizador (não há binding de imagens no
- * Worker), e o next/image é um componente de cliente que acrescentava ~10 KB de JavaScript a cada
- * página com ilustrações. Sem "use client" nem animações.
+ * Illustration (Fluent Emoji 3D, 160 px WebP). Decorative: the adjacent text says what it is. A
+ * plain `<img>` rather than next/image: images don't go through the optimizer (the Worker has no
+ * images binding), and next/image is a client component that added ~10 KB of JavaScript to every
+ * page with illustrations. No "use client" and no animations.
  */
 export function Illustration({
   src,
@@ -17,7 +17,7 @@ export function Illustration({
 }) {
   if (!src) return null;
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- ver acima
+    // eslint-disable-next-line @next/next/no-img-element -- see above
     <img
       src={src}
       alt=""

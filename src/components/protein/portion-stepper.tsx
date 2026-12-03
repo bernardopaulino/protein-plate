@@ -6,7 +6,7 @@ import { PORTION_COUNT, formatCount } from "@/domain/protein";
 import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 
-/** Stepper de meia porção (0,5 a 4). Com 0,5 porções, o "−" tira o alimento (se onRemove existir). */
+/** Half-portion stepper (0.5 to 4). At 0.5 portions, "−" removes the food (if onRemove is set). */
 export function PortionStepper({
   count,
   onChange,
