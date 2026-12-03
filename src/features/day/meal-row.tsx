@@ -52,7 +52,7 @@ export function MealRow({
       aria-expanded={expanded}
       aria-controls={controls}
       data-selected={selected}
-      className="group flex min-h-19 w-full items-center gap-3.5 rounded-[1.25rem] px-3 py-3 text-left transition-colors duration-200 ease-out hover:bg-primary-soft/60 xl:data-[selected=true]:bg-primary-soft"
+      className="group flex min-h-17 w-full items-center gap-3 rounded-[1.25rem] px-2.5 py-2.5 text-left transition-colors duration-200 ease-out hover:bg-primary-soft/60 sm:min-h-19 sm:gap-3.5 sm:px-3 sm:py-3 xl:data-[selected=true]:bg-(--row-selected) xl:data-[selected=true]:shadow-[inset_0_0_0_1px_var(--row-selected-line)]"
     >
       <ProgressRing
         arcs={[{ key: meal, value: total, color }]}
@@ -61,28 +61,32 @@ export function MealRow({
         className="size-11"
       />
       <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          <span className="font-display text-lg leading-tight font-bold tracking-[-0.02em]">
-            {title}
+        <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span className="font-display text-[1.0625rem] leading-tight font-bold tracking-[-0.02em] sm:text-lg">
+              {title}
+            </span>
+            {badge ? <MealBadge label={badge} /> : null}
           </span>
-          {badge ? <MealBadge label={badge} /> : null}
-        </span>
-        <span className="mt-0.5 block truncate text-sm text-muted">{summary}</span>
-      </span>
-      <span className="flex shrink-0 flex-col items-end text-right">
-        <span className="flex flex-col items-end sm:flex-row sm:items-baseline sm:gap-1.5">
-          <ProteinNumber value={total} size="md" />
-          <span className="text-sm whitespace-nowrap text-muted tabular">
-            {t("ofTarget", { target: formatProtein(target, lang) })}
+          <span className="ml-auto flex items-baseline gap-1.5 whitespace-nowrap">
+            <ProteinNumber value={total} size="md" />
+            <span className="text-sm text-muted tabular">
+              {t("ofTarget", { target: formatProtein(target, lang) })}
+            </span>
           </span>
         </span>
-        {kcalLabel ? (
-          <span className="text-xs whitespace-nowrap text-muted tabular">{kcalLabel}</span>
-        ) : null}
+        <span className="mt-0.5 flex items-baseline justify-between gap-3">
+          <span className="min-w-0 truncate text-sm text-muted">{summary}</span>
+          {kcalLabel ? (
+            <span className="shrink-0 text-xs whitespace-nowrap text-muted tabular">
+              {kcalLabel}
+            </span>
+          ) : null}
+        </span>
       </span>
       <ChevronRight
         aria-hidden
-        className="size-5 shrink-0 text-muted transition-transform duration-200 ease-out group-hover:translate-x-0.5 max-[359px]:hidden xl:hidden"
+        className="-ml-1.5 size-5 shrink-0 text-muted transition-transform duration-200 ease-out group-hover:translate-x-0.5 max-[359px]:hidden xl:hidden"
       />
     </button>
   );

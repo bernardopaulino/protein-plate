@@ -91,15 +91,15 @@ export function SuggestionChip({
     <button
       type="button"
       onClick={onSelect}
-      className="group flex min-h-16 w-full items-center gap-3 rounded-card border border-border bg-surface p-3 text-left transition-[border-color,transform] duration-200 ease-out hover:border-primary active:scale-[0.99]"
+      className="group flex min-h-16 w-full items-center gap-3 py-3 text-left transition-transform duration-200 ease-out active:scale-[0.99]"
     >
-      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-on-primary">
+      <span className="grid size-9 shrink-0 place-items-center rounded-full border border-primary/40 text-primary transition-colors duration-200 group-hover:border-primary group-hover:bg-primary group-hover:text-on-primary">
         <Plus aria-hidden className="size-5" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="sr-only">{actionLabel}: </span>
-        <span className="block truncate font-semibold">{title}</span>
-        <span className="block truncate text-sm text-muted">{detail}</span>
+        <span className="block leading-snug font-semibold">{title}</span>
+        <span className="block text-sm leading-snug text-muted">{detail}</span>
       </span>
       <ProteinNumber
         value={protein}

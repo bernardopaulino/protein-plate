@@ -40,7 +40,7 @@ export function CloseGoalPanel({
               ? t("closeLead", { grams: formatProtein(close.missing, lang) })
               : t("closePartial", { grams: formatProtein(close.missing, lang) })}
           </p>
-          <ul className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)] 2xl:grid-cols-2">
+          <ul className="mt-2 divide-y divide-primary/20 border-t border-primary/20">
             {close.suggestions.map((s) => {
               const food = FOOD_INDEX.get(s.foodId);
               const portion = food && findPortion(food, s.portionId);

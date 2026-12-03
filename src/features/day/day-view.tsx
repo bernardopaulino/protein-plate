@@ -3,7 +3,8 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DayRing } from "@/components/protein/day-ring";
-import { MealGlyph, mealColor } from "@/components/wheel/sector-glyph";
+import { ProgressRing } from "@/components/protein/progress-ring";
+import { mealColor } from "@/components/wheel/sector-glyph";
 import { CATALOG, FOOD_INDEX, foodNameById } from "@/content/catalog";
 import { formatKcal, mealKcal, totalKcal } from "@/domain/calories";
 import type { Allergen } from "@/domain/food";
@@ -169,7 +170,14 @@ export function DayView({
         meal={m}
         items={info.items}
         title={info.title}
-        glyph={<MealGlyph meals={meals} meal={m} className="size-8" />}
+        glyph={
+          <ProgressRing
+            arcs={[{ key: m, value: info.protein, color: mealColor(m) }]}
+            target={info.target}
+            thickness={16}
+            className="size-10"
+          />
+        }
         badge={info.badge}
         total={info.protein}
         target={info.target}
@@ -210,7 +218,7 @@ export function DayView({
         <div className="flex min-w-0 flex-col gap-5">
           <ul
             aria-label={t("mealsLabel")}
-            className="flex flex-col gap-1 border-t-2 border-text pt-2"
+            className="flex flex-col gap-1 lg:border-t-2 lg:border-text lg:pt-2"
           >
             {meals.map((m) => {
               const info = meal(m);
