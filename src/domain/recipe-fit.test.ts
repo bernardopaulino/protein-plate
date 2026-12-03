@@ -5,7 +5,7 @@ import { defaultPortion, type FoodIndex } from "./food";
 import { allowedFoods } from "./preferences";
 import { dayRecipeBases } from "./recipe-day";
 import { needsBoiling, proteinReach, recipeBase } from "./recipe-base";
-import { fitProtein, proteinPerServingOf } from "./recipe-fit";
+import { fitProtein, kitchenGrams, proteinPerServingOf } from "./recipe-fit";
 
 const INDEX: FoodIndex = new Map(FOODS.map((f) => [f.id, f]));
 const ALLOWED = allowedFoods(FOODS, { diet: "omnivore", allergies: [] }).filter(
@@ -70,6 +70,41 @@ describe("ajuste da proteína da receita", () => {
         },
       ),
     );
+  });
+});
+
+describe("gramas de cozinha", () => {
+  it("múltiplos de 5 a partir de 20 g, pelo menos 1 g abaixo disso, ovos inteiros por dose", () => {
+    expect(kitchenGrams("peito-frango", 123, 1, INDEX)).toBe(125);
+    expect(kitchenGrams("azeite", 7.4, 1, INDEX)).toBe(7);
+    expect(kitchenGrams("sal", 0.2, 1, INDEX)).toBe(1);
+    const egg = defaultPortion(INDEX.get("ovo")!).grams;
+    expect(kitchenGrams("ovo", egg * 2.4 * 2, 2, INDEX)).toBe(egg * 2 * 2);
+    expect(kitchenGrams("ovo", egg * 0.2, 1, INDEX)).toBe(egg);
+  });
+
+  it("ids que já não estão no catálogo não contam proteína nem mudam", () => {
+    const withUnknown = [...frangoComArroz, { foodId: "ja-nao-existe", grams: 50 }];
+    expect(proteinPerServingOf(withUnknown, 2, INDEX)).toBe(
+      proteinPerServingOf(frangoComArroz, 2, INDEX),
+    );
+    const result = fitProtein(withUnknown, 2, 60, INDEX);
+    expect(result.adjusted).toBe(true);
+    expect(result.ingredients.at(-1)).toEqual({ foodId: "ja-nao-existe", grams: 50 });
+  });
+
+  it("sem fontes de proteína, não há o que ajustar", () => {
+    const rice = [{ foodId: "arroz-branco", grams: 100 }];
+    expect(fitProtein(rice, 1, 30, INDEX)).toEqual({ ingredients: rice, adjusted: false });
+  });
+
+  it("uma fonte pequena (menos de 20 g) desce sem arredondar para múltiplos de 5", () => {
+    const snack = [
+      { foodId: "peito-frango", grams: 12 },
+      { foodId: "arroz-branco", grams: 100 },
+    ];
+    const result = fitProtein(snack, 1, 1, INDEX);
+    expect(result.ingredients[0]).toEqual({ foodId: "peito-frango", grams: 12 });
   });
 });
 

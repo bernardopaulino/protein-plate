@@ -1,5 +1,5 @@
 import type { Allergen, Category, Food, FoodIndex } from "./food";
-import { MAX_MINUTES_OPTIONS, type MaxMinutes } from "./recipe-options";
+import type { MaxMinutes } from "./recipe-options";
 
 export { ALLERGENS, type Allergen } from "./food";
 
@@ -14,7 +14,6 @@ export type Equipment = (typeof EQUIPMENT)[number];
 export const DEFAULT_EQUIPMENT: readonly Equipment[] = ["stove", "microwave"];
 
 /** Tempo que costuma ter para cozinhar (pré-seleciona o tempo das receitas). */
-export const COOK_MINUTES_OPTIONS = MAX_MINUTES_OPTIONS;
 export const DEFAULT_COOK_MINUTES: MaxMinutes = 20;
 
 /** Mínimo de fontes de proteína escolhidas (o dia exemplo precisa de variedade). */
@@ -51,8 +50,6 @@ export interface Restrictions {
   diet: Diet;
   allergies: readonly Allergen[];
 }
-
-export const NO_RESTRICTIONS: Restrictions = { diet: DEFAULT_DIET, allergies: [] };
 
 /** Porque é que um alimento fica de fora (null = pode entrar). */
 export function exclusionReason(

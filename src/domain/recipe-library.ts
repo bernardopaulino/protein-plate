@@ -3,7 +3,7 @@ import { defaultPortion, type FoodIndex } from "./food";
 import { isLightMeal, type Meal } from "./meals";
 import { isAllowed, type Equipment, type Restrictions } from "./preferences";
 import { servesLightMeal } from "./recipe-base";
-import { fitProtein, proteinPerServingOf, type Ingredient } from "./recipe-fit";
+import { fitProtein, kitchenGrams, proteinPerServingOf, type Ingredient } from "./recipe-fit";
 import { RECIPE_TARGET_ACCEPT } from "./recipe-options";
 
 /**
@@ -62,19 +62,6 @@ export interface LibraryPick {
 }
 
 /**
- * Gramas "de cozinha" depois de mudar as doses: múltiplos de 5 a partir de 20 g; os ovos em ovos
- * inteiros por dose.
- */
-function scaleGrams(foodId: string, grams: number, servings: number, foods: FoodIndex): number {
-  const food = foods.get(foodId);
-  if (food?.category === "ovos") {
-    const unit = defaultPortion(food).grams;
-    return Math.max(1, Math.round(grams / servings / unit)) * unit * servings;
-  }
-  return grams >= 20 ? Math.round(grams / 5) * 5 : Math.max(1, Math.round(grams));
-}
-
-/**
  * A receita serve a pessoa? Tudo o que é absoluto: refeição e idioma, contexto do treino, tempo,
  * equipamento (só o que a pessoa tem), restrições (todos os ingredientes, também a despensa),
  * alimentos escolhidos presentes e ingredientes que ainda existem no catálogo.
@@ -112,7 +99,8 @@ export function adaptLibraryRecipe(
   const scale = need.servings / recipe.servings;
   const scaled = recipe.ingredients.map((i) => ({
     foodId: i.foodId,
-    grams: scale === 1 ? i.grams : scaleGrams(i.foodId, i.grams * scale, need.servings, need.foods),
+    grams:
+      scale === 1 ? i.grams : kitchenGrams(i.foodId, i.grams * scale, need.servings, need.foods),
   }));
   const { ingredients } = fitProtein(scaled, need.servings, need.targetG, need.foods);
   for (const ingredient of ingredients) {
