@@ -161,7 +161,8 @@
     "missing": "Faltam {grams} g.",
     "reached": "Meta atingida.",
     "over": "Meta atingida, com {grams} g a mais.",
-    "mealTarget": "≈ {grams} g",
+    "mealOfTarget": "de {target} g nesta refeição",
+    "mealsLabel": "Refeições do dia",
     "mealEmpty": "Ainda nada aqui.",
     "addFood": "Adicionar alimento",
     "addTo": "Adicionar a {meal}",
@@ -725,6 +726,7 @@
     "reset": "Repor vista",
     "viewerLabel": "{food}, em 3D",
     "hint": "Arrasta ou usa as setas para rodar.",
-    "dayToggle": "O teu prato em 3D"
+    "dayToggle": "Ver o prato",
+    "dayClose": "Fechar o prato"
   }
 }

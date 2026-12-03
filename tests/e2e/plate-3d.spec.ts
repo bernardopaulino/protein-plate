@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type Response } from "@playwright/test";
 import { ONBOARDED_STATE } from "./support/auth";
+import { openMeal } from "./support/day";
 
 /**
  * The 3D plate: three and the models only load when they should, the canvas is decorative and
@@ -186,7 +187,7 @@ test.describe("o meu dia", () => {
 
   /** Picks a food that is not in the snack yet (a new piece, not an extra portion). */
   async function addFoodToSnack(page: Page) {
-    const snack = page.locator("#refeicao-lanche");
+    const snack = await openMeal(page, "Lanche");
     const candidates = ["Kiwi", "Pera", "Tangerina", "Laranja", "Maçã"];
     let chosen: string | undefined;
     for (const name of candidates) {
@@ -290,7 +291,7 @@ test.describe("o meu dia", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     const network = watchNetwork(page);
     await page.goto("/o-meu-dia");
-    const summary = page.getByText("O teu prato em 3D");
+    const summary = page.getByText("Ver o prato");
     await expect(summary).toBeVisible();
     await page.waitForTimeout(1500);
     expect(network.three).toEqual([]);

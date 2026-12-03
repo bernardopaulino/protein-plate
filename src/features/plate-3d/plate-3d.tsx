@@ -37,7 +37,7 @@ export interface Plate3DProps {
 
 /**
  * The plate canvas (client only, loaded with next/dynamic). It is decorative (aria-hidden): the
- * HTML GoalProgress is the source of truth and what screen readers read. For the tests, the wrapper
+ * HTML DayRing is the source of truth and what screen readers read. For the tests, the wrapper
  * exposes how many pieces there are (data-pieces), whether the models have arrived (data-ready) and
  * whether any is moving (data-animating).
  */
@@ -91,7 +91,7 @@ export default function Plate3D({
     readyProp.current?.();
   }, []);
   const progress = target > 0 ? total / target : 0;
-  // Same rule as GoalProgress: reached when what's left, rounded, is 0
+  // Same rule as DayRing: reached when what's left, rounded, is 0
   const reached = target > 0 && roundForDisplay(Math.max(0, target - total)) === 0;
 
   if (lost) return null;

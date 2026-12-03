@@ -161,7 +161,8 @@
     "missing": "{grams} g to go.",
     "reached": "Goal reached.",
     "over": "Goal reached, with {grams} g to spare.",
-    "mealTarget": "≈ {grams} g",
+    "mealOfTarget": "of {target} g in this meal",
+    "mealsLabel": "Meals of the day",
     "mealEmpty": "Nothing here yet.",
     "addFood": "Add food",
     "addTo": "Add to {meal}",
@@ -725,6 +726,7 @@
     "reset": "Reset view",
     "viewerLabel": "{food}, in 3D",
     "hint": "Drag or use the arrow keys to rotate.",
-    "dayToggle": "Your plate in 3D"
+    "dayToggle": "See the plate",
+    "dayClose": "Close the plate"
   }
 }
