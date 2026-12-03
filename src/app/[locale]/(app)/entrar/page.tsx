@@ -25,7 +25,7 @@ export async function generateMetadata({
   };
 }
 
-/** Entrar (ou criar conta): Google ou Apple. Com sessão, segue para onde ia. */
+/** Sign in (or sign up): Google or Apple. With a session, continue to where it was going. */
 export default async function SignInPage({
   params,
   searchParams,

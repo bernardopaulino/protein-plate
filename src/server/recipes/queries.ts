@@ -2,7 +2,7 @@ import { asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "../db/client-core";
 import { recipeIngredients, recipes } from "../db/schema";
 
-/** Uma receita (imutável e sem dono) com os ingredientes por ordem. */
+/** A recipe (immutable and ownerless) with its ingredients in order. */
 export async function getRecipe(db: Db, id: string) {
   const [recipe] = await db.select().from(recipes).where(eq(recipes.id, id));
   if (!recipe) return null;
@@ -14,7 +14,7 @@ export async function getRecipe(db: Db, id: string) {
   return { ...recipe, ingredients };
 }
 
-/** Várias receitas (o dia completo), com os ingredientes; as que não existem ficam de fora. */
+/** Several recipes (the full day), with their ingredients; missing ones are left out. */
 export async function getRecipes(db: Db, ids: readonly string[]) {
   if (ids.length === 0) return [];
   const rows = await db

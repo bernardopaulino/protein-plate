@@ -2,7 +2,7 @@ import "server-only";
 import type { SocialProvider } from "@/lib/auth-providers";
 import { getEnv } from "../env";
 
-/** Providers configurados neste ambiente (a Apple não funciona em localhost). */
+/** Providers configured in this environment (Apple does not work on localhost). */
 export function availableProviders(): SocialProvider[] {
   const env = getEnv();
   const providers: SocialProvider[] = [];

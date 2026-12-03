@@ -3,8 +3,8 @@ import { Logo } from "@/components/layout/logo";
 import "./globals.css";
 import { bricolage, figtree } from "./fonts";
 
-// Caminhos fora das rotas da app (sem idioma): página simples, com o seu próprio <html>, nos dois
-// idiomas (não se sabe qual a pessoa usa)
+// Paths outside the app routes (no locale): a plain page with its own <html>, in both languages
+// (we don't know which one the user speaks)
 export default function GlobalNotFound() {
   return (
     <html lang="pt-PT" className={`${bricolage.variable} ${figtree.variable}`}>

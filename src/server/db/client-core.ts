@@ -5,7 +5,7 @@ import * as appSchema from "./schema";
 export const schema = { ...appSchema, ...authSchema };
 export type Db = DrizzleD1Database<typeof schema>;
 
-/** Cliente Drizzle a partir de um binding D1 (o pedido, o cron e os testes). */
+/** Drizzle client from a D1 binding (the request, the cron and the tests). */
 export function createDb(d1: D1Database): Db {
   return drizzle(d1, { schema });
 }

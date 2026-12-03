@@ -27,7 +27,7 @@ function reject(code: RecipeErrorCode, status: number, remaining?: number) {
   return json({ ok: false, code, ...(remaining !== undefined ? { remaining } : {}) }, status);
 }
 
-/** POST /api/recipes/day: uma receita para cada refeição do dia da pessoa (secção 6). */
+/** POST /api/recipes/day: one recipe for each meal of the user's day. */
 export async function POST(request: Request) {
   const log = withContext({ route: "/api/recipes/day", requestId: crypto.randomUUID() });
   try {
@@ -87,7 +87,7 @@ async function handle(request: Request, log: Log) {
       result.status,
     );
   }
-  // Ficam no histórico da pessoa, pela ordem do dia (a última refeição fica a mais recente)
+  // Added to the user's history in day order (the last meal ends up the most recent)
   for (const recipe of result.recipes) {
     if (recipe.ok) await recordRecipeHistory(db, session.user.id, recipe.id);
   }

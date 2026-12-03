@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import "./globals.css";
 
-// O <html> fica em app/[locale]/layout.tsx (precisa do idioma)
+// The <html> lives in app/[locale]/layout.tsx (it needs the locale)
 export default function RootLayout({ children }: { children: ReactNode }) {
   return children;
 }

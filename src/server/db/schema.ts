@@ -16,10 +16,10 @@ import type { Meal } from "@/domain/meals";
 import type { Diet, Equipment } from "@/domain/preferences";
 import { user } from "./auth-schema";
 
-// Datas em epoch ms (integer), booleanos em integer, JSON em text validado com Zod ao ler.
-// snake_case na base, camelCase no TypeScript.
+// Dates as epoch ms (integer), booleans as integer, JSON as text validated with Zod on read.
+// snake_case in the database, camelCase in TypeScript.
 
-/* ---------------------------------------------------------------- Alimentos (só o seed escreve) */
+/* ---------------------------------------------------------------- Foods (only the seed writes) */
 
 export const foods = sqliteTable(
   "foods",
@@ -59,7 +59,7 @@ export const foodPortions = sqliteTable(
   },
   (t) => [
     index("food_portions_food_idx").on(t.foodId),
-    // Uma só porção por defeito em cada alimento
+    // Only one default portion per food
     uniqueIndex("food_portions_one_default_idx")
       .on(t.foodId)
       .where(sql`${t.isDefault} = 1`),
@@ -77,7 +77,7 @@ export const foodMoments = sqliteTable(
   (t) => [primaryKey({ columns: [t.foodId, t.moment] })],
 );
 
-/* ---------------------------------------------------------------- Conta e preferências */
+/* ---------------------------------------------------------------- Account and preferences */
 
 export const profiles = sqliteTable("profiles", {
   userId: text("user_id")
@@ -85,20 +85,20 @@ export const profiles = sqliteTable("profiles", {
     .references(() => user.id, { onDelete: "cascade" }),
   dailyTargetG: integer("daily_target_g").notNull(),
   intensity: text("intensity").$type<Intensity>().notNull(),
-  /** Peso (kg) para calcular a meta; só com o consentimento de dados de saúde (migração 0002). */
+  /** Weight (kg) used to compute the target; only with health-data consent (migration 0002). */
   weightKg: real("weight_kg"),
-  /** Meta escrita à mão (sem peso). */
+  /** Target entered by hand (no weight). */
   manualTarget: integer("manual_target", { mode: "boolean" }).notNull().default(false),
   meals: text("meals", { mode: "json" }).$type<Meal[]>().notNull(),
   preWorkoutMeal: text("pre_workout_meal").$type<Meal>(),
   postWorkoutMeal: text("post_workout_meal").$type<Meal>(),
   diet: text("diet").$type<Diet>().notNull().default("omnivore"),
-  /** Alergénios excluídos (dados de saúde: só com consentimento explícito). */
+  /** Excluded allergens (health data: only with explicit consent). */
   allergies: text("allergies", { mode: "json" })
     .$type<Allergen[]>()
     .notNull()
     .default(sql`'[]'`),
-  /** Alimentos de que gosta e tem no dia a dia (ids do catálogo). */
+  /** Foods the user likes and has day to day (catalog ids). */
   likedFoods: text("liked_foods", { mode: "json" })
     .$type<string[]>()
     .notNull()
@@ -108,14 +108,14 @@ export const profiles = sqliteTable("profiles", {
     .notNull()
     .default(sql`'["stove","microwave"]'`),
   cookMinutes: integer("cook_minutes").notNull().default(20),
-  /** Ver as calorias no "Hoje" e no dia de receitas (só informação; desligado por defeito). */
+  /** Show calories on "Hoje" and in the recipe day (information only; off by default). */
   showKcal: integer("show_kcal", { mode: "boolean" }).notNull().default(false),
   locale: text("locale").$type<"pt" | "en">().notNull().default("pt"),
   consentVersion: integer("consent_version"),
   consentedAt: integer("consented_at"),
-  /** Consentimento explícito para guardar o peso e as alergias (RGPD, art. 9.º). */
+  /** Explicit consent to store weight and allergies (GDPR, art. 9). */
   healthConsentAt: integer("health_consent_at"),
-  /** Formulário de boas-vindas concluído (sem isto, a app pede-o antes de tudo o resto). */
+  /** Welcome form completed (without it, the app asks for it before anything else). */
   onboardedAt: integer("onboarded_at"),
   lastImportId: text("last_import_id"),
   updatedAt: integer("updated_at").notNull(),
@@ -138,8 +138,8 @@ export const dayPlans = sqliteTable(
   (t) => [unique("day_plans_user_name_unique").on(t.userId, t.name)],
 );
 
-// food_id e portion_id sem chave estrangeira: o seed reescreve o catálogo e um alimento retirado
-// não pode apagar o dia de ninguém (a app ignora itens que já não existem).
+// food_id and portion_id without a foreign key: the seed rewrites the catalog, and a removed food
+// must not delete anyone's day (the app ignores items that no longer exist).
 export const planItems = sqliteTable(
   "plan_items",
   {
@@ -162,7 +162,7 @@ export const planItems = sqliteTable(
   ],
 );
 
-/* ---------------------------------------------------------------- Receitas (imutáveis, sem dono) */
+/* ---------------------------------------------------------------- Recipes (immutable, unowned) */
 
 export const recipes = sqliteTable(
   "recipes",
@@ -174,23 +174,23 @@ export const recipes = sqliteTable(
     summary: text("summary").notNull(),
     meal: text("meal").$type<Meal>().notNull(),
     postWorkout: integer("post_workout", { mode: "boolean" }).notNull(),
-    /** Gerada para a refeição pré-treino; null nas receitas anteriores à 0006 (fora da biblioteca) */
+    /** Generated for the pre-workout meal; null in recipes older than 0006 (outside the library) */
     preWorkout: integer("pre_workout", { mode: "boolean" }),
     /**
-     * Cópia reajustada de uma receita da biblioteca (migração 0006): o id da original. As cópias não
-     * voltam a ser candidatas; null = gerada pelo modelo ou pré-gerada.
+     * Rescaled copy of a library recipe (migration 0006): the original's id. Copies never become
+     * candidates again; null = generated by the model or pre-generated.
      */
     sourceRecipeId: text("source_recipe_id"),
     servings: integer("servings").notNull(),
-    /** "Gerar outra": 1 a 3 (entra na cache_key) */
+    /** "Gerar outra": 1 to 3 (part of the cache_key) */
     variant: integer("variant").notNull().default(1),
     prepMinutes: integer("prep_minutes").notNull(),
     steps: text("steps", { mode: "json" }).$type<string[]>().notNull(),
     proteinPerServingG: real("protein_per_serving_g").notNull(),
     mealTargetG: real("meal_target_g").notNull(),
-    /** A proteína por dose foi escolhida pela pessoa (mealTargetG é esse valor), migração 0005 */
+    /** Protein per serving was chosen by the user (mealTargetG is that value), migration 0005 */
     customTarget: integer("custom_target", { mode: "boolean" }).notNull().default(false),
-    /** Equipamento usado (vazio = sem cozinhar); null nas receitas anteriores à 0005 */
+    /** Equipment used (empty = no cooking); null in recipes older than 0005 */
     equipment: text("equipment", { mode: "json" }).$type<Equipment[]>(),
     model: text("model").notNull(),
     promptVersion: integer("prompt_version").notNull(),
@@ -228,7 +228,7 @@ export const savedRecipes = sqliteTable(
       .notNull()
       .references(() => recipes.id, { onDelete: "cascade" }),
     savedAt: integer("saved_at").notNull(),
-    /** Favorita: as receitas guardadas de que a pessoa mais gosta aparecem primeiro (migração 0003). */
+    /** Favorite: the user's best-liked saved recipes come first (migration 0003). */
     favorite: integer("favorite", { mode: "boolean" }).notNull().default(false),
   },
   (t) => [
@@ -237,7 +237,7 @@ export const savedRecipes = sqliteTable(
   ],
 );
 
-/** Histórico: as receitas que a pessoa gerou (também as da cache), para as encontrar depois. */
+/** History: the recipes the user generated (including cached ones), to find them later. */
 export const userRecipes = sqliteTable(
   "user_recipes",
   {
@@ -255,7 +255,7 @@ export const userRecipes = sqliteTable(
   ],
 );
 
-/** A receita usada numa refeição do dia ("Usar no meu almoço"): uma por refeição. */
+/** The recipe used for a meal of the day ("Usar no meu almoço"): one per meal. */
 export const mealRecipes = sqliteTable(
   "meal_recipes",
   {
@@ -273,30 +273,33 @@ export const mealRecipes = sqliteTable(
 
 /* ---------------------------------------------------------------- Quotas */
 
-/** Contadores diários (receitas novas por chave). `key_hash`: HMAC do IP com chave diária ou `user:<id>`/`global`. */
+/**
+ * Daily counters (new recipes per key). `key_hash`: HMAC of the IP with a daily key, or
+ * `user:<id>`/`global`.
+ */
 export const usageCounters = sqliteTable(
   "usage_counters",
   {
     keyHash: text("key_hash").notNull(),
-    /** AAAA-MM-DD (UTC) */
+    /** YYYY-MM-DD (UTC) */
     day: text("day").notNull(),
     count: integer("count").notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.keyHash, t.day] }), index("usage_counters_day_idx").on(t.day)],
 );
 
-/* ---------------------------------------------------------------- Funcionamento (backoffice) */
+/* ---------------------------------------------------------------- Operations (backoffice) */
 
 /**
- * Contadores diários do funcionamento (migração 0004): só nomes de `OPS_METRICS`
- * (src/domain/ops-metrics.ts) e totais por dia, sem dados pessoais. O cron apaga-os após 90 dias.
+ * Daily ops counters (migration 0004): only `OPS_METRICS` names (src/domain/ops-metrics.ts) and
+ * daily totals, no personal data. The cron deletes them after 90 days.
  */
 export const opsCounters = sqliteTable(
   "ops_counters",
   {
-    /** AAAA-MM-DD (UTC) */
+    /** YYYY-MM-DD (UTC) */
     day: text("day").notNull(),
-    /** ex.: "recipes.ok.new", "auth.429" */
+    /** e.g. "recipes.ok.new", "auth.429" */
     metric: text("metric").notNull(),
     count: integer("count").notNull(),
   },

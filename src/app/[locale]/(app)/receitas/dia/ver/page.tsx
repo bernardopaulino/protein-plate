@@ -21,7 +21,7 @@ export async function generateMetadata({
   return { title: t("title"), robots: { index: false } };
 }
 
-/** `r=almoco.AbC123xyz0,jantar.…` → refeição e receita, sem repetidos nem valores estranhos. */
+/** `r=almoco.AbC123xyz0,jantar.…` → meal and recipe, with no duplicates or unexpected values. */
 function parsePairs(value: unknown): { meal: Meal; id: string }[] {
   if (typeof value !== "string") return [];
   const seen = new Set<Meal>();
@@ -36,8 +36,8 @@ function parsePairs(value: unknown): { meal: Meal; id: string }[] {
 }
 
 /**
- * O dia em receitas (depois de "Gerar o meu dia"): lê as receitas do endereço (`r=refeição.id`),
- * só as das refeições da pessoa, e as que falharam (`f=`).
+ * The day as recipes (after "Gerar o meu dia"): reads the recipes from the URL (`r=refeição.id`),
+ * only those for the user's meals, plus the ones that failed (`f=`).
  */
 export default async function DayRecipesViewPage({
   params,

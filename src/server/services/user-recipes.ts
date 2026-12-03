@@ -2,9 +2,9 @@ import { and, desc, eq, notInArray } from "drizzle-orm";
 import type { Db } from "../db/client-core";
 import { recipes, savedRecipes, userRecipes } from "../db/schema";
 
-/* As receitas de cada pessoa: as guardadas (e favoritas) e o histórico das que gerou. */
+/* Each user's recipes: saved ones (and favorites) and the history of those they generated. */
 
-/* ------------------------------------------------------------ Receitas guardadas */
+/* ------------------------------------------------------------ Saved recipes */
 
 export async function setRecipeSaved(
   db: Db,
@@ -55,7 +55,7 @@ export async function listSavedRecipes(db: Db, userId: string) {
     .limit(100);
 }
 
-/** Favorita (as guardadas de que a pessoa mais gosta). Marcar como favorita também guarda. */
+/** Favorite (the user's best-liked saved recipes). Marking as favorite also saves it. */
 export async function setRecipeFavorite(
   db: Db,
   userId: string,
@@ -86,12 +86,12 @@ export async function recipeStateFor(db: Db, userId: string, recipeId: string) {
   return { saved: Boolean(row), favorite: row?.favorite ?? false };
 }
 
-/* ------------------------------------------------------------ Histórico de receitas */
+/* ------------------------------------------------------------ Recipe history */
 
-/** Quantas receitas recentes ficam no histórico de cada pessoa. */
+/** How many recent recipes are kept in each user's history. */
 export const RECIPE_HISTORY_MAX = 50;
 
-/** Regista uma receita gerada (ou servida da cache) no histórico da pessoa. */
+/** Records a generated (or cache-served) recipe in the user's history. */
 export async function recordRecipeHistory(
   db: Db,
   userId: string,

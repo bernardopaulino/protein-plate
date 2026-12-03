@@ -17,7 +17,7 @@ export async function generateMetadata({
   return { title: t("editTitle"), robots: { index: false } };
 }
 
-/** "As minhas preferências": o mesmo formulário, com o que já está guardado. */
+/** "As minhas preferências": the same form, prefilled with what is already saved. */
 export default async function PreferencesPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);

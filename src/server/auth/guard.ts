@@ -5,13 +5,13 @@ import { getDb } from "../db/client";
 import { loadProfile, type Profile } from "../services/profile";
 import { getSession, type AppSession } from "./session";
 
-/** Caminhos internos aceites em `?next=` (nunca um endereço de fora). */
+/** Internal paths accepted in `?next=` (never an external URL). */
 export function safeNext(value: unknown, fallback = "/o-meu-dia"): string {
   if (typeof value !== "string") return fallback;
   return /^\/(?!\/)[a-z0-9\-/]*$/.test(value) && value.length <= 80 ? value : fallback;
 }
 
-/** Páginas com login: sem sessão, vai para /entrar (e volta aqui depois). */
+/** Signed-in pages: without a session, go to /entrar (and come back here afterwards). */
 export async function requireSession(locale: Locale, next: string): Promise<AppSession> {
   const session = await getSession();
   // `return`: the navigation's redirect returns never, but TS only narrows after it this way
@@ -22,8 +22,8 @@ export async function requireSession(locale: Locale, next: string): Promise<AppS
 }
 
 /**
- * Páginas da app: login e formulário de boas-vindas concluído. Sem perfil concluído, vai para
- * /comecar antes de tudo o resto.
+ * App pages: signed in and welcome form completed. Without a completed profile, go to /comecar
+ * before anything else.
  */
 export async function requireProfile(
   locale: Locale,

@@ -22,9 +22,9 @@ import {
 } from "./day";
 import { loadProfile, restrictionsOf, type Profile } from "./profile";
 
-/* O formulário de boas-vindas e "As minhas preferências": o perfil e o dia mudam juntos. */
+/* The welcome form and "As minhas preferências": the profile and the day change together. */
 
-/** O dia exemplo da pessoa: só alimentos permitidos, com os de que gosta primeiro. */
+/** The user's example day: only allowed foods, with the ones they like first. */
 export function personalExampleDay(
   profile: Pick<
     Profile,
@@ -54,9 +54,9 @@ export type SavePreferencesResult =
   { ok: true; day: StoredDay } | { ok: false; code: "liked_foods" };
 
 /**
- * Formulário de boas-vindas e "As minhas preferências". A meta calcula-se aqui a partir do peso
- * (ou é a manual). Na primeira vez, o dia passa a ser o exemplo da pessoa; depois, o dia mantém-se
- * sem os itens que deixaram de caber (e volta ao exemplo se ficar vazio).
+ * Welcome form and "As minhas preferências". The target is computed here from the weight (or is
+ * the manual one). The first time, the day becomes the user's example day; afterwards, the day is
+ * kept minus the items that no longer fit (and goes back to the example if it ends up empty).
  */
 export async function savePreferences(
   db: Db,
@@ -100,7 +100,7 @@ export async function savePreferences(
     onboardedAt: previous?.onboardedAt ?? now,
     updatedAt: now,
   };
-  // O formulário não mexe nas calorias: ficam como estavam
+  // The form doesn't touch the calories setting: it stays as it was
   const profile: Profile = { ...values, showKcal: previous?.showKcal ?? false };
 
   // The profile and the day change in one write (again from the latest day if it changes in between)
