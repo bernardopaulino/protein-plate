@@ -12,7 +12,10 @@ function SaveIndicator({ status, onRetry }: { status: SaveStatus; onRetry: () =>
   const t = useTranslations("today");
   const tCommon = useTranslations("common");
   return (
-    <p aria-live="polite" className="inline-flex items-center gap-1.5 text-sm text-muted">
+    <p
+      aria-live="polite"
+      className="inline-flex items-center gap-1.5 text-sm text-muted max-[379px]:text-xs"
+    >
       {status === "saving" ? (
         <>
           <Loader2 aria-hidden className="size-4 animate-spin" />
@@ -59,15 +62,23 @@ export function DayHeader({
 }) {
   const t = useTranslations("today");
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
       <h1 className="text-2xl font-extrabold lg:text-3xl">{t("title")}</h1>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      {/* Phones: the preferences as a pencil beside the title (the text is its accessible name),
+          so the save status and "Calorias" fit on one line */}
+      <Button asChild variant="ghost" size="sm" className="size-11 px-0 sm:hidden">
+        <Link href="/conta/preferencias">
+          <Pencil aria-hidden />
+          <span className="sr-only">{t("editGoal")}</span>
+        </Link>
+      </Button>
+      <div className="flex w-full flex-wrap items-center gap-x-1 sm:w-auto sm:gap-x-2">
         <SaveIndicator status={status} onRetry={onRetry} />
-        <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-3 text-sm font-semibold transition-colors duration-200 hover:bg-primary-soft">
+        <label className="ml-auto inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-2 text-sm font-semibold transition-colors duration-200 hover:bg-primary-soft sm:ml-0 sm:px-3">
           <Switch checked={kcalOn} onCheckedChange={onKcalChange} />
           {t("kcalToggle")}
         </label>
-        <Button asChild variant="ghost" size="sm">
+        <Button asChild variant="ghost" size="sm" className="max-sm:hidden">
           <Link href="/conta/preferencias">
             <Pencil aria-hidden />
             {t("editGoal")}

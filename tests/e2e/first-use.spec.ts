@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { ONBOARDED_STATE, completeOnboarding, signIn } from "./support/auth";
+import { closeMeal, mealRow, openMeal } from "./support/day";
 
 test("sem sessão, a app pede para entrar e volta depois", async ({ page }) => {
   await page.goto("/o-meu-dia");
@@ -28,7 +29,7 @@ test("primeira utilização: entrar → formulário de boas-vindas → um dia qu
   await completeOnboarding(page);
 
   for (const meal of ["Pequeno-almoço", "Almoço", "Lanche", "Jantar"]) {
-    await expect(page.getByRole("heading", { name: meal, exact: true })).toBeVisible();
+    await expect(mealRow(page, meal)).toBeVisible();
   }
   expect(Date.now() - started).toBeLessThan(120_000);
   // Once completed, /comecar no longer shows up
@@ -48,29 +49,26 @@ test("o dia vive na conta: as mudanças ficam depois de recarregar e noutro brow
   await signIn(context, baseURL!, email, { fresh: true });
   await completeOnboarding(page);
 
-  const firstRow = () =>
-    page.locator("#refeicao-pequeno-almoco").getByRole("listitem").first().locator("p").nth(1);
-  const before = await firstRow().innerText();
-  await page
-    .locator("#refeicao-pequeno-almoco")
+  const firstRow = (meal: Locator) => meal.getByRole("listitem").first().locator("p").nth(1);
+  const breakfast = await openMeal(page, "Pequeno-almoço");
+  const before = await firstRow(breakfast).innerText();
+  await breakfast
     .getByRole("button", { name: /^Mais meia porção/ })
     .first()
     .click();
-  await expect(firstRow()).not.toHaveText(before);
-  const after = await firstRow().innerText();
+  await expect(firstRow(breakfast)).not.toHaveText(before);
+  const after = await firstRow(breakfast).innerText();
   await expect(page.getByText("Guardado na tua conta.")).toBeVisible();
 
   await page.reload();
-  await expect(firstRow()).toHaveText(after);
+  await expect(firstRow(await openMeal(page, "Pequeno-almoço"))).toHaveText(after);
 
   // Another browser (with nothing stored locally) sees the same day
   const other = await browser.newContext({ storageState: { cookies: [], origins: [] } });
   await signIn(other, baseURL!, email);
   const second = await other.newPage();
   await second.goto("/o-meu-dia");
-  await expect(
-    second.locator("#refeicao-pequeno-almoco").getByRole("listitem").first().locator("p").nth(1),
-  ).toHaveText(after);
+  await expect(firstRow(await openMeal(second, "Pequeno-almoço"))).toHaveText(after);
   await other.close();
 });
 
@@ -83,9 +81,12 @@ test("adicionar ao meu dia a partir do catálogo", async ({ context, page, baseU
   await completeOnboarding(page);
   await page.goto("/alimentos/skyr-natural");
   await page.getByRole("button", { name: "Adicionar", exact: true }).click();
-  await expect(page.getByText(/^Adicionado a /)).toBeVisible();
+  const added = page.getByText(/^Adicionado a /);
+  await expect(added).toBeVisible();
+  const meal = /^Adicionado a (.+)\.$/.exec(await added.innerText())?.[1] ?? "";
   await page.getByRole("link", { name: "Ver o meu dia" }).click();
-  await expect(page.getByRole("link", { name: "Skyr natural" }).first()).toBeVisible();
+  const open = await openMeal(page, meal);
+  await expect(open.getByRole("link", { name: "Skyr natural" })).toBeVisible();
 });
 
 test.describe("com o plano feito", () => {
@@ -99,9 +100,12 @@ test.describe("com o plano feito", () => {
     const close = page.getByRole("region", { name: "Para fechar a meta" });
 
     // Remove foods from lunch until protein falls short
-    const lunch = page.locator("#refeicao-almoco");
+    const lunch = await openMeal(page, "Almoço");
     const decrease = lunch.getByRole("button", { name: /^(Menos meia porção|Tirar) / }).first();
-    const missing = page.getByText(/^Faltam \d+ g\.$/).first();
+    const missing = page
+      .getByText(/^Faltam \d+ g\.$/)
+      .filter({ visible: true })
+      .first();
     for (let i = 0; i < 12 && !(await missing.isVisible()); i++) {
       if (!(await decrease.isVisible())) break;
       await decrease.click();
@@ -121,8 +125,14 @@ test.describe("com o plano feito", () => {
     ).toBeLessThanOrEqual(0);
 
     // A one-tap suggestion closes the gap to the target
+    await closeMeal(page);
     await close.getByRole("button").first().click();
-    await expect(page.getByText(/Meta atingida/).first()).toBeVisible();
+    await expect(
+      page
+        .getByText(/Meta atingida/)
+        .filter({ visible: true })
+        .first(),
+    ).toBeVisible();
   });
 
   test("calorias: desligadas por defeito, ligam-se no dia e ficam na conta", async ({ page }) => {
@@ -138,17 +148,15 @@ test.describe("com o plano feito", () => {
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-checked", "true");
     await savedOn;
-    await expect(dayKcal).toBeVisible();
-    await expect(
-      page
-        .locator("#refeicao-almoco")
-        .getByText(/^≈ [\d\s.,]+ kcal$/)
-        .first(),
-    ).toBeVisible();
+    // The compact header (mobile) and the side column (desktop) each have one; only one shows
+    await expect(dayKcal.filter({ visible: true })).toBeVisible();
+    const lunch = await openMeal(page, "Almoço");
+    await expect(lunch.getByText(/^≈ [\d\s.,]+ kcal$/).first()).toBeVisible();
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
+    await closeMeal(page);
 
     // It is saved to the account: after reloading it stays on; turned off again for the other tests
     await page.reload();
