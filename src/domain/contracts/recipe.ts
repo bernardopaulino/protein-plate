@@ -6,15 +6,7 @@ import { EQUIPMENT, type Equipment } from "../preferences";
 import { RECIPE_MAX_CHOSEN } from "../recipe-base";
 import { MAX_MINUTES_OPTIONS, RECIPE_TARGET } from "../recipe-options";
 
-export {
-  MAX_MINUTES_OPTIONS,
-  RECIPE_ERROR_CODES,
-  RECIPE_TARGET,
-  type MaxMinutes,
-  type RecipeErrorCode,
-} from "../recipe-options";
-
-export const RECIPE_VARIANTS = [1, 2, 3] as const;
+export { MAX_MINUTES_OPTIONS, type MaxMinutes, type RecipeErrorCode } from "../recipe-options";
 
 const maxMinutesSchema = z.literal(MAX_MINUTES_OPTIONS);
 
@@ -52,7 +44,6 @@ export const recipeRequestSchema = z
 export type RecipeRequest = z.infer<typeof recipeRequestSchema>;
 
 export {
-  recipeDayResponseSchema,
   recipeResponseSchema,
   type RecipeDayResponse,
   type RecipeResponse,

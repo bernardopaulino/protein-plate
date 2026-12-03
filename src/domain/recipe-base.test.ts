@@ -73,6 +73,23 @@ describe("base da receita", () => {
     expect(base.at(-1)?.role).toBe("protein");
   });
 
+  it("numa refeição leve, não junta hidratos se a pessoa já escolheu uns (nem se não houver espaço)", () => {
+    const base = (chosen: string[]) =>
+      ids(
+        recipeBase({
+          meal: "lanche",
+          chosen: chosen.map(food),
+          foods: ALLOWED,
+          preferred: new Set(),
+          preWorkout: false,
+          seed: 0,
+        }),
+      );
+    expect(base(["skyr-natural", "aveia-flocos"])).toEqual(["skyr-natural", "aveia-flocos"]);
+    const six = ["skyr-natural", "cenoura", "amendoa", "noz", "caju", "avela"];
+    expect(base(six)).toEqual(six);
+  });
+
   it("antes do treino prefere uma proteína leve; sem nenhuma leve, serve outra", () => {
     const base = recipeBase({
       meal: "lanche",

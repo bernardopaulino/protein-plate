@@ -1,5 +1,5 @@
 import { defaultPortion, type Food, type Portion } from "./food";
-import { MEALS, mealTargets, normalizeTraining, sortMeals, type Meal } from "./meals";
+import { MEALS, byMeal, mealTargets, normalizeTraining, sortMeals, type Meal } from "./meals";
 import { clamp, portionProtein, roundToHalf, type PlanItem } from "./protein";
 
 /** O dia exemplo fica entre 100% e 110% da meta. */
@@ -266,12 +266,13 @@ function adjust(
   targets: ReadonlyMap<Meal, number>,
 ): Entry[] {
   const { preferred, pre } = ctx;
+  // Meals outside the person's day have no target (and no entries)
+  const target = byMeal((meal) => targets.get(meal) ?? 0);
   let current = entries;
   for (let i = 0; i < MAX_ITERATIONS; i++) {
     const total = totalOf(current);
     // O que falta (positivo) ou sobra (negativo) em cada refeição face à sua meta
-    const gap = (meal: Meal) =>
-      (targets.get(meal) ?? 0) - totalOf(current.filter((e) => e.meal === meal));
+    const gap = (meal: Meal) => target[meal] - totalOf(current.filter((e) => e.meal === meal));
     // Ordem estável: cresce primeiro onde mais falta; reduz primeiro onde mais sobra
     const byNeed = (a: Move, b: Move) => gap(b.meal) - gap(a.meal);
     const bySurplus = (a: Move, b: Move) => gap(a.meal) - gap(b.meal);

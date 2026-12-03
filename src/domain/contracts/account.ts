@@ -2,8 +2,6 @@ import { z } from "zod";
 import { mealSchema, portionCountSchema, portionIdSchema, slugSchema } from "./common";
 import { planItemsSchema, type PlanItemInput } from "./plan";
 
-export { CONSENT_VERSION } from "./profile";
-
 /**
  * O dia do "Hoje", gravado depois de cada mudança. A meta e as refeições vêm do perfil no servidor,
  * nunca daqui; os ids dos itens são gerados de novo no servidor.
@@ -15,8 +13,6 @@ export const saveDayInputSchema = z
     revision: z.number().int().min(0),
   })
   .strict();
-
-export type SaveDayInput = z.infer<typeof saveDayInputSchema>;
 
 /**
  * What a save returns: the new revision, or, when the day changed elsewhere in the meantime (another
@@ -39,5 +35,3 @@ export const addToDayInputSchema = z
     message: "a porção não é deste alimento",
     path: ["portionId"],
   });
-
-export type AddToDayInput = z.infer<typeof addToDayInputSchema>;

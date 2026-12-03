@@ -28,14 +28,22 @@ export function proteinPerServingOf(
   return total / servings;
 }
 
-/** Gramas "de cozinha": múltiplos de 5 a partir de 20 g; os ovos em ovos inteiros por dose. */
-function tidyGrams(foodId: string, grams: number, servings: number, foods: FoodIndex): number {
+/**
+ * Kitchen grams, after the app changes a quantity (servings or protein): multiples of 5 from 20 g,
+ * at least 1 g below that, and eggs as whole eggs per serving.
+ */
+export function kitchenGrams(
+  foodId: string,
+  grams: number,
+  servings: number,
+  foods: FoodIndex,
+): number {
   const food = foods.get(foodId);
   if (food?.category === "ovos") {
     const unit = defaultPortion(food).grams;
     return Math.max(1, Math.round(grams / servings / unit)) * unit * servings;
   }
-  return grams >= 20 ? Math.round(grams / 5) * 5 : Math.round(grams);
+  return grams >= 20 ? Math.round(grams / 5) * 5 : Math.max(1, Math.round(grams));
 }
 
 /**
@@ -66,7 +74,10 @@ export function fitProtein(
     const max = MAX_PORTIONS_PER_SERVING * defaultPortion(food).grams * servings;
     const min = Math.min(MIN_GRAMS_PER_SERVING * servings, i.grams);
     const grams = Math.min(max, Math.max(min, i.grams * factor));
-    return { foodId: i.foodId, grams: Math.min(max, tidyGrams(i.foodId, grams, servings, foods)) };
+    return {
+      foodId: i.foodId,
+      grams: Math.min(max, kitchenGrams(i.foodId, grams, servings, foods)),
+    };
   });
   const adjusted = next.some((i, index) => i.grams !== ingredients[index]!.grams);
   return { ingredients: next, adjusted };

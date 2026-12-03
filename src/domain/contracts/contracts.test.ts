@@ -142,6 +142,10 @@ describe("receitas", () => {
       false,
     );
     expect(recipeRequestSchema.safeParse({ ...request, servings: 5 }).success).toBe(false);
+    expect(recipeRequestSchema.safeParse({ ...request, equipment: [] }).success).toBe(true);
+    expect(
+      recipeRequestSchema.safeParse({ ...request, equipment: ["stove", "stove"] }).success,
+    ).toBe(false);
     // A meta da refeição e o treino vêm do perfil, nunca do pedido
     expect(recipeRequestSchema.safeParse({ ...request, mealTargetG: 46 }).success).toBe(false);
   });
