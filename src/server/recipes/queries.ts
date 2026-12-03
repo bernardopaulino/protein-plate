@@ -14,8 +14,6 @@ export async function getRecipe(db: Db, id: string) {
   return { ...recipe, ingredients };
 }
 
-export type RecipeWithIngredients = NonNullable<Awaited<ReturnType<typeof getRecipe>>>;
-
 /** Várias receitas (o dia completo), com os ingredientes; as que não existem ficam de fora. */
 export async function getRecipes(db: Db, ids: readonly string[]) {
   if (ids.length === 0) return [];

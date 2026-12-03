@@ -27,11 +27,14 @@ jobs:
       - run: npx prettier --check .
       - run: npm run lint
       - run: npm run typecheck
+      # Nothing unused: files, exports or dependencies
+      - run: npm run knip
       # Os alimentos são válidos (TODO aceite até acabar a curadoria; a produção corre sem a flag)
       - run: npm run content:check -- --allow-todo
       # O módulo tipado está atualizado com content/foods
       - run: npm run content:build && git diff --exit-code -- src/content
-      - run: npm test
+      # Every test, and the domain (pure functions) stays at 100% coverage
+      - run: npm run test:coverage
       # O backoffice (admin/): tipos do Worker, testes no runtime dos Workers com uma D1 local e
       # o bundle de produção (sem publicar)
       - run: npm run admin:typecheck

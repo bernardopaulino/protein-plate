@@ -8,12 +8,7 @@ import { getSession } from "../auth/session";
 import { getDb } from "../db/client";
 import { applyRecipeToDay, applyRecipesToDay } from "../services/day";
 import { loadProfile } from "../services/profile";
-import {
-  listRecentRecipes,
-  recipeStateFor,
-  setRecipeFavorite,
-  setRecipeSaved,
-} from "../services/user-recipes";
+import { recipeStateFor, setRecipeFavorite, setRecipeSaved } from "../services/user-recipes";
 import { countedAction, invalid, unauthorized, type Result } from "./shared";
 
 // Server Actions: o user ID vem sempre da sessão; tudo o que chega do cliente passa por Zod.
@@ -130,11 +125,3 @@ export const applyRecipeDayAction = countedAction(async (input: unknown): Promis
   const result = await applyRecipesToDay(getDb(), session.user.id, parsed.data.recipes, FOOD_INDEX);
   return result === "ok" ? { ok: true, data: null } : { ok: false, code: result };
 });
-
-export const listRecentRecipesAction = countedAction(
-  async (): Promise<Result<Awaited<ReturnType<typeof listRecentRecipes>>>> => {
-    const session = await getSession();
-    if (!session) return unauthorized;
-    return { ok: true, data: await listRecentRecipes(getDb(), session.user.id) };
-  },
-);
