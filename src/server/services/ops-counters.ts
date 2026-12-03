@@ -2,6 +2,7 @@ import { lt, sql } from "drizzle-orm";
 import { opsDay, type OpsCounts } from "@/domain/ops-metrics";
 import type { Db } from "../db/client-core";
 import { opsCounters } from "../db/schema";
+import { errorName, log } from "../log";
 
 /**
  * Contadores diários do funcionamento, para o backoffice (nomes em src/domain/ops-metrics.ts): só
@@ -99,13 +100,7 @@ export function deferOps(target: OpsTarget, metrics: OpsCounts, now = Date.now()
   lastFlushAt = now;
   const write = flushOps(target.db).catch((err: unknown) => {
     // Só o nome: a mensagem de um erro da D1 pode trazer os parâmetros da consulta
-    console.error(
-      JSON.stringify({
-        level: "error",
-        msg: "ops_counters_failed",
-        name: err instanceof Error ? err.name : "unknown",
-      }),
-    );
+    log({ level: "error", msg: "ops_counters_failed", name: errorName(err) });
   });
   target.waitUntil?.(write);
 }

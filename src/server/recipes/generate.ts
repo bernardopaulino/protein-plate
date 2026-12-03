@@ -11,6 +11,7 @@ import type { AppEnv } from "@/lib/env";
 import { languageModel, mockModel } from "../ai/model";
 import { PROMPT_VERSION, type RecipePromptInput } from "../ai/prompts/recipe.v5";
 import type { Db } from "../db/client-core";
+import type { Log } from "../log";
 import { recipeIngredients, recipes } from "../db/schema";
 import { restrictionsOf, type Profile } from "../services/profile";
 import { GLOBAL_KEY, countUsage, quotaKey, usageCount } from "../services/quota";
@@ -57,7 +58,7 @@ export interface GenerateDeps {
   now?: () => number;
   /** Para variar a base quando a pessoa não escolhe alimentos (os testes fixam-na). */
   random?: () => number;
-  log?: (event: Record<string, unknown>) => void;
+  log?: Log;
   /** Contadores do funcionamento (resultado, novas tentativas, lentas); por defeito, nenhum. */
   count?: (metrics: OpsCounts) => void;
 }

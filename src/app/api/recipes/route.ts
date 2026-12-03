@@ -9,6 +9,7 @@ import { CATALOG, FOOD_INDEX } from "@/content/catalog";
 import { getSession } from "@/server/auth/session";
 import { getDb } from "@/server/db/client";
 import { getBindings, getEnv } from "@/server/env";
+import { errorName, withContext, type Log } from "@/server/log";
 import { countRequestOps } from "@/server/services/request-ops";
 import { generateRecipe } from "@/server/recipes/generate";
 import { readRecipeBody } from "@/server/http/read-body";
@@ -21,11 +22,6 @@ function json(body: RecipeResponse, status: number) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-/** Registos em JSON, sem dados pessoais (sem corpo do pedido, emails nem IPs). */
-function log(event: Record<string, unknown>) {
-  console.log(JSON.stringify({ route: "/api/recipes", ...event }));
-}
-
 /** Recusado antes do pipeline (que conta os seus próprios resultados). */
 function reject(code: RecipeErrorCode, status: number) {
   countRequestOps(once(recipeOutcomeMetric({ ok: false, code })));
@@ -34,19 +30,19 @@ function reject(code: RecipeErrorCode, status: number) {
 
 /** POST /api/recipes: contrato público (também para a futura app). Exige login e perfil. */
 export async function POST(request: Request) {
-  const requestId = crypto.randomUUID();
+  const log = withContext({ route: "/api/recipes", requestId: crypto.randomUUID() });
   try {
-    return await handle(request, requestId);
+    return await handle(request, log);
   } catch (err) {
     // Erro inesperado: conta e regista só o nome (a mensagem pode trazer dados do pedido); a
     // resposta continua a ser a do Next (o contrato não tem um código para isto)
     countRequestOps({ "recipes.5xx": 1 });
-    log({ requestId, msg: "recipe_unhandled", name: err instanceof Error ? err.name : "unknown" });
+    log({ level: "error", msg: "recipe_unhandled", name: errorName(err) });
     throw err;
   }
 }
 
-async function handle(request: Request, requestId: string) {
+async function handle(request: Request, log: Log) {
   const started = Date.now();
   const env = getEnv();
   const body = await readRecipeBody(request);
@@ -71,13 +67,13 @@ async function handle(request: Request, requestId: string) {
       foodIndex: FOOD_INDEX,
       foodDataVersion: FOOD_DATA_VERSION,
       rateLimit: async (key) => (await bindings.RECIPE_LIMITER.limit({ key })).success,
-      log: (event) => log({ requestId, ...event }),
+      log,
       count: countRequestOps,
     },
   );
 
   log({
-    requestId,
+    msg: "recipe_request",
     status: result.ok ? 200 : result.status,
     code: result.ok ? undefined : result.code,
     cached: result.ok ? result.cached : undefined,

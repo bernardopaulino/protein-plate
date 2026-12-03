@@ -8,6 +8,7 @@
 import { default as openNext } from "../.open-next/worker.js";
 import { InvalidEnvError, parseEnv } from "../src/lib/env";
 import { createDb } from "../src/server/db/client-core";
+import { errorName, log } from "../src/server/log";
 import { cleanUpExpiredRows } from "../src/server/services/cleanup";
 
 const app = openNext as Required<Pick<ExportedHandler<CloudflareEnv>, "fetch">>;
@@ -72,7 +73,7 @@ const handler: ExportedHandler<CloudflareEnv> = {
     } catch (err) {
       // O Worker não arranca sem segredos válidos (só os nomes das variáveis vão para os registos)
       const fields = err instanceof InvalidEnvError ? err.fields : ["unknown"];
-      console.error(JSON.stringify({ level: "error", msg: "env_invalid", fields }));
+      log({ level: "error", msg: "env_invalid", fields });
       return new Response("Service unavailable", { status: 503 });
     }
     const blocked = blockedOutsideProduction(request, env);
@@ -84,13 +85,7 @@ const handler: ExportedHandler<CloudflareEnv> = {
   async scheduled(_event, env, ctx) {
     ctx.waitUntil(
       cleanUpExpiredRows(createDb(env.DB)).catch((err: unknown) => {
-        console.error(
-          JSON.stringify({
-            level: "error",
-            msg: "cleanup_failed",
-            name: err instanceof Error ? err.name : "unknown",
-          }),
-        );
+        log({ level: "error", msg: "cleanup_failed", name: errorName(err) });
       }),
     );
   },
