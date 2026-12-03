@@ -129,7 +129,8 @@ export async function generateRecipeDay(
   }
 
   const recipes = meals.map((meal): DayRecipeResult => {
-    const result = results.get(meal)!;
+    // Every meal got a result above; a missing one counts as a failed generation, never a crash
+    const result = results.get(meal) ?? { ok: false, code: "generation_failed", status: 500 };
     count(once(recipeOutcomeMetric(result)));
     return result.ok
       ? { meal, ok: true, id: result.id, cached: result.cached }

@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { formatKcal } from "@/domain/calories";
 import { formatProtein, roundForDisplay } from "@/domain/protein";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { ProteinNumber } from "./protein-number";
 
@@ -38,7 +38,7 @@ export function GoalProgress({
   className?: string;
 }) {
   const t = useTranslations("today");
-  const locale = HTML_LANG[useLocale() as Locale];
+  const locale = HTML_LANG[useLocale()];
   const ratio = target > 0 ? Math.min(1, total / target) : 0;
   const missing = Math.max(0, target - total);
   const reached = roundForDisplay(missing) === 0;

@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { formatProtein } from "@/domain/protein";
 import { RECIPE_TARGET } from "@/domain/recipe-options";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { clampTarget, roundedMealTarget, typedTarget } from "./recipe-form-state";
 
@@ -58,7 +58,7 @@ export function ProteinTargetField({
   mealTarget: number;
 }) {
   const t = useTranslations("recipes.form");
-  const lang = HTML_LANG[useLocale() as Locale];
+  const lang = HTML_LANG[useLocale()];
   const options = [
     {
       custom: false,

@@ -4,7 +4,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { getPathname } from "@/i18n/navigation";
-import type { Locale } from "@/i18n/routing";
 import { authClient } from "@/lib/auth-client";
 import { PROVIDER_NAMES, type SocialProvider } from "@/lib/auth-providers";
 
@@ -58,7 +57,7 @@ export function ProviderButtons({
   beforeRedirect?: () => Promise<boolean>;
 }) {
   const t = useTranslations("account");
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const [pending, setPending] = useState<SocialProvider | null>(null);
   const [failed, setFailed] = useState(false);
 

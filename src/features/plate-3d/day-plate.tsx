@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Meal } from "@/domain/meals";
 import { PLATE, type PlateItem } from "@/domain/plate-layout";
 import { formatCount, formatProtein } from "@/domain/protein";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { LazyPlate3D } from "./lazy-plate";
 import { canUse3D, mightUse3D } from "./support";
@@ -50,7 +50,7 @@ export function DayPlate({
   className?: string;
 }) {
   const t = useTranslations("plate3d");
-  const lang = HTML_LANG[useLocale() as Locale];
+  const lang = HTML_LANG[useLocale()];
   const desktop = useDesktop();
   const [supported, setSupported] = useState(false);
   const [open, setOpen] = useState(false);

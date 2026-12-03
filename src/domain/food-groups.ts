@@ -129,6 +129,7 @@ export function foodSubgroup(food: Pick<Food, "id" | "category">): FoodSubgroup 
 }
 
 export function subgroupSection(subgroup: FoodSubgroup): FoodSection {
+  // SECTION_OF is built from FOOD_SUBGROUPS, the list FoodSubgroup comes from: every id is there
   return SECTION_OF.get(subgroup)!;
 }
 
@@ -149,10 +150,12 @@ export function groupFoods(foods: readonly Food[], section: FoodSection): Subgro
     if (!subgroup || subgroupSection(subgroup) !== section) continue;
     by.set(subgroup, [...(by.get(subgroup) ?? []), food]);
   }
-  return FOOD_SUBGROUPS.filter((g) => g.section === section && by.has(g.id)).map((g) => ({
-    id: g.id,
-    foods: by.get(g.id)!.sort((a, b) => b.exampleRank - a.exampleRank || a.id.localeCompare(b.id)),
-  }));
+  return FOOD_SUBGROUPS.flatMap((g) => {
+    const list = g.section === section ? by.get(g.id) : undefined;
+    if (!list) return [];
+    list.sort((a, b) => b.exampleRank - a.exampleRank || a.id.localeCompare(b.id));
+    return [{ id: g.id, foods: list }];
+  });
 }
 
 export type Selection = "all" | "some" | "none";

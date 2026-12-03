@@ -1,8 +1,14 @@
 import "server-only";
 import { UI_IMAGES, foodImage } from "@/content/food-images.generated";
 import { proteinPer100Kcal } from "@/domain/calories";
-import { defaultPortion } from "@/domain/food";
-import { FOOD_SECTIONS, FOOD_SUBGROUPS, foodSubgroup } from "@/domain/food-groups";
+import { defaultPortion, type Category } from "@/domain/food";
+import {
+  FOOD_SECTIONS,
+  FOOD_SUBGROUPS,
+  foodSubgroup,
+  type FoodSection,
+  type FoodSubgroup,
+} from "@/domain/food-groups";
 import { MEALS } from "@/domain/meals";
 import type { Locale } from "@/i18n/routing";
 import { LISTED_FOODS, defaultPortionProtein, foodName, portionLabel } from "@/content/catalog";
@@ -14,7 +20,10 @@ import type { CatalogItem, CatalogSection } from "./catalog-types";
  * traduzido e com a proteína calculada aqui (a tabela completa dos alimentos não vai para o
  * cliente). Pela ordem de content/foods, como o catálogo sempre mostrou nos empates.
  */
-export function catalogItems(locale: Locale, categoryLabel: (c: string) => string): CatalogItem[] {
+export function catalogItems(
+  locale: Locale,
+  categoryLabel: (c: Category) => string,
+): CatalogItem[] {
   return LISTED_FOODS.flatMap((food) => {
     const subgroup = foodSubgroup(food);
     if (!subgroup) return [];
@@ -42,8 +51,8 @@ export function catalogItems(locale: Locale, categoryLabel: (c: string) => strin
 
 /** As 5 secções e os seus subgrupos, pela ordem do formulário, com nome e ilustração. */
 export function catalogSections(
-  sectionLabel: (s: string) => string,
-  subgroupLabel: (s: string) => string,
+  sectionLabel: (s: FoodSection) => string,
+  subgroupLabel: (s: FoodSubgroup) => string,
 ): CatalogSection[] {
   const sectionImage = {
     protein: "group:aves",

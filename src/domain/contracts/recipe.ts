@@ -4,7 +4,7 @@ import { localeSchema, mealSchema, slugSchema } from "./common";
 import type { Meal } from "../meals";
 import { EQUIPMENT, type Equipment } from "../preferences";
 import { RECIPE_MAX_CHOSEN } from "../recipe-base";
-import { MAX_MINUTES_OPTIONS, RECIPE_ERROR_CODES, RECIPE_TARGET } from "../recipe-options";
+import { MAX_MINUTES_OPTIONS, RECIPE_TARGET } from "../recipe-options";
 
 export {
   MAX_MINUTES_OPTIONS,
@@ -16,14 +16,7 @@ export {
 
 export const RECIPE_VARIANTS = [1, 2, 3] as const;
 
-const maxMinutesSchema = z.union(
-  MAX_MINUTES_OPTIONS.map((m) => z.literal(m)) as [
-    z.ZodLiteral<10>,
-    z.ZodLiteral<20>,
-    z.ZodLiteral<30>,
-    z.ZodLiteral<45>,
-  ],
-);
+const maxMinutesSchema = z.literal(MAX_MINUTES_OPTIONS);
 
 /**
  * Equipamento para esta receita (em vez do do perfil). Vazio = "Sem cozinhar": só se monta, com
@@ -58,11 +51,12 @@ export const recipeRequestSchema = z
 
 export type RecipeRequest = z.infer<typeof recipeRequestSchema>;
 
-export const recipeResponseSchema = z.union([
-  z.object({ ok: z.literal(true), id: z.string(), cached: z.boolean() }),
-  z.object({ ok: z.literal(false), code: z.enum(RECIPE_ERROR_CODES) }),
-]);
-export type RecipeResponse = z.infer<typeof recipeResponseSchema>;
+export {
+  recipeDayResponseSchema,
+  recipeResponseSchema,
+  type RecipeDayResponse,
+  type RecipeResponse,
+} from "./recipe-response";
 
 /**
  * Dia completo (`POST /api/recipes/day`): uma receita por refeição da pessoa, cada uma com a meta
@@ -79,26 +73,6 @@ export const recipeDayRequestSchema = z
   .strict();
 
 export type RecipeDayRequest = z.infer<typeof recipeDayRequestSchema>;
-
-/** Cada refeição traz a receita ou o erro dela (o resto do dia continua a valer). */
-export const recipeDayResponseSchema = z.union([
-  z.object({
-    ok: z.literal(true),
-    recipes: z.array(
-      z.union([
-        z.object({ meal: mealSchema, ok: z.literal(true), id: z.string() }),
-        z.object({ meal: mealSchema, ok: z.literal(false), code: z.enum(RECIPE_ERROR_CODES) }),
-      ]),
-    ),
-  }),
-  z.object({
-    ok: z.literal(false),
-    code: z.enum(RECIPE_ERROR_CODES),
-    /** Com quota_exceeded: quantas receitas novas ainda dá para gerar hoje. */
-    remaining: z.number().int().min(0).optional(),
-  }),
-]);
-export type RecipeDayResponse = z.infer<typeof recipeDayResponseSchema>;
 
 /** Limites do texto da receita (o schema do modelo usa os mesmos). */
 /**

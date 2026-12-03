@@ -1,6 +1,6 @@
 import { useLocale } from "next-intl";
 import { formatProtein } from "@/domain/protein";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 
 const SIZES = {
@@ -29,7 +29,7 @@ export function ProteinNumber({
   className?: string;
   unitClassName?: string;
 }) {
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   return (
     <span className={cn("font-display font-bold tracking-tight tabular", SIZES[size], className)}>
       {prefix}

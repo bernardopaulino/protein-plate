@@ -6,10 +6,10 @@ import { useId, type ReactNode } from "react";
 import { Illustration } from "@/components/illustration";
 import { FoodCard } from "@/components/protein/food-card";
 import { formatProtein } from "@/domain/protein";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { catalogImage, type CatalogItem } from "./catalog-types";
-import type { EaseFilter, SectionFilter } from "./catalog-filters";
+import type { SectionFilter } from "./catalog-filters";
 
 /* As peças do catálogo (catalog-browser.tsx): seletores, a grelha de cartões e os títulos dos grupos. */
 
@@ -36,7 +36,10 @@ export function SelectPill<T extends string>({
       <select
         id={id}
         value={value}
-        onChange={(e) => onChange(e.target.value as T)}
+        onChange={(e) => {
+          const option = options.find((o) => o.value === e.target.value);
+          if (option) onChange(option.value);
+        }}
         className={cn(
           "h-11 w-full min-w-0 cursor-pointer appearance-none truncate rounded-full border pr-10 pl-4 text-sm font-semibold transition-colors duration-200",
           active
@@ -76,7 +79,7 @@ export function FoodGrid({
 }) {
   const te = useTranslations("ease");
   const tc = useTranslations("catalog");
-  const lang = HTML_LANG[useLocale() as Locale];
+  const lang = HTML_LANG[useLocale()];
   return (
     <ul
       className="grid grid-cols-1 gap-x-10 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
@@ -97,8 +100,8 @@ export function FoodGrid({
               showDensity
                 ? tc("densityCard", { grams: formatProtein(item.density, lang) })
                 : showCategory
-                  ? `${item.category} · ${te(String(item.ease) as EaseFilter)}`
-                  : te(String(item.ease) as EaseFilter)
+                  ? `${item.category} · ${te(`${item.ease}`)}`
+                  : te(`${item.ease}`)
             }
             href={`${basePath}/${item.id}`}
             renderLink={({ href, className, children: content }) => (

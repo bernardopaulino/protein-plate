@@ -8,13 +8,13 @@ import {
   DEFAULT_COMBINATIONS,
   MEALS,
   MEAL_COUNTS,
+  isMealCount,
   mealTargets,
   sortMeals,
   type Meal,
-  type MealCount,
 } from "@/domain/meals";
 import { formatProtein } from "@/domain/protein";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { goalState, training } from "../draft";
 import { OptionCard } from "@/components/option-card";
@@ -26,11 +26,11 @@ import { Section, StepHeader, type StepProps } from "./step-parts";
 export function MealsStep({ draft, update }: StepProps) {
   const t = useTranslations("onboarding.meals");
   const tm = useTranslations("meals");
-  const lang = HTML_LANG[useLocale() as Locale];
+  const lang = HTML_LANG[useLocale()];
   const target = goalState(draft).target ?? 0;
   const { preWorkoutMeal, postWorkoutMeal } = training(draft);
   const targets = mealTargets(target, draft.meals, postWorkoutMeal);
-  const count = draft.meals.length as MealCount;
+  const count = draft.meals.length;
 
   const toggleMeal = (meal: Meal) => {
     const meals = draft.meals.includes(meal)
@@ -47,7 +47,7 @@ export function MealsStep({ draft, update }: StepProps) {
           label={t("count")}
           layoutId="meal-count"
           options={MEAL_COUNTS}
-          value={(MEAL_COUNTS as readonly number[]).includes(count) ? count : null}
+          value={isMealCount(count) ? count : null}
           onChange={(n) => update({ meals: [...DEFAULT_COMBINATIONS[n]] })}
         />
       </Section>

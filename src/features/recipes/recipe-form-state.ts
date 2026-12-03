@@ -2,7 +2,7 @@ import type { RecipeRequest } from "@/domain/contracts/recipe";
 import { isMeal, type Meal } from "@/domain/meals";
 import type { Equipment } from "@/domain/preferences";
 import { RECIPE_MAX_CHOSEN } from "@/domain/recipe-base";
-import { MAX_MINUTES_OPTIONS, RECIPE_TARGET, type MaxMinutes } from "@/domain/recipe-options";
+import { RECIPE_TARGET, isMaxMinutes, type MaxMinutes } from "@/domain/recipe-options";
 
 /*
  * As regras do formulário "Nova receita", sem React: os valores iniciais (vindos do endereço, de
@@ -41,9 +41,7 @@ export function initialSelection(requested: readonly string[], allowed: Readonly
 
 /** O tempo pedido, se for uma das opções; senão o do perfil. */
 export function initialMinutesFor(requested: number | null, fallback: MaxMinutes): MaxMinutes {
-  return requested !== null && (MAX_MINUTES_OPTIONS as readonly number[]).includes(requested)
-    ? (requested as MaxMinutes)
-    : fallback;
+  return isMaxMinutes(requested) ? requested : fallback;
 }
 
 /** Doses entre 1 e 4. */

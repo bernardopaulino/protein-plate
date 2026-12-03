@@ -39,15 +39,16 @@ export function recipeToItems(
   foods: FoodIndex,
   allowed: (food: Food) => boolean = () => true,
 ): NewItem[] {
-  const perFood = new Map<string, number>();
+  const perFood = new Map<string, { food: Food; grams: number }>();
   for (const i of ingredients) {
     const food = foods.get(i.foodId);
     if (!food || food.role === "pantry" || !allowed(food)) continue;
-    perFood.set(food.id, (perFood.get(food.id) ?? 0) + i.grams / Math.max(1, servings));
+    const grams = (perFood.get(food.id)?.grams ?? 0) + i.grams / Math.max(1, servings);
+    perFood.set(food.id, { food, grams });
   }
-  return [...perFood].map(([foodId, grams]) => ({
+  return [...perFood.values()].map(({ food, grams }) => ({
     meal,
-    foodId,
-    ...closestPortion(foods.get(foodId)!, grams),
+    foodId: food.id,
+    ...closestPortion(food, grams),
   }));
 }

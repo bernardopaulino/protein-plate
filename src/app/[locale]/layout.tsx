@@ -4,7 +4,7 @@ import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { BottomNav, SiteFooter, SiteHeader } from "@/components/layout/site-chrome";
-import { ENABLED_LOCALES, HTML_LANG, type Locale } from "@/i18n/routing";
+import { ENABLED_LOCALES, HTML_LANG, routing, type Locale } from "@/i18n/routing";
 import { ogImage } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import { bricolage, figtree } from "../fonts";
@@ -20,7 +20,9 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
-  const { locale } = await params;
+  const { locale: requested } = await params;
+  // dynamicParams = false: only enabled locales get here; the check narrows the type
+  const locale: Locale = hasLocale(ENABLED_LOCALES, requested) ? requested : routing.defaultLocale;
   const t = await getTranslations({ locale, namespace: "meta" });
   return {
     // URLs absolutos no canonical e no Open Graph (o Lighthouse recusa canonicals relativos)
@@ -35,9 +37,9 @@ export async function generateMetadata({
       type: "website",
       siteName: "Protein Plate",
       locale: locale === "en" ? "en_US" : "pt_PT",
-      images: [ogImage(locale as Locale, t("ogAlt"))],
+      images: [ogImage(locale, t("ogAlt"))],
     },
-    twitter: { card: "summary_large_image", images: [ogImage(locale as Locale, t("ogAlt")).url] },
+    twitter: { card: "summary_large_image", images: [ogImage(locale, t("ogAlt")).url] },
     formatDetection: { telephone: false },
   };
 }

@@ -7,7 +7,7 @@ import { UI_IMAGES } from "@/content/food-images.generated";
 import { formatKcal, kcalPerServingOf } from "@/domain/calories";
 import { MEALS, type Meal } from "@/domain/meals";
 import { formatProtein } from "@/domain/protein";
-import { FOOD_INDEX, foodName } from "@/content/catalog";
+import { FOOD_INDEX, foodName, recipeFoods } from "@/content/catalog";
 import { ApplyDay } from "./apply-day";
 import { MealGlyph } from "@/components/wheel/sector-glyph";
 import { Link } from "@/i18n/navigation";
@@ -83,10 +83,7 @@ export async function DayRecipesView({
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <ol className="flex flex-col gap-3">
           {day.map(({ meal, recipe }) => {
-            const foods = recipe.ingredients
-              .map((i) => FOOD_INDEX.get(i.foodId))
-              .filter((f) => f && f.role !== "pantry")
-              .map((f) => foodName(f!, locale));
+            const foods = recipeFoods(recipe.ingredients).map((f) => foodName(f, locale));
             return (
               <li key={meal}>
                 <Link

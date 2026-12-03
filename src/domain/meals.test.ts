@@ -2,6 +2,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_COMBINATIONS,
+  byMeal,
   MEALS,
   MEAL_COUNTS,
   isLightMeal,
@@ -127,5 +128,13 @@ describe("mealTargets", () => {
         },
       ),
     );
+  });
+});
+
+describe("byMeal", () => {
+  it("um valor por refeição, com todas", () => {
+    const record = byMeal((meal) => meal.length);
+    expect(Object.keys(record).sort()).toEqual([...MEALS].sort());
+    expect(record.almoco).toBe(6);
   });
 });

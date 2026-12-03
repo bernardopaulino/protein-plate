@@ -9,7 +9,6 @@ import { foodName, matchesSearch } from "@/content/catalog";
 import { UI_IMAGES } from "@/content/food-images.generated";
 import type { Food } from "@/domain/food";
 import { FOOD_SECTIONS, groupFoods, selectionOf, type FoodSection } from "@/domain/food-groups";
-import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { FoodChip, SelectionMark, SubgroupCard } from "./food-picker-parts";
 
@@ -39,7 +38,7 @@ export function FoodPicker({
   stickyClassName?: string;
 }) {
   const t = useTranslations("onboarding.foods");
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const [query, setQuery] = useState("");
   const [section, setSection] = useState<FoodSection>("protein");
   const searchId = useId();

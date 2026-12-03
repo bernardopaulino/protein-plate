@@ -8,7 +8,7 @@ import { findPortion } from "@/domain/food";
 import type { NewItem } from "@/domain/plan";
 import { formatCount, formatProtein } from "@/domain/protein";
 import type { closeTheGoal } from "@/domain/suggestions";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 
 /** "Para fechar a meta": o que falta e sugestões que se juntam ao dia com um toque. */
 export function CloseGoalPanel({
@@ -20,7 +20,7 @@ export function CloseGoalPanel({
 }) {
   const t = useTranslations("today");
   const tm = useTranslations("meals");
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const lang = HTML_LANG[locale];
   return (
     <section
@@ -42,8 +42,10 @@ export function CloseGoalPanel({
           </p>
           <ul className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2 md:grid-cols-3 lg:grid-cols-1">
             {close.suggestions.map((s) => {
-              const food = FOOD_INDEX.get(s.foodId)!;
-              const portion = findPortion(food, s.portionId)!;
+              const food = FOOD_INDEX.get(s.foodId);
+              const portion = food && findPortion(food, s.portionId);
+              // Suggestions come from the catalog, so both always exist
+              if (!food || !portion) return null;
               const name = foodName(food, locale);
               const detail = `${formatCount(s.count, lang)} × ${portion.label[locale].toLowerCase()} · ${tm(s.meal)}`;
               return (

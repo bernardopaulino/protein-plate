@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { GoalProgress } from "@/components/protein/goal-progress";
 import { MealGlyph, mealColor } from "@/components/wheel/sector-glyph";
-import { CATALOG, FOOD_INDEX, foodName } from "@/content/catalog";
+import { CATALOG, FOOD_INDEX, foodNameById } from "@/content/catalog";
 import { formatKcal, mealKcal, totalKcal } from "@/domain/calories";
 import type { Allergen } from "@/domain/food";
 import { mealTargets, sortMeals, type Meal } from "@/domain/meals";
@@ -12,7 +12,7 @@ import { formatProtein, mealProtein, totalProtein, type PlanItem } from "@/domai
 import { allowedFoods, type Diet } from "@/domain/preferences";
 import { closeTheGoal } from "@/domain/suggestions";
 import { DayPlate } from "@/features/plate-3d/day-plate";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { clearLegacyStorage } from "@/lib/legacy-storage";
 import { AddFoodDrawer } from "./add-food-drawer";
 import { CloseGoalPanel } from "./close-goal-panel";
@@ -48,7 +48,7 @@ export function DayView({
   const t = useTranslations("today");
   const tm = useTranslations("meals");
   const tCommon = useTranslations("common");
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const lang = HTML_LANG[locale];
   const [drawerMeal, setDrawerMeal] = useState<Meal | null>(null);
   const [kcalOn, setKcalOn] = useShowKcal(showKcal);
@@ -90,13 +90,7 @@ export function DayView({
     [allItems, personal.foods],
   );
   const plateMeals = useMemo(() => sortMeals(profile.meals), [profile.meals]);
-  const plateFoodName = useCallback(
-    (id: string) => {
-      const food = FOOD_INDEX.get(id);
-      return food ? foodName(food, locale) : id;
-    },
-    [locale],
-  );
+  const plateFoodName = useCallback((id: string) => foodNameById(id, locale), [locale]);
   const close = closeTheGoal({
     target,
     items,

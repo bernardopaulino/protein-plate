@@ -4,7 +4,7 @@ import { Bookmark, BookmarkCheck, Check, RefreshCw, Share2, Star, Utensils } fro
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { Meal } from "@/domain/meals";
+import { isMeal, type Meal } from "@/domain/meals";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 import {
@@ -14,8 +14,6 @@ import {
   setRecipeSavedAction,
   type RecipeState,
 } from "@/server/actions/recipes";
-
-type SignedIn = Extract<RecipeState, { signedIn: true }>;
 
 /** "Usar no meu almoço": escolhe a refeição (a da receita, se a pessoa a tiver) e troca-a no dia. */
 function UseInDay({
@@ -61,7 +59,7 @@ function UseInDay({
           id={selectId}
           value={meal}
           onChange={(e) => {
-            setMeal(e.target.value as Meal);
+            if (isMeal(e.target.value)) setMeal(e.target.value);
             setStatus("idle");
           }}
           className="h-11 min-w-0 rounded-full border border-border bg-surface px-4 text-sm font-semibold"
@@ -127,7 +125,7 @@ export function RecipeActions({
     };
   }, [recipeId]);
 
-  const me = state?.signedIn ? (state as SignedIn) : null;
+  const me = state?.signedIn === true ? state : null;
 
   const toggleSaved = async () => {
     if (!me) return;

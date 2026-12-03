@@ -1,5 +1,6 @@
 import type { FoodSection } from "@/domain/food-groups";
-import { MEALS, type Meal } from "@/domain/meals";
+import { MEALS, isMeal, type Meal } from "@/domain/meals";
+import { isOneOf } from "@/domain/one-of";
 import type { Locale } from "@/i18n/routing";
 import { normalizeSearch } from "@/lib/search";
 import type { CatalogGroup, CatalogItem, CatalogSection } from "./catalog-types";
@@ -14,6 +15,7 @@ export type EaseFilter = "1" | "2" | "3";
 export type SectionFilter = FoodSection | "all";
 
 export const SORTS = ["protein", "density", "ease", "name"] as const satisfies readonly Sort[];
+export const EASE_FILTERS = ["1", "2", "3"] as const satisfies readonly EaseFilter[];
 
 const SORTERS: Record<Sort, (locale: Locale) => (a: CatalogItem, b: CatalogItem) => number> = {
   protein: () => (a, b) => b.protein - a.protein,
@@ -39,16 +41,16 @@ export interface SavedState {
 /** Só os campos guardados que ainda são válidos (o valor pode ser antigo ou estar estragado). */
 export function validSavedState(
   saved: unknown,
-  sectionIds: readonly string[],
+  sectionIds: readonly FoodSection[],
 ): Partial<SavedState> {
   if (typeof saved !== "object" || saved === null) return {};
-  const s = saved as Record<string, unknown>;
+  // Widening only: every value is checked below before it is kept
+  const s: Record<string, unknown> = { ...saved };
   const valid: Partial<SavedState> = {};
-  if (s.section === "all" || (typeof s.section === "string" && sectionIds.includes(s.section)))
-    valid.section = s.section as SectionFilter;
-  if (s.meal === "" || MEALS.includes(s.meal as Meal)) valid.meal = s.meal as Meal | "";
-  if (s.ease === "" || s.ease === "1" || s.ease === "2" || s.ease === "3") valid.ease = s.ease;
-  if ((SORTS as readonly unknown[]).includes(s.sort)) valid.sort = s.sort as Sort;
+  if (s.section === "all" || isOneOf(sectionIds, s.section)) valid.section = s.section;
+  if (s.meal === "" || isMeal(s.meal)) valid.meal = s.meal;
+  if (s.ease === "" || isOneOf(EASE_FILTERS, s.ease)) valid.ease = s.ease;
+  if (isOneOf(SORTS, s.sort)) valid.sort = s.sort;
   return valid;
 }
 

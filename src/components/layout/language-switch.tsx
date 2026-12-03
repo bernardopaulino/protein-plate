@@ -13,7 +13,7 @@ import { cn } from "@/lib/cn";
  */
 export function LanguageSwitch({ className }: { className?: string }) {
   const t = useTranslations("lang");
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const other: Locale = locale === "pt" ? "en" : "pt";
   const pathname = usePathname();
 

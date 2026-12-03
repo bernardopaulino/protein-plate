@@ -1,4 +1,13 @@
-import { Box3, Group, Mesh, TextureLoader, Vector3, type Material, type Object3D } from "three";
+import {
+  Box3,
+  Group,
+  Mesh,
+  Texture,
+  TextureLoader,
+  Vector3,
+  type Material,
+  type Object3D,
+} from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 /** Altura máxima de um modelo, em raios da pegada (uma garrafa não fica uma torre no prato). */
@@ -68,9 +77,7 @@ export function disposeObject(root: Object3D): void {
     const materials: Material[] = Array.isArray(node.material) ? node.material : [node.material];
     for (const material of materials) {
       for (const value of Object.values(material)) {
-        if (value && typeof value === "object" && "isTexture" in value) {
-          (value as { dispose: () => void }).dispose();
-        }
+        if (value instanceof Texture) value.dispose();
       }
       material.dispose();
     }
