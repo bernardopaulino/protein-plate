@@ -74,7 +74,7 @@ const request = (partial: Partial<RecipeRequest> = {}): RecipeRequest => ({
   ...partial,
 });
 
-/** Gera receitas novas (biblioteca desligada) com uma conta à parte, para encher a biblioteca. */
+/** Generates new recipes (library off) with a separate account, to fill the library. */
 async function seedLibrary(foodIds: string[][], profile: Partial<Actor["profile"]> = {}) {
   const author = person(await createUser(t.db), profile);
   const ids: string[] = [];
@@ -126,7 +126,7 @@ describe("biblioteca de receitas", () => {
     expect(copy.title).toBe(source.title);
     expect(copy.steps).toEqual(source.steps);
     expect(copy.servings).toBe(3);
-    // A proteína é calculada pela app, a menos de 20% da meta desta pessoa
+    // Protein is calculated by the app, within 20% of this user's target
     const protein = proteinPerServing(copy.ingredients, 3, FOOD_INDEX);
     expect(copy.proteinPerServingG).toBeCloseTo(protein, 9);
     expect(Math.abs(protein - copy.mealTargetG)).toBeLessThanOrEqual(copy.mealTargetG * 0.2);
@@ -195,7 +195,7 @@ describe("biblioteca de receitas", () => {
 
   it("dia completo: as refeições da biblioteca não gastam quota e não repetem a proteína", async () => {
     const me = person(await createUser(t.db), { likedFoods: [] });
-    // Um primeiro dia enche a biblioteca (receitas novas)
+    // A first day fills the library (new recipes)
     const author = person(await createUser(t.db), { likedFoods: [] });
     const first = await generateRecipeDay(
       { maxMinutes: 20, servings: 1, locale: "pt" },
@@ -223,7 +223,7 @@ describe("biblioteca de receitas", () => {
         .map((i) => i.foodId),
     );
     expect(new Set(proteins).size).toBe(proteins.length);
-    // Só as receitas novas contam na quota
+    // Only new recipes count toward the quota
     const fresh = result.recipes.filter((r) => r.ok && !r.cached).length;
     const [global] = await t.d1
       .prepare("SELECT count FROM usage_counters WHERE key_hash = 'global'")

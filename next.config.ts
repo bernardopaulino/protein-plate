@@ -6,19 +6,19 @@ import { securityHeaders } from "./src/lib/security-headers";
 const withNextIntl = createNextIntlPlugin({
   requestConfig: "./src/i18n/request.ts",
   experimental: {
-    // Mensagens ICU compiladas no build: o browser deixa de receber o parser (~10 KB gz por página)
+    // ICU messages compiled at build time: the browser no longer gets the parser (~10 KB gz/page)
     messages: { path: "./src/messages", format: "json", locales: "infer", precompile: true },
   },
 });
 
 /**
- * Português sem prefixo, sem middleware: os pedidos sem idioma são reescritos para /pt/... (o
- * segmento [locale] das rotas) e /pt/... redireciona para o endereço sem prefixo. O inglês vive
- * em /en (v1.1). O proxy do Next 16 corre em Node, que no Workers ainda é experimental.
+ * Portuguese without a prefix, without middleware: requests without a locale are rewritten to
+ * /pt/... (the routes' [locale] segment) and /pt/... redirects to the unprefixed URL. English
+ * lives at /en (v1.1). The Next 16 proxy runs on Node, which is still experimental on Workers.
  */
 /**
- * Rotas da app (sem prefixo de idioma). Lista explícita: o routing do OpenNext não aceita
- * lookaheads nos rewrites.
+ * App routes (without a locale prefix). Explicit list: OpenNext routing does not support
+ * lookaheads in rewrites.
  */
 const APP_ROUTES = [
   "entrar",
@@ -35,14 +35,14 @@ const APP_ROUTES = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  // Sem otimização de imagens no Worker (não há binding de imagens; os ícones são SVG)
+  // No image optimization on the Worker (there is no images binding; the icons are SVG)
   images: { unoptimized: true },
   typedRoutes: false,
   async redirects() {
     return [
       { source: "/pt", destination: "/", permanent: true },
       { source: "/pt/:path*", destination: "/:path*", permanent: true },
-      // Desde o login obrigatório, criar conta e entrar são a mesma página
+      // Since login became mandatory, signing up and signing in are the same page
       { source: "/conta/criar", destination: "/entrar", permanent: true },
     ];
   },

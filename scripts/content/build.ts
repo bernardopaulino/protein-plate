@@ -1,6 +1,6 @@
 /**
- * Gera, a partir de content/foods, o seed SQL da D1 (.seed/foods.sql) e o módulo tipado
- * (src/content/foods.generated.ts). Um teste confirma que coincidem.
+ * Generates, from content/foods, the D1 SQL seed (.seed/foods.sql) and the typed module
+ * (src/content/foods.generated.ts). A test confirms they match.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

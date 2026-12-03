@@ -6,14 +6,14 @@ test("sem sessão, a app pede para entrar e volta depois", async ({ page }) => {
   await page.goto("/o-meu-dia");
   await expect(page).toHaveURL(/\/entrar\?next=%2Fo-meu-dia$/);
   await expect(page.getByRole("heading", { name: "Entra para começar" })).toBeVisible();
-  // A página inicial e o catálogo continuam abertos
+  // The home page and the catalog stay public
   await page.goto("/alimentos");
   await expect(page).toHaveURL(/\/alimentos$/);
 });
 
 /**
- * Critério de sucesso do MVP: depois de entrar, uma pessoa nova chega a um dia que atinge a meta,
- * com os alimentos de que gosta, em menos de 2 minutos.
+ * MVP success criterion: after signing in, a new user reaches a day that hits the target, with
+ * the foods they like, in under 2 minutes.
  */
 test("primeira utilização: entrar → formulário de boas-vindas → um dia que atinge a meta", async ({
   context,
@@ -23,7 +23,7 @@ test("primeira utilização: entrar → formulário de boas-vindas → um dia qu
   await signIn(context, baseURL!, "primeira@protein-plate.local", { fresh: true });
   const started = Date.now();
   await page.goto("/o-meu-dia");
-  // Sem o formulário concluído, a app leva-o para lá primeiro
+  // Until the form is completed, the app sends the user there first
   await expect(page).toHaveURL(/\/comecar$/);
   await completeOnboarding(page);
 
@@ -31,7 +31,7 @@ test("primeira utilização: entrar → formulário de boas-vindas → um dia qu
     await expect(page.getByRole("heading", { name: meal, exact: true })).toBeVisible();
   }
   expect(Date.now() - started).toBeLessThan(120_000);
-  // Depois de concluído, /comecar já não aparece
+  // Once completed, /comecar no longer shows up
   await page.goto("/comecar");
   await expect(page).toHaveURL(/\/o-meu-dia$/);
 });
@@ -42,7 +42,7 @@ test("o dia vive na conta: as mudanças ficam depois de recarregar e noutro brow
   page,
   baseURL,
 }) => {
-  // Duas sessões novas (subprocessos) e o formulário inteiro: um fluxo longo, mais tempo
+  // Two new sessions (subprocesses) and the whole form: a long flow, so more time
   test.setTimeout(60_000);
   const email = "guardar@protein-plate.local";
   await signIn(context, baseURL!, email, { fresh: true });
@@ -63,7 +63,7 @@ test("o dia vive na conta: as mudanças ficam depois de recarregar e noutro brow
   await page.reload();
   await expect(firstRow()).toHaveText(after);
 
-  // Outro browser (sem nada guardado localmente) vê o mesmo dia
+  // Another browser (with nothing stored locally) sees the same day
   const other = await browser.newContext({ storageState: { cookies: [], origins: [] } });
   await signIn(other, baseURL!, email);
   const second = await other.newPage();
@@ -75,7 +75,7 @@ test("o dia vive na conta: as mudanças ficam depois de recarregar e noutro brow
 });
 
 test("adicionar ao meu dia a partir do catálogo", async ({ context, page, baseURL }) => {
-  // Sem sessão, explica que é preciso entrar
+  // Without a session, it explains that signing in is required
   await page.goto("/alimentos/skyr-natural");
   await expect(page.getByRole("link", { name: "Entrar", exact: true })).toBeVisible();
 
@@ -98,7 +98,7 @@ test.describe("com o plano feito", () => {
     await expect(page.getByRole("heading", { name: "O meu dia" })).toBeVisible();
     const close = page.getByRole("region", { name: "Para fechar a meta" });
 
-    // Tira alimentos do almoço até faltar proteína
+    // Remove foods from lunch until protein falls short
     const lunch = page.locator("#refeicao-almoco");
     const decrease = lunch.getByRole("button", { name: /^(Menos meia porção|Tirar) / }).first();
     const missing = page.getByText(/^Faltam \d+ g\.$/).first();
@@ -108,19 +108,19 @@ test.describe("com o plano feito", () => {
     }
     await expect(missing).toBeVisible();
 
-    // Com as sugestões à vista, o axe também passa (o nome de cada uma começa pelo texto visível)
+    // With the suggestions visible, axe passes too (each one's name starts with the visible text)
     const axe = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();
     expect(axe.violations.map((v) => v.id)).toEqual([]);
-    // Nem com nomes compridos as sugestões passam da largura do ecrã
+    // Even with long names, the suggestions do not overflow the screen width
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       ),
     ).toBeLessThanOrEqual(0);
 
-    // Uma sugestão de um toque fecha a meta
+    // A one-tap suggestion closes the gap to the target
     await close.getByRole("button").first().click();
     await expect(page.getByText(/Meta atingida/).first()).toBeVisible();
   });
@@ -150,10 +150,10 @@ test.describe("com o plano feito", () => {
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
 
-    // Fica guardado na conta: depois de recarregar continua ligado; desliga-se para os outros testes
+    // It is saved to the account: after reloading it stays on; turned off again for the other tests
     await page.reload();
     await expect(toggle).toHaveAttribute("aria-checked", "true");
-    // O interruptor muda logo no ecrã; espera que a Server Action grave antes de recarregar
+    // The switch flips on screen right away; wait for the Server Action to save before reloading
     const saved = page.waitForResponse(
       (r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/o-meu-dia",
     );
@@ -178,11 +178,11 @@ test("catálogo: grupos, snack sem preparação com mais proteína e pesquisa", 
   await page.getByLabel("Refeição").selectOption({ label: "Lanche" });
   await page.getByLabel("Preparação").selectOption({ label: "Sem preparação" });
   await page.getByRole("radio", { name: /^Proteína/ }).click();
-  // Agrupado por subgrupo, os de mais proteína primeiro
+  // Grouped by subgroup, highest protein first
   const first = page.getByRole("region").first().getByRole("link").first();
   await expect(first).toBeVisible();
 
-  // A pesquisa procura em tudo
+  // Search looks through everything
   await page.getByLabel("Procurar").fill("skyr");
   await expect(
     page.getByRole("list", { name: "Resultados da pesquisa" }).getByRole("link"),

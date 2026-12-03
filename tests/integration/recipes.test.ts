@@ -56,13 +56,13 @@ function deps(overrides: Partial<GenerateDeps> = {}): GenerateDeps {
     foodIndex: FOOD_INDEX,
     foodDataVersion: FOOD_DATA_VERSION,
     rateLimit: async () => true,
-    // Estes testes são do caminho do modelo; a biblioteca tem os seus (mais abaixo)
+    // These tests cover the model path; the library has its own (further down)
     library: false,
     ...overrides,
   };
 }
 
-/** Soma o que o pipeline contou para os contadores do funcionamento (sem os zeros). */
+/** Sums what the pipeline counted for the operations counters (without the zeros). */
 function counter() {
   const totals: Record<string, number> = {};
   const count = (metrics: OpsCounts) => {
@@ -75,8 +75,8 @@ function counter() {
 
 let targetCounter = 0;
 /**
- * Uma conta com o formulário concluído. A meta muda a cada chamada (muda a meta da refeição e a
- * chave da cache), para cada teste gerar receitas novas.
+ * An account with the form completed. The target changes on every call (changing the meal target
+ * and the cache key), so each test generates new recipes.
  */
 function person(userId: string, profile: Partial<Actor["profile"]> = {}): Actor {
   targetCounter += 1;
@@ -106,12 +106,12 @@ describe("POST /api/recipes: pipeline com o modelo simulado", () => {
 
     const saved = await getRecipe(t.db, result.id);
     expect(saved).not.toBeNull();
-    // Ingredientes 100% da base de dados
+    // Ingredients 100% from the database
     expect(saved!.ingredients.every((i) => FOOD_INDEX.has(i.foodId))).toBe(true);
     expect(saved!.ingredients.map((i) => i.foodId)).toEqual(
       expect.arrayContaining(["atum-lata-natural", "grao-bico-lata"]),
     );
-    // Proteína calculada pela app a partir do catálogo
+    // Protein calculated by the app from the catalog
     expect(saved!.proteinPerServingG).toBeCloseTo(
       proteinPerServing(saved!.ingredients, req.servings, FOOD_INDEX),
       9,
@@ -184,7 +184,7 @@ describe("POST /api/recipes: pipeline com o modelo simulado", () => {
 
   it("sem alimentos escolhidos: a app escolhe a base entre os de que a pessoa gosta", async () => {
     const userId = await createUser(t.db);
-    // Meta fixa (almoço ≈ 40 g): o salmão chega lá sozinho
+    // Fixed target (lunch ≈ 40 g): the salmon gets there on its own
     const me = person(userId, {
       dailyTargetG: 120,
       likedFoods: ["salmao", "batata-doce", "brocolos"],
@@ -302,7 +302,7 @@ describe("POST /api/recipes: pipeline com o modelo simulado", () => {
     const req = request();
     const chosen = req.foodIds.map((id) => FOOD_INDEX.get(id)!);
     const good = mockRecipe(req, chosen, []);
-    // Primeira resposta sem o atum (fonte de proteína obrigatória)
+    // First response without the tuna (a required protein source)
     const bad = {
       ...good,
       ingredients: good.ingredients.filter((i) => i.foodId !== "atum-lata-natural"),
@@ -327,7 +327,7 @@ describe("POST /api/recipes: pipeline com o modelo simulado", () => {
     const plain = request();
     const chosen = plain.foodIds.map((id) => FOOD_INDEX.get(id)!);
     const good = mockRecipe(plain, chosen, []);
-    // A proteína pedida é a da receita: o ajuste da app não mexe nas quantidades
+    // The requested protein is the recipe's: the app's adjustment leaves the quantities alone
     const req = request({
       targetProteinG: Math.round(proteinPerServing(good.ingredients, plain.servings, FOOD_INDEX)),
     });
@@ -382,7 +382,7 @@ describe("POST /api/recipes: pipeline com o modelo simulado", () => {
   it("prazo total: se a primeira tentativa gastou o tempo, não há segunda", async () => {
     const userId = await createUser(t.db);
     let clock = 1_000_000;
-    // A primeira resposta (inválida) demora 10 s; ficam 4 s, menos do que a segunda precisa
+    // The first (invalid) response takes 10 s; 4 s remain, less than the second one needs
     const respond = vi.fn(() => {
       clock += 10_000;
       return JSON.stringify({ title: "x" });
@@ -442,7 +442,7 @@ describe("POST /api/recipes: pipeline com o modelo simulado", () => {
       ingredients: good.ingredients.filter((i) => i.foodId !== "atum-lata-natural"),
     };
 
-    // A primeira resposta não passa; a segunda sim
+    // The first response fails; the second passes
     const retried = counter();
     let calls = 0;
     const badThenGood = () => JSON.stringify(++calls === 1 ? bad : good);
@@ -455,7 +455,7 @@ describe("POST /api/recipes: pipeline com o modelo simulado", () => {
     ).toMatchObject({ ok: true, cached: false });
     expect(retried.totals).toEqual({ "recipes.retry": 1, "recipes.ok.new": 1 });
 
-    // A primeira (inválida) demora 10 s: a segunda não arranca
+    // The first (invalid) one takes 10 s: the second does not start
     const skipped = counter();
     let clock = 1_000_000;
     const slowBad = () => {
@@ -472,7 +472,7 @@ describe("POST /api/recipes: pipeline com o modelo simulado", () => {
       "recipes.error.generation_failed": 1,
     });
 
-    // Válida à primeira, mas com 11 s de modelo
+    // Valid on the first try, but with 11 s of model time
     const slow = counter();
     const slowGood = () => {
       clock += 11_000;
@@ -550,7 +550,7 @@ describe("proteína à escolha, equipamento e sem cozinhar", () => {
     expect(saved!.customTarget).toBe(true);
     expect(saved!.mealTargetG).toBe(60);
     expect(Math.abs(saved!.proteinPerServingG - 60)).toBeLessThanOrEqual(60 * 0.2);
-    // A proteína guardada é sempre a calculada pela app a partir dos ingredientes guardados
+    // The stored protein is always the one the app calculates from the stored ingredients
     expect(saved!.proteinPerServingG).toBeCloseTo(
       proteinPerServing(saved!.ingredients, 1, FOOD_INDEX),
       9,
@@ -637,7 +637,7 @@ describe("POST /api/recipes/day: dia completo", () => {
     );
     expect(new Set(proteins).size).toBe(proteins.length);
     for (const recipe of saved) expect(recipe!.customTarget).toBe(false);
-    // Cada receita nova conta uma na quota
+    // Each new recipe counts one toward the quota
     const rows = await t.db.select().from(usageCounters);
     expect(rows.find((r) => r.keyHash === "global")?.count).toBe(me.profile.meals.length);
   });

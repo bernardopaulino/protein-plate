@@ -3,9 +3,9 @@ import { expect, test, type Page, type Response } from "@playwright/test";
 import { ONBOARDED_STATE } from "./support/auth";
 
 /**
- * O prato 3D (secção 11, "3D"): o three e os modelos só chegam quando devem, o canvas é decorativo
- * e o HTML continua a ser a fonte de verdade. Corre só no projeto desktop (cada teste escolhe a
- * largura) e com o WebGL do SwiftShader no Chromium headless.
+ * The 3D plate: three and the models only load when they should, the canvas is decorative and
+ * the HTML remains the source of truth. Runs only in the desktop project (each test picks the
+ * width) and with SwiftShader's WebGL in headless Chromium.
  */
 test.use({
   launchOptions: { args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] },
@@ -16,7 +16,7 @@ test.beforeEach(({}, testInfo) => {
 
 const PLATE = "[data-plate-3d]";
 
-/** Regista os .glb e os chunks de JavaScript com o three (pelo conteúdo, não pelo nome). */
+/** Records the .glb files and the JavaScript chunks containing three (by content, not by name). */
 function watchNetwork(page: Page) {
   const seen = { models: [] as string[], three: [] as string[] };
   page.on("response", async (response: Response) => {
@@ -30,7 +30,7 @@ function watchNetwork(page: Page) {
   return seen;
 }
 
-/** Erros na consola ou exceções não apanhadas. */
+/** Console errors or uncaught exceptions. */
 function watchConsole(page: Page) {
   const errors: string[] = [];
   page.on("console", (message) => {
@@ -57,7 +57,7 @@ test.describe("página inicial no telemóvel (390 px)", () => {
     const errors = watchConsole(page);
     await page.goto("/");
     await page.waitForLoadState("load");
-    // Chega ao dia exemplo e dá tempo ao browser para ficar livre
+    // Reach the sample day and give the browser time to go idle
     await page.getByText("Um dia de 160 g, assim").scrollIntoViewIfNeeded();
     await page.waitForTimeout(3000);
     await expect(page.locator(PLATE)).toHaveCount(0);
@@ -97,12 +97,12 @@ test.describe("página inicial no desktop (1440 px)", () => {
       const plate = page.locator(PLATE);
       await expect(plate.locator("canvas")).toBeVisible({ timeout: 15_000 });
       await expect(plate).toHaveAttribute("data-ready", "true", { timeout: 15_000 });
-      // Todas as refeições do cartão entraram no prato
+      // All the card's meals made it onto the plate
       await expect(plate).not.toHaveAttribute("data-pieces", "0");
       await expect(plate).toHaveAttribute("aria-hidden", "true");
       expect(network.three.length).toBeGreaterThan(0);
       expect(network.models.length).toBeGreaterThan(0);
-      // O LCP continua a ser o texto do hero
+      // The LCP is still the hero text
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectNoAxeViolations(page);
       expect(errors).toEqual([]);
@@ -147,7 +147,7 @@ test.describe("detalhe do alimento", () => {
     expect(network.models.length).toBe(1);
     expect(network.three.length).toBeGreaterThan(0);
 
-    // Setas rodam; "Repor vista" volta ao início
+    // Arrow keys rotate; "Repor vista" goes back to the start
     await viewer.focus();
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("ArrowDown");
@@ -159,7 +159,7 @@ test.describe("detalhe do alimento", () => {
     await expect(viewer).toHaveAttribute("data-yaw", "0.00");
     await expect(viewer).toHaveAttribute("data-pitch", "0.00");
 
-    // Arrastar também roda
+    // Dragging rotates too
     const box = (await viewer.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
@@ -184,7 +184,7 @@ test.describe("detalhe do alimento", () => {
 test.describe("o meu dia", () => {
   test.use({ storageState: ONBOARDED_STATE, viewport: { width: 1440, height: 900 } });
 
-  /** Escolhe um alimento que ainda não está no lanche (uma peça nova, não uma porção a mais). */
+  /** Picks a food that is not in the snack yet (a new piece, not an extra portion). */
   async function addFoodToSnack(page: Page) {
     const snack = page.locator("#refeicao-lanche");
     const candidates = ["Kiwi", "Pera", "Tangerina", "Laranja", "Maçã"];
@@ -208,7 +208,7 @@ test.describe("o meu dia", () => {
     await expect(snack.getByRole("link", { name: chosen!, exact: true })).toBeVisible();
   }
 
-  /** O HTML (GoalProgress) continua certo: "Faltam X g" = meta − total (ou "Meta atingida"). */
+  /** The HTML (GoalProgress) stays correct: "Faltam X g" = target − total (or "Meta atingida"). */
   async function expectProgressConsistent(page: Page) {
     const progress = page.getByRole("progressbar", { name: "Proteína do dia" }).first();
     const now = Number(await progress.getAttribute("aria-valuenow"));
@@ -279,7 +279,7 @@ test.describe("o meu dia", () => {
       await expect
         .poll(() => page.evaluate(() => (window as unknown as { animated: boolean }).animated))
         .toBe(true);
-      // Nada anda sozinho: a animação acaba
+      // Nothing moves on its own: the animation ends
       await expect(plate).toHaveAttribute("data-animating", "false");
     });
   });

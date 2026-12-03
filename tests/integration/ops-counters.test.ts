@@ -5,7 +5,7 @@ import { cleanUpExpiredRows } from "@/server/services/cleanup";
 import { OPS_FLUSH_INTERVAL_MS, countOps } from "@/server/services/ops-counters";
 import { createTestD1, type TestD1 } from "./d1";
 
-// O contexto da Cloudflare do pedido (D1 e waitUntil), para os contadores das rotas e ações
+// The request's Cloudflare context (D1 and waitUntil), for the route and action counters
 const cf = vi.hoisted(() => ({
   context: null as null | {
     env: { DB: D1Database };
@@ -33,13 +33,13 @@ beforeEach(async () => {
 
 const DAY_MS = 86_400_000;
 
-/** Os contadores gravados de um dia, por nome. */
+/** A day's stored counters, by name. */
 async function rowsOf(day: string): Promise<Record<string, number>> {
   const rows = await t.db.select().from(opsCounters);
   return Object.fromEntries(rows.filter((r) => r.day === day).map((r) => [r.metric, r.count]));
 }
 
-/** Módulos novos: o que está pendente e a hora da última gravação são por isolate. */
+/** Fresh modules: pending counts and the last write time are per isolate. */
 async function freshModules() {
   vi.resetModules();
   return {
@@ -66,19 +66,19 @@ describe("ops_counters: gravação", () => {
     const start = Date.UTC(2026, 10, 4, 10);
     const day = opsDay(start);
 
-    // A primeira do isolate grava logo
+    // The isolate's first one writes immediately
     service.deferOps(target, { "auth.401": 1 }, start);
     expect(writes).toHaveLength(1);
     await Promise.all(writes);
     expect(await rowsOf(day)).toEqual({ "auth.401": 1 });
 
-    // Dentro do intervalo, só 4xx e ações recusadas: só em memória
+    // Within the interval, only 4xx and rejected actions: memory only
     service.deferOps(target, { "auth.401": 1, "actions.rejected": 1 }, start + 1_000);
     service.deferOps(target, { "actions.rejected": 2 }, start + OPS_FLUSH_INTERVAL_MS - 1);
     expect(writes).toHaveLength(1);
     expect(await rowsOf(day)).toEqual({ "auth.401": 1 });
 
-    // Passado o intervalo: tudo o que estava pendente, de uma vez
+    // After the interval: everything pending, all at once
     service.deferOps(target, { "auth.429": 1 }, start + OPS_FLUSH_INTERVAL_MS);
     expect(writes).toHaveLength(2);
     await Promise.all(writes);
@@ -94,7 +94,7 @@ describe("ops_counters: gravação", () => {
     service.deferOps(target, { "auth.401": 1 }, start);
     service.deferOps(target, { "auth.401": 1 }, start + 1_000);
     expect(writes).toHaveLength(1);
-    // Dentro do intervalo, mas uma receita nova: grava já, com o 401 pendente
+    // Within the interval, but a new recipe: writes right away, along with the pending 401
     service.deferOps(target, { "recipes.ok.new": 1 }, start + 2_000);
     expect(writes).toHaveLength(2);
     await Promise.all(writes);
@@ -111,7 +111,7 @@ describe("ops_counters: gravação", () => {
     const failure = Object.assign(new Error("D1 em baixo: parâmetros da consulta"), {
       name: "D1Error",
     });
-    // A mesma D1, mas o batch falha
+    // Same D1, but the batch fails
     const broken: typeof t.db = Object.assign(Object.create(t.db) as typeof t.db, {
       batch: () => Promise.reject(failure),
     });

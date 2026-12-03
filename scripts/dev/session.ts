@@ -1,12 +1,12 @@
 /**
- * Sessão de teste na D1 LOCAL (e2e e desenvolvimento), sem passar pelo Google nem pela Apple.
+ * Test session in the LOCAL D1 (e2e and development), without going through Google or Apple.
  *
  *   npx tsx --env-file=.dev.vars scripts/dev/session.ts [email] [--fresh]
  *
- * Cria (ou reaproveita) a pessoa com esse email e uma sessão nova, e escreve em JSON o nome e o
- * valor do cookie (assinado com BETTER_AUTH_SECRET, como o Better Auth faz). `--fresh` apaga o
- * perfil antes, para o formulário de boas-vindas aparecer outra vez. Só mexe na base local
- * (wrangler d1 execute --local): nunca em staging nem em produção.
+ * Creates (or reuses) the user with that email plus a new session, and prints the cookie name
+ * and value as JSON (signed with BETTER_AUTH_SECRET, as Better Auth does). `--fresh` deletes the
+ * profile first, so the welcome form shows up again. Only touches the local database
+ * (wrangler d1 execute --local): never staging or production.
  */
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
