@@ -38,8 +38,8 @@ function ProviderIcon({ provider }: { provider: SocialProvider }) {
 }
 
 /**
- * Botões de login (redirect para o Google ou a Apple). `signUp`: no ecrã "Entrar", depois de aceitar
- * os termos (requestSignUp; uma conta existente entra normalmente). `callbackURL`: para onde volta.
+ * Sign-in buttons (redirect to Google or Apple). `signUp`: on the "Entrar" screen, after accepting
+ * the terms (requestSignUp; an existing account signs in as usual). `callbackURL`: where to return.
  */
 export function ProviderButtons({
   providers,
@@ -75,7 +75,7 @@ export function ProviderButtons({
     const { error } = await authClient.signIn.social({
       provider,
       callbackURL: back,
-      // Caminhos absolutos para o Better Auth: com o idioma (o inglês vive em /en)
+      // Absolute paths for Better Auth, with the locale (English lives under /en)
       errorCallbackURL: `${getPathname({ href: "/entrar", locale })}?erro=1`,
       ...(signUp ? { requestSignUp: true, newUserCallbackURL: back } : {}),
     });

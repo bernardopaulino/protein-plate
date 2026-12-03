@@ -15,7 +15,10 @@ import {
   type RecipeState,
 } from "@/server/actions/recipes";
 
-/** "Usar no meu almoço": escolhe a refeição (a da receita, se a pessoa a tiver) e troca-a no dia. */
+/**
+ * "Usar no meu almoço": picks the meal (the recipe's, if the person has it) and swaps it into the
+ * day.
+ */
 function UseInDay({
   recipeId,
   recipeMeal,
@@ -95,8 +98,8 @@ function UseInDay({
 }
 
 /**
- * Guardar, favorita, usar no dia, partilhar e gerar outra. A página da receita é igual para toda
- * a gente (cache pública); o estado da pessoa vem depois, do browser.
+ * Save, favorite, use in the day, share and generate another. The recipe page is the same for
+ * everyone (public cache); the person's state comes afterwards, from the browser.
  */
 export function RecipeActions({
   recipeId,
@@ -151,7 +154,7 @@ export function RecipeActions({
         await navigator.share({ title, url });
         return;
       } catch {
-        // cancelado: copia o link
+        // canceled: copy the link
       }
     }
     try {

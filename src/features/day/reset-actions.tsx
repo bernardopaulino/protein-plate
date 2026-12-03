@@ -5,7 +5,10 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
-/** "Outras opções" no dia exemplo; num dia da pessoa, "Recomeçar com um exemplo" pede confirmação. */
+/**
+ * "Outras opções" on the example day; on the person's own day, "Recomeçar com um exemplo" asks
+ * for confirmation.
+ */
 export function ResetActions({
   isExample,
   otherOptions,

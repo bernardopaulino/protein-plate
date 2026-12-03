@@ -26,7 +26,7 @@ const SECTIONS = {
   ],
 } as const;
 
-/** Página legal (privacidade ou termos) a partir das mensagens. */
+/** Legal page (privacy or terms) built from the messages. */
 export async function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
   const t = await getTranslations("legal");
   return (

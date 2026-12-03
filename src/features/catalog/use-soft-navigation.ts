@@ -4,10 +4,10 @@ import { useRouter } from "next/navigation";
 import { useRef, type MouseEvent, type SyntheticEvent } from "react";
 
 /**
- * Navegação sem recarregar para os links dos cartões, com um só handler para a lista inteira: um
- * Link do Next por cartão eram 168 componentes a hidratar e a pré-carregar quando entram no ecrã.
- * Aqui pré-carrega-se o alimento quando o rato passa, o dedo toca ou o teclado foca o cartão.
- * Cliques com modificadores (abrir num separador) ficam com o browser.
+ * Client-side navigation for the card links, with a single handler for the whole list: a Next
+ * Link per card meant 168 components to hydrate and prefetch as they entered the screen. Here the
+ * food is prefetched when the mouse hovers, a finger touches or the keyboard focuses the card.
+ * Modified clicks (open in a new tab) are left to the browser.
  */
 export function useSoftNavigation() {
   const router = useRouter();

@@ -16,17 +16,18 @@ import type { StoredRecipe } from "@/domain/contracts/recipe";
 
 export interface DayRecipesViewProps {
   locale: Locale;
-  /** Uma receita por refeição, pela ordem do dia */
+  /** One recipe per meal, in day order */
   day: { meal: Meal; recipe: StoredRecipe }[];
-  /** Refeições cuja receita falhou (têm "Gerar só esta") */
+  /** Meals whose recipe failed (they get "Gerar só esta") */
   failed: Meal[];
   dailyTargetG: number;
   showKcal: boolean;
 }
 
 /**
- * O dia em receitas: a proteína de cada uma e o total contra a meta, "Pôr o dia todo no meu dia" e,
- * com "Calorias" ligado, as calorias por dose e as do dia (calculadas pela app).
+ * The day as recipes: each one's protein and the total against the goal,
+ * "Pôr o dia todo no meu dia" and, with "Calorias" on, calories per serving and for the day
+ * (computed by the app).
  */
 export async function DayRecipesView({
   locale,

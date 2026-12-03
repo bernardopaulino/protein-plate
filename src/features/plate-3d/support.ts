@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
 /**
- * Verificação barata, para decidir se se mostra a porta para o 3D (o botão, o bloco recolhível):
- * existe a API do WebGL 2 e a poupança de dados está desligada. Não cria contexto nenhum.
+ * Cheap check to decide whether to show the entry point to 3D (the button, the collapsible block):
+ * the WebGL 2 API exists and data saver is off. Creates no context.
  */
 export function mightUse3D(): boolean {
   if (typeof window === "undefined" || typeof document === "undefined") return false;
@@ -12,10 +12,10 @@ export function mightUse3D(): boolean {
 }
 
 /**
- * Quando há 3D (sem three: isto vai no JavaScript da página). Sem WebGL 2 (o three só usa o 2),
- * com poupança de dados ligada ou fora do browser, nada de 3D: a página fica como sempre. Cria um
- * contexto de teste (caro, sobretudo com WebGL por software): só mesmo antes de mostrar o prato,
- * nunca ao carregar a página (contava no Total Blocking Time).
+ * Whether 3D is available (no three: this ships in the page's JavaScript). Without WebGL 2 (three
+ * only uses 2), with data saver on or outside the browser, no 3D: the page stays as always. Creates
+ * a test context (expensive, especially with software WebGL): only right before showing the plate,
+ * never on page load (it counted toward Total Blocking Time).
  */
 export function canUse3D(): boolean {
   if (!mightUse3D()) return false;
@@ -23,7 +23,7 @@ export function canUse3D(): boolean {
     const canvas = document.createElement("canvas");
     const gl = canvas.getContext("webgl2");
     if (!gl) return false;
-    // Liberta já o contexto de teste (os browsers limitam quantos podem estar vivos)
+    // Release the test context right away (browsers limit how many can be alive)
     gl.getExtension("WEBGL_lose_context")?.loseContext();
     return true;
   } catch {
@@ -31,7 +31,7 @@ export function canUse3D(): boolean {
   }
 }
 
-/** Espera pelo fim do carregamento e pelo LCP, depois por um momento livre do browser. */
+/** Waits for the load to finish and for the LCP, then for an idle moment in the browser. */
 export function whenIdleAfterLcp(callback: () => void, timeoutMs = 4000): () => void {
   let cancelled = false;
   let idleHandle: number | undefined;
@@ -59,7 +59,7 @@ export function whenIdleAfterLcp(callback: () => void, timeoutMs = 4000): () => 
     loaded = true;
     check();
   };
-  // Browsers sem LCP (Safari): basta o load; e nunca esperar mais do que timeoutMs pelo LCP
+  // Browsers without LCP (Safari): load is enough; and never wait longer than timeoutMs for the LCP
   const fallback = setTimeout(() => {
     lcp = true;
     check();
@@ -93,9 +93,9 @@ export function whenIdleAfterLcp(callback: () => void, timeoutMs = 4000): () => 
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
-/** prefers-reduced-motion, ao vivo. */
+/** prefers-reduced-motion, live. */
 export function useReducedMotion(): boolean {
-  // O 3D só existe no cliente (ssr: false): lê-se logo, para nem a primeira peça cair
+  // 3D only exists on the client (ssr: false): read it at once, so not even the first piece drops
   const [reduced, setReduced] = useState(
     () => typeof window !== "undefined" && window.matchMedia(REDUCED_MOTION).matches,
   );

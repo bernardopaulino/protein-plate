@@ -2,7 +2,7 @@ import { useEffect, useMemo } from "react";
 import { BoxGeometry, Color, DoubleSide, LatheGeometry, RingGeometry, Vector2 } from "three";
 import { PLATE_TOP, RIM_TOP } from "./dimensions";
 
-/** O prato: fundo plano, uma subida curta e a aba plana onde vive o anel. */
+/** The plate: a flat floor, a short rise and the flat rim where the ring lives. */
 export function Plate({ color }: { color: string }) {
   const geometry = useMemo(
     () =>
@@ -30,15 +30,15 @@ export function Plate({ color }: { color: string }) {
   );
 }
 
-/** Raio interior (o cubo, sem tinta) e exterior das fatias, dentro do fundo do prato. */
+/** Inner (the hub, unpainted) and outer radius of the slices, within the plate floor. */
 const SECTOR_INNER = 0.14;
 const SECTOR_OUTER = 0.8;
 
 /**
- * As fatias da Roda no fundo do prato: cada setor da disposição tingido com a cor da sua refeição
- * (misturada com a do prato, para a comida continuar a ler-se) e raios da cor do prato entre eles.
- * Os setores seguem src/domain/plate-layout.ts: o primeiro começa no topo (−z) e seguem no sentido
- * dos ponteiros do relógio vistos de cima.
+ * The Wheel's slices on the plate floor: each layout sector tinted with its meal's color (mixed
+ * with the plate's, so the food still reads) and plate-colored spokes between them. Sectors follow
+ * src/domain/plate-layout.ts: the first starts at the top (−z) and they go clockwise seen from
+ * above.
  */
 export function SectorTints({
   colors,
@@ -54,12 +54,13 @@ export function SectorTints({
     () =>
       colors.map((_, i) => {
         const start = -Math.PI / 2 + i * span;
-        // O plano XY deitado (rotação −π/2 em x) troca o sentido dos ângulos: θ local = −φ no prato
+        // The XY plane laid flat (−π/2 rotation on x) flips the angle direction:
+        // local θ = −φ on the plate
         return new RingGeometry(SECTOR_INNER, SECTOR_OUTER, 40, 1, -(start + span), span);
       }),
     [colors, span],
   );
-  // Isolar e esbater: a fatia em foco ganha a cor da refeição, as outras ficam quase da cor do prato
+  // Isolate and dim: the focused slice gets the meal color, the others turn almost plate-colored
   const parts = useMemo(() => {
     const base = new Color(plate);
     return geometries.map((geometry, i) => {
@@ -87,7 +88,7 @@ export function SectorTints({
     <group position-y={PLATE_TOP + 0.002}>
       {parts.map((part, i) => (
         <mesh key={i} geometry={part.geometry} rotation-x={-Math.PI / 2}>
-          {/* Sem luz, como o anel: a cor fica a do token (a luz acinzentava-a) */}
+          {/* Unlit, like the ring: the color stays the token's (lighting grayed it out) */}
           <meshBasicMaterial color={part.color} />
         </mesh>
       ))}

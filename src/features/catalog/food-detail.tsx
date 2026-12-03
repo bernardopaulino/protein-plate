@@ -20,7 +20,7 @@ import { HTML_LANG, type Locale } from "@/i18n/routing";
 import { absoluteUrl } from "@/lib/seo";
 import type { Food } from "@/domain/food";
 
-/** Até 6 alimentos do mesmo subgrupo, os de mais proteína por porção primeiro (links internos). */
+/** Up to 6 foods from the same subgroup, highest protein per portion first (internal links). */
 function relatedFoods(food: Food) {
   const group = foodSubgroup(food);
   return LISTED_FOODS.filter((f) => f.id !== food.id && foodSubgroup(f) === group)
@@ -28,7 +28,7 @@ function relatedFoods(food: Food) {
     .slice(0, 6);
 }
 
-/** A página de um alimento: porções, calorias, ideias, adicionar ao dia e alimentos parecidos. */
+/** A food's page: portions, calories, ideas, add to day and similar foods. */
 export async function FoodDetail({ food, locale }: { food: Food; locale: Locale }) {
   const t = await getTranslations("food");
   const tc = await getTranslations("categories");
@@ -91,7 +91,7 @@ export async function FoodDetail({ food, locale }: { food: Food; locale: Locale 
             {defaultPortion(food).label[locale]} · {common("perPortion")}
           </span>
         </p>
-        {/* "Ver em 3D" por baixo do número; o quadro abre com a largura toda */}
+        {/* "Ver em 3D" below the number; the viewer opens at full width */}
         <Food3D
           foodId={food.id}
           count={portionUnits(food.id, defaultPortion(food).grams)}
@@ -176,7 +176,7 @@ export async function FoodDetail({ food, locale }: { food: Food; locale: Locale 
                 : `${common("source")} (${food.tcaCode})`}
           </p>
         </div>
-        {/* No telemóvel fica a seguir às porções; no desktop, numa coluna fixa ao lado */}
+        {/* On mobile it follows the portions; on desktop, in a sticky column alongside */}
         <div className="order-2 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1">
           <AddToDay foodId={food.id} food={food} />
         </div>
@@ -187,7 +187,10 @@ export async function FoodDetail({ food, locale }: { food: Food; locale: Locale 
           <h2 id="parecidos" className="text-lg font-bold">
             {t("related")}
           </h2>
-          {/* grid-cols-1 (minmax(0, 1fr)): sem ele, a coluna implícita cresce até ao nome inteiro e o truncate não corta */}
+          {/*
+            grid-cols-1 (minmax(0, 1fr)): without it, the implicit column grows to fit the whole
+            name and truncate doesn't clip
+          */}
           <ul className="mt-3 grid grid-cols-1 gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((other) => (
               <li key={other.id}>

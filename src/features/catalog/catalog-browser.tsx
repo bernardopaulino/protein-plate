@@ -24,9 +24,9 @@ import type { CatalogItem, CatalogSection } from "./catalog-types";
 import { useSoftNavigation } from "./use-soft-navigation";
 
 /**
- * Catálogo (ecrã 6): pesquisa; as 5 secções do formulário em cartões (sem nada a sair do ecrã);
- * refeição, preparação e ordem numa barra com nomes; os resultados agrupados por subgrupo (ou por
- * secção em "Todos"), com os de mais proteína primeiro. As regras estão em catalog-filters.ts.
+ * Catalog: search; the form's 5 sections as cards (nothing overflows the screen); meal,
+ * preparation and sort in a labeled bar; results grouped by subgroup (or by section in "Todos"),
+ * highest protein first. The rules live in catalog-filters.ts.
  */
 export function CatalogBrowser({
   items,
@@ -57,23 +57,23 @@ export function CatalogBrowser({
         JSON.parse(sessionStorage.getItem(STATE_KEY) ?? "null"),
         sectionList.map((s) => s.id),
       );
-      /* eslint-disable react-hooks/set-state-in-effect -- só existe no browser, depois da hidratação */
+      /* eslint-disable react-hooks/set-state-in-effect -- browser only, after hydration */
       if (saved.section !== undefined) setSection(saved.section);
       if (saved.meal !== undefined) setMeal(saved.meal);
       if (saved.ease !== undefined) setEase(saved.ease);
       if (saved.sort !== undefined) setSort(saved.sort);
       /* eslint-enable react-hooks/set-state-in-effect */
     } catch {
-      // armazenamento bloqueado ou valor estragado: começa do zero
+      // storage blocked or corrupted value: start from scratch
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- só ao montar
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on mount
   }, []);
 
   useEffect(() => {
     try {
       sessionStorage.setItem(STATE_KEY, JSON.stringify({ section, meal, ease, sort }));
     } catch {
-      // ignorar
+      // ignore
     }
   }, [section, meal, ease, sort]);
 
@@ -82,14 +82,14 @@ export function CatalogBrowser({
   const counts = useMemo(() => sectionCounts(filtered, sectionOf), [filtered, sectionOf]);
 
   const searching = query.trim() !== "";
-  // O índice da pesquisa só se monta quando há pesquisa
+  // The search index is only built when there is a search
   const search = useMemo(() => (searching ? searchIndex(items) : null), [items, searching]);
   const sorter = useMemo(() => sorterFor(sort, locale), [sort, locale]);
   const results = useMemo(
     () => catalogResults({ filtered, query, search, section, sectionOf, sorter }),
     [filtered, query, search, section, sectionOf, sorter],
   );
-  // Sem grupos na pesquisa
+  // No groups when searching
   const groups = useMemo(
     () =>
       searching
@@ -144,7 +144,7 @@ export function CatalogBrowser({
         ) : null}
       </div>
 
-      {/* Secções: cartões que cabem sempre no ecrã (3 por linha no telemóvel, 6 no desktop) */}
+      {/* Sections: cards that always fit on screen (3 per row on mobile, 6 on desktop) */}
       <SectionTiles
         sections={sections}
         value={section}
@@ -154,7 +154,7 @@ export function CatalogBrowser({
         disabled={searching}
       />
 
-      {/* Barra de filtros: cada controlo diz o que é; nada sai do ecrã */}
+      {/* Filter bar: each control says what it is; nothing overflows the screen */}
       <div className="flex flex-col gap-3 border-y border-border py-3 md:flex-row md:items-center md:justify-between">
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <SelectPill

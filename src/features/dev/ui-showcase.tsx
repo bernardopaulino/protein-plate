@@ -10,7 +10,7 @@ import { ProteinNumber } from "@/components/protein/protein-number";
 import { RecipeCard } from "@/components/protein/recipe-card";
 import { Button } from "@/components/ui/button";
 
-/** Todos os componentes base, para rever estados de foco, teclado e os dois temas. */
+/** Every base component, to review focus states, keyboard and both themes. */
 export function UiShowcase() {
   const [count, setCount] = useState(1.5);
   const [chips, setChips] = useState<string[]>(["lanche"]);

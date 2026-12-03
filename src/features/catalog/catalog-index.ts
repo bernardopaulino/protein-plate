@@ -16,9 +16,9 @@ import { normalizeSearch } from "@/lib/search";
 import type { CatalogItem, CatalogSection } from "./catalog-types";
 
 /**
- * O índice do catálogo para o browser: só o que os cartões, a pesquisa e os filtros usam, já
- * traduzido e com a proteína calculada aqui (a tabela completa dos alimentos não vai para o
- * cliente). Pela ordem de content/foods, como o catálogo sempre mostrou nos empates.
+ * The catalog index for the browser: only what the cards, search and filters use, already
+ * translated and with protein computed here (the full food table never reaches the client). In
+ * content/foods order, which is how the catalog has always broken ties.
  */
 export function catalogItems(
   locale: Locale,
@@ -49,7 +49,7 @@ export function catalogItems(
   });
 }
 
-/** As 5 secções e os seus subgrupos, pela ordem do formulário, com nome e ilustração. */
+/** The 5 sections and their subgroups, in form order, with name and illustration. */
 export function catalogSections(
   sectionLabel: (s: FoodSection) => string,
   subgroupLabel: (s: FoodSubgroup) => string,
@@ -73,5 +73,5 @@ export function catalogSections(
   }));
 }
 
-/** A ilustração do cartão "Todos". */
+/** The illustration for the "Todos" card. */
 export const ALL_IMAGE = UI_IMAGES["misc:all"];

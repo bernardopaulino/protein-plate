@@ -20,8 +20,8 @@ import { ActionBar, ProgressHeader } from "./wizard-chrome";
 type Status = "idle" | "saving" | "done" | "error" | "liked";
 
 /**
- * Formulário de boas-vindas (secção 10, ecrã 2): meta, refeições, restrições, alimentos, cozinha e
- * resumo. Também serve para editar as preferências na conta (`mode="edit"`).
+ * Onboarding form: goal, meals, restrictions, foods, kitchen and summary. Also used to edit the
+ * preferences from the account (`mode="edit"`).
  */
 export function OnboardingWizard({
   profile,
@@ -41,7 +41,7 @@ export function OnboardingWizard({
   const [status, setStatus] = useState<Status>("idle");
   const stepRef = useRef<HTMLDivElement>(null);
 
-  // Um refresh a meio não perde o que já foi escolhido (só nesta aba e nesta conta)
+  // A refresh midway keeps what was already chosen (only in this tab and this account)
   useSavedDraft({
     enabled: mode === "onboarding" && status !== "done",
     userId,
@@ -64,7 +64,7 @@ export function OnboardingWizard({
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Leitores de ecrã: o título do passo novo recebe o foco
+  // Screen readers: the new step's heading gets focus
   const focusHeading = () => {
     const heading = stepRef.current?.querySelector("h1");
     if (heading) {

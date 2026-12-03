@@ -5,12 +5,15 @@ import { cn } from "@/lib/cn";
 
 const DURATION_MS = 900;
 
-/** Mesma curva da app (--ease-out: cubic-bezier(0.2, 0.8, 0.2, 1)), aproximada por um ease-out cúbico. */
+/**
+ * The app's curve (--ease-out: cubic-bezier(0.2, 0.8, 0.2, 1)), approximated by a cubic ease-out.
+ */
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
 /**
- * Número que conta até ao valor novo com requestAnimationFrame, sem a biblioteca de motion (fica
- * fora do JavaScript das páginas públicas). Com prefers-reduced-motion mostra logo o valor.
+ * A number that counts up to the new value with requestAnimationFrame, without the motion library
+ * (which stays out of the public pages' JavaScript). With prefers-reduced-motion it shows the value
+ * at once.
  */
 export function CountUp({
   value,

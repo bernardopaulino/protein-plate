@@ -10,7 +10,7 @@ import { formatCount, formatProtein } from "@/domain/protein";
 import type { closeTheGoal } from "@/domain/suggestions";
 import { HTML_LANG } from "@/i18n/routing";
 
-/** "Para fechar a meta": o que falta e sugestões que se juntam ao dia com um toque. */
+/** "Para fechar a meta": what's left and suggestions that join the day with one tap. */
 export function CloseGoalPanel({
   close,
   add,

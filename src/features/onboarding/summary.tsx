@@ -200,7 +200,7 @@ export function SummaryStep({
   );
 }
 
-/** Ecrã de "Tudo pronto!" antes de abrir o dia. */
+/** The "Tudo pronto!" screen before opening the day. */
 export function DoneOverlay() {
   const t = useTranslations("onboarding.summary");
   return (

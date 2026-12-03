@@ -3,7 +3,7 @@
 import { useId, type ReactNode } from "react";
 import { type Draft } from "../draft";
 
-/** O que os passos do formulário partilham: as props, o cabeçalho, as secções e o campo numérico. */
+/** What the form steps share: the props, the header, the sections and the number field. */
 
 export interface StepProps {
   draft: Draft;

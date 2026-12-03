@@ -8,7 +8,7 @@ import { CATALOG } from "@/content/catalog";
 import { OptionCard } from "@/components/option-card";
 import { Section, StepHeader, type StepProps } from "./step-parts";
 
-/* ------------------------------------------------------------------ 3. Restrições */
+/* ------------------------------------------------------------------ 3. Restrictions */
 
 export function RestrictionsStep({ draft, update }: StepProps) {
   const t = useTranslations("onboarding.restrictions");

@@ -1,13 +1,13 @@
 import { useThree } from "@react-three/fiber";
 import { useLayoutEffect } from "react";
 
-/** Altura das peças mais altas (em unidades do prato), para o enquadramento não as cortar. */
+/** Height of the tallest pieces (in plate units), so the framing doesn't cut them off. */
 const PIECE_HEIGHT = 0.25;
 
 /**
- * A câmara olha para o centro do prato e enquadra o disco de raio `frame` visto com esta
- * inclinação (uma elipse: largura 2·frame, altura 2·frame·sen(inclinação) mais as peças), em
- * qualquer proporção do canvas.
+ * The camera looks at the plate's center and frames the disc of radius `frame` seen at this tilt
+ * (an ellipse: width 2·frame, height 2·frame·sin(tilt) plus the pieces), at any canvas aspect
+ * ratio.
  */
 export function CameraRig({ frame, elevation }: { frame: number; elevation: number }) {
   const camera = useThree((s) => s.camera);
@@ -19,7 +19,7 @@ export function CameraRig({ frame, elevation }: { frame: number; elevation: numb
     const aspect = size.width / Math.max(1, size.height);
     const halfWidth = frame;
     const halfHeight = frame * Math.sin(elevation) + PIECE_HEIGHT * Math.cos(elevation);
-    // A perspetiva aumenta a borda de perto: 5 % de folga
+    // Perspective enlarges the near edge: 5 % margin
     const distance =
       1.05 *
       Math.max(halfWidth / (Math.tan(vertical / 2) * aspect), halfHeight / Math.tan(vertical / 2));
