@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { ProteinNumber } from "./protein-number";
 
-/** Cartão de receita: título, proteína por dose e tempo. */
+/** Recipe card: title, protein per serving and time. */
 export function RecipeCard({
   meal,
   title,
@@ -15,7 +15,7 @@ export function RecipeCard({
   renderLink,
   className,
 }: {
-  /** A refeição, com a sua fatia (por baixo do título). */
+  /** The meal, with its slice (below the title). */
   meal?: ReactNode;
   title: string;
   summary?: string;

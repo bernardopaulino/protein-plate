@@ -4,8 +4,8 @@ import { cn } from "@/lib/cn";
 import { ProteinNumber } from "./protein-number";
 
 /**
- * Uma refeição do dia: título, etiqueta pós-treino, proteína da refeição e o alvo (e, com
- * "Calorias" ligado, as calorias da refeição por baixo).
+ * One meal of the day: title, post-workout tag, the meal's protein and its target (and, with
+ * "Calorias" on, the meal's calories below).
  */
 export function MealSection({
   id,
@@ -21,15 +21,15 @@ export function MealSection({
 }: {
   id?: string;
   title: string;
-  /** Texto da etiqueta, só na refeição pós-treino */
+  /** Tag text, only on the post-workout meal */
   postWorkoutLabel?: string;
   total: number;
   targetLabel: string;
-  /** "≈ 450 kcal" (só com "Calorias" ligado) */
+  /** "≈ 450 kcal" (only with "Calorias" on) */
   kcalLabel?: string;
   children: ReactNode;
   footer?: ReactNode;
-  /** A fatia da refeição no dia (MealGlyph). */
+  /** The meal's slice of the day (MealGlyph). */
   glyph?: ReactNode;
   className?: string;
 }) {
@@ -55,7 +55,7 @@ export function MealSection({
             ) : null}
           </div>
         </div>
-        {/* Em ecrãs estreitos o alvo passa para baixo da proteína, em vez de empurrar a página */}
+        {/* On narrow screens the target drops below the protein rather than widening the page */}
         <div className="flex flex-col items-end">
           <p className="flex flex-wrap items-baseline justify-end gap-x-1.5 text-right">
             <ProteinNumber value={total} size="md" />

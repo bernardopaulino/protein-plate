@@ -10,8 +10,8 @@ export interface ChipOption<T extends string> {
 }
 
 /**
- * Chips de filtro (botões com aria-pressed). `multiple`: vários ativos; senão, um só (tocar no ativo
- * desliga-o). Fazem scroll horizontal no telemóvel.
+ * Filter chips (buttons with aria-pressed). `multiple`: several active; otherwise only one (tapping
+ * the active one turns it off). They scroll horizontally on mobile.
  */
 export function FilterChips<T extends string>({
   label,
@@ -27,7 +27,7 @@ export function FilterChips<T extends string>({
   selected: readonly T[];
   onChange: (selected: T[]) => void;
   multiple?: boolean;
-  /** Em várias linhas em vez de scroll horizontal (listas compridas) */
+  /** Wrap onto several lines instead of scrolling horizontally (long lists) */
   wrap?: boolean;
   className?: string;
 }) {
@@ -69,9 +69,9 @@ export function FilterChips<T extends string>({
 }
 
 /**
- * Sugestão de um toque ("Para fechar a meta"): +X g e o que é. O nome acessível é o próprio texto
- * visível, com a ação antes só para leitores de ecrã ("Adicionar: Skyr natural, 1 × 1 iogurte ·
- * Lanche, +17 g"), para quem usa voz poder dizer o que vê (WCAG 2.5.3).
+ * One-tap suggestion ("Para fechar a meta"): +X g and what it is. The accessible name is the
+ * visible text itself, with the action prepended for screen readers only ("Adicionar: Skyr natural,
+ * 1 × 1 iogurte · Lanche, +17 g"), so voice users can say what they see (WCAG 2.5.3).
  */
 export function SuggestionChip({
   protein,
@@ -84,7 +84,7 @@ export function SuggestionChip({
   title: string;
   detail: string;
   onSelect: () => void;
-  /** "Adicionar" (só para leitores de ecrã, antes do texto visível). */
+  /** "Adicionar" (screen readers only, before the visible text). */
   actionLabel: string;
 }) {
   return (

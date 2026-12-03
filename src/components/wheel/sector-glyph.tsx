@@ -4,8 +4,8 @@ import { cn } from "@/lib/cn";
 import { polar, sectorAngles, wedgePath } from "./geometry";
 
 /**
- * Uma roda pequena (a marca de fatia): `parts` setores iguais, os de `filled` acesos. Decorativa;
- * o texto ao lado diz o mesmo.
+ * A small wheel (the slice mark): `parts` equal sectors, those in `filled` lit. Decorative; the
+ * adjacent text says the same.
  */
 export function SectorGlyph({
   parts,
@@ -14,7 +14,7 @@ export function SectorGlyph({
   className,
 }: {
   parts: number;
-  /** Índices acesos (ex.: [2] = só o terceiro; [0, 1] = os dois primeiros). */
+  /** Lit indices (e.g. [2] = only the third; [0, 1] = the first two). */
   filled: readonly number[];
   color?: string;
   className?: string;
@@ -54,12 +54,12 @@ export function SectorGlyph({
   );
 }
 
-/** A cor da fatia de uma refeição. */
+/** The color of a meal's slice. */
 export function mealColor(meal: Meal): string {
   return `var(--meal-${meal})`;
 }
 
-/** A fatia de uma refeição no dia (ex.: o almoço é a 2.ª de 4). */
+/** A meal's slice of the day (e.g. lunch is the 2nd of 4). */
 export function MealGlyph({
   meals,
   meal,
@@ -79,7 +79,7 @@ export function MealGlyph({
   );
 }
 
-/** A fatia de um grupo de alimentos na roda das cinco secções ("all" acende a roda toda). */
+/** A food group's slice on the five-section wheel ("all" lights the whole wheel). */
 export function SectionGlyph({
   section,
   className,

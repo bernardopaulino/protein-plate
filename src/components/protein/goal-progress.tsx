@@ -10,15 +10,15 @@ import { ProteinNumber } from "./protein-number";
 export interface ProgressSegment {
   key: string;
   value: number;
-  /** A cor da fatia (ex.: "var(--meal-almoco)"). */
+  /** The slice color (e.g. "var(--meal-almoco)"). */
   color: string;
 }
 
 /**
- * Barra de progresso grossa até à meta: a roda desenrolada, com um segmento por refeição na cor da
- * sua fatia (sem segmentos, uma só cor). Abaixo da meta é "Faltam X g" (nunca vermelho); a mensagem
- * está numa região aria-live para os leitores de ecrã. Com `kcal`, uma linha discreta com as
- * calorias dos alimentos do dia (só informação, nunca uma meta).
+ * Thick progress bar up to the goal: the wheel unrolled, with one segment per meal in its slice
+ * color (without segments, a single color). Below the goal it reads "Faltam X g" (never red); the
+ * message sits in an aria-live region for screen readers. With `kcal`, a subtle line with the
+ * calories of the day's foods (information only, never a goal).
  */
 export function GoalProgress({
   total,
@@ -30,9 +30,9 @@ export function GoalProgress({
 }: {
   total: number;
   target: number;
-  /** Calorias dos alimentos do dia (só com "Calorias" ligado) */
+  /** Calories of the day's foods (only with "Calorias" on) */
   kcal?: number;
-  /** A proteína de cada refeição, pela ordem do dia. */
+  /** Each meal's protein, in day order. */
   segments?: readonly ProgressSegment[];
   sticky?: boolean;
   className?: string;
@@ -43,7 +43,7 @@ export function GoalProgress({
   const missing = Math.max(0, target - total);
   const reached = roundForDisplay(missing) === 0;
   const over = total - target;
-  // Cada refeição ocupa a sua parte do que já há (escalado para caber na barra quando passa a meta)
+  // Each meal takes its share of the current total (scaled to fit the bar once past the goal)
   const scale = target > 0 ? Math.min(1, total / target) / Math.max(total, 1e-9) : 0;
   const parts =
     segments && segments.length > 0
@@ -91,7 +91,7 @@ export function GoalProgress({
         aria-valuetext={`${formatProtein(total, locale)} g ${t("ofTarget", { target: formatProtein(target, locale) })}`}
         className={cn(
           "mt-3 rounded-full p-[3px] transition-colors duration-300 ease-out",
-          // Ao chegar à meta, o --accent só como fundo: uma moldura à volta da barra cheia
+          // On reaching the goal, --accent only as a background: a frame around the full bar
           reached ? "bg-accent" : "bg-track",
         )}
       >

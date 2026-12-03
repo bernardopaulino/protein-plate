@@ -1,6 +1,6 @@
 /**
- * Geometria da Roda (SVG): ângulos em graus a partir do topo, no sentido dos ponteiros do relógio,
- * com o centro em (0, 0). Sem React: serve a roda grande e as fatias pequenas.
+ * Wheel geometry (SVG): angles in degrees from the top, clockwise, centered at (0, 0). No React:
+ * serves both the big wheel and the small slices.
  */
 
 export function polar(radius: number, degrees: number): [number, number] {
@@ -10,11 +10,11 @@ export function polar(radius: number, degrees: number): [number, number] {
 
 const f = (n: number) => Number(n.toFixed(3));
 
-/** Uma fatia entre dois raios (anel) ou até ao centro (inner = 0). */
+/** A slice between two radii (ring) or down to the center (inner = 0). */
 export function wedgePath(inner: number, outer: number, start: number, end: number): string {
   const large = end - start > 180 ? 1 : 0;
   if (end - start >= 359.999) {
-    // Roda inteira: dois meios arcos (um arco SVG não fecha um círculo completo)
+    // Full wheel: two half arcs (a single SVG arc can't close a full circle)
     const [ox, oy] = polar(outer, 0);
     const [bx, by] = polar(outer, 180);
     const outerRing = `M${f(ox)} ${f(oy)}A${outer} ${outer} 0 1 1 ${f(bx)} ${f(by)}A${outer} ${outer} 0 1 1 ${f(ox)} ${f(oy)}Z`;
@@ -33,7 +33,7 @@ export function wedgePath(inner: number, outer: number, start: number, end: numb
   return `M${f(x0)} ${f(y0)}A${outer} ${outer} 0 ${large} 1 ${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}A${inner} ${inner} 0 ${large} 0 ${f(x3)} ${f(y3)}Z`;
 }
 
-/** Os limites de n setores iguais (começam no topo). */
+/** The bounds of n equal sectors (starting at the top). */
 export function sectorAngles(count: number): { start: number; end: number; mid: number }[] {
   const span = 360 / Math.max(1, count);
   return Array.from({ length: count }, (_, i) => ({

@@ -1,6 +1,6 @@
 /**
- * Dados estruturados (schema.org em JSON-LD) para o Google. É um bloco de dados, não um script que
- * corre: o CSP não o bloqueia. O `<` escapa-se para o texto nunca fechar a tag.
+ * Structured data (schema.org as JSON-LD) for Google. It's a data block, not a script that runs:
+ * the CSP doesn't block it. `<` is escaped so the text can never close the tag.
  */
 export function JsonLd({ data }: { data: Record<string, unknown> | Record<string, unknown>[] }) {
   return (
