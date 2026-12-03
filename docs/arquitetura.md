@@ -52,7 +52,7 @@ src/
   components/   UI partilhada: ui/ (shadcn), layout/, protein/, wheel/, seo/, food-picker/,
                 illustration.tsx, option-card.tsx
   server/       só no servidor: actions/, ai/, auth/, db/, http/,
-                recipes/, services/, env.ts
+                recipes/, services/, env.ts, log.ts
   content/      o catálogo: foods.generated.ts, food-images/models.generated.ts, catalog.ts
   domain/       regras puras e contratos Zod (contracts/), com os testes ao lado
   lib/          utilitários partilhados: env (schema), seo, site, search, cn, easing, auth
@@ -89,7 +89,7 @@ Regras à parte, também no ESLint:
 
 - Uma feature não importa outra: o que passa a servir duas sobe para `components/` (foi o caso do `FoodPicker` e do `OptionCard`, do formulário de boas-vindas para as receitas). A exceção é o `plate-3d`, que três features usam, e só pelas suas entradas públicas (`lazy-plate`, `food-3d`, `day-plate`, `support`, `view`). Dentro da própria feature importa-se com caminhos relativos.
 - O `three` só se importa em `features/plate-3d/plate-3d.tsx` e `scene/`; o resto usa o `LazyPlate3D`, para o chunk do 3D nunca entrar no JavaScript de outra página.
-- Os módulos de `server/` que dependem do Next ou do pedido (`env.ts`, `db/client.ts`, `auth/guard.ts`, `auth/session.ts`…) importam `server-only`. Os que também correm no cron do Worker ou nos scripts (`db/client-core.ts`, `services/cleanup.ts`, `recipes/model-call.ts`, `recipes/recipe-rules.ts`…) não o podem importar (o `server-only` rebenta fora do Next); a regra das camadas impede na mesma que o browser lhes chegue.
+- Os módulos de `server/` que dependem do Next ou do pedido (`env.ts`, `db/client.ts`, `auth/guard.ts`, `auth/session.ts`…) importam `server-only`. Os que também correm no cron do Worker ou nos scripts (`db/client-core.ts`, `log.ts`, `services/cleanup.ts`, `recipes/model-call.ts`, `recipes/recipe-rules.ts`…) não o podem importar (o `server-only` rebenta fora do Next); a regra das camadas impede na mesma que o browser lhes chegue.
 
 ### Dentro de `server/`
 
@@ -102,6 +102,7 @@ Regras à parte, também no ESLint:
 | `recipes/` | Geração de receitas (uma e o dia completo), biblioteca, regras depois do modelo, leituras (`queries.ts`) |
 | `services/` | A conta, por assunto: `profile.ts` (perfil, consentimento) ← `day.ts` (o dia, receitas nas refeições) ← `preferences.ts` (o formulário muda perfil e dia), `user-recipes.ts` (guardadas, favoritas, histórico), `data-export.ts` (RGPD). E quotas, limpeza e contadores do funcionamento (`ops-counters.ts`, `request-ops.ts`: os dos Route Handlers e das actions) |
 | `http/` | Helpers dos Route Handlers: origem do pedido, leitura do corpo com limites |
+| `log.ts` | Os registos (Workers Logs): uma linha JSON por evento, `withContext` junta a rota e o id do pedido, `errorName` (de um erro só sai o nome). Todo o registo do servidor e do Worker passa por aqui |
 
 ## Fluxos principais
 

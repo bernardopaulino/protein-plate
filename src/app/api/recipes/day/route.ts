@@ -9,6 +9,7 @@ import { CATALOG, FOOD_INDEX } from "@/content/catalog";
 import { getSession } from "@/server/auth/session";
 import { getDb } from "@/server/db/client";
 import { getBindings, getEnv } from "@/server/env";
+import { errorName, withContext, type Log } from "@/server/log";
 import { countRequestOps } from "@/server/services/request-ops";
 import { generateRecipeDay } from "@/server/recipes/generate-day";
 import { readRecipeBody } from "@/server/http/read-body";
@@ -21,11 +22,6 @@ function json(body: RecipeDayResponse, status: number) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-/** Registos em JSON, sem dados pessoais (sem corpo do pedido, emails nem IPs). */
-function log(event: Record<string, unknown>) {
-  console.log(JSON.stringify({ route: "/api/recipes/day", ...event }));
-}
-
 function reject(code: RecipeErrorCode, status: number, remaining?: number) {
   countRequestOps(once(recipeOutcomeMetric({ ok: false, code })));
   return json({ ok: false, code, ...(remaining !== undefined ? { remaining } : {}) }, status);
@@ -33,17 +29,17 @@ function reject(code: RecipeErrorCode, status: number, remaining?: number) {
 
 /** POST /api/recipes/day: uma receita para cada refeição do dia da pessoa (secção 6). */
 export async function POST(request: Request) {
-  const requestId = crypto.randomUUID();
+  const log = withContext({ route: "/api/recipes/day", requestId: crypto.randomUUID() });
   try {
-    return await handle(request, requestId);
+    return await handle(request, log);
   } catch (err) {
     countRequestOps({ "recipes.5xx": 1 });
-    log({ requestId, msg: "day_unhandled", name: err instanceof Error ? err.name : "unknown" });
+    log({ level: "error", msg: "day_unhandled", name: errorName(err) });
     throw err;
   }
 }
 
-async function handle(request: Request, requestId: string) {
+async function handle(request: Request, log: Log) {
   const started = Date.now();
   const env = getEnv();
   const body = await readRecipeBody(request);
@@ -68,13 +64,13 @@ async function handle(request: Request, requestId: string) {
       foodIndex: FOOD_INDEX,
       foodDataVersion: FOOD_DATA_VERSION,
       rateLimit: async (key) => (await bindings.RECIPE_LIMITER.limit({ key })).success,
-      log: (event) => log({ requestId, ...event }),
+      log,
       count: countRequestOps,
     },
   );
 
   log({
-    requestId,
+    msg: "day_request",
     status: result.ok ? 200 : result.status,
     code: result.ok ? undefined : result.code,
     meals: result.ok ? result.recipes.length : undefined,

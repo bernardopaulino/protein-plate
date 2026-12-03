@@ -7,6 +7,7 @@ import { and, eq } from "drizzle-orm";
 import type { AppEnv } from "@/lib/env";
 import type { Db } from "../db/client-core";
 import * as authSchema from "../db/auth-schema";
+import { log } from "../log";
 import { appleClientSecret, revokeAppleToken, type AppleCredentials } from "./apple";
 import { CONSENT_COOKIE, FRESH_SESSION_SECONDS, SESSION_EXPIRES_IN } from "./config";
 
@@ -121,7 +122,7 @@ export async function createAuth(
             }).catch(() => null);
             if (refreshToken) {
               const ok = await revokeAppleToken(apple, refreshToken).catch(() => false);
-              if (!ok) console.warn(JSON.stringify({ level: "warn", msg: "apple_revoke_failed" }));
+              if (!ok) log({ level: "warn", msg: "apple_revoke_failed" });
             }
           }
         },
@@ -205,13 +206,12 @@ export async function createAuth(
     logger: {
       // Explícito: os registos "info" do Better Auth podem ter emails
       level: "warn",
-      // Só a mensagem, curta e numa linha: os erros do Drizzle trazem os parâmetros das queries
+      // Only the message, short and on one line: Drizzle errors carry the query parameters
       log: (level, message) => {
-        const text = `[better-auth] ${String(message).split("\nparams:")[0]}`
+        const detail = (String(message).split("\nparams:")[0] ?? "")
           .replace(/\p{Cc}+/gu, " ")
           .slice(0, 300);
-        if (level === "error") console.error(text);
-        else console.warn(text);
+        log({ level: level === "error" ? "error" : "warn", msg: "better_auth", detail });
       },
     },
     plugins: [nextCookies()],

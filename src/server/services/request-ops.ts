@@ -2,6 +2,7 @@ import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { OpsCounts } from "@/domain/ops-metrics";
 import { getDb } from "../db/client";
+import { errorName, log } from "../log";
 import { deferOps } from "./ops-counters";
 
 /**
@@ -17,12 +18,6 @@ export function countRequestOps(metrics: OpsCounts): void {
         : undefined;
     deferOps({ db: getDb(), waitUntil }, metrics);
   } catch (err) {
-    console.error(
-      JSON.stringify({
-        level: "error",
-        msg: "ops_counters_failed",
-        name: err instanceof Error ? err.name : "unknown",
-      }),
-    );
+    log({ level: "error", msg: "ops_counters_failed", name: errorName(err) });
   }
 }
