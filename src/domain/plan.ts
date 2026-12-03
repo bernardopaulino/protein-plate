@@ -12,8 +12,8 @@ const normalizeCount = (count: number) =>
   clamp(roundToHalf(count), PORTION_COUNT.min, PORTION_COUNT.max);
 
 /**
- * Acrescenta um alimento a uma refeição. Se a mesma porção já estiver nessa refeição, soma as
- * porções (até 4) em vez de repetir o item.
+ * Adds a food to a meal. If the same portion is already in that meal, adds up the portions (up
+ * to 4) instead of repeating the item.
  */
 export function addItem(items: readonly PlanItem[], item: NewItem, id: string): PlanItem[] {
   const existing = items.find(
@@ -27,7 +27,7 @@ export function addItem(items: readonly PlanItem[], item: NewItem, id: string): 
   return [...items, { id, ...item, count: normalizeCount(item.count) }];
 }
 
-/** Muda o número de porções (passos de 0,5, entre 0,5 e 4). */
+/** Changes the number of portions (steps of 0.5, between 0.5 and 4). */
 export function setItemCount(items: readonly PlanItem[], id: string, count: number): PlanItem[] {
   return items.map((i) => (i.id === id ? { ...i, count: normalizeCount(count) } : i));
 }
@@ -36,7 +36,7 @@ export function removeItem(items: readonly PlanItem[], id: string): PlanItem[] {
   return items.filter((i) => i.id !== id);
 }
 
-/** Tira os itens de refeições que já não fazem parte do dia (ao mudar as refeições). */
+/** Drops items from meals that are no longer part of the day (when the meals change). */
 export function keepMeals(items: readonly PlanItem[], meals: readonly Meal[]): PlanItem[] {
   return items.filter((i) => meals.includes(i.meal));
 }

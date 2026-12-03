@@ -1,4 +1,4 @@
-/** Gramas de proteína por kg de peso, por intensidade (secção 3 da especificação). */
+/** Grams of protein per kg of body weight, by intensity. */
 export const INTENSITIES = {
   base: 1.6,
   moderada: 1.8,
@@ -15,18 +15,18 @@ export const INTENSITY_KEYS = [
 ] as const satisfies readonly Intensity[];
 export const DEFAULT_INTENSITY: Intensity = "alta";
 
-/** Peso aceite sem pedir confirmação (kg). */
+/** Weight accepted without asking for confirmation (kg). */
 export const WEIGHT_LIMITS = { min: 35, max: 250 } as const;
-/** Limites absolutos do campo de peso (fora disto, o valor é um engano). */
+/** Hard limits of the weight field (outside them, the value is a mistake). */
 export const WEIGHT_HARD_LIMITS = { min: 20, max: 400 } as const;
-/** Meta manual opcional (g). */
+/** Optional manual target (g). */
 export const MANUAL_TARGET_LIMITS = { min: 40, max: 300 } as const;
 
 export function roundToMultipleOf5(value: number): number {
   return Math.round(value / 5) * 5;
 }
 
-/** meta = arredondar a múltiplos de 5 (peso_kg × intensidade). */
+/** target = round to a multiple of 5 (weight_kg × intensity). */
 export function dailyTarget(weightKg: number, intensity: Intensity): number {
   if (!Number.isFinite(weightKg) || weightKg <= 0) {
     throw new RangeError("O peso tem de ser um número positivo");
@@ -34,7 +34,7 @@ export function dailyTarget(weightKg: number, intensity: Intensity): number {
   return roundToMultipleOf5(weightKg * INTENSITIES[intensity]);
 }
 
-/** Fora de 35–250 kg a app pede confirmação antes de calcular. */
+/** Outside 35–250 kg the app asks for confirmation before computing. */
 export function weightNeedsConfirmation(weightKg: number): boolean {
   return weightKg < WEIGHT_LIMITS.min || weightKg > WEIGHT_LIMITS.max;
 }

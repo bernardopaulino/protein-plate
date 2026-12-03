@@ -3,23 +3,23 @@ import type { MaxMinutes } from "./recipe-options";
 
 export { ALLERGENS, type Allergen } from "./food";
 
-/** Tipo de alimentação (secção 3, "Preferências"). */
+/** Diet type. */
 export const DIETS = ["omnivore", "pescatarian", "vegetarian", "vegan"] as const;
 export type Diet = (typeof DIETS)[number];
 export const DEFAULT_DIET: Diet = "omnivore";
 
-/** Equipamento de cozinha que a pessoa tem (entra no prompt das receitas). */
+/** Kitchen equipment the person has (goes into the recipe prompt). */
 export const EQUIPMENT = ["stove", "oven", "microwave", "airfryer", "blender"] as const;
 export type Equipment = (typeof EQUIPMENT)[number];
 export const DEFAULT_EQUIPMENT: readonly Equipment[] = ["stove", "microwave"];
 
-/** Tempo que costuma ter para cozinhar (pré-seleciona o tempo das receitas). */
+/** Time the person usually has to cook (preselects the recipe time). */
 export const DEFAULT_COOK_MINUTES: MaxMinutes = 20;
 
-/** Mínimo de fontes de proteína escolhidas (o dia exemplo precisa de variedade). */
+/** Minimum number of chosen protein sources (the example day needs variety). */
 export const MIN_LIKED_PROTEINS = 3;
 
-/** Origem de um alimento, para as dietas. */
+/** A food's origin, for the diets. */
 export type Origin = "meat" | "seafood" | "egg" | "dairy" | "honey" | "plant";
 
 const ORIGIN_BY_CATEGORY: Partial<Record<Category, Origin>> = {
@@ -32,7 +32,7 @@ const ORIGIN_BY_CATEGORY: Partial<Record<Category, Origin>> = {
   suplementos: "dairy",
 };
 
-/** Exceções dentro de categorias vegetais (a despensa tem manteiga e mel). */
+/** Exceptions within plant categories (the pantry has butter and honey). */
 const ORIGIN_BY_ID: Readonly<Record<string, Origin>> = { manteiga: "dairy", mel: "honey" };
 
 export function foodOrigin(food: Pick<Food, "id" | "category">): Origin {
@@ -51,7 +51,7 @@ export interface Restrictions {
   allergies: readonly Allergen[];
 }
 
-/** Porque é que um alimento fica de fora (null = pode entrar). */
+/** Why a food is excluded (null = allowed). */
 export function exclusionReason(
   food: Pick<Food, "id" | "category" | "allergens">,
   restrictions: Restrictions,
@@ -60,7 +60,7 @@ export function exclusionReason(
   return food.allergens.find((a) => restrictions.allergies.includes(a)) ?? null;
 }
 
-/** As restrições são absolutas: um alimento excluído nunca entra em dias nem receitas. */
+/** Restrictions are absolute: an excluded food never goes into days or recipes. */
 export function isAllowed(
   food: Pick<Food, "id" | "category" | "allergens">,
   restrictions: Restrictions,
@@ -75,7 +75,7 @@ export function allowedFoods<T extends Pick<Food, "id" | "category" | "allergens
   return foods.filter((f) => isAllowed(f, restrictions));
 }
 
-/** Os alimentos de que a pessoa gosta, sem repetidos, sem desconhecidos e sem excluídos. */
+/** The foods the person likes, without duplicates, unknown ids or excluded foods. */
 export function cleanLikedFoods(
   liked: readonly string[],
   foods: FoodIndex,
@@ -95,8 +95,8 @@ export function proteinCount(liked: readonly string[], foods: FoodIndex): number
 }
 
 /**
- * Sugestões para o passo "Do que gostas": as fontes de proteína mais fáceis e comuns que a pessoa
- * pode comer (pré-selecionadas quando ainda não escolheu nada).
+ * Suggestions for the "Do que gostas" step: the easiest, most common protein sources the person
+ * can eat (preselected when nothing has been chosen yet).
  */
 export function suggestedLikedFoods(
   foods: readonly Food[],

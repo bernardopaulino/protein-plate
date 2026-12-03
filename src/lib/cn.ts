@@ -2,9 +2,9 @@ import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
 /**
- * O tailwind-merge não conhece os tamanhos de letra do tema (`text-hero` em globals.css) e tomava-os
- * por cores: `cn("text-hero", "text-primary")` deixava só a cor (os números grandes ficavam
- * pequenos). Aqui ficam declarados como tamanhos.
+ * tailwind-merge doesn't know the theme's font sizes (`text-hero` in globals.css) and took them
+ * for colors: `cn("text-hero", "text-primary")` kept only the color (the big numbers came out
+ * small). Here they are declared as sizes.
  */
 const twMerge = extendTailwindMerge({
   extend: { theme: { text: ["hero"] } },

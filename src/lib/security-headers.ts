@@ -1,12 +1,12 @@
 /**
- * Cabeçalhos de segurança de todas as respostas (secção 9 da especificação). A CSP só abre o
- * próprio domínio e os providers de login. O HSTS é acrescentado pelo Worker, só em HTTPS
- * (worker/index.ts), para o preview em http://localhost continuar a funcionar.
+ * Security headers for every response. The CSP only opens the app's own domain and the login
+ * providers. HSTS is added by the Worker, only over HTTPS (worker/index.ts), so the preview on
+ * http://localhost keeps working.
  */
 export function securityHeaders(isDev = process.env.NODE_ENV === "development") {
   const csp = [
     "default-src 'self'",
-    // O Next injeta scripts inline de hidratação; em desenvolvimento precisa de eval (React Refresh)
+    // Next injects inline hydration scripts; in development it needs eval (React Refresh)
     `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",

@@ -1,8 +1,8 @@
-// zod/mini: chega ao cliente pelo guest store (ver common.ts).
+// zod/mini: reaches the client through the guest store (see common.ts).
 import { z } from "zod/mini";
 import { mealSchema, portionCountSchema, portionIdSchema, slugSchema } from "./common";
 
-/** Máximo de itens num dia (muito acima de um dia real; protege a D1 e o localStorage). */
+/** Max items in a day (well above a real day; protects D1 and localStorage). */
 export const PLAN_MAX_ITEMS = 60;
 
 export const planItemSchema = z

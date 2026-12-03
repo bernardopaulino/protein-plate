@@ -32,7 +32,7 @@ describe("ajuste da proteína da receita", () => {
     expect(result.adjusted).toBe(true);
     const after = proteinPerServingOf(result.ingredients, 2, INDEX);
     expect(Math.abs(after - 60)).toBeLessThanOrEqual(60 * 0.1);
-    // Arroz, brócolos e azeite ficam como estavam
+    // Rice, broccoli and olive oil stay as they were
     expect(result.ingredients.slice(1)).toEqual(frangoComArroz.slice(1));
     expect(result.ingredients[0]!.grams % 5).toBe(0);
   });
@@ -170,7 +170,7 @@ describe("base sem cozinhar e dia completo", () => {
         ).toEqual([]);
       }
     }
-    // Arroz, massa e leguminosas secas cozem-se; pão, aveia, batata e conservas não
+    // Rice, pasta and dried legumes get boiled; bread, oats, potatoes and canned foods don't
     const ids = ALLOWED.filter(needsBoiling).map((f) => f.id);
     expect(ids).toEqual(expect.arrayContaining(["arroz-branco", "massa-trigo", "trigo-sarraceno"]));
     for (const id of ["pao-integral", "aveia-flocos", "batata-doce", "grao-bico-lata"]) {
