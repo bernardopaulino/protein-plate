@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ExploreSwitch } from "@/components/layout/explore-switch";
 import { CatalogBrowser } from "@/features/catalog/catalog-browser";
 import { ALL_IMAGE, catalogItems, catalogSections } from "@/features/catalog/catalog-index";
 import { getPathname } from "@/i18n/navigation";
@@ -37,6 +38,7 @@ export default async function FoodsPage({ params }: { params: Promise<{ locale: 
   );
   return (
     <div className="pb-8">
+      <ExploreSwitch current="foods" />
       <h1 className="text-2xl font-extrabold">{t("title")}</h1>
       <p className="mt-2 max-w-2xl text-muted">{t("lead")}</p>
       <div className="mt-6">

@@ -8,9 +8,10 @@
   "nav": {
     "label": "Navegação principal",
     "today": "Hoje",
+    "explore": "Explorar",
     "foods": "Alimentos",
     "recipes": "Receitas",
-    "account": "Conta",
+    "profile": "Perfil",
     "skip": "Saltar para o conteúdo",
     "home": "Protein Plate, página inicial"
   },
