@@ -24,14 +24,7 @@ export const preferencesInputSchema = z
     allergies: z.array(z.enum(ALLERGENS)).max(ALLERGENS.length).refine(unique, "repetidos"),
     likedFoods: z.array(slugSchema).max(200).refine(unique, "repetidos"),
     equipment: z.array(z.enum(EQUIPMENT)).min(1).max(EQUIPMENT.length).refine(unique, "repetidos"),
-    cookMinutes: z.union(
-      MAX_MINUTES_OPTIONS.map((m) => z.literal(m)) as [
-        z.ZodLiteral<10>,
-        z.ZodLiteral<20>,
-        z.ZodLiteral<30>,
-        z.ZodLiteral<45>,
-      ],
-    ),
+    cookMinutes: z.literal(MAX_MINUTES_OPTIONS),
     /** Consentimento explícito para guardar o peso e as alergias (dados de saúde). */
     healthConsent: z.boolean(),
   })

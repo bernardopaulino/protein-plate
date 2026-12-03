@@ -15,7 +15,7 @@ import { findPortion } from "@/domain/food";
 import type { Meal } from "@/domain/meals";
 import { formatCount, itemProtein, type PlanItem } from "@/domain/protein";
 import { Link } from "@/i18n/navigation";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 
 /** Um alimento da refeição: nome, porções, proteína e o passo para mudar as porções. */
 function DayItemRow({
@@ -31,7 +31,7 @@ function DayItemRow({
   remove: (id: string) => void;
 }) {
   const t = useTranslations("today");
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const lang = HTML_LANG[locale];
   const kcalOn = kcalText !== undefined;
   const food = FOOD_INDEX.get(item.foodId);

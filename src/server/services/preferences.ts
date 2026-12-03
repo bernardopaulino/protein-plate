@@ -74,9 +74,11 @@ export async function savePreferences(
   const meals = sortMeals(input.meals);
   const training = normalizeTraining(meals, input.preWorkoutMeal, input.postWorkoutMeal);
   const manual = input.manualTargetG !== null;
-  const dailyTargetG = manual
-    ? input.manualTargetG!
-    : dailyTarget(input.weightKg!, input.intensity);
+  const dailyTargetG =
+    input.manualTargetG ??
+    (input.weightKg !== null ? dailyTarget(input.weightKg, input.intensity) : null);
+  // The schema already refuses a form with neither (preferencesInputSchema)
+  if (dailyTargetG === null) throw new Error("preferences without a weight or a manual target");
   const weightKg = input.weightKg;
   const hasHealthData = weightKg !== null || input.allergies.length > 0;
 

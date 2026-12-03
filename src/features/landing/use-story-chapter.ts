@@ -30,7 +30,8 @@ export function useStoryChapter(count: number) {
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          const value = (entry.target as HTMLElement).dataset.chapter;
+          const value =
+            entry.target instanceof HTMLElement ? entry.target.dataset.chapter : undefined;
           const index = value === undefined || value === "" ? null : Number(value);
           setActive(index !== null && index < count ? index : null);
         }

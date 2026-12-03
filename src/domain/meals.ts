@@ -1,3 +1,5 @@
+import { isOneOf } from "./one-of";
+
 /** Os seis tipos de refeição, sempre por esta ordem. */
 export const MEALS = [
   "pequeno-almoco",
@@ -8,6 +10,18 @@ export const MEALS = [
   "ceia",
 ] as const;
 export type Meal = (typeof MEALS)[number];
+
+/** One value per meal (the compiler checks that none is missing). */
+export function byMeal<T>(value: (meal: Meal) => T): Record<Meal, T> {
+  return {
+    "pequeno-almoco": value("pequeno-almoco"),
+    "meio-da-manha": value("meio-da-manha"),
+    almoco: value("almoco"),
+    lanche: value("lanche"),
+    jantar: value("jantar"),
+    ceia: value("ceia"),
+  };
+}
 
 /** As refeições de prato (almoço e jantar): as que pesam mais. As outras são refeições leves. */
 export const MAIN_MEALS: ReadonlySet<Meal> = new Set(["almoco", "jantar"]);
@@ -34,6 +48,8 @@ export const POST_WORKOUT_MIN_WEIGHT = 2;
 export const MEAL_COUNTS = [2, 3, 4, 5, 6] as const;
 export type MealCount = (typeof MEAL_COUNTS)[number];
 
+export const isMealCount = (value: unknown): value is MealCount => isOneOf(MEAL_COUNTS, value);
+
 /** Combinação pré-selecionada para cada número de refeições. */
 export const DEFAULT_COMBINATIONS: Record<MealCount, readonly Meal[]> = {
   2: ["almoco", "jantar"],
@@ -44,7 +60,7 @@ export const DEFAULT_COMBINATIONS: Record<MealCount, readonly Meal[]> = {
 };
 
 export function isMeal(value: unknown): value is Meal {
-  return typeof value === "string" && (MEALS as readonly string[]).includes(value);
+  return isOneOf(MEALS, value);
 }
 
 /** As refeições pela ordem do dia, sem repetidas. */

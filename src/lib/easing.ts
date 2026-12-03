@@ -10,11 +10,11 @@ export const EASE_OUT: readonly [number, number, number, number] = [0.2, 0.8, 0.
 
 /** Lê "cubic-bezier(a, b, c, d)"; devolve null se não for uma curva válida. */
 export function parseCubicBezier(value: string): [number, number, number, number] | null {
-  const match = /^\s*cubic-bezier\(([^)]*)\)\s*$/.exec(value);
-  if (!match) return null;
-  const parts = match[1]!.split(",").map((p) => Number(p.trim()));
-  if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) return null;
-  const [x1, y1, x2, y2] = parts as [number, number, number, number];
+  const args = /^\s*cubic-bezier\(([^)]*)\)\s*$/.exec(value)?.[1];
+  if (args === undefined) return null;
+  const [x1, y1, x2, y2, ...extra] = args.split(",").map((p) => Number(p.trim()));
+  if (x1 === undefined || y1 === undefined || x2 === undefined || y2 === undefined) return null;
+  if (extra.length > 0 || ![x1, y1, x2, y2].every(Number.isFinite)) return null;
   if (x1 < 0 || x1 > 1 || x2 < 0 || x2 > 1) return null;
   return [x1, y1, x2, y2];
 }

@@ -2,8 +2,7 @@
 // que só leva para o bundle as verificações usadas. Os contratos só do servidor usam o Zod clássico.
 import { z } from "zod/mini";
 import { MEALS } from "../meals";
-import { INTENSITY_KEYS, type Intensity } from "../goal";
-import { MANUAL_TARGET_LIMITS } from "../goal";
+import { INTENSITY_KEYS, MANUAL_TARGET_LIMITS } from "../goal";
 import { PORTION_COUNT } from "../protein";
 
 /** Identificadores estáveis dos alimentos (ex.: atum-lata-natural). */
@@ -21,7 +20,7 @@ export const portionIdSchema = z
 
 export const mealSchema = z.enum(MEALS);
 
-export const intensitySchema = z.enum(INTENSITY_KEYS as [Intensity, ...Intensity[]]);
+export const intensitySchema = z.enum(INTENSITY_KEYS);
 
 export const localeSchema = z.enum(["pt", "en"]);
 

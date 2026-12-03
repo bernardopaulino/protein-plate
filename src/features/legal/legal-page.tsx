@@ -1,12 +1,29 @@
 import { getTranslations } from "next-intl/server";
 
 /**
- * As secções de cada página, por ordem. Chaves e não uma lista nas mensagens: as mensagens são
- * compiladas no build e só podem ser textos.
+ * Each page's sections, in order, as full message keys (so every `t()` key is checked). Keys rather
+ * than a list in the messages: messages are precompiled at build time and can only be strings.
  */
 const SECTIONS = {
-  privacy: ["who", "account", "plan", "health", "ai", "limits", "storage", "rights", "age"],
-  terms: ["what", "general", "numbers", "ai", "fairUse", "account"],
+  privacy: [
+    "privacy.who",
+    "privacy.account",
+    "privacy.plan",
+    "privacy.health",
+    "privacy.ai",
+    "privacy.limits",
+    "privacy.storage",
+    "privacy.rights",
+    "privacy.age",
+  ],
+  terms: [
+    "terms.what",
+    "terms.general",
+    "terms.numbers",
+    "terms.ai",
+    "terms.fairUse",
+    "terms.account",
+  ],
 } as const;
 
 /** Página legal (privacidade ou termos) a partir das mensagens. */
@@ -21,8 +38,8 @@ export async function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
       <div className="mt-6 flex flex-col gap-6">
         {SECTIONS[kind].map((key) => (
           <section key={key}>
-            <h2 className="text-lg font-bold">{t(`${kind}.${key}.title`)}</h2>
-            <p className="mt-1 text-muted">{t(`${kind}.${key}.body`)}</p>
+            <h2 className="text-lg font-bold">{t(`${key}.title`)}</h2>
+            <p className="mt-1 text-muted">{t(`${key}.body`)}</p>
           </section>
         ))}
       </div>

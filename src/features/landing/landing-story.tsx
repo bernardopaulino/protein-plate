@@ -9,7 +9,7 @@ import { formatProtein } from "@/domain/protein";
 import { LazyPlate3D } from "@/features/plate-3d/lazy-plate";
 import { canUse3D, whenIdleAfterLcp } from "@/features/plate-3d/support";
 import { DEFAULT_VIEW } from "@/features/plate-3d/view";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { MealChapter, TotalChapter, type StoryMeal } from "./story-chapters";
 import { StoryHub } from "./story-hub";
@@ -56,7 +56,7 @@ export function LandingStory({
   /** O fecho do capítulo do total (o botão). */
   close: ReactNode;
 }) {
-  const lang = HTML_LANG[useLocale() as Locale];
+  const lang = HTML_LANG[useLocale()];
   const format = useCallback((n: number) => formatProtein(n, lang), [lang]);
   const order = useMemo(() => meals.map((m) => m.key), [meals]);
   const { active, rotation, chapters } = useStoryChapter(meals.length);

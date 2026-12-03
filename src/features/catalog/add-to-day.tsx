@@ -5,10 +5,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { defaultPortion, type Food } from "@/domain/food";
-import type { Meal } from "@/domain/meals";
+import { isMeal, type Meal } from "@/domain/meals";
 import { formatProtein, portionProtein } from "@/domain/protein";
 import { Link } from "@/i18n/navigation";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { addToDayAction, addToDayContextAction, type AddToDayContext } from "@/server/actions/day";
 
 /**
@@ -19,7 +19,7 @@ export function AddToDay({ foodId, food }: { foodId: string; food: Food }) {
   const t = useTranslations("food");
   const tm = useTranslations("meals");
   const tCommon = useTranslations("common");
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const lang = HTML_LANG[locale];
   const mealId = useId();
   const portionId = useId();
@@ -112,7 +112,7 @@ export function AddToDay({ foodId, food }: { foodId: string; food: Food }) {
             id={mealId}
             value={chosenMeal}
             onChange={(e) => {
-              setMeal(e.target.value as Meal);
+              if (isMeal(e.target.value)) setMeal(e.target.value);
               setAdded(null);
             }}
             className="h-12 rounded-2xl border border-border bg-bg px-3 text-base font-normal"

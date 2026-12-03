@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MEALS, type Meal } from "@/domain/meals";
-import type { Locale } from "@/i18n/routing";
 import {
   STATE_KEY,
   catalogResults,
@@ -43,7 +42,7 @@ export function CatalogBrowser({
   const t = useTranslations("catalog");
   const tm = useTranslations("meals");
   const te = useTranslations("ease");
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const searchId = useId();
 
   const [query, setQuery] = useState("");

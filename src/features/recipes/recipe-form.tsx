@@ -7,7 +7,7 @@ import { useId, useMemo, useState } from "react";
 import { FilterChips } from "@/components/protein/chips";
 import { Button } from "@/components/ui/button";
 import { CATALOG } from "@/content/catalog";
-import type { RecipeResponse } from "@/domain/contracts/recipe";
+import { recipeResponseSchema } from "@/domain/contracts/recipe-response";
 import type { Allergen } from "@/domain/food";
 import { isLightMeal, mealTargets, type Meal } from "@/domain/meals";
 import { allowedFoods, type Diet, type Equipment } from "@/domain/preferences";
@@ -15,7 +15,7 @@ import { formatProtein } from "@/domain/protein";
 import { servesLightMeal } from "@/domain/recipe-base";
 import type { MaxMinutes, RecipeErrorCode } from "@/domain/recipe-options";
 import { useRouter } from "@/i18n/navigation";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { EquipmentPicker, sameEquipment } from "./equipment-picker";
 import { ProteinTargetField, useProteinTarget } from "./protein-target";
 import { MoreOptions, RecipeFoodsField, RecipeSummary } from "./recipe-form-fields";
@@ -69,7 +69,7 @@ export function RecipeForm({
   const t = useTranslations("recipes.form");
   const te = useTranslations("recipes.errors");
   const tm = useTranslations("meals");
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const lang = HTML_LANG[locale];
   const router = useRouter();
   const formId = useId();
@@ -130,7 +130,8 @@ export function RecipeForm({
           }),
         ),
       });
-      const body = (await response.json()) as RecipeResponse;
+      // An unexpected body (a proxy error page, an older deploy) ends up in the catch below
+      const body = recipeResponseSchema.parse(await response.json());
       if (body.ok) {
         router.push(`/receitas/${body.id}`);
         return;

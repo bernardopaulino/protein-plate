@@ -12,6 +12,23 @@ export function foodName(food: Food, locale: Locale): string {
   return food.name[locale];
 }
 
+/**
+ * A food's name by id. Stored days, profiles and recipes can be older than the catalog, so an id
+ * that is no longer there shows as itself instead of breaking the page.
+ */
+export function foodNameById(id: string, locale: Locale): string {
+  const food = FOOD_INDEX.get(id);
+  return food ? foodName(food, locale) : id;
+}
+
+/** The foods of a recipe's ingredients, in order, without the pantry and without ids no longer in the catalog. */
+export function recipeFoods(ingredients: readonly { foodId: string }[]): Food[] {
+  return ingredients.flatMap((i) => {
+    const food = FOOD_INDEX.get(i.foodId);
+    return food && food.role !== "pantry" ? [food] : [];
+  });
+}
+
 export function portionLabel(portion: Portion, locale: Locale): string {
   return portion.label[locale];
 }

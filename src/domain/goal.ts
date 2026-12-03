@@ -7,7 +7,12 @@ export const INTENSITIES = {
 } as const;
 
 export type Intensity = keyof typeof INTENSITIES;
-export const INTENSITY_KEYS = Object.keys(INTENSITIES) as Intensity[];
+export const INTENSITY_KEYS = [
+  "base",
+  "moderada",
+  "alta",
+  "maxima",
+] as const satisfies readonly Intensity[];
 export const DEFAULT_INTENSITY: Intensity = "alta";
 
 /** Peso aceite sem pedir confirmação (kg). */

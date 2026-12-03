@@ -145,15 +145,15 @@ export async function prepareRecipe(
 
   // Alimentos: todos têm de existir e caber nas restrições; a despensa entra sempre como opcional
   const restrictions = restrictionsOf(profile);
-  const picked = input.foodIds.map((id) => deps.foodIndex.get(id));
-  if (picked.some((f) => !f || f.role === "pantry")) return fail("unknown_food", 400);
-  if ((picked as Food[]).some((f) => !isAllowed(f, restrictions)))
-    return fail("restricted_food", 400);
+  const picked = input.foodIds.flatMap((id) => deps.foodIndex.get(id) ?? []);
+  if (picked.length !== input.foodIds.length || picked.some((f) => f.role === "pantry"))
+    return fail("unknown_food", 400);
+  if (picked.some((f) => !isAllowed(f, restrictions))) return fail("restricted_food", 400);
   // Equipamento: o escolhido para esta receita ou o do perfil; vazio = "Sem cozinhar" (só alimentos
   // que se comem sem preparação)
   const equipment = input.equipment ?? profile.equipment;
   const noCooking = equipment.length === 0;
-  if (noCooking && (picked as Food[]).some((f) => f.ease === 3)) return fail("needs_cooking", 400);
+  if (noCooking && picked.some((f) => f.ease === 3)) return fail("needs_cooking", 400);
   // Proteína por dose: a escolhida pela pessoa ou a meta da refeição (do perfil)
   const customTarget = input.targetProteinG !== undefined;
   const targetG =
@@ -164,7 +164,7 @@ export async function prepareRecipe(
       ? [...base]
       : recipeBase({
           meal: input.meal,
-          chosen: picked as Food[],
+          chosen: picked,
           foods: allowedFoods(deps.foods, restrictions).filter((f) => f.role !== "pantry"),
           preferred: new Set(profile.likedFoods),
           preWorkout: input.meal === profile.preWorkoutMeal,

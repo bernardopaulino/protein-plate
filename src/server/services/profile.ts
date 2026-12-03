@@ -11,7 +11,7 @@ import {
   type Equipment,
   type Restrictions,
 } from "@/domain/preferences";
-import type { MaxMinutes } from "@/domain/recipe-options";
+import { isMaxMinutes, type MaxMinutes } from "@/domain/recipe-options";
 import type { Db } from "../db/client-core";
 import { profiles } from "../db/schema";
 
@@ -41,13 +41,11 @@ export interface Profile {
 }
 
 /** Perfil de uma conta acabada de criar (até concluir o formulário de boas-vindas). */
-export const DEFAULT_PROFILE = {
+export const DEFAULT_PROFILE: Pick<Profile, "dailyTargetG" | "intensity" | "meals"> = {
   dailyTargetG: 140,
-  intensity: "alta" as Intensity,
-  meals: ["pequeno-almoco", "almoco", "lanche", "jantar"] as Meal[],
+  intensity: "alta",
+  meals: ["pequeno-almoco", "almoco", "lanche", "jantar"],
 };
-
-const COOK_MINUTES = new Set<number>([10, 20, 30, 45]);
 
 export function restrictionsOf(profile: Pick<Profile, "diet" | "allergies">): Restrictions {
   return { diet: profile.diet, allergies: profile.allergies };
@@ -69,9 +67,7 @@ export function toProfile(row: ProfileRow): Profile {
     allergies: row.allergies,
     likedFoods: row.likedFoods,
     equipment: row.equipment,
-    cookMinutes: (COOK_MINUTES.has(row.cookMinutes)
-      ? row.cookMinutes
-      : DEFAULT_COOK_MINUTES) as MaxMinutes,
+    cookMinutes: isMaxMinutes(row.cookMinutes) ? row.cookMinutes : DEFAULT_COOK_MINUTES,
     showKcal: row.showKcal,
     onboardedAt: row.onboardedAt ?? null,
     healthConsentAt: row.healthConsentAt ?? null,

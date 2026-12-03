@@ -5,7 +5,8 @@ import { ProteinNumber } from "@/components/protein/protein-number";
 import { formatKcal, kcalPerServingOf } from "@/domain/calories";
 import { EQUIPMENT } from "@/domain/preferences";
 import { formatProtein } from "@/domain/protein";
-import { FOOD_INDEX, foodName } from "@/content/catalog";
+import { FOOD_INDEX, foodName, recipeFoods } from "@/content/catalog";
+import { MAX_MINUTES_OPTIONS } from "@/domain/recipe-options";
 import { RecipeActions } from "./recipe-actions";
 import { MealGlyph } from "@/components/wheel/sector-glyph";
 import { MEALS } from "@/domain/meals";
@@ -24,11 +25,9 @@ export async function RecipeDetail({ recipe, locale }: { recipe: StoredRecipe; l
   const covers =
     recipe.mealTargetG > 0 ? Math.round((recipe.proteinPerServingG / recipe.mealTargetG) * 100) : 0;
 
-  const chosen = recipe.ingredients
-    .map((i) => FOOD_INDEX.get(i.foodId))
-    .filter((f) => f && f.role !== "pantry")
-    .map((f) => f!.id);
-  const maxMinutes = [10, 20, 30, 45].find((m) => m >= recipe.prepMinutes) ?? 45;
+  const chosen = recipeFoods(recipe.ingredients).map((f) => f.id);
+  const maxMinutes =
+    MAX_MINUTES_OPTIONS.find((m) => m >= recipe.prepMinutes) ?? MAX_MINUTES_OPTIONS[3];
   const anotherHref =
     chosen.length >= 2
       ? {
@@ -47,14 +46,15 @@ export async function RecipeDetail({ recipe, locale }: { recipe: StoredRecipe; l
         }
       : null;
 
-  // Receitas anteriores à migração 0005 não guardam o equipamento
+  // Recipes from before migration 0005 don't store the equipment
+  const { equipment } = recipe;
   const cookWith =
-    recipe.equipment === null
+    equipment === null
       ? null
-      : recipe.equipment.length === 0
+      : equipment.length === 0
         ? t("noCooking")
         : t("cookWith", {
-            list: EQUIPMENT.filter((e) => recipe.equipment!.includes(e))
+            list: EQUIPMENT.filter((e) => equipment.includes(e))
               .map((e) => tk(`equipmentNames.${e}`).toLowerCase())
               .join(", "),
           });

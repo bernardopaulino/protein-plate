@@ -5,7 +5,6 @@ import { foodImage } from "@/content/food-images.generated";
 import { SectorGlyph } from "@/components/wheel/sector-glyph";
 import { Wheel } from "@/components/wheel/wheel";
 import { Link, getPathname } from "@/i18n/navigation";
-import type { Locale } from "@/i18n/routing";
 import type { SocialProvider } from "@/lib/auth-providers";
 import { acceptTermsAction } from "@/server/actions/account";
 import { ProviderButtons } from "./provider-buttons";
@@ -36,7 +35,7 @@ export function SignIn({
 }) {
   const t = useTranslations("signIn");
   const tm = useTranslations("meals");
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   // O Better Auth volta para um caminho absoluto: com o idioma (o inglês vive em /en)
   const callbackURL = `${getPathname({ href: "/conta/bem-vindo", locale })}?next=${encodeURIComponent(next)}`;
 

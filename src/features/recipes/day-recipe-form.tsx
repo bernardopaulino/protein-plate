@@ -8,17 +8,18 @@ import { FilterChips } from "@/components/protein/chips";
 import { Illustration } from "@/components/illustration";
 import { Button } from "@/components/ui/button";
 import { UI_IMAGES } from "@/content/food-images.generated";
-import type { RecipeDayResponse } from "@/domain/contracts/recipe";
+import { recipeDayResponseSchema } from "@/domain/contracts/recipe-response";
 import type { Meal } from "@/domain/meals";
 import type { Equipment } from "@/domain/preferences";
 import { formatProtein } from "@/domain/protein";
 import {
   MAX_MINUTES_OPTIONS,
+  isMaxMinutes,
   type MaxMinutes,
   type RecipeErrorCode,
 } from "@/domain/recipe-options";
 import { useRouter } from "@/i18n/navigation";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { EquipmentPicker, sameEquipment } from "./equipment-picker";
 
 export interface DayMeal {
@@ -51,7 +52,7 @@ export function DayRecipeForm({
   const tf = useTranslations("recipes.form");
   const te = useTranslations("recipes.errors");
   const tm = useTranslations("meals");
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const lang = HTML_LANG[locale];
   const router = useRouter();
 
@@ -79,7 +80,8 @@ export function DayRecipeForm({
           ...(sameEquipment(equipment, profileEquipment) ? {} : { equipment }),
         }),
       });
-      const body = (await response.json()) as RecipeDayResponse;
+      // An unexpected body (a proxy error page, an older deploy) ends up in the catch below
+      const body = recipeDayResponseSchema.parse(await response.json());
       if (body.ok) {
         const done = body.recipes.filter((r) => r.ok);
         const failed = body.recipes.filter((r) => !r.ok).map((r) => r.meal);
@@ -162,7 +164,10 @@ export function DayRecipeForm({
                       label: tf("minutes", { minutes: m }),
                     }))}
                     selected={[String(minutes)]}
-                    onChange={(next) => next[0] && setMinutes(Number(next[0]) as MaxMinutes)}
+                    onChange={(next) => {
+                      const value = Number(next[0]);
+                      if (isMaxMinutes(value)) setMinutes(value);
+                    }}
                   />
                 </fieldset>
                 <fieldset className="min-w-0">

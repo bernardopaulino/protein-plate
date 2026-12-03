@@ -16,7 +16,6 @@ import {
   matchesSearch,
   portionLabel,
 } from "@/content/catalog";
-import type { Locale } from "@/i18n/routing";
 
 const VISIBLE = 30;
 
@@ -46,7 +45,7 @@ export function AddFoodDrawer({
   const tc = useTranslations("categories");
   const te = useTranslations("ease");
   const tCatalog = useTranslations("catalog");
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const searchId = useId();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category[]>([]);

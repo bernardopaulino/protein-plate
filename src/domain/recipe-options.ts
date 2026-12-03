@@ -3,8 +3,13 @@
  * Os schemas estão em contracts/recipe.ts.
  */
 
+import { isOneOf } from "./one-of";
+
 export const MAX_MINUTES_OPTIONS = [10, 20, 30, 45] as const;
 export type MaxMinutes = (typeof MAX_MINUTES_OPTIONS)[number];
+
+export const isMaxMinutes = (value: unknown): value is MaxMinutes =>
+  isOneOf(MAX_MINUTES_OPTIONS, value);
 
 /**
  * Proteína por dose escolhida pela pessoa (em vez da meta da refeição), em gramas. Acima de 100 g

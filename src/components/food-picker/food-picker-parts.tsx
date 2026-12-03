@@ -10,7 +10,7 @@ import { UI_IMAGES } from "@/content/food-images.generated";
 import type { Food } from "@/domain/food";
 import { selectionOf, toggleAll, type FoodSubgroup, type Selection } from "@/domain/food-groups";
 import { formatProtein } from "@/domain/protein";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 
 // As peças do FoodPicker (food-picker.tsx)
@@ -45,7 +45,7 @@ export function FoodChip({
   disabled: boolean;
   onToggle: () => void;
 }) {
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const lang = HTML_LANG[locale];
   const t = useTranslations("onboarding.foods");
   return (

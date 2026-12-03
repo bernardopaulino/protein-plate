@@ -40,15 +40,14 @@ export async function usageCount(db: Db, key: string, now = Date.now()): Promise
 /** Conta uma receita nova na chave da pessoa e no total do dia (uma ida à D1). */
 export async function countUsage(db: Db, keys: readonly string[], now = Date.now()): Promise<void> {
   const day = utcDay(now);
-  await db.batch(
-    keys.map((keyHash) =>
-      db
-        .insert(usageCounters)
-        .values({ keyHash, day, count: 1 })
-        .onConflictDoUpdate({
-          target: [usageCounters.keyHash, usageCounters.day],
-          set: { count: sql`${usageCounters.count} + 1` },
-        }),
-    ) as unknown as Parameters<Db["batch"]>[0],
+  const [first, ...rest] = keys.map((keyHash) =>
+    db
+      .insert(usageCounters)
+      .values({ keyHash, day, count: 1 })
+      .onConflictDoUpdate({
+        target: [usageCounters.keyHash, usageCounters.day],
+        set: { count: sql`${usageCounters.count} + 1` },
+      }),
   );
+  if (first) await db.batch([first, ...rest]);
 }

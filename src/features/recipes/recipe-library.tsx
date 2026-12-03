@@ -134,7 +134,7 @@ export function RecipeLibrary({ recent, saved }: { recent: LibraryRecipe[]; save
                 ...meals.map((m) => ({ value: m, label: tm(m) })),
               ]}
               selected={[meal]}
-              onChange={(next) => setMeal((next[0] as Meal | undefined) ?? ALL)}
+              onChange={(next) => setMeal(next[0] ?? ALL)}
             />
           ) : null}
           {tab === "saved" && favorites > 0 ? (

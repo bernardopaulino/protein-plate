@@ -37,8 +37,9 @@ export async function Landing({ locale }: { locale: Locale }) {
       key: meal,
       label: tm(meal),
       protein: items.reduce((s, i) => s + itemProtein(i, FOOD_INDEX), 0),
-      items: items.map((i) => {
-        const food = FOOD_INDEX.get(i.foodId)!;
+      items: items.flatMap((i) => {
+        const food = FOOD_INDEX.get(i.foodId);
+        if (!food) return [];
         const portion = food.portions.find((p) => p.id === i.portionId) ?? defaultPortion(food);
         return {
           id: i.id,

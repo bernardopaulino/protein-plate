@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { formatProtein } from "@/domain/protein";
 import { Link, getPathname, useRouter } from "@/i18n/navigation";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { authClient } from "@/lib/auth-client";
 import { PROVIDER_NAMES, type SocialProvider } from "@/lib/auth-providers";
 import { clearLegacyStorage } from "@/lib/legacy-storage";
@@ -32,7 +32,7 @@ export function AccountView({
 }) {
   const t = useTranslations("account");
   const tc = useTranslations("common");
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const lang = HTML_LANG[locale];
   const router = useRouter();
   const [deleting, setDeleting] = useState(deleteRequested);

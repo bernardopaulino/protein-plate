@@ -13,7 +13,7 @@ import { foodSubgroup, subgroupSection } from "@/domain/food-groups";
 import { SectionGlyph } from "@/components/wheel/sector-glyph";
 import { formatProtein, portionProtein } from "@/domain/protein";
 import { AddToDay } from "./add-to-day";
-import { FOOD_INDEX, LISTED_FOODS, defaultPortionProtein, foodName } from "@/content/catalog";
+import { LISTED_FOODS, defaultPortionProtein, foodName } from "@/content/catalog";
 import { Food3D } from "@/features/plate-3d/food-3d";
 import { Link } from "@/i18n/navigation";
 import { HTML_LANG, type Locale } from "@/i18n/routing";
@@ -21,10 +21,9 @@ import { absoluteUrl } from "@/lib/seo";
 import type { Food } from "@/domain/food";
 
 /** Até 6 alimentos do mesmo subgrupo, os de mais proteína por porção primeiro (links internos). */
-function relatedFoods(id: string) {
-  const food = FOOD_INDEX.get(id)!;
+function relatedFoods(food: Food) {
   const group = foodSubgroup(food);
-  return LISTED_FOODS.filter((f) => f.id !== id && foodSubgroup(f) === group)
+  return LISTED_FOODS.filter((f) => f.id !== food.id && foodSubgroup(f) === group)
     .sort((a, b) => defaultPortionProtein(b) - defaultPortionProtein(a))
     .slice(0, 6);
 }
@@ -40,7 +39,7 @@ export async function FoodDetail({ food, locale }: { food: Food; locale: Locale 
   const ideas = food.ideas[locale];
   const ts = await getTranslations("seo");
   const tn = await getTranslations("nav");
-  const related = relatedFoods(food.id);
+  const related = relatedFoods(food);
   const subgroup = foodSubgroup(food);
   const density = proteinPer100Kcal(food);
   const breadcrumb = {
