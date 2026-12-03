@@ -4,12 +4,13 @@ import { expect, type BrowserContext, type Page } from "@playwright/test";
 
 const ROOT = join(import.meta.dirname, "..", "..", "..");
 
-/** Sessão guardada pelo setup (pessoa com o formulário concluído). */
+/** Session saved by the setup (user with the form completed). */
 export const ONBOARDED_STATE = join(ROOT, "tests", "e2e", ".auth", "onboarded.json");
 
 /**
- * Entra sem passar pelo Google: cria a pessoa e uma sessão na D1 local (scripts/dev/session.ts) e
- * põe o cookie assinado no browser. `fresh` apaga o perfil, para o formulário aparecer de novo.
+ * Signs in without going through Google: creates the user and a session in the local D1
+ * (scripts/dev/session.ts) and sets the signed cookie in the browser. `fresh` deletes the
+ * profile, so the form shows up again.
  */
 export async function signIn(
   context: BrowserContext,
@@ -29,11 +30,11 @@ export async function signIn(
   await context.addCookies([{ name, value, url: baseURL, httpOnly: true, sameSite: "Lax" }]);
 }
 
-/** Preenche o formulário de boas-vindas com o mínimo (80 kg, 4 refeições, aves e ovos). */
+/** Fills in the welcome form with the minimum (80 kg, 4 meals, poultry and eggs). */
 export async function completeOnboarding(page: Page) {
   await page.goto("/comecar");
   await page.getByLabel("Peso").fill("80");
-  // O resultado ao vivo prova que a página já está hidratada
+  // The live result proves the page is already hydrated
   await expect(page.getByText("160", { exact: true })).toBeVisible();
   const next = page.getByRole("button", { name: "Continuar" });
   await next.click();

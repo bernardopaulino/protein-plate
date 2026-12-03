@@ -1,7 +1,8 @@
 /**
- * Valida content/foods/*.json com Zod (secção 4): campos obrigatórios, ids únicos, proteína 0–90 g,
- * porções 5–500 g, uma porção default, ultraprocessados só nas exceções. Os marcadores TODO (valores
- * por confirmar na TCA) só passam com --allow-todo (desenvolvimento e staging); a produção não.
+ * Validates content/foods/*.json with Zod: required fields, unique ids, protein 0–90 g,
+ * portions 5–500 g, one default portion, ultra-processed foods only among the exceptions. TODO
+ * markers (values not yet confirmed against the TCA) only pass with --allow-todo (development and
+ * staging); production does not allow them.
  */
 import { loadCatalog } from "./catalog";
 

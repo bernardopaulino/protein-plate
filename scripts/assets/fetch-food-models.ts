@@ -1,14 +1,14 @@
 /**
- * Modelos 3D dos alimentos (Kenney Food Kit, CC0): liga cada alimento de content/foods a um modelo
- * (pelo id e, por omissão, pelo subgrupo de src/domain/food-groups.ts), otimiza-os com
- * @gltf-transform/cli (dedup, prune, weld, quantize, texturas em WebP), grava-os em public/models
- * com o hash do conteúdo no nome (cache longa, ver public/_headers) e gera
+ * 3D food models (Kenney Food Kit, CC0): maps each food in content/foods to a model (by id and,
+ * as a fallback, by its subgroup from src/domain/food-groups.ts), optimizes them with
+ * @gltf-transform/cli (dedup, prune, weld, quantize, WebP textures), writes them to public/models
+ * with the content hash in the name (long-lived cache, see public/_headers) and generates
  * src/content/food-models.generated.ts.
  *
- * A Kenney não deixa descarregar o pacote por script: descarrega-o à mão em
- * https://kenney.nl/assets/food-kit e corre
- *   npx tsx scripts/assets/fetch-food-models.ts [caminho/para/kenney_food-kit.zip]
- * (por omissão procura kenney_food-kit.zip nas Transferências).
+ * Kenney does not allow downloading the pack from a script: download it by hand from
+ * https://kenney.nl/assets/food-kit and run
+ *   npx tsx scripts/assets/fetch-food-models.ts [path/to/kenney_food-kit.zip]
+ * (by default it looks for kenney_food-kit.zip in Downloads).
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -33,8 +33,8 @@ const zipPath =
   process.argv.slice(2).find((a) => !a.startsWith("--")) ??
   join(homedir(), "Downloads", "kenney_food-kit.zip");
 
-// Subgrupo → modelo genérico (um alimento sem modelo próprio nunca fica um buraco no prato).
-// O pacote não tem batata, leguminosas, tofu nem frutos secos: usam o que mais se parece.
+// Subgroup → generic model (a food without its own model never leaves a hole on the plate).
+// The pack has no potato, legumes, tofu or nuts: they use the closest match.
 const BY_SUBGROUP: Record<FoodSubgroup, string> = {
   aves: "wholer-ham",
   carne: "meat-cooked",
@@ -63,22 +63,22 @@ const BY_SUBGROUP: Record<FoodSubgroup, string> = {
   sementes: "pudding",
 };
 
-// Alimento → modelo próprio (quando o pacote tem um que lhe corresponde melhor).
+// Food → its own model (when the pack has one that fits it better).
 const BY_ID: Record<string, string> = {
-  // aves e carne
-  // Aves: a coxa (o modelo do subgrupo) lê-se como frango; o bife cozinhado parecia piza
+  // poultry and meat
+  // Poultry: the drumstick (the subgroup model) reads as chicken; cooked steak looked like pizza
   "carne-picada-peru": "meat-patty",
   "carne-picada-vaca": "meat-patty",
   "perna-borrego": "whole-ham",
   presunto: "bacon",
-  // peixe e conservas
+  // fish and canned goods
   "salmao-fumado": "fish",
-  // ovos e laticínios
-  // Iogurtes: o pacote pequeno de lacticínio (a tigela branca vazia não se lia como iogurte)
+  // eggs and dairy
+  // Yogurts: the small dairy carton (the empty white bowl did not read as yogurt)
   "iogurte-grego-natural": "carton-small",
   "iogurte-natural": "carton-small",
   "skyr-natural": "carton-small",
-  // Queijos frescos e quark: o montinho branco
+  // Fresh cheeses and quark: the small white mound
   "quark-natural": "whipped-cream",
   "leite-magro": "carton",
   "leite-meio-gordo": "carton",
@@ -89,18 +89,18 @@ const BY_ID: Record<string, string> = {
   "queijo-cottage": "whipped-cream",
   ricota: "whipped-cream",
   requeijao: "whipped-cream",
-  // leguminosas
+  // legumes
   "feijao-lata": "can-open",
   "grao-bico-lata": "can-open",
-  // pão, arroz e massa
+  // bread, rice and pasta
   "pao-integral": "bread",
   "pao-centeio": "bread",
   "pao-mistura": "loaf-round",
   "broa-milho": "loaf-round",
-  // Massa: a tigela de noodles (a caixa de takeaway lia-se como comida de fora)
+  // Pasta: the noodle bowl (the takeaway box read as takeout food)
   "massa-trigo": "bowl-broth",
   "massa-integral": "bowl-broth",
-  // fruta
+  // fruit
   banana: "banana",
   pera: "pear",
   laranja: "orange",
@@ -117,7 +117,7 @@ const BY_ID: Record<string, string> = {
   figos: "onion-half",
   roma: "apple",
   tamaras: "avocado",
-  // legumes
+  // vegetables
   "couve-flor": "cauliflower",
   "couve-portuguesa": "cabbage",
   "couve-kale": "cabbage",
@@ -132,22 +132,22 @@ const BY_ID: Record<string, string> = {
   courgette: "celery-stick",
   espargos: "leek",
   "feijao-verde": "celery-stick",
-  // frutos secos e sementes
+  // nuts and seeds
   "manteiga-amendoim": "peanut-butter",
   tahini: "peanut-butter",
-  // despensa (não entra no dia, mas tem modelo na mesma)
+  // pantry (not part of the day, but it still gets a model)
   azeite: "bottle-oil",
   mel: "honey",
   limao: "lemon-half",
   alho: "onion-half",
 };
 
-// A despensa sem modelo próprio e qualquer alimento novo sem subgrupo.
+// Pantry items without their own model, and any new food without a subgroup.
 const FALLBACK = "bowl-soup";
 
-// Alimentos que se contam (1 ovo, 1 banana): a porção típica mostra uma peça por unidade. A unidade
-// sai da primeira porção cujo rótulo começa por um número ("1 ovo médio", 50 g → 50 g por ovo;
-// "2 tangerinas", 150 g → 75 g por tangerina).
+// Countable foods (1 egg, 1 banana): the typical portion shows one piece per unit. The unit comes
+// from the first portion whose label starts with a number ("1 ovo médio", 50 g → 50 g per egg;
+// "2 tangerinas", 150 g → 75 g per tangerine).
 const COUNTABLE: readonly string[] = [
   "ovo",
   "claras-ovo",
@@ -222,8 +222,9 @@ const gltf = (args: string[]) =>
   );
 
 /**
- * dedup → prune → weld → quantize → textura a 128 px → WebP; devolve o .glb otimizado. A textura é a
- * paleta partilhada do pacote (512 px, gradientes suaves): a 128 px não se nota e pesa 1/16.
+ * dedup → prune → weld → quantize → 128 px texture → WebP; returns the optimized .glb. The texture
+ * is the pack's shared palette (512 px, smooth gradients): at 128 px the difference is unnoticeable
+ * and it weighs 1/16.
  */
 function optimize(source: string, work: string, name: string): Buffer {
   const steps = [
@@ -255,7 +256,7 @@ if (!existsSync(zipPath)) {
 const extracted = unzip(zipPath);
 const files = walk(extracted);
 
-// Licença: tem de ser CC0 (fica ao lado da licença das ilustrações)
+// License: must be CC0 (it sits next to the illustrations' license)
 const licenseFile = files.find((f) => /licen[cs]e/i.test(basename(f)) && f.endsWith(".txt"));
 if (!licenseFile) throw new Error("O pacote não traz o ficheiro de licença.");
 const license = readFileSync(licenseFile, "utf8");
@@ -263,13 +264,13 @@ if (!/CC0|Creative Commons Zero|creativecommons\.org\/publicdomain\/zero/i.test(
   throw new Error("A licença do pacote já não é CC0: não usar sem rever.");
 }
 
-// Formato: GLB (ou glTF, que o gltf-transform converte)
+// Format: GLB (or glTF, which gltf-transform converts)
 const models = new Map<string, string>();
 for (const file of files) {
   const match = /([^\\/]+)\.(glb|gltf)$/i.exec(file);
   if (!match) continue;
   const name = match[1]!;
-  // Prefere o .glb ao .gltf quando há os dois
+  // Prefer .glb over .gltf when both exist
   if (!models.has(name) || file.toLowerCase().endsWith(".glb")) models.set(name, file);
 }
 if (models.size === 0) throw new Error("O pacote não tem modelos GLB nem glTF.");
@@ -302,7 +303,7 @@ for (const id of COUNTABLE) {
   unitGrams[id] = Math.round(portion.grams / Number.parseInt(portion.label.pt, 10));
 }
 
-// Otimiza e grava com o hash do conteúdo no nome; apaga os .glb antigos
+// Optimize and write with the content hash in the name; delete the old .glb files
 mkdirSync(outDir, { recursive: true });
 for (const file of readdirSync(outDir)) {
   if (file.endsWith(".glb")) rmSync(join(outDir, file));
@@ -325,7 +326,7 @@ copyFileSync(licenseFile, join(outDir, "LICENSE-kenney.txt"));
 rmSync(extracted, { recursive: true, force: true });
 
 const q = (s: string) => JSON.stringify(s);
-// Chaves sem aspas quando não são precisas (como o Prettier as escreve)
+// Unquoted keys when quotes are not needed (as Prettier writes them)
 const key = (s: string) => (/^[A-Za-z_$][\w$]*$/.test(s) ? s : q(s));
 const moduleSource = `// Gerado por scripts/assets/fetch-food-models.ts. Não editar à mão.
 // Modelos 3D: Kenney Food Kit (CC0), ver public/models/LICENSE-kenney.txt.

@@ -1,11 +1,11 @@
 /**
- * Avaliação das receitas contra o modelo real (secção 6). Corre antes de mudar o prompt ou o
- * modelo; cada mudança incrementa PROMPT_VERSION.
+ * Recipe evaluation against the real model. Run it before changing the prompt or the model; each
+ * change bumps PROMPT_VERSION.
  *
- *   npm run eval:recipes   (lê ANTHROPIC_API_KEY do ambiente ou de .dev.vars)
+ *   npm run eval:recipes   (reads ANTHROPIC_API_KEY from the environment or from .dev.vars)
  *
- * Mede: respostas válidas (schema + regras da app, sem e com a segunda tentativa), ingredientes
- * fora da lista, proteína por dose plausível e perto da meta, e latência.
+ * Measures: valid responses (schema + app rules, without and with the retry), ingredients outside
+ * the list, protein per serving that is plausible and close to the target, and latency.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -27,17 +27,17 @@ interface Case {
   target: number;
   minutes: MaxMinutes;
   servings: number;
-  /** A proteína por dose foi escolhida pela pessoa (tem de ficar a menos de 20%). */
+  /** The protein per serving was chosen by the user (must land within 20%). */
   customTarget?: boolean;
-  /** Equipamento escolhido para a receita ([] = sem cozinhar); senão, fogão e micro-ondas. */
+  /** Equipment chosen for the recipe ([] = no cooking); otherwise, stove and microwave. */
   equipment?: Equipment[];
-  /** Idioma da receita (por defeito, português). */
+  /** Recipe language (Portuguese by default). */
   locale?: "pt" | "en";
 }
 
 /**
- * 27 combinações fixas: refeições, tempos, doses e pós-treino variados; 5 com a proteína
- * escolhida pela pessoa e com equipamento escolhido (ou sem cozinhar).
+ * 27 fixed combinations: varied meals, times, servings and post-workout; 5 with protein chosen
+ * by the user and with chosen equipment (or no cooking).
  */
 const CASES: Case[] = [
   {
@@ -251,7 +251,7 @@ interface Row {
   inputTokens: number;
   outputTokens: number;
   problem: string | null;
-  /** O texto, para rever à mão (o eval só mede regras e números) */
+  /** The text, for manual review (the eval only measures rules and numbers) */
   recipe: RecipeOutput | null;
 }
 
@@ -265,7 +265,7 @@ for (const [i, c] of CASES.entries()) {
     variant: 1,
     locale: c.locale ?? "pt",
   };
-  // Perfil típico: fogão e micro-ondas, come de tudo
+  // Typical profile: stove and microwave, eats everything
   const context = {
     mealTargetG: c.target,
     postWorkout: c.postWorkout ?? false,
@@ -275,7 +275,7 @@ for (const [i, c] of CASES.entries()) {
     customTarget: c.customTarget ?? false,
     diet: "omnivore" as const,
   };
-  // A mesma chamada do servidor: schema fixo, effort, repetidos juntos, prazo e nova tentativa
+  // Same call as the server: fixed schema, effort, merged duplicates, deadline and retry
   const result = await callRecipeModel({
     model,
     prompt: { request, context, chosen, pantry },
@@ -323,14 +323,14 @@ const summary = {
   cases: rows.length,
   valid: valid.length,
   validFirstTry: firstTry,
-  /** Tentativas com ingredientes fora da lista (ids inventados) */
+  /** Attempts with ingredients outside the list (made-up ids) */
   outOfListIngredients: rows.reduce((s, r) => s + r.outOfList, 0),
   proteinNearTarget: nearTarget,
-  /** Com a proteína escolhida: dentro de 20% do pedido */
+  /** With chosen protein: within 20% of the request */
   customTargetHit: `${customHit}/${CASES.filter((c) => c.customTarget).length}`,
   latencyP50Ms: latencies[Math.floor(latencies.length / 2)] ?? 0,
   latencyP95Ms: p95,
-  /** Tokens médios por receita (todas as tentativas) */
+  /** Average tokens per recipe (all attempts) */
   avgInputTokens: Math.round(rows.reduce((s, r) => s + r.inputTokens, 0) / rows.length),
   avgOutputTokens: Math.round(rows.reduce((s, r) => s + r.outputTokens, 0) / rows.length),
 };
@@ -344,5 +344,5 @@ const file = join(
 );
 writeFileSync(file, JSON.stringify({ summary, rows }, null, 2));
 console.log(`Resultados em ${file}`);
-// Critérios mínimos: 90% válidas e p95 < 15 s
+// Minimum criteria: 90% valid and p95 < 15 s
 process.exit(valid.length >= Math.ceil(rows.length * 0.9) && p95 < 15_000 ? 0 : 1);

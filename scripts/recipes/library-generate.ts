@@ -1,15 +1,15 @@
 /**
- * Pré-gera a biblioteca de receitas pela Batch API (secção 6): metade do preço, sem pressa. Usa o
- * mesmo prompt, o mesmo schema e a mesma validação do servidor; as receitas que não passam ficam
- * de fora (não há segunda tentativa).
+ * Pre-generates the recipe library through the Batch API: half the price, no rush. Uses the same
+ * prompt, schema and validation as the server; recipes that fail are left out (there is no
+ * retry).
  *
- *   npm run library:generate            mostra o plano e o custo estimado (não gasta nada)
- *   npm run library:generate submit     envia o batch (lê ANTHROPIC_API_KEY de .dev.vars)
- *   npm run library:generate fetch      vê o estado; quando acabar, escreve .library/recipes.sql
- *   npm run library:load:<ambiente>     carrega o SQL na D1 (local, staging ou production)
+ *   npm run library:generate            shows the plan and the estimated cost (spends nothing)
+ *   npm run library:generate submit     submits the batch (reads ANTHROPIC_API_KEY from .dev.vars)
+ *   npm run library:generate fetch      checks the status; once done, writes .library/recipes.sql
+ *   npm run library:load:<env>          loads the SQL into D1 (local, staging or production)
  *
- * O SQL é idempotente (ids derivados do batch e do pedido, INSERT OR IGNORE): carregar duas vezes
- * não duplica receitas.
+ * The SQL is idempotent (ids derived from the batch and the request, INSERT OR IGNORE): loading it
+ * twice does not duplicate recipes.
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -43,7 +43,7 @@ const SQL_FILE = join(DIR, "recipes.sql");
 const MODEL = process.env.AI_MODEL ?? "claude-haiku-5-5";
 const FOOD_INDEX = indexFoods(FOODS);
 
-/** Os conjuntos de equipamento mais comuns (uma receita serve quem tiver pelo menos este). */
+/** The most common equipment sets (a recipe works for anyone who has at least this set). */
 const EQUIPMENT_SETS: readonly (readonly Equipment[])[] = [
   [],
   ["microwave"],
@@ -51,7 +51,7 @@ const EQUIPMENT_SETS: readonly (readonly Equipment[])[] = [
   ["stove", "oven", "microwave", "airfryer"],
 ];
 
-/** Por refeição, tipo de dia e equipamento: 6 sem treino, 2 pré-treino e 2 pós-treino. */
+/** Per meal, day type and equipment: 6 with no workout, 2 pre-workout and 2 post-workout. */
 const SLOTS: readonly { workout: "none" | "pre" | "post"; minutes: MaxMinutes }[] = [
   { workout: "none", minutes: 10 },
   { workout: "none", minutes: 20 },
@@ -65,7 +65,7 @@ const SLOTS: readonly { workout: "none" | "pre" | "post"; minutes: MaxMinutes }[
   { workout: "post", minutes: 20 },
 ];
 
-/** Custo medido por receita nova (eval de 5/11/2026), a metade do preço no batch. */
+/** Measured cost per new recipe (eval of 2026-11-05), at half price in the batch. */
 const EST = { inputTokens: 2_170, outputTokens: 384, inputPerM: 0.1, outputPerM: 0.5 };
 
 interface Case {
@@ -81,7 +81,7 @@ interface Case {
   foodIds: string[];
 }
 
-/** Todas as combinações, com a base escolhida pela app (como num pedido sem alimentos). */
+/** Every combination, with the base chosen by the app (as in a request without foods). */
 function buildCases(): Case[] {
   const cases: Case[] = [];
   for (const locale of ["pt", "en"] as const) {
@@ -127,7 +127,7 @@ function buildCases(): Case[] {
   return cases;
 }
 
-/** O prompt de um caso, igual ao do servidor (`prepareRecipe`). */
+/** The prompt for one case, identical to the server's (`prepareRecipe`). */
 function promptInput(c: Case): Omit<RecipePromptInput, "previousError"> {
   const chosen = c.foodIds.map((id) => FOOD_INDEX.get(id)!);
   const pantry = allowedFoods(FOODS, { diet: c.diet, allergies: [] }).filter(
@@ -200,7 +200,7 @@ async function submit(cases: Case[]) {
 
 const ALPHABET = "0123456789abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
 
-/** Id curto e estável para o mesmo batch e pedido (carregar duas vezes não duplica). */
+/** Short, stable id for the same batch and request (loading twice does not duplicate). */
 function stableId(batchId: string, customId: string): string {
   const digest = createHash("sha256").update(`${batchId}:${customId}`).digest();
   return [...digest.subarray(0, 10)].map((b) => ALPHABET[b % ALPHABET.length]).join("");
@@ -208,7 +208,7 @@ function stableId(batchId: string, customId: string): string {
 
 const sqlText = (value: string) => `'${value.replaceAll("'", "''")}'`;
 
-/** Valida como o servidor: schema, repetidos juntos, proteína ajustada, regras da app. */
+/** Validates like the server: schema, merged duplicates, fitted protein, app rules. */
 function validate(c: Case, text: string): RecipeOutput | string {
   let parsed: unknown;
   try {
@@ -342,7 +342,7 @@ if (command === "submit") {
 } else if (command === "fetch") {
   await fetchResults();
 } else if (command === "sample") {
-  // Um batch pequeno (2 por idioma) para confirmar o formato antes de gastar no grande
+  // A small batch (2 per language) to confirm the format before spending on the big one
   const sample = [
     ...cases.filter((c) => c.locale === "pt").slice(0, 2),
     ...cases.filter((c) => c.locale === "en").slice(0, 2),

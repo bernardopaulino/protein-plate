@@ -1,8 +1,8 @@
 name: Lighthouse
-# Mínimo de 90 nas 4 categorias em mobile, mediana de 5 corridas por página (com 3, o ruído do
-# runner decidia). Fora do CI de cada push: corre depois do deploy, por isso não protegia nada, e
-# um runner lento chegava para o pôr a vermelho. Corre à segunda de manhã contra o staging e à mão
-# contra o staging ou a produção.
+# At least 90 in all 4 categories on mobile, median of 5 runs per page (with 3, runner noise
+# decided the outcome). Kept out of the per-push CI: it runs after the deploy, so it protected
+# nothing, and a slow runner was enough to turn it red. Runs on Monday mornings against staging,
+# and manually against staging or production.
 on:
   schedule:
     - cron: "0 6 * * 1"
@@ -35,7 +35,7 @@ jobs:
           node-version: 24.18.0
           cache: npm
       - run: npm ci
-      # Acorda o Worker (o primeiro pedido paga o arranque a frio)
+      # Wake the Worker up (the first request pays for the cold start)
       - run: for p in / /en /entrar /alimentos /alimentos/skyr-natural; do curl -s -o /dev/null "$LHCI_BASE_URL$p"; done
       - run: npm run test:lighthouse
       - if: always()

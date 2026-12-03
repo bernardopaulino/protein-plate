@@ -1,4 +1,4 @@
-# Atualizações semanais agrupadas (o .npmrc só instala versões com mais de 1 dia)
+# Grouped weekly updates (.npmrc only installs versions older than 1 day)
 version: 2
 updates:
   - package-ecosystem: npm
@@ -12,17 +12,17 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # O AI SDK fica na 6 (CLAUDE.md); o TypeScript fica abaixo de 6.1 (typescript-eslint)
+      # The AI SDK stays on 6 (CLAUDE.md); TypeScript stays below 6.1 (typescript-eslint)
       - dependency-name: ai
         update-types: [version-update:semver-major]
       - dependency-name: "@ai-sdk/*"
         update-types: [version-update:semver-major]
       - dependency-name: typescript
         versions: [">=6.1.0"]
-      # Os tipos do Node acompanham o Node 24 do projeto (.github/workflows, engines)
+      # The Node types follow the project's Node 24 (.github/workflows, engines)
       - dependency-name: "@types/node"
         update-types: [version-update:semver-major]
-      # O eslint-config-next ainda depende de plugins que não suportam o ESLint 10
+      # eslint-config-next still depends on plugins that don't support ESLint 10
       - dependency-name: eslint
         update-types: [version-update:semver-major]
   - package-ecosystem: github-actions

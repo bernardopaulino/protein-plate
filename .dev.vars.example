@@ -1,15 +1,16 @@
-# Copia para .dev.vars (nunca vai para o Git). Em staging e produção: wrangler secret put <NOME> --env <ambiente>
+# Copy to .dev.vars (it never goes into Git). In staging and production:
+# wrangler secret put <NAME> --env <environment>
 # node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 BETTER_AUTH_SECRET=
-# Cliente OAuth Web do Google (vazio desliga o Google)
+# Google OAuth Web client (empty disables Google)
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
-# Sign in with Apple (vazio desliga a Apple; não funciona em localhost)
+# Sign in with Apple (empty disables Apple; does not work on localhost)
 APPLE_CLIENT_ID=
 APPLE_TEAM_ID=
 APPLE_KEY_ID=
 APPLE_PRIVATE_KEY=
-# Só com AI_MODE=live
+# Only with AI_MODE=live
 ANTHROPIC_API_KEY=
-# Chave diária do HMAC das quotas (deriva deste valor e da data)
+# Daily HMAC key for the quotas (derived from this value and the date)
 IP_HASH_SECRET=

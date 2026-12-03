@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { ONBOARDED_STATE, signIn } from "./support/auth";
 
-/** Páginas abertas a toda a gente. */
+/** Pages open to everyone. */
 const PUBLIC_PAGES = [
   "/",
   "/entrar",
@@ -13,7 +13,7 @@ const PUBLIC_PAGES = [
   "/en",
   "/en/alimentos/skyr-natural",
 ];
-/** Páginas com login (pessoa com o plano feito). */
+/** Logged-in pages (user with the plan done). */
 const APP_PAGES = [
   "/o-meu-dia",
   "/receitas",
@@ -27,8 +27,8 @@ const APP_PAGES = [
 
 async function expectNoViolations(page: Page) {
   await page.waitForLoadState("load");
-  // Com prefers-reduced-motion, o motion ainda faz fades de opacidade: espera que acabem (o axe
-  // mediria o contraste a meio)
+  // With prefers-reduced-motion, motion still runs opacity fades: wait for them to finish (axe
+  // would measure the contrast mid-fade)
   await page.waitForFunction(() =>
     document
       .getAnimations()
@@ -76,7 +76,7 @@ for (const scheme of ["light", "dark"] as const) {
   });
 }
 
-/** Telemóvel pequeno, tablet ao alto e deitado, portátil e ecrã grande. */
+/** Small phone, tablet in portrait and landscape, laptop and large screen. */
 const VIEWPORTS = [
   { width: 320, height: 640 },
   { width: 768, height: 1024 },
@@ -105,7 +105,7 @@ test.describe("responsive", () => {
     test.skip(testInfo.project.name !== "desktop", "os tamanhos são definidos aqui");
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize(viewport);
-      // lombo-porco: nomes compridos nos "Alimentos parecidos" (chegaram a passar 52 px a 320 px)
+      // lombo-porco: long names in "Alimentos parecidos" (they once overflowed by 52 px at 320 px)
       for (const path of [
         "/",
         "/alimentos",
@@ -118,7 +118,7 @@ test.describe("responsive", () => {
         await page.waitForLoadState("load");
         const { overflow, main, width, culprits } = await page.evaluate(() => {
           const limit = document.documentElement.clientWidth;
-          // Os elementos que passam da margem direita (para a mensagem de erro dizer qual é)
+          // Elements that overflow the right edge (so the error message says which one)
           const culprits = [...document.querySelectorAll("body *")]
             .filter((el) => {
               const r = el.getBoundingClientRect();
@@ -140,7 +140,7 @@ test.describe("responsive", () => {
           overflow,
           [`${path} a ${viewport.width}px`, ...culprits].join("\n"),
         ).toBeLessThanOrEqual(0);
-        // Até 1280 px o conteúdo ocupa a largura toda; acima, a coluna cresce até 1440 px
+        // Up to 1280 px the content fills the full width; above that, the column grows to 1440 px
         expect(main, `${path} a ${viewport.width}px`).toBeGreaterThanOrEqual(
           Math.min(width, 1280) - 1,
         );
