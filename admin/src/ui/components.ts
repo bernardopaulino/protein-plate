@@ -3,11 +3,11 @@ import { num } from "../format";
 import { escapeHtml, srOnly } from "./html";
 
 /**
- * As peças comuns das páginas (adaptadas do backoffice do Rejection Quest): estados, pílulas,
- * avisos em faixa, cartões com cabeçalho, a faixa de números, a grelha de detalhes, o menu "⋯",
- * a lista vazia, a barra dos filtros, as listas de barras e as tabelas. Tudo sem JavaScript: os
- * menus abrem com o atributo `popover` do HTML e a ordem das listas são links. Os argumentos
- * chamados `html` (ou que o dizem) já vêm escapados; o resto escapa-se aqui.
+ * The pages' shared building blocks (adapted from the Rejection Quest back office): states, pills,
+ * banner notices, cards with a header, the stats strip, the details grid, the "⋯" menu, the empty
+ * list, the filter bar, bar lists and tables. All without JavaScript: menus open with the HTML
+ * `popover` attribute and list sorting uses links. Arguments named `html` (or documented as such)
+ * come already escaped; everything else is escaped here.
  */
 
 export type Status = "ok" | "attention" | "info";
@@ -20,26 +20,26 @@ const STATUS_WORD: Record<Status, string> = {
   info: "Informativo",
 };
 
-/** Um estado: um ícone e uma palavra, nunca só a cor. */
+/** A state: an icon and a word, never color alone. */
 export function statusChip(status: Status, word = STATUS_WORD[status]): string {
   return `<p class="status status-${status}">${icon(STATUS_ICON[status])}<span>${escapeHtml(word)}</span></p>`;
 }
 
-/** O tom de uma pílula: o ponto à esquerda reforça a palavra, nunca a substitui. */
+/** A pill's tone: the dot on the left reinforces the word, never replaces it. */
 export type Tone = "ok" | "attention" | "neutral" | "quiet";
 
-/** Uma pílula de estado ("● Onboarding feito"). */
+/** A status pill ("● Onboarding feito"). */
 export function pill(text: string, tone: Tone = "neutral"): string {
   return `<span class="pill pill-${tone}"><span class="pill-dot" aria-hidden="true"></span>${escapeHtml(text)}</span>`;
 }
 
-/** A inicial de um nome, num círculo (decorativa: o nome está sempre ao lado). */
+/** A name's initial, in a circle (decorative: the name is always next to it). */
 export function avatar(name: string, size: "small" | "large" = "small"): string {
   const initial = [...name.trim()][0]?.toLocaleUpperCase("pt-PT") ?? "?";
   return `<span class="avatar avatar-${size}" aria-hidden="true">${escapeHtml(initial)}</span>`;
 }
 
-/** Um aviso em faixa, no topo do conteúdo (`html` já vem escapado). */
+/** A banner notice at the top of the content (`html` comes already escaped). */
 export function alertBanner(
   title: string,
   html: string,
@@ -49,14 +49,14 @@ export function alertBanner(
   return `<div class="alert alert-${tone}"${live ? ' role="status"' : ""}>${icon(STATUS_ICON[tone])}<div class="alert-text"><p class="alert-title">${escapeHtml(title)}</p>${html ? `<p>${html}</p>` : ""}</div></div>`;
 }
 
-/** Um link com a seta ("Todos →"). */
+/** A link with an arrow ("Todos →"). */
 export function arrowLink(href: string, label: string): string {
   return `<a class="arrow-link" href="${escapeHtml(href)}">${escapeHtml(label)}${icon("arrow-right")}</a>`;
 }
 
 /**
- * Um cartão com cabeçalho (o título e, à direita, um link ou uma nota) e o conteúdo; `flush`
- * encosta o conteúdo às bordas (listas e tabelas).
+ * A card with a header (the title and, on the right, a link or a note) and the content; `flush`
+ * makes the content touch the edges (lists and tables).
  */
 export function card({
   id,
@@ -67,7 +67,7 @@ export function card({
 }: {
   id: string;
   title: string;
-  /** À direita do título (HTML já feito). */
+  /** To the right of the title (prebuilt HTML). */
   aside?: string;
   body: string;
   flush?: boolean;
@@ -78,12 +78,12 @@ ${flush ? body : `<div class="card-body">${body}</div>`}
 </section>`;
 }
 
-/** Uma nota curta à direita do título de um cartão. */
+/** A short note to the right of a card's title. */
 export function cardMeta(text: string): string {
   return `<p class="card-meta">${escapeHtml(text)}</p>`;
 }
 
-/** Uma célula da faixa de números: o ícone e o nome, o número e as linhas por baixo. */
+/** A stats strip cell: the icon and the name, the number and the lines below it. */
 export function stripCell({
   id,
   iconName,
@@ -94,9 +94,9 @@ export function stripCell({
   id: string;
   iconName: IconName;
   label: string;
-  /** O número (HTML já escapado). */
+  /** The number (already escaped HTML). */
   figure: string;
-  /** As linhas por baixo do número (HTML já escapado), da mais à menos importante. */
+  /** The lines below the number (already escaped HTML), most to least important. */
   lines: readonly string[];
 }): string {
   return `<article class="strip-cell" aria-labelledby="${id}">
@@ -106,25 +106,25 @@ ${lines.map((line, i) => `<p class="${i === 0 ? "strip-line" : "strip-detail"}">
 </article>`;
 }
 
-/** A faixa de números: as células lado a lado num só cartão, com divisórias. */
+/** The stats strip: cells side by side in a single card, with dividers. */
 export function strip(cells: readonly string[], label: string): string {
   return `<section class="strip" aria-label="${escapeHtml(label)}">${cells.join("\n")}</section>`;
 }
 
-/** Os detalhes de uma ficha, em colunas de etiqueta e valor (o valor já vem escapado). */
+/** A detail page's details, in label and value columns (the value comes already escaped). */
 export function detailsGrid(items: readonly (readonly [string, string])[]): string {
   return `<dl class="details">${items
     .map(([term, value]) => `<div><dt>${escapeHtml(term)}</dt><dd>${value}</dd></div>`)
     .join("")}</dl>`;
 }
 
-/** Uma entrada de um menu: um link ou um formulário (POST, com o token já no `html`). */
+/** A menu entry: a link or a form (POST, with the token already in `html`). */
 export type MenuItem =
   { kind: "link"; label: string; href: string; danger?: boolean } | { kind: "form"; html: string };
 
 /**
- * O menu "⋯" de uma linha ou de uma ficha: abre com `popovertarget`, sem JavaScript, e fecha
- * com Esc ou ao tocar fora. O id tem de ser único na página.
+ * The "⋯" menu of a row or a detail page: opens with `popovertarget`, without JavaScript, and
+ * closes with Esc or a tap outside. The id must be unique on the page.
  */
 export function moreMenu(id: string, label: string, items: readonly MenuItem[]): string {
   const entries = items
@@ -137,14 +137,14 @@ export function moreMenu(id: string, label: string, items: readonly MenuItem[]):
   return `<button type="button" class="icon-button" popovertarget="${escapeHtml(id)}" aria-label="${escapeHtml(label)}">${icon("more")}</button><div class="menu" id="${escapeHtml(id)}" popover>${entries}</div>`;
 }
 
-/** Uma lista sem nada: o ícone num quadrado, o título e a frase. */
+/** An empty list: the icon in a square, the title and the sentence. */
 export function emptyState(iconName: IconName, title: string, text: string): string {
   return `<div class="empty"><span class="empty-icon">${icon(iconName)}</span><p class="empty-title">${escapeHtml(title)}</p><p class="empty-text">${escapeHtml(text)}</p></div>`;
 }
 
 /**
- * Um bloco do painel: o título na página e, por baixo, os cartões (`subHtml` já escapado). À
- * direita do título, `asideHtml`: o período do bloco e o estado (HTML já feito).
+ * A dashboard block: the title on the page and, below it, the cards (`subHtml` already escaped). To
+ * the right of the title, `asideHtml`: the block's period and state (prebuilt HTML).
  */
 export function row(
   id: string,
@@ -160,8 +160,8 @@ ${body}
 }
 
 /**
- * O período de um bloco ("Últimos 7 · 14 · 30 · 90 dias"): links com o escolhido marcado
- * (aria-current), sem JavaScript.
+ * A block's period ("Últimos 7 · 14 · 30 · 90 dias"): links with the selected one marked
+ * (aria-current), without JavaScript.
  */
 export function rangeControl(
   id: string,
@@ -180,7 +180,7 @@ export function rangeControl(
   return `<div class="range" role="group" aria-labelledby="${id}"><span class="range-label" id="${id}">${escapeHtml(label)}</span><ul class="segmented">${links}</ul><span class="range-unit" aria-hidden="true">${escapeHtml(unit)}</span></div>`;
 }
 
-/** Os separadores de uma ficha: links, com o atual marcado (aria-current). */
+/** A detail page's tabs: links, with the current one marked (aria-current). */
 export function tabs(
   label: string,
   items: readonly { label: string; href: string; current: boolean; count?: number }[],
@@ -193,30 +193,30 @@ export function tabs(
     .join("")}</ul></nav>`;
 }
 
-/** Quando uma leitura falha, o resto da página aparece na mesma. */
+/** When a read fails, the rest of the page still renders. */
 export const FAILED_NOTE = `<p class="note">Não foi possível ler estes dados. Recarrega a página.</p>`;
 
 export function note(text: string): string {
   return `<p class="note">${escapeHtml(text)}</p>`;
 }
 
-/** Uma linha de uma lista de barras: o nome, a barra e o valor (já formatado). */
+/** A row of a bar list: the name, the bar and the value (already formatted). */
 export interface BarItem {
   label: string;
-  /** O valor que dá o tamanho da barra. */
+  /** The value that sets the bar's length. */
   value: number;
-  /** O que aparece escrito (por omissão, o valor). */
+  /** What's written (by default, the value). */
   text?: string;
-  /** Uma nota por baixo do nome (ex.: a categoria do alimento). */
+  /** A note below the name (e.g. the food's category). */
   sub?: string;
-  /** Um link no nome. */
+  /** A link on the name. */
   href?: string;
 }
 
 /**
- * Uma distribuição numa lista de barras horizontais, todas na escala do maior valor: os nomes
- * à esquerda, a barra e o número à direita (nunca só a barra). `caption` diz o que conta, para os
- * leitores de ecrã.
+ * A distribution as a list of horizontal bars, all on the scale of the largest value: the names on
+ * the left, the bar and the number on the right (never the bar alone). `caption` says what it
+ * counts, for screen readers.
  */
 export function barList(items: readonly BarItem[], caption: string): string {
   const max = Math.max(0, ...items.map((i) => i.value));
@@ -231,8 +231,8 @@ export function barList(items: readonly BarItem[], caption: string): string {
 }
 
 /**
- * Um filtro numa caixa de seleção (aplica-se com o botão do formulário). A primeira opção diz o
- * que o filtro escolhe ("Todas as categorias").
+ * A filter in a select box (applied with the form's button). The first option says what the filter
+ * picks ("Todas as categorias").
  */
 export function selectField(
   name: string,
@@ -249,14 +249,14 @@ export function selectField(
     .join("")}</select></span></div>`;
 }
 
-/** O campo de pesquisa de uma lista, com a lupa. */
+/** A list's search field, with the magnifier. */
 export function searchField(label: string, value: string, maxLength: number): string {
   return `<div class="field field-search"><label class="visually-hidden" for="q">${escapeHtml(label)}</label><span class="search-box">${icon("search")}<input id="q" name="q" type="search" value="${escapeHtml(value)}" maxlength="${maxLength}" placeholder="${escapeHtml(label)}" autocomplete="off" spellcheck="false"></span></div>`;
 }
 
 /**
- * A barra por cima de uma lista: a pesquisa e os filtros num só formulário (GET), o botão, o
- * "Limpar" quando há filtros e, à direita, quantos aparecem.
+ * The bar above a list: search and filters in a single form (GET), the button, "Limpar" when there
+ * are filters and, on the right, how many are shown.
  */
 export function toolbar({
   action,
@@ -269,11 +269,11 @@ export function toolbar({
   action: string;
   fields: readonly string[];
   submit?: string;
-  /** O endereço sem filtros, quando há algum escolhido. */
+  /** The URL without filters, when any is selected. */
   clear?: string;
-  /** Campos escondidos que o formulário mantém (ex.: a ordem da tabela). */
+  /** Hidden fields the form keeps (e.g. the table sort). */
   hidden?: readonly { name: string; value: string }[];
-  /** Quantos aparecem (HTML já escapado). */
+  /** How many are shown (already escaped HTML). */
   count: string;
 }): string {
   return `<div class="toolbar"><form class="filters" method="get" action="${escapeHtml(action)}" role="search">
@@ -284,8 +284,8 @@ ${hidden.map((h) => `<input type="hidden" name="${escapeHtml(h.name)}" value="${
 }
 
 /**
- * O cabeçalho de uma coluna que ordena a lista: um link; a coluna escolhida tem aria-sort e a
- * seta, as outras a seta dupla, mais clara.
+ * The header of a column that sorts the list: a link; the selected column has aria-sort and the
+ * arrow, the others the lighter double arrow.
  */
 export function sortHeader(
   label: string,
@@ -300,15 +300,15 @@ export function sortHeader(
   return `<th scope="col" class="sortable${numeric ? " num" : ""}"${sort}><a href="${escapeHtml(href)}"${current ? ' aria-current="true"' : ""}>${escapeHtml(label)}${arrow}</a></th>`;
 }
 
-/** Um contentor que se desloca na horizontal (a página nunca); recebe o foco, para o teclado. */
+/** A horizontal scroll container (the page never scrolls sideways); focusable for the keyboard. */
 export function tableScroll(label: string, table: string): string {
   return `<div class="table-scroll" tabindex="0" role="region" aria-label="${escapeHtml(label)}">${table}</div>`;
 }
 
-/** Uma célula: um número (com a marca dos zeros) ou HTML já feito. */
+/** A cell: a number (with the zero mark) or prebuilt HTML. */
 export type Cell = number | { html: string };
 
-/** Uma tabela de dados simples com legenda: a primeira coluna é o nome de cada linha. */
+/** A simple data table with a caption: the first column is each row's name. */
 export function dataTable(
   caption: string,
   columns: readonly string[],
@@ -335,12 +335,12 @@ export function dataTable(
   );
 }
 
-/** Os dados de um gráfico, abertos a pedido. */
+/** A chart's data, opened on demand. */
 export function dataDetails(summary: string, content: string): string {
   return `<details class="data"><summary>${escapeHtml(summary)}</summary>${content}</details>`;
 }
 
-/** As páginas de uma lista: "Página 2 de 5" e os botões Anterior e Seguinte. */
+/** A list's pagination: "Página 2 de 5" and the Anterior and Seguinte buttons. */
 export function pager(page: number, pages: number, href: (page: number) => string): string {
   if (pages <= 1) return "";
   const prev =
@@ -354,5 +354,5 @@ export function pager(page: number, pages: number, href: (page: number) => strin
   return `<nav class="pager" aria-label="Páginas"><p>Página ${num(page)} de ${num(pages)}</p><div class="pager-actions">${prev}${next}</div></nav>`;
 }
 
-/** Um traço apagado, para o que não tem valor. */
+/** A muted dash, for what has no value. */
 export const DASH = `<span class="muted">—</span>`;

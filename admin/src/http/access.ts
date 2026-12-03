@@ -1,10 +1,10 @@
 /**
- * Validação do token do Cloudflare Access (cabeçalho Cf-Access-Jwt-Assertion), como manda a
- * documentação do Access: assinatura RS256 com as chaves públicas da equipa, `aud` com a tag
- * da aplicação, `iss` da equipa e validade. Só WebCrypto, sem dependências.
+ * Validation of the Cloudflare Access token (Cf-Access-Jwt-Assertion header), as the Access
+ * documentation prescribes: RS256 signature with the team's public keys, `aud` with the application
+ * tag, the team's `iss`, and expiry. WebCrypto only, no dependencies.
  */
 
-/** Uma chave pública da equipa, como vem de /cdn-cgi/access/certs. */
+/** A team public key, as served by /cdn-cgi/access/certs. */
 export interface AccessKey {
   kid: string;
   kty: string;
@@ -12,7 +12,7 @@ export interface AccessKey {
   e: string;
 }
 
-/** Dá as chaves da equipa; `refresh` pede uma leitura nova (chave desconhecida: houve rotação). */
+/** Returns the team's keys; `refresh` forces a fresh read (unknown key: there was a rotation). */
 export type KeySource = (options: { refresh: boolean }) => Promise<AccessKey[]>;
 
 export class AccessDenied extends Error {
@@ -22,12 +22,12 @@ export class AccessDenied extends Error {
   }
 }
 
-/** Folga para relógios desacertados (segundos). */
+/** Leeway for clock skew (seconds). */
 const LEEWAY_S = 60;
 
-/** Nome de equipa válido (o subdomínio de cloudflareaccess.com). */
+/** Valid team name (the cloudflareaccess.com subdomain). */
 export const TEAM_DOMAIN = /^[a-z0-9-]{1,63}$/;
-/** A tag da aplicação: 64 caracteres hexadecimais. */
+/** The application tag: 64 hex characters. */
 export const AUD_TAG = /^[0-9a-f]{64}$/;
 
 export function issuerFor(teamDomain: string): string {
@@ -50,12 +50,12 @@ function decodeJson(part: string): Record<string, unknown> {
       return value as Record<string, unknown>;
     }
   } catch {
-    // cai no erro abaixo
+    // falls through to the error below
   }
   throw new AccessDenied("malformed");
 }
 
-/** Valida o token e devolve o email de quem entrou (em minúsculas). */
+/** Validates the token and returns the signed-in email (lowercase). */
 export async function verifyAccessJwt(
   token: string,
   {
@@ -74,7 +74,7 @@ export async function verifyAccessJwt(
   if (parts.length !== 3) throw new AccessDenied("malformed");
   const [headerPart, payloadPart, signaturePart] = parts as [string, string, string];
 
-  // Só RS256: recusa "none", HS256 e qualquer outro algoritmo vindo do próprio token
+  // RS256 only: rejects "none", HS256 and any other algorithm taken from the token itself
   const header = decodeJson(headerPart);
   if (header.alg !== "RS256" || typeof header.kid !== "string") {
     throw new AccessDenied("bad_header");
@@ -112,20 +112,20 @@ export async function verifyAccessJwt(
   if (payload.iss !== issuer) throw new AccessDenied("bad_issuer");
   const audiences = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
   if (!audiences.includes(audience)) throw new AccessDenied("bad_audience");
-  // Só pessoas: os tokens de serviço do Access não trazem email
+  // People only: Access service tokens don't carry an email
   if (typeof payload.email !== "string" || payload.email === "") {
     throw new AccessDenied("no_email");
   }
   return { email: payload.email.toLowerCase() };
 }
 
-/** Quanto tempo as chaves ficam guardadas, e o intervalo mínimo entre leituras forçadas. */
+/** How long the keys are cached, and the minimum interval between forced reads. */
 const KEYS_TTL_MS = 60 * 60 * 1000;
 const MIN_REFRESH_MS = 60 * 1000;
 
 const keyCache = new Map<string, { keys: AccessKey[]; fetchedAt: number }>();
 
-/** As chaves públicas da equipa, de /cdn-cgi/access/certs, guardadas em memória. */
+/** The team's public keys, from /cdn-cgi/access/certs, cached in memory. */
 export function accessKeySource(teamDomain: string, fetcher: typeof fetch = fetch): KeySource {
   return async ({ refresh }) => {
     const cached = keyCache.get(teamDomain);

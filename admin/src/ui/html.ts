@@ -1,4 +1,4 @@
-/** HTML gerado no servidor: todo o texto que vem de dados ou de contas passa por aqui. */
+/** Server-rendered HTML: all text coming from data or accounts goes through here. */
 export function escapeHtml(text: string): string {
   return text
     .replace(/&/g, "&amp;")
@@ -8,7 +8,7 @@ export function escapeHtml(text: string): string {
     .replace(/'/g, "&#39;");
 }
 
-/** Texto só para os leitores de ecrã (o que se vê já o diz de outra forma). */
+/** Screen-reader-only text (what's visible already says it another way). */
 export function srOnly(text: string): string {
   return `<span class="visually-hidden">${escapeHtml(text)}</span>`;
 }

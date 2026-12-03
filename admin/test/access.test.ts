@@ -45,7 +45,7 @@ function base64Url(data: string | ArrayBuffer): string {
 
 const nowS = () => Math.floor(Date.now() / 1000);
 
-/** Um token como o do Access, assinado com `key` (ou com cabeçalho e claims à escolha). */
+/** A token like Access's, signed with `key` (or with a custom header and claims). */
 async function sign(
   key: KeyPair,
   claims: Record<string, unknown> = {},
@@ -144,7 +144,7 @@ describe("accessKeySource", () => {
     const source = accessKeySource("cache-test", fetcher);
     expect(await source({ refresh: false })).toEqual([main.publicJwk]);
     expect(await source({ refresh: false })).toEqual([main.publicJwk]);
-    // Uma leitura forçada logo a seguir também usa a cópia (no máximo uma por minuto)
+    // A forced read right after also uses the cached copy (at most one per minute)
     expect(await source({ refresh: true })).toEqual([main.publicJwk]);
     expect(urls).toEqual(["https://cache-test.cloudflareaccess.com/cdn-cgi/access/certs"]);
   });
@@ -165,7 +165,7 @@ describe("allowedEmails", () => {
   });
 });
 
-/** Todas as rotas do backoffice (GET), incluindo o CSS, o ícone e uma que não existe. */
+/** Every back office route (GET), including the CSS, the icon and one that doesn't exist. */
 const ROUTES = [
   "/",
   "/styles.css",
@@ -326,7 +326,7 @@ describe("backoffice atrás do Access", () => {
     const css = await get("/styles.css", { token });
     expect(css.status).toBe(200);
     expect(css.headers.get("Content-Type")).toContain("text/css");
-    // O CSS vem de src/ui/styles.css (importado como texto pela regra do wrangler.jsonc)
+    // The CSS comes from src/ui/styles.css (imported as text by the wrangler.jsonc rule)
     expect(await css.text()).toContain("--primary: #2f6b3a");
     const icon = await get("/favicon.svg", { token });
     expect(icon.status).toBe(200);

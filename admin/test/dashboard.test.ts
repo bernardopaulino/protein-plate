@@ -24,7 +24,7 @@ import {
   seedUser,
 } from "./seed";
 
-/** Nada de scripts, estilos inline nem handlers. */
+/** No scripts, inline styles or handlers. */
 function expectSafe(page: string): void {
   expect(page).not.toMatch(/<script/i);
   expect(page).not.toMatch(/<[^>]*\sstyle=/i);
@@ -85,7 +85,7 @@ describe("funcionamento", () => {
     const tiles = Object.fromEntries(healthTiles(m).map((t) => [t.id, t]));
     expect(tiles["5xx"]?.status).toBe("attention");
     expect(tiles["5xx"]?.value).toBe("2");
-    // 5 falhadas em 55 pedidas ao modelo (9,1%) > 5%
+    // 5 failed out of 55 requested from the model (9.1%) > 5%
     expect(tiles.falhadas?.status).toBe("attention");
     expect(tiles.falhadas?.unit).toBe("5 de 55 pedidas ao modelo");
     expect(tiles.lentas?.status).toBe("ok");
@@ -94,12 +94,12 @@ describe("funcionamento", () => {
     const page = await html("/");
     expectSafe(page);
     expect(page).toContain("2 pontos pedem atenção");
-    // "Precisa de ti" mostra os dois, com o link para o bloco
+    // "Precisa de ti" shows both, with the link to the block
     expect(page).toMatch(/todo-attention.*?Erros do servidor/s);
     expect(page).toMatch(/todo-attention.*?Receitas que falharam/s);
     expect(page).toContain("50 receitas novas, 10 da cache e 40 da biblioteca (50% sem custo)");
     expect(page).toContain("<dt>Da biblioteca</dt>");
-    // A tabela completa explica cada coluna
+    // The full table explains each column
     expect(page).toContain("<dt>Login 4xx</dt>");
     expect(page).toContain("hoje, em curso");
   });
@@ -143,7 +143,7 @@ describe("Precisa de ti", () => {
     const page = await html("/");
     if (PROVISIONAL_FOODS > 0) expect(page).toContain("alimentos com valores provisórios");
     expect(page).toContain("Modelo sem preço: claude-novo");
-    // O mock (local e testes) não conta como modelo sem preço
+    // The mock (local and tests) doesn't count as an unpriced model
     await seedRecipe({ id: "rm", model: "mock", createdAt: NOW - DAY });
     expect(await html("/")).not.toContain("mock, ");
   });
@@ -151,20 +151,20 @@ describe("Precisa de ti", () => {
 
 describe("uso da app", () => {
   beforeEach(async () => {
-    // Ana: criada há 20 dias, voltou no 10.º dia (sessão) e pediu e guardou uma receita
+    // Ana: created 20 days ago, came back on day 10 (session) and requested and saved a recipe
     await seedUser({
       id: "ana",
       createdAt: NOW - 20 * DAY,
       sessions: [{ createdAt: NOW - 20 * DAY }, { createdAt: NOW - 10 * DAY }],
     });
     await seedProfile({ userId: "ana", onboardedAt: NOW - 20 * DAY });
-    // Bruno: criado há 16 dias, nunca voltou e não fez o formulário
+    // Bruno: created 16 days ago, never came back and didn't fill in the form
     await seedUser({
       id: "bruno",
       createdAt: NOW - 16 * DAY,
       sessions: [{ createdAt: NOW - 16 * DAY }],
     });
-    // Carla: criada ontem (ainda não entra no funil), ativa hoje
+    // Carla: created yesterday (not in the funnel yet), active today
     await seedUser({ id: "carla", createdAt: NOW - DAY, sessions: [{ createdAt: NOW }] });
     await seedRecipe({ id: "r1", createdAt: NOW - 2 * DAY });
     await seedRequested("ana", "r1", NOW - 2 * DAY);
@@ -175,8 +175,8 @@ describe("uso da app", () => {
   it("pessoas ativas por dia, nos últimos 7 e 30 dias", async () => {
     const m = await activeMetrics(db(), NOW);
     expect(m.days).toHaveLength(30);
-    expect(m.perDay.at(-1)).toBe(1); // Carla hoje
-    expect(m.weekly).toBe(2); // Ana (receita há 2 dias) e Carla
+    expect(m.perDay.at(-1)).toBe(1); // Carla today
+    expect(m.weekly).toBe(2); // Ana (recipe 2 days ago) and Carla
     expect(m.monthly).toBe(3);
   });
 
@@ -196,7 +196,7 @@ describe("uso da app", () => {
     expect(cohorts).toHaveLength(8);
     const total = cohorts.reduce((sum, c) => sum + c.size, 0);
     expect(total).toBe(3);
-    // A semana em curso ainda não terminou: nenhuma coluna aparece
+    // The current week isn't over yet: no column shows
     expect(cohorts.at(-1)?.retained.every((v) => v === null)).toBe(true);
   });
 
@@ -257,7 +257,7 @@ describe("listas", () => {
     expect(byActivity).toContain("da atividade mais recente");
     const byRecipes = await html("/utilizadores?ordem=receitas");
     expect(byRecipes.indexOf("Velha")).toBeLessThan(byRecipes.indexOf("Nova"));
-    // A ordem por omissão (as mais recentes primeiro)
+    // The default order (most recent first)
     const recent = await html("/utilizadores");
     expect(recent.indexOf("Nova")).toBeLessThan(recent.indexOf("Velha"));
   });
@@ -279,7 +279,7 @@ describe("listas", () => {
     const tokens = await html("/receitas?ordem=tokens");
     expect(tokens.indexOf("Papas de aveia")).toBeLessThan(tokens.indexOf("Frango ao almoço"));
     expect(await html("/receitas?ordem=guardadas")).toContain("das mais guardadas");
-    // Valores fora da lista: sem filtro, sem erro
+    // Values outside the list: no filter, no error
     expect(await html("/receitas?refeicao=<x>&modelo=a%20b&prompt=x&posTreino=talvez")).toContain(
       "2 receitas",
     );

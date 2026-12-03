@@ -6,12 +6,12 @@ import { MIN_GROUP } from "../privacy";
 import { alertBanner, avatar } from "./components";
 
 /**
- * A moldura das páginas, gerada no servidor: sem JavaScript e sem estilos inline (a CSP
- * recusa-os). Como no backoffice do Rejection Quest, uma barra lateral (a marca, as secções com
- * ícones e quem entrou, com o seu menu) e, ao lado, o conteúdo, com uma barra presa no topo (o
- * caminho e a hora da leitura), o título da página e o rodapé com o que o backoffice mostra e
- * não mostra. No telemóvel e no tablet, a barra lateral abre como gaveta pelo botão da barra do
- * topo (o atributo `popover` do HTML).
+ * The page frame, rendered on the server: no JavaScript and no inline styles (the CSP rejects
+ * them). As in the Rejection Quest back office, a sidebar (the brand, the sections with icons and
+ * who signed in, with their menu) and, next to it, the content, with a bar stuck to the top (the
+ * breadcrumb and the read time), the page title and the footer stating what the back office shows
+ * and doesn't show. On mobile and tablet, the sidebar opens as a drawer from the top bar's button
+ * (the HTML `popover` attribute).
  */
 
 export type Section = "painel" | "utilizadores" | "receitas" | "alimentos";
@@ -23,14 +23,14 @@ const SECTIONS: Record<Section, { label: string; href: string; icon: IconName }>
   alimentos: { label: "Alimentos", href: "/alimentos", icon: "food" },
 };
 
-/** As secções na barra lateral: o Painel solto no topo e as outras em grupos com nome. */
+/** The sidebar sections: the dashboard on its own at the top and the others in named groups. */
 const NAV_GROUPS: readonly { id: string; label: string | null; sections: readonly Section[] }[] = [
   { id: "geral", label: null, sections: ["painel"] },
   { id: "contas", label: "Contas", sections: ["utilizadores"] },
   { id: "conteudo", label: "Conteúdo", sections: ["receitas", "alimentos"] },
 ];
 
-/** O logótipo: o ícone da app (o mesmo do separador), decorativo ao lado do nome. */
+/** The logo: the app icon (the same as the tab's), decorative next to the name. */
 const BRAND_MARK = FAVICON_SVG.trim().replace(
   "<svg ",
   '<svg class="brand-mark" aria-hidden="true" focusable="false" ',
@@ -55,7 +55,7 @@ ${body}
 `;
 }
 
-/** Uma página só com uma mensagem (sem acesso, por configurar, não encontrada, erro). */
+/** A message-only page (no access, not configured, not found, error). */
 export function messagePage(title: string, text: string): string {
   return document(
     `${title} · Backoffice`,
@@ -63,41 +63,41 @@ export function messagePage(title: string, text: string): string {
   );
 }
 
-/** Um aviso no topo da página, depois de uma ação (role="status": os leitores de ecrã leem-no). */
+/** A notice at the top of the page, after an action (role="status": screen readers read it). */
 export function flash(text: string): string {
   return alertBanner(text, "", "ok", { live: true });
 }
 
 export interface ShellOptions {
-  /** O título no separador do navegador. */
+  /** The browser tab title. */
   title: string;
   section: Section;
   adminEmail: string;
   now: number;
-  /** O título da página (h1). */
+  /** The page title (h1). */
   heading: string;
-  /** Uma linha por baixo do título (HTML já escapado). */
+  /** A line below the title (already escaped HTML). */
   sub?: string;
-  /** O que explica os dados da página, aberto a pedido (HTML já escapado). */
+  /** What explains the page's data, opened on demand (already escaped HTML). */
   about?: string;
-  /** O caminho até à página, entre a secção e a própria página (ex.: a ficha antes do apagar). */
+  /** Breadcrumbs between the section and this page (e.g. the detail page before the delete). */
   crumbs?: readonly { label: string; href: string }[];
-  /** O nome da própria página no caminho, se não for o título (ex.: "Apagar conta"). */
+  /** The page's own name in the breadcrumb, if it isn't the title (e.g. "Apagar conta"). */
   crumb?: string;
-  /** Listas: o conteúdo ocupa a largura toda, para as tabelas largas. */
+  /** Lists: the content takes the full width, for wide tables. */
   wide?: boolean;
-  /** À esquerda do título: a inicial de uma ficha (HTML já feito). */
+  /** Left of the title: a detail page's initial (prebuilt HTML). */
   leading?: string;
-  /** Ao lado do título: as pílulas de estado de uma ficha (HTML já feito). */
+  /** Next to the title: a detail page's status pills (prebuilt HTML). */
   badges?: string;
-  /** À direita do título: os botões e o menu da página (HTML já feito). */
+  /** Right of the title: the page's buttons and menu (prebuilt HTML). */
   aside?: string;
-  /** Um aviso depois de uma ação (flash). */
+  /** A notice after an action (flash). */
   notice?: string;
   body: string;
 }
 
-/** O caminho na barra do topo: o Painel, a secção, o que houver pelo meio e a página. */
+/** The breadcrumb in the top bar: the dashboard, the section, anything in between and the page. */
 function trail(
   section: Section,
   heading: string,
@@ -116,14 +116,14 @@ function trail(
   return `<nav class="crumbs" aria-label="Caminho"><ol>${items}<li><span aria-current="page">${escapeHtml(here)}</span></li></ol></nav>`;
 }
 
-/** Quem entrou, no fundo da barra lateral, com o menu da conta. */
+/** Who signed in, at the bottom of the sidebar, with the account menu. */
 function account(adminEmail: string): string {
   const local = adminEmail === "local";
   const name = local ? "Local (sem Access)" : adminEmail;
   const items = [
     `<p class="menu-label">${local ? "Local, sem o Cloudflare Access" : `Entraste como ${escapeHtml(adminEmail)}`}</p>`,
     `<a class="menu-item" href="#rodape">O que o backoffice mostra</a>`,
-    // O fim da sessão do Access (no próprio domínio): em local não há sessão a terminar
+    // Ending the Access session (on the same domain): locally there's no session to end
     local
       ? ""
       : `<a class="menu-item" href="/cdn-cgi/access/logout">${icon("logout")}<span>Terminar sessão</span></a>`,

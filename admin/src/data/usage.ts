@@ -3,26 +3,27 @@ import { DAY_MS, dayOf, weekStartDay } from "../format";
 import { lastDays, lastWeeks } from "./metrics";
 
 /**
- * O uso da app, a partir do que já existe na base, sem rastreio novo (como no backoffice do
- * Rejection Quest). Um "dia ativo" é um dia (UTC) em que a pessoa fez alguma coisa que fica na
- * base: entrou ou usou a app com sessão (a sessão renova-se uma vez por dia de uso), pediu ou
- * guardou uma receita, pôs uma no dia, mudou o dia ou as preferências. O dia guarda só a última
- * mudança, por isso a atividade antiga conta-se sobretudo pelas sessões e pelas receitas. Só
- * contagens: nunca uma linha de uma pessoa sai daqui.
+ * App usage, from what the database already holds, with no new tracking (as in the Rejection Quest
+ * back office). An "active day" is a day (UTC) on which the person did something that lands in the
+ * database: signed in or used the app with a session (the session renews once per day of use),
+ * requested or saved a recipe, added one to the day, changed the day or the preferences. The day
+ * only keeps the latest change, so older activity is counted mostly through sessions and recipes.
+ * Counts only: no row for a person ever leaves here.
  */
 
-/** Quantos dias mostra a série de pessoas ativas (o de hoje incluído). */
+/** How many days the active-people series shows (today included). */
 export const ACTIVE_DAYS = 30;
-/** As contas criadas nas últimas COHORT_WEEKS semanas, seguidas semana a semana. */
+/** Accounts created in the last COHORT_WEEKS weeks, tracked week by week. */
 export const COHORT_WEEKS = 8;
-/** O funil só conta contas com pelo menos 14 dias: a 2.ª semana já terminou para todas. */
+/** The funnel only counts accounts at least 14 days old: week 2 is over for all of them. */
 export const FUNNEL_MIN_AGE_DAYS = 14;
 
 /**
- * Cada coisa que conta como atividade: a conta e o momento (epoch ms). Um SELECT só, sem CTE (a D1
- * do backoffice só aceita SELECT, db.ts), e no máximo 5 partes no UNION (o limite da D1). As
- * sessões dão o dia de entrada (created_at) e o último dia de uso (updated_at, renovado uma vez
- * por dia); o dia muda também quando a pessoa põe uma receita no dia ou guarda as preferências.
+ * Everything that counts as activity: the account and the moment (epoch ms). A single SELECT, no
+ * CTE (the back office D1 only accepts SELECT, db.ts), and at most 5 parts in the UNION (the D1
+ * limit). Sessions give the sign-in day (created_at) and the last day of use (updated_at, renewed
+ * once a day); the day also changes when the person adds a recipe to the day or saves the
+ * preferences.
  */
 export const ACTIVITY = `(
   select user_id, created_at as at from session
@@ -33,13 +34,13 @@ export const ACTIVITY = `(
 )`;
 
 export interface ActiveMetrics {
-  /** Os dias (desde 1/1/1970, UTC), do mais antigo para hoje. */
+  /** The days (since 1/1/1970, UTC), oldest to today. */
   days: number[];
-  /** Pessoas ativas em cada dia. */
+  /** Active people on each day. */
   perDay: number[];
-  /** Média dos últimos 7 dias completos (sem hoje). */
+  /** Average over the last 7 full days (excluding today). */
   dailyAverage: number;
-  /** Pessoas diferentes nos últimos 7 e 30 dias (hoje incluído). */
+  /** Distinct people in the last 7 and 30 days (today included). */
   weekly: number;
   monthly: number;
 }
@@ -64,7 +65,7 @@ export async function activeMetrics(db: AdminDb, now: number): Promise<ActiveMet
   ]);
   const byDay = new Map(perDayRows.map((r) => [Number(r.d), Number(r.n)]));
   const perDay = days.map((day) => byDay.get(day) ?? 0);
-  // Os 7 dias antes de hoje (hoje ainda está a decorrer)
+  // The 7 days before today (today is still in progress)
   const complete = perDay.slice(-8, -1);
   return {
     days,
@@ -76,12 +77,12 @@ export async function activeMetrics(db: AdminDb, now: number): Promise<ActiveMet
 }
 
 export interface Cohort {
-  /** A segunda-feira (dia desde 1970, UTC) da semana em que as contas foram criadas. */
+  /** The Monday (day since 1970, UTC) of the week the accounts were created. */
   week: number;
   size: number;
   /**
-   * Por semana desde o registo (0 = os primeiros 7 dias de cada pessoa): quantas voltaram nessa
-   * semana; null enquanto a semana ainda não terminou para todas as contas da coorte.
+   * Per week since sign-up (0 = each person's first 7 days): how many came back that week; null
+   * while the week isn't over yet for every account in the cohort.
    */
   retained: (number | null)[];
 }
@@ -112,7 +113,7 @@ export async function cohortMetrics(db: AdminDb, now: number): Promise<Cohort[]>
   return weeks.map((week) => {
     const members = accounts.filter((a) => weekStartDay(Number(a.created_at)) === week);
     const retained = Array.from({ length: COHORT_WEEKS }, (_, k) => {
-      // A última conta da coorte (criada ao domingo) termina a semana k no dia week + 6 + 7k + 6
+      // The cohort's last account (created on a Sunday) finishes week k on day week + 6 + 7k + 6
       if (today < week + 7 * k + 13) return null;
       return members.filter((member) => {
         const start = dayOf(Number(member.created_at));
@@ -124,16 +125,16 @@ export async function cohortMetrics(db: AdminDb, now: number): Promise<Cohort[]>
 }
 
 export interface FunnelMetrics {
-  /** As contas com pelo menos FUNNEL_MIN_AGE_DAYS dias (as que entram no funil). */
+  /** Accounts at least FUNNEL_MIN_AGE_DAYS days old (the ones in the funnel). */
   eligible: number;
   onboarded: number;
-  /** Pediram pelo menos uma receita (nova ou da cache). */
+  /** Requested at least one recipe (new or cached). */
   firstRecipe: number;
-  /** Guardaram uma receita ou puseram uma no dia. */
+  /** Saved a recipe or added one to the day. */
   keptRecipe: number;
-  /** Voltaram na 2.ª semana depois do registo (dias 7 a 13). */
+  /** Came back in the 2nd week after sign-up (days 7 to 13). */
   returned: number;
-  /** As contas mais recentes, que ainda não entram. */
+  /** The most recent accounts, not yet included. */
   recent: number;
 }
 

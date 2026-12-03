@@ -23,7 +23,7 @@ import { growthRow } from "./dashboard-growth";
 import { aiRow } from "./dashboard-ai";
 import { foodsRow, healthDataRow, preferencesRow } from "./dashboard-sections";
 
-/** Tudo o que o Painel mostra, lido de uma vez (app.ts); cada fonte pode falhar sozinha. */
+/** Everything the dashboard shows, read in one go (app.ts); each source can fail on its own. */
 export interface DashboardData {
   users: Loaded<UsersMetrics>;
   recipes: Loaded<RecipesMetrics>;
@@ -37,9 +37,9 @@ export interface DashboardData {
   health: Loaded<HealthMetrics>;
 }
 
-/* ---------------------------------------------------------------- Períodos */
+/* ---------------------------------------------------------------- Periods */
 
-/** O período do funcionamento, em dias; o link mantém as semanas e volta ao bloco. */
+/** The operations period, in days; the link keeps the weeks and returns to the block. */
 export function daysControl(range: Range): string {
   return rangeControl(
     "periodo-dias",
@@ -51,7 +51,7 @@ export function daysControl(range: Range): string {
   );
 }
 
-/** O período do crescimento, em semanas; o link mantém os dias e volta ao bloco. */
+/** The growth period, in weeks; the link keeps the days and returns to the block. */
 export function weeksControl(range: Range): string {
   return rangeControl(
     "periodo-semanas",
@@ -73,13 +73,13 @@ interface Todo {
   link?: { href: string; label: string };
 }
 
-/** Os alimentos do catálogo ainda com valores provisórios (a curadoria da TCA por fazer). */
+/** Catalog foods still with provisional values (TCA curation pending). */
 export const PROVISIONAL_FOODS = FOODS.filter((f) => f.tcaCode === TODO).length;
 
 /**
- * "Precisa de ti": o que pede uma ação, primeiro na página. Os indicadores do funcionamento em
- * atenção, os modelos sem preço (o custo fica por baixo) e os alimentos com valores provisórios;
- * sem nada disso, uma só linha a dizê-lo.
+ * "Precisa de ti": what needs action, first on the page. Operations indicators needing attention,
+ * models without a price (the cost sits below) and foods with provisional values; with none of
+ * those, a single line saying so.
  */
 export function needsYou(data: DashboardData, range: Range): string {
   const todos: Todo[] = [];
@@ -152,13 +152,12 @@ export function needsYou(data: DashboardData, range: Range): string {
   });
 }
 
-/* ---------------------------------------------------------------- Página */
+/* ---------------------------------------------------------------- Page */
 
 /**
- * O Painel, por ordem (como no backoffice do Rejection Quest): o que precisa de uma ação, os
- * números principais, duas listas curtas e, por baixo, os blocos com os gráficos (funcionamento,
- * crescimento, pessoas ativas, retenção e ativação), a IA, as preferências, os alimentos e os
- * dados de saúde agregados.
+ * The dashboard, in order (as in the Rejection Quest back office): what needs action, the key
+ * numbers, two short lists and, below, the chart blocks (operations, growth, active people,
+ * retention and activation), AI, preferences, foods and aggregated health data.
  */
 export function dashboardPage({
   adminEmail,

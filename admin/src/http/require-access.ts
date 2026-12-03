@@ -16,7 +16,7 @@ function deny(c: Context<AdminEnv>) {
   return c.html(messagePage("Sem acesso", "Esta página não está disponível."), 403);
 }
 
-/** Os emails autorizados, em minúsculas (vazios e espaços não contam). */
+/** The allowed emails, lowercase (blanks and whitespace don't count). */
 export function allowedEmails(list: string | undefined): Set<string> {
   return new Set(
     (list ?? "")
@@ -27,16 +27,16 @@ export function allowedEmails(list: string | undefined): Set<string> {
 }
 
 /**
- * Todos os pedidos passam por aqui (incluindo o CSS, o ícone e as páginas de erro). Fecha por
- * defeito: sem configuração completa, sem token, com um token inválido ou com um email fora da
- * lista, recusa. O motivo nunca vai para a resposta nem para os registos.
- * `getKeys` só existe para os testes darem chaves suas; no Worker vêm da equipa do Access.
+ * Every request goes through here (including the CSS, the icon and the error pages). Fails closed:
+ * without a complete configuration, without a token, with an invalid token or with an email not on
+ * the list, it refuses. The reason never goes into the response or the logs. `getKeys` exists only
+ * so tests can supply their own keys; in the Worker they come from the Access team.
  */
 export function requireAccess(getKeys?: KeySource): MiddlewareHandler<AdminEnv> {
   return async (c, next) => {
     const env = c.env;
 
-    // Desenvolvimento local: só com a variável da configuração local e só a pedidos a localhost
+    // Local development: only with the local config variable and only for requests to localhost
     if (env.ADMIN_DEV_BYPASS === "1") {
       if (!LOCAL_HOSTS.has(new URL(c.req.url).hostname)) return deny(c);
       c.set("adminEmail", "local");

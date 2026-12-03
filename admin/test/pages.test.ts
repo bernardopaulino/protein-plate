@@ -17,11 +17,11 @@ const XSS_NAME = `<script>alert("nome")</script>`;
 const XSS_TITLE = `<img src=x onerror=alert(1)> Frango & arroz`;
 const XSS_STEP = `Junta <b>tudo</b> e "mexe"`;
 
-/** Nada de scripts, estilos inline nem handlers: o HTML só tem o que o servidor escreveu. */
+/** No scripts, inline styles or handlers: the HTML only has what the server wrote. */
 function expectSafe(page: string): void {
   expect(page).not.toMatch(/<script/i);
   expect(page).not.toMatch(/<img/i);
-  // Dentro de uma etiqueta (um texto escapado pode ter " onerror=" sem perigo)
+  // Inside a tag (escaped text can contain " onerror=" harmlessly)
   expect(page).not.toMatch(/<[^>]*\sstyle=/i);
   expect(page).not.toMatch(/<[^>]*\son[a-z]+=/i);
 }
@@ -88,13 +88,13 @@ describe("Painel", () => {
   it("mostra as contas, o onboarding, os ativos e as receitas", async () => {
     const page = await html("/");
     expectSafe(page);
-    // 3 contas, 2 novas nos últimos 7 dias, 1 com o onboarding feito (33%), 1 ativa
+    // 3 accounts, 2 new in the last 7 days, 1 with onboarding done (33%), 1 active
     expect(page).toMatch(/Utilizadores<\/span><\/h3>\s*<p class="strip-figure">3<\/p>/);
     expect(page).toContain("<strong>+2</strong> nos últimos 7 dias");
     expect(page).toMatch(/Onboarding feito<\/span><\/h3>\s*<p class="strip-figure">33%<\/p>/);
     expect(page).toContain("1 de 3 contas");
     expect(page).toMatch(/Ativos \(7 dias\)<\/span><\/h3>\s*<p class="strip-figure">1<\/p>/);
-    // Receitas: r1 hoje, r2 há 3 dias (7 dias = 2, nenhuma nos 7 anteriores), r3 há 60 dias
+    // Recipes: r1 today, r2 3 days ago (7 days = 2, none in the previous 7), r3 60 days ago
     expect(page).toMatch(/Receitas novas<\/span><\/h3>\s*<p class="strip-figure">2<\/p>/);
     expect(page).toContain("nos últimos 7 dias · 0 nos 7 dias anteriores");
     expect(page).toContain("<strong>1</strong> hoje · 3 desde o início");
@@ -102,7 +102,7 @@ describe("Painel", () => {
 
   it("estima o custo com os preços do Haiku e não dá preço ao mock", async () => {
     const page = await html("/");
-    // 1M de entrada a $0,10 + 200 mil de saída a $0,50 = $0,20
+    // 1M input at $0.10 + 200k output at $0.50 = $0.20
     expect(page).toContain(usd(0.2));
     expect(page).toContain("<code>mock</code>");
     expect(page).toContain("sem preço");
@@ -131,20 +131,20 @@ describe("Painel", () => {
   it("mostra as preferências de quem fez o onboarding e os alimentos pelo nome", async () => {
     const page = await html("/");
     expect(page).toContain("Vegetariana");
-    // u2 não fez o onboarding: a dieta dele não conta
+    // u2 didn't complete onboarding: their diet doesn't count
     expect(page).not.toContain("Come de tudo");
     expect(page).toContain("4 refeições");
     expect(page).toContain("Até 30 min");
     expect(page).toContain("Air fryer");
     expect(page).toMatch(/<p class="big-figure">100%<\/p>/);
-    // Os alimentos escolhidos: o ovo por 2 pessoas, pelo nome do catálogo
+    // The picked foods: egg by 2 people, by its catalog name
     expect(page).toMatch(
       /bar-name"><a href="\/alimentos\/ovo">Ovo<\/a><\/span>.*?<span class="bar-value">2 pessoas</,
     );
     expect(page).toContain("Tofu firme");
     expect(page).toContain("id-retirado");
     expect(page).toContain("Fora do catálogo");
-    // Nas receitas: o peito de frango em 2
+    // In recipes: chicken breast in 2
     expect(page).toMatch(
       /bar-name"><a href="\/alimentos\/peito-frango">Peito de frango<\/a><\/span>.*?<span class="bar-value">2 receitas</,
     );
@@ -191,7 +191,8 @@ describe("Utilizadores", () => {
     expect(page).toContain(">id-retirado</li>");
     expect(page).toContain("Sem dados de saúde");
 
-    // Dia e receitas: o dia com a proteína calculada pela app e a receita guardada, escapada
+    // "Dia e receitas": the day with the protein calculated by the app and the saved recipe,
+    // escaped
     const day = await html("/utilizadores/u1?separador=dia");
     expectSafe(day);
     expect(day).toMatch(/aria-current="page">Dia e receitas/);
@@ -200,14 +201,14 @@ describe("Utilizadores", () => {
     expect(day).toContain('href="/receitas/r1"');
     expect(day).toContain("&lt;img src=x onerror=alert(1)&gt; Frango &amp; arroz");
 
-    // Gestão: as sessões e as ações
+    // "Gestão": the sessions and the actions
     const manage = await html("/utilizadores/u1?separador=gestao");
     expectSafe(manage);
     expect(manage).toMatch(/Sessões ativas<\/dt><dd>2<\/dd>/);
     expect(manage).toContain("Última entrada");
     expect(manage).toContain('action="/utilizadores/u1/sessoes"');
     expect(manage).toContain("Sem dados de saúde: nada a apagar.");
-    // Sem dados de saúde, não há botão para os apagar
+    // Without health data, there's no button to delete it
     expect(manage).not.toContain('action="/utilizadores/u1/saude"');
   });
 
@@ -225,7 +226,7 @@ describe("Utilizadores", () => {
     expect(day).toContain("Ainda não pediu receitas.");
     const manage = await html("/utilizadores/u3?separador=gestao");
     expect(manage).toMatch(/Sessões ativas<\/dt><dd>0<\/dd>/);
-    // Sem sessões, não há botão para as terminar
+    // Without sessions, there's no button to end them
     expect(manage).not.toContain('action="/utilizadores/u3/sessoes"');
   });
 
@@ -263,7 +264,7 @@ describe("Receitas", () => {
     expect(second).toBeLessThan(third);
     expect(page).toContain("<code>claude-haiku-5-5</code>");
     expect(page).toContain("35,5 g");
-    // Os tokens abreviados (o espaço do Intl é inseparável)
+    // Abbreviated tokens (Intl's space is non-breaking)
     expect(page).toMatch(/1\sM <span class="muted">\/<\/span> 200\smil/);
     expect(page).toContain("3 receitas");
   });
@@ -289,7 +290,7 @@ describe("Receitas", () => {
 });
 
 describe("Alimentos", () => {
-  /** A ordem dos nomes na tabela. */
+  /** The order of the names in the table. */
   const order = (page: string, names: readonly string[]) =>
     names.map((name) => page.indexOf(`>${name}</a></th>`));
 
@@ -325,7 +326,7 @@ describe("Alimentos", () => {
     expect(soja).not.toContain(">Ovo<");
     expect(soja).toContain('<option value="soja" selected>');
 
-    // Valores fora da lista ficam nos de omissão
+    // Values outside the list fall back to the defaults
     const odd = await html("/alimentos?ordem=%3Cx%3E&categoria=nada");
     expect(odd).toMatch(/aria-sort="descending"><a[^>]*>Pessoas que gostam/);
     expect(odd).toContain('<option value="" selected>');

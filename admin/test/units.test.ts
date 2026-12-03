@@ -43,7 +43,7 @@ describe("formatação", () => {
   });
 
   it("as semanas começam à segunda e os dias são em UTC", () => {
-    // 3/11/2026 é uma terça; a segunda é o dia 2
+    // Nov 3, 2026 is a Tuesday; Monday is the 2nd
     const tuesday = Date.UTC(2026, 10, 3, 12);
     expect(weekStartDay(tuesday) * 86_400_000).toBe(Date.UTC(2026, 10, 2));
     const weeks = lastWeeks(tuesday);

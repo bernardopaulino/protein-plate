@@ -16,7 +16,7 @@ import {
 } from "../ui/components";
 import { QUERY_MAX_CHARS } from "../data/users";
 
-/** A lista dos alimentos com as três contagens, ordenada pelos cabeçalhos das colunas. */
+/** The food list with the three counts, sorted by the column headers. */
 
 export function foodHref(id: string): string {
   return `/alimentos/${encodeURIComponent(id)}`;

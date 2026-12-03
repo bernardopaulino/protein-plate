@@ -1,7 +1,7 @@
 {
-  // O backoffice corre no runtime dos Workers (tipos de admin/cloudflare-env.d.ts, gerados com
-  // npm run admin:types) e os testes no pool da Cloudflare (cloudflare:test). Fica fora do
-  // tsconfig da raiz, que é o da app Next.js (DOM e o seu cloudflare-env.d.ts)
+  // The back office runs in the Workers runtime (types from admin/cloudflare-env.d.ts, generated
+  // with npm run admin:types) and the tests in the Cloudflare pool (cloudflare:test). It stays out
+  // of the root tsconfig, which belongs to the Next.js app (DOM and its own cloudflare-env.d.ts)
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",
@@ -15,7 +15,7 @@
     "skipLibCheck": true,
     "noEmit": true,
     "types": ["./cloudflare-env.d.ts", "@cloudflare/vitest-plugin/types"],
-    // O catálogo gerado (src/content/foods.generated.ts) importa os tipos do domínio por "@/"
+    // The generated catalog (src/content/foods.generated.ts) imports the domain types via "@/"
     "paths": { "@/*": ["../src/*"] }
   },
   "include": ["src", "test", "vitest.config.ts", "cloudflare-env.d.ts"]

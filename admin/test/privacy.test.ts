@@ -6,15 +6,16 @@ import { MIN_GROUP, healthCount } from "../src/privacy";
 import { DAY, NOW, ORIGIN, html, localBindings, resetDb, seedProfile, seedUser } from "./seed";
 
 /**
- * Os dados de saúde nunca aparecem por pessoa: nem o peso, nem as alergias, nem a intensidade
- * (que, com a meta, dava o peso). As alergias só aparecem no Painel, agregadas e a partir de 5.
+ * Health data never shows per person: not the weight, not the allergies, not the intensity (which,
+ * with the goal, would give away the weight). Allergies only show on the dashboard, aggregated and
+ * from 5 up.
  */
 
 const WEIGHT = 87.3;
 
 beforeEach(async () => {
   await resetDb();
-  // Uma pessoa com tudo: peso, alergias (com consentimento) e a intensidade "maxima"
+  // A person with everything: weight, allergies (with consent) and intensity "maxima"
   await seedUser({ id: "saude", name: "Sara", email: "sara@example.test", sessions: [] });
   await seedProfile({
     userId: "saude",
@@ -27,7 +28,7 @@ beforeEach(async () => {
   });
 });
 
-/** As formas como o peso podia aparecer no HTML. */
+/** The ways the weight could show up in the HTML. */
 const WEIGHT_TEXTS = ["87.3", "87,3", "87 kg", "87,3 kg"];
 const ALLERGY_TEXTS = [
   "peanut",
@@ -58,7 +59,7 @@ describe("dados de saúde por pessoa", () => {
     const page = await html("/utilizadores/saude");
     expect(page).toContain("Dados de saúde guardados com consentimento em");
     expect(page).not.toContain("Sem dados de saúde");
-    // A meta continua lá (é o que o servidor guarda), sem a intensidade
+    // The goal is still there (it's what the server stores), without the intensity
     expect(page).toContain("<strong>192 g</strong> de proteína");
   });
 
@@ -101,7 +102,7 @@ describe("dados de saúde por pessoa", () => {
     }
     expect(queries.length).toBeGreaterThan(3);
     for (const query of queries) {
-      // Nem colunas de saúde, nem "select *" (que as traria sem as pedir)
+      // No health columns, and no "select *" (which would bring them in without asking)
       expect(query).not.toMatch(
         /weight_kg|allergies|intensity|ip_address|user_agent|select\s+\*|\w\.\*/,
       );
@@ -110,12 +111,12 @@ describe("dados de saúde por pessoa", () => {
 });
 
 describe("alergias no Painel (só agregadas)", () => {
-  /** A linha de um alergénio na tabela do Painel. */
+  /** An allergen's row in the dashboard table. */
   const allergenCell = (page: string, label: string) =>
     new RegExp(`<th scope="row">${label}</th><td class="num[^"]*">([^<]*)</td>`).exec(page)?.[1];
 
   it("abaixo de 5 pessoas (e com zero) aparece “<5”; a partir de 5, o número", async () => {
-    // Mais 4 pessoas com amendoim (5 no total) e mais 3 com leite (3)
+    // 4 more people with peanut (5 in total) and 3 more with milk (3)
     for (let i = 0; i < 4; i++) {
       await seedUser({ id: `a${i}`, sessions: [] });
       await seedProfile({
@@ -129,7 +130,7 @@ describe("alergias no Painel (só agregadas)", () => {
     expect(allergenCell(page, ALLERGEN_LABEL.milk)).toBe("&lt;5");
     expect(allergenCell(page, ALLERGEN_LABEL.sesame)).toBe("&lt;5");
     expect(allergenCell(page, ALLERGEN_LABEL.gluten)).toBe("&lt;5");
-    // As pessoas com alguma alergia: 5
+    // People with any allergy: 5
     expect(page).toMatch(
       /<p class="stat-value">5<\/p><p class="stat-label">com pelo menos uma alergia/,
     );

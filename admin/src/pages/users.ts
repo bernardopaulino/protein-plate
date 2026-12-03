@@ -23,7 +23,7 @@ import {
   type MenuItem,
 } from "../ui/components";
 
-/** Os separadores da ficha (?separador=): a visão geral, o dia e as receitas, e a gestão. */
+/** The detail page tabs (?separador=): overview, day and recipes, and management. */
 export const USER_TABS = ["visao", "dia", "gestao"] as const;
 export type UserTab = (typeof USER_TABS)[number];
 
@@ -32,11 +32,11 @@ export function parseUserTab(value: string | undefined): UserTab {
 }
 
 /**
- * As páginas das contas: a lista (pesquisa, ordem pela data e páginas), a ficha de cada pessoa
- * e a confirmação do apagar. A ficha nunca mostra o peso nem as alergias (privacy.ts).
+ * The account pages: the list (search, sort by date and pagination), each person's detail page and
+ * the delete confirmation. The detail page never shows weight or allergies (privacy.ts).
  */
 
-/** O endereço da lista com estes parâmetros (os valores por omissão não aparecem). */
+/** The list URL with these parameters (defaults are omitted). */
 export function usersHref(params: Partial<UserListParams>): string {
   const query = new URLSearchParams();
   if (params.q) query.set("q", params.q);
@@ -51,7 +51,7 @@ export function userHref(id: string, tab: UserTab = "visao"): string {
   return tab === "visao" ? base : `${base}?separador=${tab}`;
 }
 
-/** O endereço das ações (POST) de uma conta. */
+/** The URL for an account's actions (POST). */
 export const actionHref = (id: string, action: string) =>
   `/utilizadores/${encodeURIComponent(id)}/${action}`;
 

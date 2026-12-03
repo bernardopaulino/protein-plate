@@ -14,7 +14,7 @@ import type { UserDetail, UserProfile } from "../data/users";
 import { DASH, card, cardMeta, detailsGrid, note } from "../ui/components";
 import { dateOrDash, timeAgo } from "./users";
 
-/** Os cartões da "Visão geral" da ficha: a conta, as preferências e os alimentos de que gosta. */
+/** Cards for the detail page's "Visão geral" tab: the account, preferences and liked foods. */
 
 export function accountCard(u: UserDetail, now: number): string {
   const providers =

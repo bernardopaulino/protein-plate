@@ -7,14 +7,14 @@ import type { Loaded } from "../types";
 import { FAILED_NOTE, arrowLink, card, emptyState, strip, stripCell } from "../ui/components";
 import type { DashboardData } from "./dashboard";
 
-/** O HTML do topo do Painel: a faixa de números principais e as duas listas curtas. */
+/** HTML for the top of the dashboard: the key-numbers strip and the two short lists. */
 
-/* ---------------------------------------------------------------- Faixa de números */
+/* ---------------------------------------------------------------- Stats strip */
 
 const failedCell = (id: string, label: string, iconName: "users" | "ok" | "recipe" | "spark") =>
   stripCell({ id, iconName, label, figure: "—", lines: ["Não foi possível ler estes dados."] });
 
-/** A variação face aos 7 dias anteriores ("+25% face aos 7 dias anteriores (8)"). */
+/** The change versus the previous 7 days ("+25% face aos 7 dias anteriores (8)"). */
 function change(w: Window): string {
   return w.previous > 0
     ? `<strong>${escapeHtml(signedPct((w.recent - w.previous) / w.previous))}</strong> face aos 7 dias anteriores (${num(w.previous)})`
@@ -89,7 +89,7 @@ export function kpis(data: DashboardData): string {
   return strip(cells, "Números principais");
 }
 
-/* ---------------------------------------------------------------- Listas curtas */
+/* ---------------------------------------------------------------- Short lists */
 
 function recipeList(
   id: string,

@@ -17,9 +17,9 @@ import {
 import { accountCard, likedFoodsCard, preferencesCard } from "./user-overview";
 import { dayCard, historyCard, savedCard } from "./user-day";
 
-/** A ficha de cada conta (com os cartões da gestão) e a confirmação do apagar. */
+/** Each account's detail page (with the management cards) and the delete confirmation. */
 
-/** O formulário de terminar as sessões (no cartão das sessões e no menu da ficha). */
+/** The end-sessions form (on the sessions card and in the detail page menu). */
 function endSessionsForm(u: UserDetail, csrf: string, buttonClass: string): string {
   const count = u.sessions.active;
   return `<form method="post" action="${escapeHtml(actionHref(u.id, "sessoes"))}"><input type="hidden" name="${CSRF_FIELD}" value="${escapeHtml(csrf)}"><button type="submit" class="${buttonClass}">Terminar ${count === 1 ? "a sessão" : count === 0 ? "todas as sessões" : `as ${num(count)} sessões`}</button></form>`;
@@ -56,7 +56,7 @@ function dangerCard(u: UserDetail): string {
   });
 }
 
-/** O formulário de apagar os dados de saúde (na gestão e no menu da ficha). */
+/** The delete-health-data form (in management and in the detail page menu). */
 function healthForm(u: UserDetail, csrf: string, buttonClass: string): string {
   return `<form method="post" action="${escapeHtml(actionHref(u.id, "saude"))}"><input type="hidden" name="${CSRF_FIELD}" value="${escapeHtml(csrf)}"><button type="submit" class="${buttonClass}">Apagar os dados de saúde</button></form>`;
 }

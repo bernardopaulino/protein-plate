@@ -5,14 +5,14 @@ export class WriteRefused extends Error {
   }
 }
 
-/** Uma só instrução SELECT: sem ";" (nada de uma segunda instrução) e sem CTEs (WITH … DELETE). */
+/** A single SELECT statement: no ";" (no second statement) and no CTEs (WITH … DELETE). */
 const SELECT_ONLY = /^\s*select\b[^;]*$/i;
 
 /**
- * A D1 das páginas só lê: `prepare` aceita apenas um SELECT, e `exec` (várias instruções em
- * texto livre), `dump` e `withSession` não existem. O `batch` só recebe instruções que já
- * passaram pelo `prepare`. A mesma base serve a app, por isso isto é o que garante que as
- * páginas do backoffice nunca escrevem; as duas ações usam outra ligação (actions.ts).
+ * The pages' D1 is read-only: `prepare` only accepts a SELECT, and `exec` (multiple free-text
+ * statements), `dump` and `withSession` don't exist. `batch` only takes statements that already
+ * went through `prepare`. The app uses the same database, so this is what guarantees the back
+ * office pages never write; the actions use a separate connection (actions.ts).
  */
 export function readOnlyD1(d1: D1Database): D1Database {
   return {
@@ -35,10 +35,10 @@ export function readOnlyD1(d1: D1Database): D1Database {
   } as unknown as D1Database;
 }
 
-/** Um valor que se pode ligar a uma consulta (os parâmetros nunca vão no texto do SQL). */
+/** A value that can be bound to a query (parameters never go into the SQL text). */
 export type SqlValue = string | number | null;
 
-/** Leituras por cima da D1 só de leitura: o SQL é sempre fixo e os valores vão por parâmetros. */
+/** Reads over the read-only D1: the SQL is always fixed and values go in as parameters. */
 export interface AdminDb {
   all<T>(query: string, ...params: SqlValue[]): Promise<T[]>;
   first<T>(query: string, ...params: SqlValue[]): Promise<T | null>;
@@ -63,14 +63,17 @@ export function adminDb(d1: D1Database): AdminDb {
   };
 }
 
-/** Um ID de conta ou de receita (letras, números, "-" e "_"): outro texto nem chega à base. */
+/**
+ * An account or recipe ID (letters, digits, "-" and "_"): any other text never reaches the
+ * database.
+ */
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 export function isId(value: string): boolean {
   return ID.test(value);
 }
 
-/** Uma lista JSON de textos guardada numa coluna (as refeições, os alimentos, o equipamento). */
+/** A JSON list of strings stored in a column (meals, foods, equipment). */
 export function jsonStrings(text: string | null | undefined): string[] {
   if (!text) return [];
   try {

@@ -11,11 +11,11 @@ import {
   type FunnelMetrics,
 } from "../data/usage";
 
-/** O HTML dos blocos de uso do Painel (data/usage.ts): pessoas ativas, retenção e ativação. */
+/** HTML for the dashboard's usage blocks (data/usage.ts): active people, retention, activation. */
 
 const failedCard = `<div class="card card-pad">${FAILED_NOTE}</div>`;
 
-/** As datas por baixo de um gráfico por dia: o primeiro, o do meio e hoje. */
+/** The dates under a daily chart: the first, the middle and today. */
 function dayAxis(days: readonly number[]): string {
   const label = (day: number | undefined, i: number) =>
     day === undefined ? "" : i === days.length - 1 ? "hoje" : dayLabel(day * DAY_MS);
@@ -95,13 +95,13 @@ ${dataDetails("Ver os dados", data)}
   return row("ativos", title, sub, `${strip(cells, "Pessoas ativas")}\n${chart}`);
 }
 
-/** O degrau do mapa de calor (0 a 5) de um valor numa escala até `max`. */
+/** The heat map step (0 to 5) for a value on a scale up to `max`. */
 export function heatStep(value: number, max: number): number {
   if (value <= 0 || max <= 0) return 0;
   return Math.min(5, 1 + Math.floor((value / max) * 5 - 1e-9));
 }
 
-/** O nome de uma semana na tabela ("3 nov", "29 dez 2025"), com a marca da atual. */
+/** A week's name in the table ("3 nov", "29 dez 2025"), with the current-week mark. */
 function weekHead(week: number, now: number): string {
   const ms = week * DAY_MS;
   const label = escapeHtml(
@@ -114,7 +114,7 @@ export function retentionRow(loaded: Loaded<Cohort[]>, now: number): string {
   const title = "Retenção";
   const sub = `Que parte das contas de cada semana voltou nas semanas seguintes (S0: os primeiros 7 dias de cada pessoa). Últimas ${COHORT_WEEKS} semanas.`;
   if (!loaded.ok) return row("retencao", title, sub, failedCard);
-  const cohorts = [...loaded.value].reverse(); // a mais recente primeiro
+  const cohorts = [...loaded.value].reverse(); // most recent first
   const head = Array.from(
     { length: COHORT_WEEKS },
     (_, k) => `<th scope="col" class="num">S${k}</th>`,
