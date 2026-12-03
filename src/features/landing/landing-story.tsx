@@ -15,7 +15,7 @@ import { MealChapter, TotalChapter, type StoryMeal } from "./story-chapters";
 import { StoryHub } from "./story-hub";
 import { useStoryChapter } from "./use-story-chapter";
 
-export type { StoryItem, StoryMeal } from "./story-chapters";
+export type { StoryMeal } from "./story-chapters";
 
 /** A roda inclina-se como um prato visto da mesa; o 3D usa a mesma inclinação. */
 const TILT_DEG = 38;

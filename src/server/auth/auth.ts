@@ -217,5 +217,3 @@ export async function createAuth(
     plugins: [nextCookies()],
   });
 }
-
-export type Auth = Awaited<ReturnType<typeof createAuth>>;
