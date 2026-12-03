@@ -49,14 +49,16 @@ src/
   app/          rotas: páginas, layouts, Route Handlers, sitemap, robots, manifest
   features/     UI por funcionalidade: account, catalog, day, dev, landing, legal,
                 onboarding, plate-3d, recipes
-  components/   UI partilhada: ui/ (shadcn), layout/, protein/, wheel/, seo/, food-picker/,
-                illustration.tsx, option-card.tsx
+  components/   UI partilhada: ui/ (shadcn), layout/ (inclui o logo.tsx), protein/, wheel/, seo/,
+                food-picker/, illustration.tsx, option-card.tsx
   server/       só no servidor: actions/, ai/, auth/, db/, http/,
                 recipes/, services/, env.ts, log.ts
   content/      o catálogo: foods.generated.ts, food-images/models.generated.ts, catalog.ts
-  domain/       regras puras e contratos Zod (contracts/), com os testes ao lado
+  domain/       regras puras e contratos Zod (contracts/), com os testes ao lado; one-of.ts
+                (isOneOf, a guarda das listas fechadas)
   lib/          utilitários partilhados: env (schema), seo, site, search, cn, easing, auth
-  i18n/         routing e navegação do next-intl
+  i18n/         routing e navegação do next-intl; app-config.ts tipa o Locale e as mensagens
+                (as chaves de t() são verificadas pelo TypeScript)
   messages/     pt.json e en.json
 ```
 
@@ -136,7 +138,7 @@ Cada script tem um comando no `package.json`; usa o comando, não o caminho.
 ## Onde pôr código novo
 
 1. Uma regra de nutrição, de refeições ou de receitas sem I/O → `src/domain/`, com teste ao lado.
-2. Uma forma de dados que cruza o servidor e o browser → `src/domain/contracts/` (schema Zod e tipo).
+2. Uma forma de dados que cruza o servidor e o browser → `src/domain/contracts/` (schema Zod e tipo). O que o browser valida usa `zod/mini` (por exemplo `recipe-response.ts`, as respostas das rotas das receitas), para o bundle levar só as verificações usadas.
 3. Uma leitura ou escrita na D1 → `src/server/services/` (ou `server/recipes/` se for das receitas); se o browser a pede, uma Server Action em `server/actions/`.
 4. Um ecrã ou parte de um ecrã → `src/features/<funcionalidade>/`; se passar a servir duas funcionalidades, sobe para `src/components/`. Também vai para `components/` uma peça do sistema de design (os cartões, os chips, o progresso da meta…), mesmo que só uma feature a use: entra na montra `/dev/ui`, onde se vê em claro e escuro. O que não é nenhuma das duas coisas fica na feature. As regras do ecrã (filtros, valores iniciais, o corpo de um pedido) vão para um módulo `.ts` sem React ao lado, com testes; o componente fica com o estado e o JSX. Um componente acima de ~250 linhas parte-se em peças.
 5. Uma página → `src/app/[locale]/(site|app)/…`, fina: lê a sessão e os dados, compõe a feature.
