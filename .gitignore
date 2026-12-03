@@ -50,3 +50,6 @@ tests/e2e/.auth/
 # Scripts temporários de capturas
 .tmp-*.mjs
 .impeccable/hook.cache.json
+
+# graphify (knowledge graph of the code; rebuilt locally with `graphify update .`)
+graphify-out/
