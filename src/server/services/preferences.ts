@@ -15,9 +15,9 @@ import { profiles } from "../db/schema";
 import {
   itemsForProfile,
   loadDay,
-  loadItems,
-  planIdFor,
+  loadDayState,
   replaceItemsQueries,
+  retryOnDayConflict,
   type StoredDay,
 } from "./day";
 import { loadProfile, restrictionsOf, type Profile } from "./profile";
@@ -101,17 +101,18 @@ export async function savePreferences(
   // O formulário não mexe nas calorias: ficam como estavam
   const profile: Profile = { ...values, showKcal: previous?.showKcal ?? false };
 
-  const { items: current } = await loadItems(db, userId);
-  const kept = previous?.onboardedAt ? itemsForProfile(current, profile, foods) : [];
-  const items = kept.length > 0 ? kept : personalExampleDay(profile, catalog);
-  const planId = await planIdFor(db, userId);
-
-  await db.batch([
-    db
-      .insert(profiles)
-      .values({ userId, locale: "pt", ...values })
-      .onConflictDoUpdate({ target: profiles.userId, set: values }),
-    ...replaceItemsQueries(db, userId, planId, items, now),
-  ] as never);
+  // The profile and the day change in one write (again from the latest day if it changes in between)
+  await retryOnDayConflict(async () => {
+    const day = await loadDayState(db, userId);
+    const kept = previous?.onboardedAt ? itemsForProfile(day.items, profile, foods) : [];
+    const items = kept.length > 0 ? kept : personalExampleDay(profile, catalog);
+    await db.batch([
+      db
+        .insert(profiles)
+        .values({ userId, locale: "pt", ...values })
+        .onConflictDoUpdate({ target: profiles.userId, set: values }),
+      ...replaceItemsQueries(db, userId, day, items, now),
+    ]);
+  });
   return { ok: true, day: await loadDay(db, userId) };
 }

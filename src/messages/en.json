@@ -178,6 +178,7 @@
     "editGoal": "Change preferences",
     "syncError": "We couldn't save.",
     "synced": "Saved to your account.",
+    "conflict": "Your day changed in another tab or device. You're now seeing the latest version.",
     "item": {
       "portions": "{count} × {portion}",
       "decrease": "Half a portion less of {food}",
