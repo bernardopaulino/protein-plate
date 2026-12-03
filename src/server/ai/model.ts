@@ -4,25 +4,25 @@ import { MockLanguageModelV3 } from "ai/test";
 import type { AppEnv } from "@/lib/env";
 
 /**
- * Prazo total de uma receita nova, com as duas tentativas (secção 6). O critério do MVP é resposta
- * em menos de 15 s; o resto fica para a cache, a D1 e a rede.
+ * Total deadline for a new recipe, across both attempts. The MVP criterion is a response in under
+ * 15 s; the rest is left for the cache, D1 and the network.
  */
 export const AI_DEADLINE_MS = 14_000;
 
-/** A segunda tentativa só arranca se ainda faltar pelo menos isto do prazo. */
+/** The second attempt only starts if at least this much of the deadline is left. */
 export const AI_MIN_RETRY_MS = 5_000;
 
 /**
- * Quanto o modelo pensa antes de responder. O Haiku 5.5 pensa por defeito (effort `medium`); uma
- * receita em JSON com regras explícitas não ganha com isso. Medido com `eval:recipes` (20 casos,
- * 4/11/2026): por defeito p50 8,0 s / p95 12,5 s; effort low p50 6,0 s / p95 8,6 s (~1150 tokens
- * de saída); sem thinking p50 3,1 s / p95 5,6–6,7 s (~410 tokens), com 20/20 válidas e a proteína
- * igualmente perto da meta. O thinking desligado só é aceite com effort `high` ou abaixo.
+ * How much the model thinks before answering. Haiku 5.5 thinks by default (effort `medium`); a JSON
+ * recipe with explicit rules gains nothing from it. Measured with `eval:recipes` (20 cases,
+ * 4/11/2026): default p50 8.0 s / p95 12.5 s; effort low p50 6.0 s / p95 8.6 s (~1150 output
+ * tokens); no thinking p50 3.1 s / p95 5.6–6.7 s (~410 tokens), with 20/20 valid and protein
+ * equally close to the target. Disabled thinking is only accepted with effort `high` or lower.
  */
 export const AI_EFFORT = "low";
 export const AI_THINKING = { type: "disabled" } as const;
 
-/** Modelo simulado (AI_MODE=mock): responde com o texto que `respond` devolver para o prompt. */
+/** Mock model (AI_MODE=mock): answers with whatever text `respond` returns for the prompt. */
 export function mockModel(respond: (prompt: string) => string, modelId = "mock"): LanguageModel {
   return new MockLanguageModelV3({
     modelId,
@@ -51,7 +51,7 @@ export function mockModel(respond: (prompt: string) => string, modelId = "mock")
   });
 }
 
-/** O modelo real (AI_MODE=live) ou um simulado (local, testes e staging sem chave). */
+/** The real model (AI_MODE=live) or a mock one (local, tests and staging without a key). */
 export function languageModel(env: AppEnv, mock: () => LanguageModel): LanguageModel {
   if (env.AI_MODE === "mock") return mock();
   const anthropic = createAnthropic({ apiKey: env.ANTHROPIC_API_KEY });

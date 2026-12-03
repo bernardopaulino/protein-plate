@@ -16,8 +16,8 @@ import { addDayItem, saveDayItems } from "../services/day";
 import { loadProfile, restrictionsOf } from "../services/profile";
 import { countedAction, invalid, unauthorized, type Result } from "./shared";
 
-// Server Actions: o user ID vem sempre da sessão; tudo o que chega do cliente passa por Zod.
-// Todas passam por `countedAction` (contadores do funcionamento: recusas e exceções).
+// Server Actions: the user ID always comes from the session; everything from the client goes
+// through Zod. All of them go through `countedAction` (ops counters: rejections and exceptions).
 
 /**
  * Saves the "Today" day (debounced in the browser). A conflict (the day changed in another tab or
@@ -44,7 +44,7 @@ export type AddToDayContext =
   | { signedIn: true; onboarded: false }
   | { signedIn: true; onboarded: true; meals: Meal[]; allowed: boolean };
 
-/** "Adicionar ao meu dia" no detalhe de um alimento (página pública): as refeições da pessoa. */
+/** "Adicionar ao meu dia" on a food's detail page (public page): the user's meals. */
 export const addToDayContextAction = countedAction(
   async (input: unknown): Promise<Result<AddToDayContext>> => {
     const parsed = z.object({ foodId: slugSchema }).strict().safeParse(input);

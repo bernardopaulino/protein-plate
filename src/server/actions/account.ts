@@ -13,13 +13,13 @@ import { savePreferences } from "../services/preferences";
 import { loadProfile, recordConsent, setShowKcal } from "../services/profile";
 import { countedAction, invalid, unauthorized, type Result } from "./shared";
 
-// Server Actions: o user ID vem sempre da sessão; tudo o que chega do cliente passa por Zod.
-// Todas passam por `countedAction` (contadores do funcionamento: recusas e exceções).
+// Server Actions: the user ID always comes from the session; everything from the client goes
+// through Zod. All of them go through `countedAction` (ops counters: rejections and exceptions).
 
-// A conta: termos e consentimento, preferências, exportação. O dia está em day.ts e as receitas em
+// The account: terms and consent, preferences, export. The day lives in day.ts and recipes in
 // recipes.ts.
 
-/** "Entrar": ao continuar, a pessoa aceita os termos (cookie curto lido pelo Better Auth). */
+/** "Entrar": by continuing, the user accepts the terms (short-lived cookie read by Better Auth). */
 export const acceptTermsAction = countedAction(async (input: unknown): Promise<Result<null>> => {
   const parsed = z
     .object({ accepted: z.literal(true) })
@@ -38,8 +38,8 @@ export const acceptTermsAction = countedAction(async (input: unknown): Promise<R
 });
 
 /**
- * /conta/bem-vindo, depois do login: regista o consentimento (contas novas) e diz se a pessoa já
- * concluiu o formulário de boas-vindas.
+ * /conta/bem-vindo, after sign-in: records consent (new accounts) and tells whether the user has
+ * already completed the welcome form.
  */
 export const welcomeAction = countedAction(async (): Promise<Result<{ onboarded: boolean }>> => {
   const session = await getSession();
@@ -54,7 +54,7 @@ export const welcomeAction = countedAction(async (): Promise<Result<{ onboarded:
   return { ok: true, data: { onboarded: Boolean(profile?.onboardedAt) } };
 });
 
-/** Formulário de boas-vindas e "As minhas preferências". */
+/** Welcome form and "As minhas preferências". */
 export const savePreferencesAction = countedAction(
   async (input: unknown): Promise<Result<null>> => {
     const session = await getSession();
@@ -72,7 +72,7 @@ export const savePreferencesAction = countedAction(
   },
 );
 
-/** "Mostrar calorias" no "Hoje" (só informação; nunca uma meta). */
+/** "Mostrar calorias" on "Hoje" (information only; never a target). */
 export const setShowKcalAction = countedAction(async (input: unknown): Promise<Result<null>> => {
   const session = await getSession();
   if (!session) return unauthorized;

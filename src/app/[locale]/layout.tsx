@@ -25,14 +25,14 @@ export async function generateMetadata({
   const locale: Locale = hasLocale(ENABLED_LOCALES, requested) ? requested : routing.defaultLocale;
   const t = await getTranslations({ locale, namespace: "meta" });
   return {
-    // URLs absolutos no canonical e no Open Graph (o Lighthouse recusa canonicals relativos)
+    // Absolute URLs in the canonical and Open Graph (Lighthouse rejects relative canonicals)
     metadataBase: new URL(SITE_URL),
     title: { default: t("title"), template: t("titleTemplate") },
     description: t("description"),
     applicationName: "Protein Plate",
     manifest: "/manifest.webmanifest",
     icons: { icon: "/icon.svg", apple: "/icon.svg" },
-    // As páginas públicas trazem o seu Open Graph (src/lib/seo.ts); este é o de reserva
+    // Public pages bring their own Open Graph (src/lib/seo.ts); this is the fallback
     openGraph: {
       type: "website",
       siteName: "Protein Plate",

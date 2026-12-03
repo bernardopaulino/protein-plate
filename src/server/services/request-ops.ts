@@ -6,8 +6,9 @@ import { errorName, log } from "../log";
 import { deferOps } from "./ops-counters";
 
 /**
- * Conta no pedido atual (Route Handlers e Server Actions): soma em memória e grava depois da
- * resposta com o waitUntil do pedido; sem ExecutionContext, grava já. Nunca falha o pedido.
+ * Counts within the current request (Route Handlers and Server Actions): adds in memory and writes
+ * after the response with the request's waitUntil; without an ExecutionContext, writes now. Never
+ * fails the request.
  */
 export function countRequestOps(metrics: OpsCounts): void {
   try {

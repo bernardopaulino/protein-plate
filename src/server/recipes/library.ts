@@ -4,14 +4,14 @@ import type { LibraryPick, LibraryRecipe } from "@/domain/recipe-library";
 import type { Db } from "../db/client-core";
 import { recipeIngredients, recipes, userRecipes } from "../db/schema";
 
-/** Quantas receitas originais se sorteiam de cada vez como candidatas. */
+/** How many original recipes are randomly drawn as candidates each time. */
 export const LIBRARY_CANDIDATES = 200;
 
 /**
- * Receitas originais (não cópias) que podem servir o pedido, filtradas no SQL pelo que é barato
- * (idioma, refeição, versão dos dados, contexto do treino, tempo) e sorteadas; o resto (restrições,
- * equipamento, alimentos escolhidos, proteína) decide `pickLibraryRecipe`. As receitas anteriores à
- * 0006 (sem `pre_workout`) ficam de fora.
+ * Original recipes (not copies) that may serve the request, filtered in SQL by what is cheap
+ * (language, meal, data version, workout context, time) and randomly drawn; `pickLibraryRecipe`
+ * decides the rest (restrictions, equipment, picked foods, protein). Recipes older than 0006 (no
+ * `pre_workout`) are left out.
  */
 export async function libraryCandidates(
   db: Db,
@@ -76,7 +76,7 @@ export async function libraryCandidates(
   return [...byId.values()];
 }
 
-/** As receitas originais que a pessoa já viu (o histórico guarda as cópias). */
+/** The original recipes the user has already seen (the history stores the copies). */
 export async function seenLibraryIds(db: Db, userId: string): Promise<Set<string>> {
   const rows = await db
     .select({ id: sql<string>`coalesce(${recipes.sourceRecipeId}, ${recipes.id})` })
@@ -87,9 +87,9 @@ export async function seenLibraryIds(db: Db, userId: string): Promise<Set<string
 }
 
 /**
- * Guarda a cópia reajustada para a pessoa: o texto e os passos da original, as gramas e a proteína
- * dela, sem tokens (não houve chamada ao modelo). Devolve o id da cópia; se outro pedido igual já a
- * criou (mesma `cache_key`), devolve esse.
+ * Stores the copy rescaled for the user: the original's text and steps, with the user's grams and
+ * protein, no tokens (there was no model call). Returns the copy's id; if an identical request
+ * already created it (same `cache_key`), returns that one.
  */
 export async function storeLibraryCopy(
   db: Db,

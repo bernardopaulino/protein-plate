@@ -25,11 +25,11 @@ export type GenerateDayResult =
   | { ok: false; code: RecipeErrorCode; status: number; remaining?: number };
 
 /**
- * Dia completo (secção 6): uma receita por refeição da pessoa, cada uma com a meta dessa refeição e
- * uma base diferente (sem repetir alimentos entre refeições enquanto houver alternativas). Um só
- * pedido conta uma vez no rate limiting. Primeiro, sem custo, a cache e a biblioteca (por ordem do
- * dia, sem repetir a proteína das refeições anteriores); a quota só tem de chegar para as que faltam,
- * que se geram em paralelo com o pipeline normal. Se uma falhar, as outras ficam.
+ * Full day: one recipe per user meal, each with that meal's target and a different base (no foods
+ * repeated across meals while there are alternatives). A single request counts once toward rate
+ * limiting. First, at no cost, the cache and the library (in day order, without repeating the
+ * protein of earlier meals); the quota only has to cover the remaining ones, which are generated in
+ * parallel through the normal pipeline. If one fails, the others are kept.
  */
 export async function generateRecipeDay(
   input: RecipeDayRequest,
@@ -61,8 +61,8 @@ export async function generateRecipeDay(
 
   const results = new Map<Meal, GenerateResult>();
   const pending: { meal: Meal; prepared: PreparedRecipe }[] = [];
-  // Proteínas já usadas no dia: as da biblioteca e as das bases das outras refeições (que podem ir
-  // ao modelo); a biblioteca nunca as repete
+  // Proteins already used in the day: the library's and those in the other meals' bases (which may
+  // go to the model); the library never repeats them
   const picked = new Set<string>();
   const baseProteins = (meal: Meal) =>
     (bases.get(meal) ?? []).filter((f) => f.role === "protein").map((f) => f.id);
@@ -95,7 +95,7 @@ export async function generateRecipeDay(
     }
   }
 
-  // A quota tem de chegar para as que faltam (as da cache e da biblioteca não contam)
+  // The quota must cover the remaining ones (cache and library recipes don't count)
   if (pending.length > 0) {
     const [used, usedGlobal] = await Promise.all([
       usageCount(db, personKey, now()),
@@ -112,7 +112,7 @@ export async function generateRecipeDay(
             }
           : null;
     if (blocked) {
-      // Nada saiu sem custo: o dia inteiro fica para depois (como antes da biblioteca)
+      // Nothing came at no cost: the whole day is left for later (as before the library)
       if (results.size === 0 || [...results.values()].every((r) => !r.ok)) {
         return { ok: false, ...blocked };
       }

@@ -5,5 +5,5 @@ import { createDb, type Db } from "./client-core";
 
 export type { Db } from "./client-core";
 
-/** Cliente por pedido, nunca global (a D1 do pedido vem do contexto da Cloudflare). */
+/** Per-request client, never global (the request's D1 comes from the Cloudflare context). */
 export const getDb = cache((): Db => createDb(getBindings().DB));

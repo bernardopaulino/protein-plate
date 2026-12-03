@@ -22,20 +22,20 @@ function json(body: RecipeResponse, status: number) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-/** Recusado antes do pipeline (que conta os seus próprios resultados). */
+/** Rejected before the pipeline (which counts its own outcomes). */
 function reject(code: RecipeErrorCode, status: number) {
   countRequestOps(once(recipeOutcomeMetric({ ok: false, code })));
   return json({ ok: false, code }, status);
 }
 
-/** POST /api/recipes: contrato público (também para a futura app). Exige login e perfil. */
+/** POST /api/recipes: public contract (also for the future app). Requires sign-in and a profile. */
 export async function POST(request: Request) {
   const log = withContext({ route: "/api/recipes", requestId: crypto.randomUUID() });
   try {
     return await handle(request, log);
   } catch (err) {
-    // Erro inesperado: conta e regista só o nome (a mensagem pode trazer dados do pedido); a
-    // resposta continua a ser a do Next (o contrato não tem um código para isto)
+    // Unexpected error: count it and log only the name (the message may carry request data); the
+    // response is still Next's own (the contract has no code for this)
     countRequestOps({ "recipes.5xx": 1 });
     log({ level: "error", msg: "recipe_unhandled", name: errorName(err) });
     throw err;
@@ -80,7 +80,7 @@ async function handle(request: Request, log: Log) {
     ms: Date.now() - started,
   });
   if (!result.ok) return json({ ok: false, code: result.code }, result.status);
-  // Fica no histórico da pessoa ("Recentes" em /receitas), também quando veio da cache
+  // Added to the user's history ("Recentes" in /receitas), even when it came from the cache
   await recordRecipeHistory(db, session.user.id, result.id);
   return json({ ok: true, id: result.id, cached: result.cached }, 200);
 }

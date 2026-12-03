@@ -11,10 +11,10 @@ import { loadProfile } from "../services/profile";
 import { recipeStateFor, setRecipeFavorite, setRecipeSaved } from "../services/user-recipes";
 import { countedAction, invalid, unauthorized, type Result } from "./shared";
 
-// Server Actions: o user ID vem sempre da sessão; tudo o que chega do cliente passa por Zod.
-// Todas passam por `countedAction` (contadores do funcionamento: recusas e exceções).
+// Server Actions: the user ID always comes from the session; everything from the client goes
+// through Zod. All of them go through `countedAction` (ops counters: rejections and exceptions).
 
-// As receitas da pessoa: guardar, favoritas, histórico e usá-las no dia.
+// The user's recipes: saving, favorites, history and using them in the day.
 
 const recipeIdSchema = z.string().regex(/^[0-9a-zA-Z]{6,20}$/);
 
@@ -43,11 +43,11 @@ export type RecipeState =
       signedIn: true;
       saved: boolean;
       favorite: boolean;
-      /** Refeições da pessoa (vazio sem o formulário concluído) para "Usar no meu dia". */
+      /** The user's meals (empty until the form is completed) for "Usar no meu dia". */
       meals: Meal[];
     };
 
-/** O estado de uma receita para quem a vê (a página é pública e igual para toda a gente). */
+/** A recipe's state for whoever is viewing it (the page is public and the same for everyone). */
 export const recipeStateAction = countedAction(
   async (input: unknown): Promise<Result<RecipeState>> => {
     const parsed = z.object({ recipeId: recipeIdSchema }).strict().safeParse(input);
@@ -87,7 +87,7 @@ export const setRecipeFavoriteAction = countedAction(
   },
 );
 
-/** "Usar no meu almoço": os alimentos da refeição passam a ser os da receita. */
+/** "Usar no meu almoço": the meal's foods are replaced by the recipe's. */
 export const applyRecipeToDayAction = countedAction(
   async (input: unknown): Promise<Result<null>> => {
     const session = await getSession();
@@ -108,7 +108,7 @@ export const applyRecipeToDayAction = countedAction(
   },
 );
 
-/** "Pôr o dia todo no meu dia": cada refeição passa a ter uma dose da sua receita. */
+/** "Pôr o dia todo no meu dia": each meal gets one serving of its recipe. */
 export const applyRecipeDayAction = countedAction(async (input: unknown): Promise<Result<null>> => {
   const session = await getSession();
   if (!session) return unauthorized;

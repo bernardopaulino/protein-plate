@@ -1,10 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Modo escuro: segue o sistema; a classe .dark força-o (página /dev/ui) e .light força o claro */
+/* Dark mode: follows the system; .dark forces it (/dev/ui page) and .light forces light mode */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Tokens (secção 11): claro / escuro */
+/* Tokens: light / dark */
 :root {
   --bg: #fbf8f3;
   --surface: #ffffff;
@@ -12,12 +12,12 @@
   --text-muted: #6b6258;
   --primary: #2f6b3a;
   --on-primary: #ffffff;
-  --accent: #f2b33d; /* só fundo */
+  --accent: #f2b33d; /* background only */
   --track: #eae3d8;
-  --danger: #b3261e; /* só erros técnicos, nunca ligado à nutrição */
+  --danger: #b3261e; /* technical errors only, never tied to nutrition */
   --border: #e3d9cb;
   --primary-soft: #e3efe2;
-  /* Fatias da Roda: uma cor por refeição, derivada do verde e do amarelo do anel (só fundo) */
+  /* Wheel slices: one color per meal, derived from the ring's green and yellow (background only) */
   --meal-pequeno-almoco: #f2b33d;
   --meal-meio-da-manha: #f6d48c;
   --meal-almoco: #2f6b3a;
@@ -71,7 +71,7 @@
   color-scheme: dark;
 }
 
-/* Força o claro dentro de uma página em modo escuro (/dev/ui) */
+/* Forces light mode inside a page in dark mode (/dev/ui) */
 .light {
   --bg: #fbf8f3;
   --surface: #ffffff;
@@ -84,7 +84,7 @@
   --danger: #b3261e;
   --border: #e3d9cb;
   --primary-soft: #e3efe2;
-  /* Fatias da Roda: uma cor por refeição, derivada do verde e do amarelo do anel (só fundo) */
+  /* Wheel slices: one color per meal, derived from the ring's green and yellow (background only) */
   --meal-pequeno-almoco: #f2b33d;
   --meal-meio-da-manha: #f6d48c;
   --meal-almoco: #2f6b3a;
@@ -94,7 +94,7 @@
   color-scheme: light;
 }
 
-/* Grupos de alimentos (as secções do catálogo): as mesmas fatias, por outra ordem */
+/* Food groups (the catalog sections): the same slices, in a different order */
 :root {
   --group-protein: var(--meal-almoco);
   --group-carb: var(--meal-pequeno-almoco);
@@ -119,7 +119,7 @@
   --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
 
-  /* Escala 12/14/16/20/24/32/56 */
+  /* Scale 12/14/16/20/24/32/56 */
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
   --text-sm: 0.875rem;
@@ -134,7 +134,7 @@
   --text-2xl--line-height: 2.375rem;
   --text-hero: 3.5rem;
   --text-hero--line-height: 1;
-  /* Display do redesign: cresce com o ecrã até 6rem (o título da página inicial, os totais) */
+  /* Redesign display size: grows with the screen up to 6rem (the home page title, the totals) */
   --text-display: clamp(3.25rem, 1.6rem + 5.2vw, 6rem);
   --text-display--line-height: 0.92;
   --text-display--letter-spacing: -0.035em;
@@ -142,7 +142,7 @@
   --radius-card: 1.25rem;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  /* Alimentos que flutuam em "Entrar" (decorativos; parados com prefers-reduced-motion) */
+  /* Foods floating on "Entrar" (decorative; still under prefers-reduced-motion) */
   --animate-float: float 4s ease-in-out infinite;
   @keyframes float {
     0%,
@@ -156,7 +156,7 @@
 }
 
 @layer base {
-  /* As pesquisas têm o seu botão de limpar; o do browser ficava duplicado */
+  /* Search inputs have their own clear button; the browser's one was a duplicate */
   input[type="search"]::-webkit-search-cancel-button {
     -webkit-appearance: none;
     appearance: none;
@@ -175,7 +175,7 @@
     accent-color: var(--primary);
   }
 
-  /* As partes do browser também são do mundo da Roda: seleção a marcador amarelo, scrollbar creme */
+  /* Browser UI also follows the Wheel's look: yellow-highlighter selection, cream scrollbar */
   ::selection {
     background-color: var(--accent);
     color: #1f1b16;
@@ -207,19 +207,19 @@
     text-wrap: pretty;
   }
 
-  /* Um fieldset cresce até ao min-content por defeito (as filas de chips alargavam a página) */
+  /* A fieldset grows to min-content by default (the rows of chips widened the page) */
   fieldset {
     min-width: 0;
   }
 
-  /* Foco sempre visível (teclado) */
+  /* Focus always visible (keyboard) */
   :focus-visible {
     outline: 3px solid var(--primary);
     outline-offset: 2px;
     border-radius: 0.5rem;
   }
 
-  /* Nada se mexe com prefers-reduced-motion */
+  /* Nothing moves under prefers-reduced-motion */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -237,8 +237,8 @@
 }
 
 /*
- * Largura da app: ocupa o ecrã até 80rem (90rem em ecrãs muito grandes), com margens que crescem
- * com o ecrã. Cabeçalho, conteúdo e rodapé usam todos a mesma.
+ * App width: fills the screen up to 80rem (90rem on very large screens), with margins that grow
+ * with the screen. Header, content and footer all use the same one.
  */
 @utility app-container {
   margin-inline: auto;
@@ -257,14 +257,14 @@
 }
 
 /*
- * A Roda (src/components/wheel): inclinação em CSS 3D, fatias que giram com a curva da app (os
- * alimentos ficam de pé), esbater as fatias que não estão em foco e o aro que enche. Com
- * prefers-reduced-motion as transições ficam a 0,01 ms (regra global): tudo aparece no sítio.
+ * The Wheel (src/components/wheel): CSS 3D tilt, slices that spin with the app's easing curve (the
+ * foods stay upright), fading the slices that are not in focus, and the filling rim. With
+ * prefers-reduced-motion transitions drop to 0.01 ms (global rule): everything appears in place.
  */
 .wheel-stage {
   perspective: 1400px;
-  /* A caixa do SVG inclinado (os cantos do quadrado) passa da coluna, o círculo não: corta só o
-     lado, para não haver scroll horizontal; a sombra em baixo continua */
+  /* The tilted SVG's box (the square's corners) overflows the column, the circle does not: clip
+     only the sides, so there is no horizontal scroll; the shadow below stays */
   overflow-x: clip;
 }
 
@@ -303,18 +303,18 @@
   opacity: 0.26;
 }
 
-/* A camada só de legendas (por cima do prato 3D) não leva sombra: a sombra do texto era um borrão */
+/* The labels-only layer (on top of the 3D plate) gets no shadow: the text shadow was a blur */
 .wheel-svg.wheel-labels-only {
   filter: none;
 }
 
 /*
- * A roda da página inicial é maior do que a coluna e sangra pela borda do ecrã: o corte é o do
- * ecrã, não o da coluna (o body corta só o lado; o sticky continua a funcionar com clip)
+ * The home page wheel is larger than the column and bleeds past the screen edge: the clipping is
+ * the screen's, not the column's (the body clips only the sides; sticky still works with clip)
  */
 html:has(.landing-bleed) {
-  /* Com o html a ter overflow próprio, o do body não passa para o viewport: o body corta-se a si
-     mesmo e não há scroll horizontal (o sticky continua a funcionar com clip) */
+  /* With html having its own overflow, the body's does not propagate to the viewport: the body
+     clips itself and there is no horizontal scroll (sticky still works with clip) */
   overflow: auto;
 }
 

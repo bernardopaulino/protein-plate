@@ -5,11 +5,11 @@ import { profiles, recipeIngredients } from "../db/schema";
 import { loadDayState, loadMealRecipes } from "./day";
 import { RECIPE_HISTORY_MAX, listRecentRecipes, listSavedRecipes } from "./user-recipes";
 
-/* ------------------------------------------------------------ Exportar dados */
+/* ------------------------------------------------------------ Data export */
 
 const iso = (ms: number | null | undefined) => (ms ? new Date(ms).toISOString() : null);
 
-/** Tudo o que a app guarda sobre a pessoa (RGPD: direito de acesso e portabilidade). */
+/** Everything the app stores about the user (GDPR: right of access and portability). */
 export async function exportUserData(db: Db, userId: string) {
   const [account] = await db
     .select({ name: user.name, email: user.email, createdAt: user.createdAt })

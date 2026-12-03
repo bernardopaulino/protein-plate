@@ -19,7 +19,7 @@ export async function generateMetadata({
   return { title: t("title"), robots: { index: false } };
 }
 
-/** Formulário de boas-vindas: obrigatório antes do dia e das receitas. */
+/** Welcome form: required before the day and the recipes. */
 export default async function StartPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);

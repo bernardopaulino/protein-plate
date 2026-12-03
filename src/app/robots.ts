@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 
-/** Páginas com login ou sem valor para a pesquisa, nos dois idiomas. */
+/** Pages behind sign-in or with no search value, in both languages. */
 const PRIVATE = ["/conta", "/o-meu-dia", "/comecar", "/receitas/nova", "/receitas/dia", "/dev"];
 
 /**
- * robots.txt da produção (o staging responde com "Disallow: /" no Worker, worker/index.ts). As
- * receitas geradas não estão aqui: abrem e partilham-se, e o noindex da página tira-as do índice.
+ * Production robots.txt (staging answers "Disallow: /" in the Worker, worker/index.ts). Generated
+ * recipes are not listed here: they open and can be shared, and the page's noindex keeps them out
+ * of the index.
  */
 export default function robots(): MetadataRoute.Robots {
   return {

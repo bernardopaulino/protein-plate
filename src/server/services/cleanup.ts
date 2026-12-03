@@ -7,15 +7,14 @@ import { expiredOpsRows } from "./ops-counters";
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
 
-/** AAAA-MM-DD (UTC) */
+/** YYYY-MM-DD (UTC) */
 export function utcDay(now: number): string {
   return new Date(now).toISOString().slice(0, 10);
 }
 
 /**
- * Limpeza de hora a hora (cron): sessões e verificações expiradas, linhas do rate limiting do
- * Better Auth com mais de uma hora, contadores de quotas com mais de 2 dias e contadores do
- * funcionamento com mais de 90 dias.
+ * Hourly cleanup (cron): expired sessions and verifications, Better Auth rate-limiting rows older
+ * than an hour, quota counters older than 2 days and ops counters older than 90 days.
  */
 export async function cleanUpExpiredRows(db: Db, now = Date.now()): Promise<void> {
   await db.batch([

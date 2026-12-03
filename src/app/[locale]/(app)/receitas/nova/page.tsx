@@ -36,7 +36,7 @@ export default async function NewRecipePage({
     typeof query.alimentos === "string"
       ? query.alimentos.split(",").filter(Boolean).slice(0, 12)
       : [];
-  // "Gerar outra" repete a proteína e o equipamento escolhidos ("nenhum" = sem cozinhar)
+  // "Gerar outra" repeats the chosen protein and equipment ("nenhum" = no cooking)
   const target = Number(query.proteina);
   const equipment =
     typeof query.equipamento === "string"

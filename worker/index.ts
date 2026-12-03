@@ -1,8 +1,8 @@
 /**
- * Worker próprio (custom worker do OpenNext): valida as variáveis antes de servir qualquer pedido
- * dinâmico e corre a limpeza de hora a hora (cron em wrangler.jsonc).
+ * Our own Worker (OpenNext custom worker): validates the variables before serving any dynamic
+ * request and runs the hourly cleanup (cron in wrangler.jsonc).
  */
-// O ficheiro só existe depois do build do OpenNext (@ts-expect-error falharia depois do build)
+// The file only exists after the OpenNext build (@ts-expect-error would fail after the build)
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import { default as openNext } from "../.open-next/worker.js";
@@ -15,7 +15,7 @@ const app = openNext as Required<Pick<ExportedHandler<CloudflareEnv>, "fetch">>;
 
 const HSTS = "max-age=63072000; includeSubDomains";
 
-/** HSTS só em HTTPS (em http://localhost o browser ficaria preso ao HTTPS). */
+/** HSTS only over HTTPS (on http://localhost the browser would get stuck on HTTPS). */
 function withTransportSecurity(request: Request, response: Response): Response {
   if (new URL(request.url).protocol !== "https:") return response;
   const secured = new Response(response.body, response);
@@ -26,8 +26,8 @@ function withTransportSecurity(request: Request, response: Response): Response {
 const RECIPE_PAGE = /^(\/en)?\/receitas\/[0-9a-zA-Z]{6,20}\/?$/;
 
 /**
- * As receitas são imutáveis e a página não tem nada da pessoa: cache pública longa (só o HTML;
- * os pedidos RSC do router variam por cabeçalhos e ficam de fora).
+ * Recipes are immutable and the page has nothing user-specific: long public cache (HTML only; the
+ * router's RSC requests vary by headers and are left out).
  */
 function withRecipeCache(request: Request, response: Response): Response {
   const url = new URL(request.url);
@@ -49,8 +49,9 @@ function withRecipeCache(request: Request, response: Response): Response {
 }
 
 /**
- * Fora da produção (staging), nada vai para o Google: robots.txt fecha tudo e cada resposta leva
- * X-Robots-Tag: noindex (o canonical já aponta para a produção; isto evita o conteúdo duplicado).
+ * Outside production (staging), nothing goes to Google: robots.txt blocks everything and every
+ * response carries X-Robots-Tag: noindex (the canonical already points to production; this avoids
+ * duplicate content).
  */
 function blockedOutsideProduction(request: Request, env: CloudflareEnv): Response | null {
   if (env.APP_ENV === "production" || new URL(request.url).pathname !== "/robots.txt") return null;
@@ -71,7 +72,7 @@ const handler: ExportedHandler<CloudflareEnv> = {
     try {
       parseEnv(env);
     } catch (err) {
-      // O Worker não arranca sem segredos válidos (só os nomes das variáveis vão para os registos)
+      // The Worker doesn't start without valid secrets (only the variable names go to the logs)
       const fields = err instanceof InvalidEnvError ? err.fields : ["unknown"];
       log({ level: "error", msg: "env_invalid", fields });
       return new Response("Service unavailable", { status: 503 });
