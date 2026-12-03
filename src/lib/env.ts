@@ -8,8 +8,8 @@ const optional = z
 const positiveInt = z.coerce.number().int().positive();
 
 /**
- * Variáveis e segredos do Worker (wrangler.jsonc + .dev.vars / wrangler secret). O Worker não
- * arranca sem segredos válidos: worker/index.ts valida isto antes de servir qualquer pedido.
+ * Worker variables and secrets (wrangler.jsonc + .dev.vars / wrangler secret). The Worker doesn't
+ * start without valid secrets: worker/index.ts validates this before serving any request.
  */
 export const envSchema = z
   .object({
@@ -57,13 +57,13 @@ const parsed = new WeakMap<object, AppEnv>();
 
 export class InvalidEnvError extends Error {
   constructor(readonly fields: string[]) {
-    // Só os nomes das variáveis: os valores nunca vão para os registos
+    // Variable names only: the values never go to the logs
     super(`Configuração inválida: ${fields.join(", ")}`);
     this.name = "InvalidEnvError";
   }
 }
 
-/** Valida (uma vez por objeto de bindings) e devolve as variáveis tipadas. */
+/** Validates (once per bindings object) and returns the typed variables. */
 export function parseEnv(raw: object): AppEnv {
   const cached = parsed.get(raw);
   if (cached) return cached;

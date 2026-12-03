@@ -1,6 +1,6 @@
 /**
- * Constantes das receitas sem dependências (o formulário do cliente usa-as sem trazer o Zod).
- * Os schemas estão em contracts/recipe.ts.
+ * Dependency-free recipe constants (the client form uses them without pulling in Zod).
+ * The schemas live in contracts/recipe.ts.
  */
 
 import { isOneOf } from "./one-of";
@@ -12,20 +12,20 @@ export const isMaxMinutes = (value: unknown): value is MaxMinutes =>
   isOneOf(MAX_MINUTES_OPTIONS, value);
 
 /**
- * Proteína por dose escolhida pela pessoa (em vez da meta da refeição), em gramas. Acima de 100 g
- * as quantidades deixam de ser realistas (3 porções habituais por ingrediente).
+ * Protein per serving chosen by the person (instead of the meal target), in grams. Above 100 g
+ * the amounts stop being realistic (3 usual portions per ingredient).
  */
 export const RECIPE_TARGET = { min: 10, max: 100, step: 5 } as const;
 
 /**
- * A app ajusta as quantidades da receita para a proteína por dose ficar dentro desta margem do
- * pedido (a IA não acerta números; a proteína é sempre calculada pela app).
+ * The app adjusts the recipe amounts so protein per serving lands within this margin of the
+ * request (the AI doesn't get numbers right; protein is always computed by the app).
  */
 export const RECIPE_TARGET_TOLERANCE = 0.1;
 
 /**
- * Com a proteína escolhida pela pessoa, a receita só é aceite se, depois do ajuste, ficar dentro
- * desta margem (senão, nova tentativa com o erro descrito).
+ * With a protein chosen by the person, the recipe is only accepted if, after the adjustment, it
+ * lands within this margin (otherwise, a new attempt with the error described).
  */
 export const RECIPE_TARGET_ACCEPT = 0.2;
 
@@ -33,7 +33,7 @@ export const RECIPE_ERROR_CODES = [
   "invalid_request",
   "unknown_food",
   "restricted_food",
-  /** "Sem cozinhar" com alimentos que precisam de lume (ease 3). */
+  /** "Sem cozinhar" with foods that need heat (ease 3). */
   "needs_cooking",
   "unauthorized",
   "onboarding_required",

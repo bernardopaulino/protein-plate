@@ -5,11 +5,11 @@ import { PORTION_COUNT, clamp, roundToHalf } from "./protein";
 
 export interface RecipeIngredient {
   foodId: string;
-  /** Gramas para a receita toda (todas as doses). */
+  /** Grams for the whole recipe (all servings). */
   grams: number;
 }
 
-/** A porção que melhor representa as gramas (em meias porções, entre 0,5 e 4). */
+/** The portion that best represents the grams (in half portions, between 0.5 and 4). */
 export function closestPortion(food: Food, grams: number): { portionId: string; count: number } {
   let best: { portionId: string; count: number; error: number; isDefault: boolean } | null = null;
   for (const portion of food.portions) {
@@ -28,9 +28,9 @@ export function closestPortion(food: Food, grams: number): { portionId: string; 
 }
 
 /**
- * "Usar no meu almoço": os ingredientes de uma dose da receita como itens do dia. A despensa
- * (azeite, especiarias) fica de fora; ingredientes repetidos somam-se; alimentos que a pessoa não
- * pode comer (`allowed`) ou que já não existem ficam de fora.
+ * "Usar no meu almoço": the ingredients of one serving of the recipe as day items. The pantry
+ * (olive oil, spices) is left out; repeated ingredients are added up; foods the person can't eat
+ * (`allowed`) or that no longer exist are left out.
  */
 export function recipeToItems(
   ingredients: readonly RecipeIngredient[],

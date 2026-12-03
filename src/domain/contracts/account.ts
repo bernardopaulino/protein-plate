@@ -3,8 +3,8 @@ import { mealSchema, portionCountSchema, portionIdSchema, slugSchema } from "./c
 import { planItemsSchema, type PlanItemInput } from "./plan";
 
 /**
- * O dia do "Hoje", gravado depois de cada mudança. A meta e as refeições vêm do perfil no servidor,
- * nunca daqui; os ids dos itens são gerados de novo no servidor.
+ * The "Hoje" day, saved after every change. The target and the meals come from the profile on the
+ * server, never from here; item ids are regenerated on the server.
  */
 export const saveDayInputSchema = z
   .object({
@@ -22,7 +22,7 @@ export type SaveDayOutcome =
   | { status: "saved"; revision: number }
   | { status: "conflict"; items: PlanItemInput[]; revision: number };
 
-/** "Adicionar ao meu dia" a partir do catálogo. */
+/** "Adicionar ao meu dia" from the catalog. */
 export const addToDayInputSchema = z
   .object({
     meal: mealSchema,

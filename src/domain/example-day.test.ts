@@ -8,7 +8,7 @@ import { DIETS, MIN_LIKED_PROTEINS, allowedFoods, type Restrictions } from "./pr
 import { DEFAULT_COMBINATIONS, MEALS, mealTargets, sortMeals, type Meal } from "./meals";
 import { isValidPortionCount, totalProtein } from "./protein";
 
-/** Todas as combinações de 2 a 6 refeições (57). */
+/** Every combination of 2 to 6 meals (57). */
 const ALL_COMBINATIONS: Meal[][] = Array.from({ length: 64 }, (_, mask) =>
   MEALS.filter((_, i) => mask & (1 << i)),
 ).filter((meals) => meals.length >= 2);
@@ -46,7 +46,7 @@ describe("dia exemplo: propriedade da especificação", () => {
   }, 60_000);
 
   it("alimentos de teste: o mesmo nas combinações pré-selecionadas", () => {
-    // Os 13 alimentos de teste não chegam a 250 g só com pequeno-almoço e meio da manhã
+    // The 13 test foods can't reach 250 g with only breakfast and mid-morning
     for (const meals of Object.values(DEFAULT_COMBINATIONS)) {
       for (const target of TARGETS) expectInBand(FIXTURE_FOODS, target, [...meals], null);
     }
@@ -159,7 +159,7 @@ describe("dia exemplo: regras", () => {
         seed: 1,
       }),
     ).toEqual(other);
-    // Seeds negativas ou decimais contam como inteiros não negativos
+    // Negative or fractional seeds count as non-negative integers
     expect(
       buildExampleDay({
         target: 160,
@@ -192,7 +192,7 @@ describe("dia exemplo: regras", () => {
   });
 
   it("reduz o maior passo quando o arranque passa dos 110%", () => {
-    // 40 g por refeição com porções de 32 g: 1,25 porções arredonda para 1,5 (96 g = 120%)
+    // 40 g per meal with 32 g portions: 1.25 portions rounds to 1.5 (96 g = 120%)
     const foods = [
       fixtureFood({ id: "bife", proteinPer100g: 32 }, [
         { slug: "dose", label: { pt: "dose", en: "serving" }, grams: 100, default: true },
@@ -203,7 +203,7 @@ describe("dia exemplo: regras", () => {
   });
 
   it("quando nada encaixa entre 100% e 110%, fica o mais perto possível acima da meta", () => {
-    // Só passos de 30 g: não há forma de cair entre 80 e 88
+    // Only 30 g steps: there is no way to land between 80 and 88
     const coarse = [
       fixtureFood({ id: "bife", proteinPer100g: 60 }, [
         { slug: "dose", label: { pt: "dose", en: "serving" }, grams: 100, default: true },
@@ -225,8 +225,8 @@ describe("dia exemplo: regras", () => {
   });
 
   it("abaixo da meta, quando subir passa dos 110%, combina subir uma coisa e baixar outra", () => {
-    // Almoço: 1,5 × 40 = 60; jantar: 2 × 18 = 36 → 96 g. Mais meia porção de A dá 116 (acima de 110);
-    // com menos meia porção de B fica em 107
+    // Lunch: 1.5 × 40 = 60; dinner: 2 × 18 = 36 → 96 g. Another half portion of A gives 116
+    // (above 110); with half a portion less of B it lands at 107
     const foods = [
       fixtureFood({ id: "a", proteinPer100g: 40, moments: ["almoco"] }, [
         { slug: "d", label: { pt: "d", en: "d" }, grams: 100, default: true },
@@ -265,7 +265,7 @@ describe("dia exemplo personalizado (preferências)", () => {
           const foods = allowedFoods(FOODS, r);
           const proteins = proteinsFor(r);
           fc.pre(proteins.length >= MIN_LIKED_PROTEINS);
-          // Uma escolha da pessoa: 3 a 8 fontes de proteína do que pode comer
+          // A person's choice: 3 to 8 protein sources from what they can eat
           const preferred = new Set(
             proteins.filter((_, i) => (i * 7 + pick) % 3 === 0).slice(0, 8),
           );
@@ -281,7 +281,7 @@ describe("dia exemplo personalizado (preferências)", () => {
           const total = totalProtein(items, index);
           expect(total).toBeGreaterThanOrEqual(target - 1e-9);
           expect(total).toBeLessThanOrEqual(target * EXAMPLE_DAY_BAND.max + 1e-9);
-          // Nunca um alimento excluído
+          // Never an excluded food
           for (const item of items) expect(foods.some((f) => f.id === item.foodId)).toBe(true);
         },
       ),
@@ -339,7 +339,7 @@ describe("refeição pré-treino leve", () => {
       items.filter((i) => i.meal === "lanche"),
       index,
     );
-    // Meta do lanche: 160 × 1/7 ≈ 23 g
+    // Snack target: 160 × 1/7 ≈ 23 g
     expect(snack).toBeLessThan(23 * 1.6);
   });
 });

@@ -1,6 +1,6 @@
 /**
- * Os providers de login (só Google e Apple). Fica fora do auth-client ("use client") para o
- * servidor poder usar os tipos sem importar um módulo do browser.
+ * The login providers (Google and Apple only). Kept out of auth-client ("use client") so the
+ * server can use the types without importing a browser module.
  */
 export type SocialProvider = "google" | "apple";
 

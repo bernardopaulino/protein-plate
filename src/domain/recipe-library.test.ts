@@ -114,7 +114,7 @@ describe("biblioteca de receitas: o que serve a pessoa", () => {
     expect(libraryRecipeFits(lentilhas, { ...breakfast, chosenIds: ["lentilhas-castanhas"] })).toBe(
       true,
     );
-    // Ao almoço, a mesma receita serve
+    // At lunch, the same recipe fits
     expect(
       libraryRecipeFits({ ...lentilhas, meal: "almoco" }, { ...breakfast, meal: "almoco" }),
     ).toBe(true);
@@ -254,7 +254,7 @@ describe("biblioteca de receitas: garantias (fast-check)", () => {
         for (const { foodId } of pick.ingredients) {
           expect(isAllowed(INDEX.get(foodId)!, partial.restrictions)).toBe(true);
         }
-        // A proteína é a da app e fica a menos de 20% do alvo
+        // Protein is the app's and stays within 20% of the target
         const protein = proteinPerServingOf(pick.ingredients, partial.servings, INDEX);
         expect(pick.proteinPerServingG).toBeCloseTo(protein, 9);
         expect(Math.abs(protein - partial.targetG)).toBeLessThanOrEqual(partial.targetG * 0.2);

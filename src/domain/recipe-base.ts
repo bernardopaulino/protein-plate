@@ -1,77 +1,77 @@
 import { defaultPortion, type Food } from "./food";
 import { MAIN_MEALS, isLightMeal, type Meal } from "./meals";
 
-/** Máximo de alimentos que a pessoa escolhe para uma receita (o resto completa a app). */
+/** Max foods the person picks for a recipe (the app fills in the rest). */
 export const RECIPE_MAX_CHOSEN = 6;
 
-/** O alimento faz sentido em alguma refeição leve (pequeno-almoço, meio da manhã, lanche, ceia). */
+/** The food suits some light meal (breakfast, mid-morning, afternoon snack, supper). */
 export const servesLightMeal = (f: Pick<Food, "moments">) => f.moments.some(isLightMeal);
 
 const SNACKS: ReadonlySet<Meal> = new Set(["meio-da-manha", "lanche", "ceia"]);
-/** O alimento faz sentido num snack (meio da manhã, lanche, ceia). */
+/** The food suits a snack (mid-morning, afternoon snack, supper). */
 const servesSnack = (f: Pick<Food, "moments">) => f.moments.some((m) => SNACKS.has(m));
 
-/** Hidratos "de prato" (cereais, pão, batata), não fruta. */
+/** "Plate" carbs (grains, bread, potatoes), not fruit. */
 const isStarch = (f: Food) => f.role === "carb" && f.category !== "fruta";
-/** Antes do treino: proteína fácil de digerir (pouca gordura, sem muita preparação). */
+/** Before a workout: easily digested protein (low fat, not much preparation). */
 const isLightProtein = (f: Food) => f.role === "protein" && f.ease <= 2 && f.fatPer100g <= 10;
 
-/** A proteína que um alimento dá no máximo numa dose (3 porções habituais, o limite da receita). */
+/** The most protein a food gives in one serving (3 usual portions, the recipe limit). */
 export const proteinReach = (f: Food) => (3 * defaultPortion(f).grams * f.proteinPer100g) / 100;
 
 /**
- * Coze-se em água (arroz, massa, quinoa, leguminosas secas): sem fogão nem micro-ondas, a app não os
- * escolhe para completar a base (uma receita "só airfryer" com arroz cozido no tacho não serve).
+ * Boiled in water (rice, pasta, quinoa, dried legumes): without a stove or microwave, the app
+ * doesn't pick them to complete the base (an "airfryer only" recipe with pot-boiled rice won't do).
  */
 export const needsBoiling = (f: Food) =>
   f.ease > 1 &&
   ((f.category === "cereais" && f.weightBasis === "raw") || f.category === "leguminosas");
 
-/** Abaixo disto da meta, a base junta outra fonte de proteína (se houver espaço). */
+/** Below this share of the target, the base adds another protein source (if there is room). */
 const REACH_MIN = 0.85;
 
 export interface RecipeBaseInput {
   meal: Meal;
-  /** O que a pessoa escolheu (pode ser nada). */
+  /** What the person chose (may be nothing). */
   chosen: readonly Food[];
-  /** Os alimentos que a pessoa pode comer (já sem a despensa). */
+  /** The foods the person can eat (pantry already left out). */
   foods: readonly Food[];
-  /** Os de que a pessoa gosta (formulário de boas-vindas): vêm primeiro. */
+  /** The ones the person likes (welcome form): they come first. */
   preferred: ReadonlySet<string>;
   preWorkout: boolean;
-  /** Para variar a base entre pedidos (inteiro ≥ 0). */
+  /** To vary the base between requests (integer ≥ 0). */
   seed: number;
-  /** "Sem cozinhar": a app só completa com alimentos que se comem sem preparação (ease 1). */
+  /** "Sem cozinhar": the app only fills in with foods eaten without preparation (ease 1). */
   noCooking?: boolean;
-  /** Há fogão ou micro-ondas (dá para cozer em água); sem eles, a app não escolhe o que se coze. */
+  /** Has a stove or microwave (can boil water); otherwise the app skips foods that need boiling. */
   canBoil?: boolean;
-  /** Fontes de proteína a evitar se houver outras (dia completo: uma proteína diferente por refeição). */
+  /** Protein sources to avoid if there are others (full day: a different protein per meal). */
   avoid?: ReadonlySet<string>;
   /**
-   * Proteína por dose a atingir: quando é a app a escolher a proteína, prefere fontes que lá chegam em
-   * quantidades realistas e, se não houver nenhuma que chegue sozinha, junta outra.
+   * Protein per serving to reach: when the app picks the protein, it prefers sources that get there
+   * in realistic amounts and, if none gets there alone, adds another.
    */
   targetG?: number;
 }
 
 /**
- * A base de uma receita: o que a pessoa escolheu, completado pela app com o que falta para ser uma
- * refeição (uma fonte de proteína; hidratos; legumes no almoço e no jantar). Escolhe primeiro entre
- * os alimentos de que a pessoa gosta e que servem para a refeição; a seed varia a escolha.
+ * A recipe's base: what the person chose, completed by the app with whatever is missing to make a
+ * meal (a protein source; carbs; vegetables at lunch and dinner). It picks first among the foods
+ * the person likes that suit the meal; the seed varies the choice.
  *
- * O que a app junta serve sempre para a refeição: primeiro os alimentos dessa refeição (`moments`)
- * com qualquer dos filtros, só depois os de outra refeição leve e, só no almoço e no jantar,
- * qualquer um (os snacks antes do pequeno-almoço). Numa refeição leve, a app nunca junta um alimento só de prato (frango ao
- * pequeno-almoço): se nenhum chega sozinho à meta, junta dois da refeição. O que a pessoa escolheu
- * fica sempre, mesmo que não seja da refeição (decisão de 8/11/2026).
+ * What the app adds always suits the meal: first that meal's foods (`moments`) with any of the
+ * filters, only then those of another light meal (snacks before breakfast) and, only at lunch and
+ * dinner, any food. At a light meal the app never adds a plate-only food (chicken at breakfast):
+ * if none reaches the target alone, it adds two from the meal. What the person chose always stays,
+ * even if it isn't from the meal (decided on 2026-11-08).
  */
 export function recipeBase(input: RecipeBaseInput): Food[] {
   const base = [...input.chosen];
   const main = MAIN_MEALS.has(input.meal);
   let turn = 0;
 
-  // A própria refeição; depois os snacks (meio da manhã, lanche, ceia); depois o pequeno-almoço;
-  // só o almoço e o jantar aceitam qualquer alimento
+  // The meal itself; then the snacks (mid-morning, afternoon snack, supper); then breakfast;
+  // only lunch and dinner accept any food
   const tiers: ((f: Food) => boolean)[] = [
     (f) => f.moments.includes(input.meal),
     ...(isLightMeal(input.meal) ? [servesSnack, servesLightMeal] : [() => true]),
@@ -114,18 +114,18 @@ export function recipeBase(input: RecipeBaseInput): Food[] {
   const reaches = (needed: number) => (f: Food) => protein(f) && proteinReach(f) >= needed;
   const room = () => base.length < RECIPE_MAX_CHOSEN;
 
-  // Se a pessoa escolheu as proteínas, a app respeita a escolha (só ajusta as quantidades depois)
+  // If the person chose the proteins, the app respects that (it only adjusts the amounts later)
   const appPicksProtein = !has(protein);
   if (appPicksProtein) {
     const light = (f: Food) => isLightProtein(f) && proteinReach(f) >= target;
     if (input.preWorkout) pick(light, isLightProtein, reaches(target), protein);
     else pick(reaches(target), protein);
   }
-  // A proteína que a app escolheu não chega à meta (sem cozinhar, vegano): junta outra
+  // The protein the app picked doesn't reach the target (no cooking, vegan): add another
   if (appPicksProtein && target > 0 && reach() < target * REACH_MIN && room()) {
     pick(reaches(target - reach()), protein);
   }
-  // A proteína entra sempre; os acompanhamentos só se houver espaço
+  // Protein always goes in; sides only if there is room
   if (main) {
     if (room() && !has(isStarch)) pick(isStarch);
     if (room() && !has((f) => f.role === "vegetable")) pick((f) => f.role === "vegetable");

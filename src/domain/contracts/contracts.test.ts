@@ -129,7 +129,7 @@ describe("receitas", () => {
     expect(recipeRequestSchema.parse(request).variant).toBe(1);
     expect(recipeRequestSchema.safeParse({ ...request, notes: "sem glúten" }).success).toBe(false);
     expect(recipeRequestSchema.safeParse({ ...request, maxMinutes: 25 }).success).toBe(false);
-    // Os alimentos são opcionais (a app completa a base), até 6
+    // Foods are optional (the app fills in the base), up to 6
     expect(recipeRequestSchema.safeParse({ ...request, foodIds: [] }).success).toBe(true);
     expect(
       recipeRequestSchema.safeParse({
@@ -146,7 +146,7 @@ describe("receitas", () => {
     expect(
       recipeRequestSchema.safeParse({ ...request, equipment: ["stove", "stove"] }).success,
     ).toBe(false);
-    // A meta da refeição e o treino vêm do perfil, nunca do pedido
+    // The meal target and the workout come from the profile, never from the request
     expect(recipeRequestSchema.safeParse({ ...request, mealTargetG: 46 }).success).toBe(false);
   });
 

@@ -4,7 +4,7 @@ import { portionProtein } from "@/domain/protein";
 import type { Locale } from "@/i18n/routing";
 import { normalizeSearch } from "@/lib/search";
 
-/** O catálogo tipado (gerado de content/foods no build) e o índice por id. */
+/** The typed catalog (generated from content/foods at build time) and its index by id. */
 export const CATALOG: readonly Food[] = FOODS;
 export const FOOD_INDEX = indexFoods(FOODS);
 
@@ -33,12 +33,12 @@ export function portionLabel(portion: Portion, locale: Locale): string {
   return portion.label[locale];
 }
 
-/** Proteína da porção por defeito (o número em destaque nos cartões). */
+/** Protein in the default portion (the highlighted number on the cards). */
 export function defaultPortionProtein(food: Food): number {
   return portionProtein(food, defaultPortion(food).id, 1);
 }
 
-/** Alimentos que aparecem no catálogo e no "Adicionar" (a despensa só entra nas receitas). */
+/** Foods shown in the catalog and in "Adicionar" (pantry items only go into recipes). */
 export const LISTED_FOODS: readonly Food[] = FOODS.filter((f) => f.role !== "pantry");
 
 export function matchesSearch(food: Food, query: string): boolean {

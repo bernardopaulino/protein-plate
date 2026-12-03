@@ -45,17 +45,17 @@ describe("proteína", () => {
   });
 
   it("o total é a soma exata, e pode diferir 1 g da soma das parcelas arredondadas", () => {
-    // 3 itens de 10,4 g: cada um aparece como "10", o total exato 31,2 aparece como "31"
-    const tenFour = FIXTURE_FOODS.find((f) => f.id === "atum")!; // 25 g/100 g, lata de 60 g = 15 g
+    // 11.5 + 11.5 + 7.5 g: the parts show as 12, 12 and 7.5 (31.5); the exact 30.5 shows as 31
+    const tenFour = FIXTURE_FOODS.find((f) => f.id === "atum")!; // 25 g/100 g, 60 g can = 15 g
     const items = [
-      item({ foodId: "frango", portionId: "frango:100g", count: 0.5, meal: "almoco" }), // 11,5
-      item({ foodId: "frango", portionId: "frango:100g", count: 0.5, meal: "jantar" }), // 11,5
-      item({ foodId: tenFour.id, portionId: "atum:lata", count: 0.5 }), // 7,5
+      item({ foodId: "frango", portionId: "frango:100g", count: 0.5, meal: "almoco" }), // 11.5
+      item({ foodId: "frango", portionId: "frango:100g", count: 0.5, meal: "jantar" }), // 11.5
+      item({ foodId: tenFour.id, portionId: "atum:lata", count: 0.5 }), // 7.5
     ];
     const total = totalProtein(items, foods);
     expect(total).toBeCloseTo(30.5, 10);
     const roundedParts = items.reduce((s, i) => s + roundForDisplay(itemProtein(i, foods)), 0);
-    expect(roundedParts).toBeCloseTo(31.5, 10); // 12 + 12 + 7,5
+    expect(roundedParts).toBeCloseTo(31.5, 10); // 12 + 12 + 7.5
     expect(Math.abs(roundForDisplay(total) - roundedParts)).toBeLessThanOrEqual(1);
   });
 

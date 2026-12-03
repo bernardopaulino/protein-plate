@@ -7,13 +7,13 @@ import { fitProtein, kitchenGrams, proteinPerServingOf, type Ingredient } from "
 import { RECIPE_TARGET_ACCEPT } from "./recipe-options";
 
 /**
- * Biblioteca de receitas (secção 6): antes de chamar o modelo, a app procura uma receita já gerada
- * que sirva a pessoa e reajusta-a às doses e à proteína dela. Os passos não têm quantidades (regra
- * do prompt), por isso mudar as gramas não estraga a receita. A proteína continua calculada pela
- * app a partir do catálogo.
+ * Recipe library: before calling the model, the app looks for an already generated recipe that
+ * suits the person and readjusts it to their servings and protein. Steps have no quantities (a
+ * prompt rule), so changing the grams doesn't break the recipe. Protein is still computed by the
+ * app from the catalog.
  */
 
-/** Uma receita original (gerada pelo modelo ou pré-gerada), candidata a ser servida a outra pessoa. */
+/** An original recipe (model-generated or pre-generated) that may be served to another person. */
 export interface LibraryRecipe {
   id: string;
   meal: Meal;
@@ -22,12 +22,12 @@ export interface LibraryRecipe {
   postWorkout: boolean;
   servings: number;
   prepMinutes: number;
-  /** O equipamento com que foi gerada (vazio = sem cozinhar). */
+  /** The equipment it was generated with (empty = no cooking). */
   equipment: readonly Equipment[];
   ingredients: readonly Ingredient[];
 }
 
-/** O que a pessoa pede, já resolvido pelo pipeline (refeição, meta, equipamento, restrições). */
+/** The person's request, resolved by the pipeline (meal, target, equipment, restrictions). */
 export interface LibraryNeed {
   meal: Meal;
   locale: "pt" | "en";
@@ -35,26 +35,26 @@ export interface LibraryNeed {
   postWorkout: boolean;
   maxMinutes: number;
   servings: number;
-  /** O equipamento para esta receita (vazio = "Sem cozinhar"). */
+  /** The equipment for this recipe (empty = "Sem cozinhar"). */
   equipment: readonly Equipment[];
-  /** Proteína por dose a atingir (a meta da refeição ou a escolhida). */
+  /** Protein per serving to reach (the meal target or the chosen one). */
   targetG: number;
   restrictions: Restrictions;
-  /** Os alimentos que a pessoa escolheu: a receita tem de os ter todos. */
+  /** The foods the person chose: the recipe must have all of them. */
   chosenIds: readonly string[];
-  /** Os alimentos de que a pessoa gosta (vêm primeiro). */
+  /** The foods the person likes (they come first). */
   liked: ReadonlySet<string>;
   /**
-   * Fontes de proteína que a receita não pode ter (dia completo: as das outras refeições). Sem
-   * alternativa na biblioteca, vai ao modelo, que usa a base do dia (já sem repetições).
+   * Protein sources the recipe can't have (full day: those of the other meals). With no alternative
+   * in the library, it goes to the model, which uses the day's base (already without repeats).
    */
   avoid?: ReadonlySet<string>;
-  /** Receitas originais que a pessoa já viu (o histórico): nunca se repetem. */
+  /** Original recipes the person has already seen (the history): never repeated. */
   seen: ReadonlySet<string>;
   foods: FoodIndex;
 }
 
-/** Uma receita da biblioteca pronta a servir: a original e os ingredientes reajustados. */
+/** A library recipe ready to serve: the original and the readjusted ingredients. */
 export interface LibraryPick {
   recipe: LibraryRecipe;
   ingredients: Ingredient[];
@@ -62,9 +62,9 @@ export interface LibraryPick {
 }
 
 /**
- * A receita serve a pessoa? Tudo o que é absoluto: refeição e idioma, contexto do treino, tempo,
- * equipamento (só o que a pessoa tem), restrições (todos os ingredientes, também a despensa),
- * alimentos escolhidos presentes e ingredientes que ainda existem no catálogo.
+ * Does the recipe suit the person? Everything that is absolute: meal and locale, workout context,
+ * time, equipment (only what the person has), restrictions (every ingredient, pantry included),
+ * chosen foods present and ingredients still in the catalog.
  */
 export function libraryRecipeFits(recipe: LibraryRecipe, need: LibraryNeed): boolean {
   if (recipe.meal !== need.meal || recipe.locale !== need.locale) return false;
@@ -78,8 +78,8 @@ export function libraryRecipeFits(recipe: LibraryRecipe, need: LibraryNeed): boo
   return recipe.ingredients.every((i) => {
     const food = need.foods.get(i.foodId);
     if (food === undefined || !isAllowed(food, need.restrictions)) return false;
-    // Numa refeição leve, nada de proteína só de prato (lentilhas ao pequeno-almoço), a não ser
-    // que tenha sido a pessoa a escolhê-la (as receitas antigas da biblioteca ainda as podem ter)
+    // At a light meal, no plate-only protein (lentils at breakfast), unless the person chose it
+    // (older library recipes may still have them)
     return (
       !light || food.role !== "protein" || servesLightMeal(food) || need.chosenIds.includes(food.id)
     );
@@ -87,10 +87,10 @@ export function libraryRecipeFits(recipe: LibraryRecipe, need: LibraryNeed): boo
 }
 
 /**
- * Reajusta uma receita às doses e à proteína da pessoa: escala as gramas para as doses pedidas,
- * ajusta as fontes de proteína (`fitProtein`) e aplica as mesmas regras de uma receita nova (no
- * máximo 3 porções habituais por dose, proteína entre 1 e 120 g e a menos de 20% do alvo). Devolve
- * null se a receita não chega ao alvo.
+ * Readjusts a recipe to the person's servings and protein: scales the grams to the requested
+ * servings, adjusts the protein sources (`fitProtein`) and applies the same rules as a new recipe
+ * (at most 3 usual portions per serving, protein between 1 and 120 g and within 20% of the target).
+ * Returns null if the recipe doesn't reach the target.
  */
 export function adaptLibraryRecipe(
   recipe: LibraryRecipe,
@@ -117,9 +117,10 @@ export function adaptLibraryRecipe(
 }
 
 /**
- * A melhor receita da biblioteca para a pessoa, ou null (vai ao modelo). Fora as que já viu e as
- * que repetem uma proteína a evitar; das que servem, prefere as que têm mais alimentos de que gosta;
- * entre as igualmente boas, `random` escolhe (para duas pessoas iguais não verem sempre a mesma).
+ * The best library recipe for the person, or null (goes to the model). Skips the ones already seen
+ * and those that repeat a protein to avoid; among those that fit, prefers the ones with more liked
+ * foods; among equally good ones, `random` picks (so two identical people don't always see the
+ * same one).
  */
 export function pickLibraryRecipe(
   candidates: readonly LibraryRecipe[],

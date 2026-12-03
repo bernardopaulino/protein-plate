@@ -67,7 +67,7 @@ describe("receita → itens do dia", () => {
     expect(closestPortion(food, 75)).toEqual({ portionId: "x:pequena", count: 1.5 });
     expect(closestPortion(food, 10)).toEqual({ portionId: "x:pequena", count: 0.5 });
     expect(closestPortion(food, 1000)).toEqual({ portionId: "x:dose", count: 4 });
-    // 0 doses conta como 1
+    // 0 servings counts as 1
     expect(recipeToItems([{ foodId: "x", grams: 100 }], 0, "almoco", indexFoods([food]))).toEqual([
       { meal: "almoco", foodId: "x", portionId: "x:dose", count: 1 },
     ]);

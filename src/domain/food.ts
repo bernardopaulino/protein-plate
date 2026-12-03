@@ -1,6 +1,6 @@
 import type { Meal } from "./meals";
 
-/** Categorias do catálogo (ordem de apresentação nos filtros). */
+/** Catalog categories (display order in the filters). */
 export const CATEGORIES = [
   "carne",
   "peixe",
@@ -21,23 +21,23 @@ export const CATEGORIES = [
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
 
-/** Papel do alimento num prato: `carb` inclui a fruta. */
+/** The food's role on a plate: `carb` includes fruit. */
 export const ROLES = ["protein", "carb", "fat", "vegetable", "pantry"] as const;
 export type Role = (typeof ROLES)[number];
 
-/** Forma em que se pesa: cru (o que se cozinha), cozinhado ou como se compra. */
+/** How it is weighed: raw (what gets cooked), cooked, or as sold. */
 export const WEIGHT_BASES = ["raw", "cooked", "as_sold"] as const;
 export type WeightBasis = (typeof WEIGHT_BASES)[number];
 
 export const PROCESSING_LEVELS = ["natural", "culinary", "processed", "ultra"] as const;
 export type Processing = (typeof PROCESSING_LEVELS)[number];
 
-/** Os únicos ultraprocessados aceites no catálogo (assinalados na UI). */
+/** The only ultra-processed foods allowed in the catalog (flagged in the UI). */
 export const PROCESSING_EXCEPTIONS: readonly string[] = ["whey-sem-sabor"];
 
 /**
- * Alergénios e intolerâncias que a pessoa pode excluir (os 14 da UE, agrupados como as pessoas
- * os conhecem: crustáceos e moluscos ficam em "marisco"; aipo e sulfitos não existem no catálogo).
+ * Allergens and intolerances the person can exclude (the EU's 14, grouped the way people know
+ * them: crustaceans and molluscs go under "marisco"; celery and sulphites aren't in the catalog).
  */
 export const ALLERGENS = [
   "milk",
@@ -54,7 +54,7 @@ export const ALLERGENS = [
 ] as const;
 export type Allergen = (typeof ALLERGENS)[number];
 
-/** 1 = sem preparação, 2 = rápido, 3 = cozinhar. */
+/** 1 = no preparation, 2 = quick, 3 = cooking. */
 export const EASE_LEVELS = [1, 2, 3] as const;
 export type Ease = (typeof EASE_LEVELS)[number];
 
@@ -64,7 +64,7 @@ export interface Localized<T = string> {
 }
 
 export interface Portion {
-  /** `<foodId>:<slug>` (estável: o estado do convidado e a D1 guardam-no). */
+  /** `<foodId>:<slug>` (stable: the guest state and D1 store it). */
   id: string;
   label: Localized;
   grams: number;
@@ -86,13 +86,13 @@ export interface Food {
   moments: Meal[];
   ease: Ease;
   exampleRank: number;
-  /** Alergénios que o alimento contém (exclui-o para quem os tem nas restrições). */
+  /** Allergens the food contains (excludes it for people who list them as restrictions). */
   allergens: Allergen[];
   tcaCode: string;
   ideas: Localized<string[]>;
 }
 
-/** A porção por defeito (o content:check garante que há exatamente uma). */
+/** The default portion (content:check guarantees there is exactly one). */
 export function defaultPortion(food: Food): Portion {
   const portion = food.portions.find((p) => p.default) ?? food.portions[0];
   if (!portion) throw new Error(`Alimento sem porções: ${food.id}`);

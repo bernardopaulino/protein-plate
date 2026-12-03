@@ -1,11 +1,11 @@
-// zod/mini: estes schemas chegam ao bundle do cliente (guest store), por isso usam a API funcional,
-// que só leva para o bundle as verificações usadas. Os contratos só do servidor usam o Zod clássico.
+// zod/mini: these schemas reach the client bundle (guest store), so they use the functional API,
+// which only bundles the checks actually used. Server-only contracts use classic Zod.
 import { z } from "zod/mini";
 import { MEALS } from "../meals";
 import { INTENSITY_KEYS, MANUAL_TARGET_LIMITS } from "../goal";
 import { PORTION_COUNT } from "../protein";
 
-/** Identificadores estáveis dos alimentos (ex.: atum-lata-natural). */
+/** Stable food identifiers (e.g. atum-lata-natural). */
 export const slugSchema = z
   .string()
   .check(z.minLength(2), z.maxLength(60), z.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "slug inválido"));
@@ -34,7 +34,7 @@ export const portionCountSchema = z.number().check(
   z.refine((n) => Number.isInteger(n / PORTION_COUNT.step), "passos de 0,5"),
 );
 
-/** Refeições escolhidas: 2 a 6, sem repetidas. */
+/** Chosen meals: 2 to 6, no duplicates. */
 export const mealsSchema = z.array(mealSchema).check(
   z.minLength(2),
   z.maxLength(6),

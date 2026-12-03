@@ -2,25 +2,25 @@ import type { Metadata } from "next";
 import { ENABLED_LOCALES, HTML_LANG, type Locale } from "@/i18n/routing";
 import { SITE_URL } from "./site";
 
-/** O código do Open Graph de cada idioma. */
+/** The Open Graph locale code for each locale. */
 const OG_LOCALE: Record<Locale, string> = { pt: "pt_PT", en: "en_US" };
 
-/** O caminho público num idioma: o português sem prefixo, o inglês em /en. */
+/** The public path in a locale: Portuguese without a prefix, English under /en. */
 export function localizedPath(path: string, locale: Locale): string {
   const clean = path === "/" ? "" : path;
   if (locale === "pt") return clean || "/";
   return `/en${clean}`;
 }
 
-/** O endereço absoluto (canonical, hreflang, sitemap, JSON-LD). A página inicial fica sem "/". */
+/** The absolute URL (canonical, hreflang, sitemap, JSON-LD). The home page has no trailing "/". */
 export function absoluteUrl(path: string, locale: Locale): string {
   const localized = localizedPath(path, locale);
   return localized === "/" ? SITE_URL : `${SITE_URL}${localized}`;
 }
 
 /**
- * canonical + hreflang de uma página pública: cada idioma aponta para si e para o outro, e o
- * x-default é o português (o endereço sem prefixo).
+ * canonical + hreflang for a public page: each locale points to itself and to the other, and
+ * x-default is Portuguese (the unprefixed URL).
  */
 export function alternatesFor(path: string, locale: Locale): NonNullable<Metadata["alternates"]> {
   return {
@@ -32,23 +32,23 @@ export function alternatesFor(path: string, locale: Locale): NonNullable<Metadat
   };
 }
 
-/** A imagem de partilha (1200 × 630) de cada idioma, em public/og. */
+/** The share image (1200 × 630) for each locale, in public/og. */
 export function ogImage(locale: Locale, alt: string) {
   return { url: `${SITE_URL}/og/${locale}.png`, width: 1200, height: 630, alt };
 }
 
 /**
- * Metadados de uma página pública: título, descrição, canonical e hreflang, Open Graph e Twitter
- * no idioma da página. `index: false` para páginas que se partilham mas não devem ir para o Google.
+ * Metadata for a public page: title, description, canonical and hreflang, Open Graph and Twitter
+ * in the page's locale. `index: false` for pages that get shared but shouldn't go to Google.
  */
 export function pageMetadata(options: {
   locale: Locale;
   path: string;
   title: string;
   description: string;
-  /** Texto alternativo da imagem de partilha. */
+  /** Alt text for the share image. */
   imageAlt: string;
-  /** O título já leva o nome da app (a página inicial): não usa o modelo "%s · Protein Plate". */
+  /** The title already has the app name (home page): skips the "%s · Protein Plate" template. */
   absoluteTitle?: boolean;
   type?: "website" | "article";
   index?: boolean;

@@ -1,14 +1,14 @@
 /**
- * Curvas de animação a partir dos tokens CSS (`--ease-out: cubic-bezier(...)`), para o 3D mexer com
- * a mesma curva que o resto da app. Sem dependências: serve também a cena do prato fora do Next.
+ * Animation curves from the CSS tokens (`--ease-out: cubic-bezier(...)`), so the 3D moves with
+ * the same curve as the rest of the app. No dependencies: also serves the plate scene outside Next.
  */
 
 export type Easing = (t: number) => number;
 
-/** A curva por defeito, igual ao `--ease-out` de globals.css. */
+/** The default curve, same as `--ease-out` in globals.css. */
 export const EASE_OUT: readonly [number, number, number, number] = [0.2, 0.8, 0.2, 1];
 
-/** Lê "cubic-bezier(a, b, c, d)"; devolve null se não for uma curva válida. */
+/** Parses "cubic-bezier(a, b, c, d)"; returns null if it isn't a valid curve. */
 export function parseCubicBezier(value: string): [number, number, number, number] | null {
   const args = /^\s*cubic-bezier\(([^)]*)\)\s*$/.exec(value)?.[1];
   if (args === undefined) return null;
@@ -19,7 +19,7 @@ export function parseCubicBezier(value: string): [number, number, number, number
   return [x1, y1, x2, y2];
 }
 
-/** A função da curva (o x é o tempo de 0 a 1; resolve-se por bisseção, sempre converge). */
+/** The curve function (x is time from 0 to 1; solved by bisection, which always converges). */
 export function cubicBezier([x1, y1, x2, y2]: readonly [number, number, number, number]): Easing {
   const at = (a: number, b: number, t: number) =>
     3 * a * t * (1 - t) ** 2 + 3 * b * t ** 2 * (1 - t) + t ** 3;
