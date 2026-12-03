@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-07T00:43:23.769Z",
+  "generatedAt": "2026-12-03T22:48:12.055Z",
   "title": "Design System: Protein Plate",
   "extensions": {
     "colorMeta": {
@@ -20,7 +20,8 @@
           "#79b681",
           "#9edda6",
           "#c9ffcf"
-        ]
+        ],
+        "usage": "Ações principais, metade ativa do alternador, total atingido, '+N g' das sugestões, foco."
       },
       "on-primary": {
         "role": "primary",
@@ -351,11 +352,11 @@
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Refeições, passos, receitas e títulos de página da app (1,25–1,5rem)."
+        "purpose": "Nome da refeição na agenda (1,0625rem; 1,125rem desde sm), título do painel (2rem), 'Para fechar a meta' (1,25rem), passos, receitas."
       },
       "number": {
         "displayName": "ProteinNumber",
-        "purpose": "Assinatura: a proteína sempre em Bricolage bold tabular. sm 1rem, md 1,25rem, lg 1,5rem, xl 2,75rem, hero 3,5rem, cubo até 5,25rem; 'g' a 0,55em em muted."
+        "purpose": "Assinatura: a proteína sempre em Bricolage bold tabular. sm 1rem, md 1,25rem (agenda, painel, sugestões), lg 1,5rem (barra do telemóvel), xl 2,75rem (painel), hero 3,5rem, anel grande 3,25rem 800, cubo até 5,25rem; 'g' a 0,55em em muted (em primary só nas sugestões)."
       },
       "body": {
         "displayName": "Body",
@@ -390,7 +391,7 @@
       {
         "name": "cubo",
         "value": "0 18px 36px -16px rgb(31 27 22 / 0.5)",
-        "purpose": "Cubo com o número no centro da roda (no prato do dia: 0 12px 26px -14px)."
+        "purpose": "Cubo com o número no centro da roda e do prato do telemóvel (aí: 0 12px 26px -14px)."
       },
       {
         "name": "roda",
@@ -399,9 +400,9 @@
         "purpose": "A roda inclinada (filter, não box-shadow); a camada só de legendas não leva sombra."
       },
       {
-        "name": "cartao-entrada",
+        "name": "cartao-pousado",
         "value": "0 24px 44px -26px rgb(31 27 22 / 0.45)",
-        "purpose": "O cartão de 'Entrar'."
+        "purpose": "Cartões que flutuam sobre a página: 'Entrar' e o prato aberto por 'Ver o prato' no telemóvel."
       }
     ],
     "focus": {
@@ -422,7 +423,7 @@
       {
         "name": "wheel-tilt",
         "value": "900ms",
-        "purpose": "Inclinação 3D da roda e enchimento do aro."
+        "purpose": "Inclinação 3D da roda e enchimento do aro da roda."
       },
       {
         "name": "sector-dim",
@@ -430,9 +431,14 @@
         "purpose": "Esbater as fatias fora de foco a opacity 0.26."
       },
       {
-        "name": "bar-fill",
+        "name": "ring-fill",
         "value": "250ms",
-        "purpose": "Segmentos do GoalProgress e aro do prato 3D."
+        "purpose": "Arcos dos anéis de progresso (dia e refeição) a encher, com --ease-out."
+      },
+      {
+        "name": "ring-track",
+        "value": "300ms",
+        "purpose": "Pista do anel do dia a passar de track a accent na meta."
       },
       {
         "name": "piece-drop",
@@ -457,8 +463,14 @@
     ],
     "breakpoints": [
       {
+        "name": "phone-narrow",
+        "value": "380px",
+        "purpose": "Abaixo: pílulas secundárias ('Ver o prato') só com o ícone; texto da gravação a 12 px."
+      },
+      {
         "name": "sm",
-        "value": "640px"
+        "value": "640px",
+        "purpose": "Linhas da agenda passam de 68 a 76 px."
       },
       {
         "name": "md",
@@ -468,17 +480,17 @@
       {
         "name": "lg",
         "value": "1024px",
-        "purpose": "Duas colunas; roda fixa e prato 3D na página inicial."
+        "purpose": "Hoje: agenda + coluna fixa (anel grande e prato 3D); barra fixa do telemóvel desaparece; filete de 2 px por cima da agenda. Página inicial a duas colunas."
       },
       {
         "name": "xl",
         "value": "1280px",
-        "purpose": "Refeições do O meu dia em duas colunas."
+        "purpose": "Hoje: três colunas; a refeição aberta sai da folha inferior para o painel do meio."
       },
       {
         "name": "container-wide",
         "value": "1536px",
-        "purpose": "Contentor passa de 80rem a 90rem."
+        "purpose": "Contentor passa de 80rem a 90rem; colunas do Hoje a 28rem e 20rem."
       }
     ],
     "container": {
@@ -514,6 +526,39 @@
       "caretAndAccentColor": "var(--primary)",
       "scrollbar": "var(--track) sobre var(--bg)",
       "links": "underline-offset 0.22em, thickness from-font"
+    },
+    "rowSelected": {
+      "light": {
+        "--row-selected": "var(--primary-soft)",
+        "--row-selected-line": "transparent"
+      },
+      "dark": {
+        "--row-selected": "var(--surface)",
+        "--row-selected-line": "color-mix(in srgb, var(--primary) 45%, transparent)"
+      },
+      "purpose": "A linha da agenda aberta a partir de 1280 px: fundo + linha interior de 1 px (box-shadow inset)."
+    },
+    "overlay": {
+      "value": "rgb(0 0 0 / 0.4)",
+      "purpose": "Véu por trás da folha inferior (vaul)."
+    },
+    "dayLayout": {
+      "lg": "grid-template-columns: minmax(0,1fr) 18rem",
+      "xl": "grid-template-columns: minmax(0,1fr) minmax(0,26rem) 18rem",
+      "2xl": "grid-template-columns: minmax(0,1fr) minmax(0,28rem) 20rem",
+      "sticky": "painel e coluna a top 96px; barra do telemóvel a top 64px"
+    },
+    "progressRing": {
+      "viewBox": 100,
+      "arcGap": 2.5,
+      "start": "topo, sentido do relógio",
+      "sizes": {
+        "row": "44px, traço 16",
+        "panel": "40px, traço 16",
+        "dayCompact": "44px, traço 16",
+        "dayLarge": "208px, traço 9"
+      },
+      "track": "var(--track); var(--accent) na meta (só o anel do dia)"
     }
   },
   "components": [
@@ -561,8 +606,8 @@
       "name": "Navegação",
       "kind": "nav",
       "refersTo": null,
-      "description": "Quatro secções = quatro fatias de uma roda; a ativa acende a sua.",
-      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\"><svg viewBox=\"-12 -12 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M0 0L0 -11.5A11.5 11.5 0 0 1 11.5 0Z\" fill=\"var(--primary,#2f6b3a)\"/><path d=\"M0 0L11.5 0A11.5 11.5 0 0 1 0 11.5Z\" fill=\"var(--track,#eae3d8)\"/><path d=\"M0 0L0 11.5A11.5 11.5 0 0 1 -11.5 0Z\" fill=\"var(--track,#eae3d8)\"/><path d=\"M0 0L-11.5 0A11.5 11.5 0 0 1 0 -11.5Z\" fill=\"var(--track,#eae3d8)\"/><path d=\"M0 0V-12M0 0H12M0 0V12M0 0H-12\" stroke=\"var(--bg,#fbf8f3)\" stroke-width=\"1.6\"/></svg>Hoje</a><a href=\"#\">Alimentos</a><a href=\"#\">Receitas</a><a href=\"#\">Conta</a></nav>",
+      "description": "Três separadores = três fatias de uma roda; o ativo acende a sua.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\"><svg viewBox=\"-12 -12 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M0 0L0 -11.5A11.5 11.5 0 0 1 9.96 5.75Z\" fill=\"var(--primary,#2f6b3a)\"/><path d=\"M0 0L9.96 5.75A11.5 11.5 0 0 1 -9.96 5.75Z\" fill=\"var(--track,#eae3d8)\"/><path d=\"M0 0L-9.96 5.75A11.5 11.5 0 0 1 0 -11.5Z\" fill=\"var(--track,#eae3d8)\"/><path d=\"M0 0V-12M0 0L10.4 6M0 0L-10.4 6\" stroke=\"var(--bg,#fbf8f3)\" stroke-width=\"1.6\"/></svg>Hoje</a><a href=\"#\">Explorar</a><a href=\"#\">Perfil</a></nav>",
       "css": ".ds-nav{display:flex;gap:4px;align-items:center;}.ds-nav a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:9999px;font:600 1rem var(--font-figtree,Figtree,sans-serif);color:var(--text-muted,#6b6258);text-decoration:none;transition:color 200ms;}.ds-nav a:hover,.ds-nav a[aria-current=\"page\"]{color:var(--text,#1f1b16);}.ds-nav a:focus-visible{outline:3px solid var(--primary,#2f6b3a);outline-offset:2px;}"
     },
     {
@@ -574,51 +619,75 @@
       "css": ".ds-food{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 0;border-top:1px solid var(--border,#e3d9cb);color:var(--text,#1f1b16);text-decoration:none;transition:border-color 200ms;}.ds-food:hover{border-color:var(--primary,#2f6b3a);}.ds-food:focus-visible{outline:3px solid var(--primary,#2f6b3a);outline-offset:2px;}.ds-food-img{display:grid;place-items:center;width:48px;height:48px;border-radius:9999px;background:var(--bg,#fbf8f3);}.ds-food-txt{flex:1;display:flex;flex-direction:column;font-family:var(--font-figtree,Figtree,sans-serif);}.ds-food-txt b{font-weight:600;}.ds-food-txt small{font-size:0.875rem;color:var(--text-muted,#6b6258);}.ds-num{font:700 1.5rem var(--font-bricolage,'Bricolage Grotesque',sans-serif);letter-spacing:-0.025em;font-variant-numeric:tabular-nums;}.ds-num span{margin-left:2px;font-size:0.55em;font-weight:600;color:var(--text-muted,#6b6258);}"
     },
     {
-      "name": "GoalProgress",
-      "kind": "custom",
-      "refersTo": "goal-progress",
-      "description": "A roda desenrolada: número, 'de 160 g', mensagem e barra com um segmento por refeição; moldura amarela ao chegar.",
-      "html": "<section class=\"ds-goal\"><div class=\"ds-goal-head\"><p><span class=\"ds-goal-num\">164<span>g</span></span> <span class=\"ds-goal-of\">de 160 g</span></p><p class=\"ds-goal-msg\">Meta atingida, com 3,6 g a mais.</p></div><div class=\"ds-goal-track\" role=\"progressbar\" aria-valuenow=\"160\" aria-valuemin=\"0\" aria-valuemax=\"160\"><div class=\"ds-goal-bar\"><span style=\"width:11%;background:var(--meal-pequeno-almoco,#f2b33d)\"></span><span style=\"width:46%;background:var(--meal-almoco,#2f6b3a)\"></span><span style=\"width:13%;background:var(--meal-lanche,#8fbf91)\"></span><span style=\"width:30%;background:var(--meal-jantar,#1e4a27)\"></span></div></div></section>",
-      "css": ".ds-goal{border:1px solid var(--border,#e3d9cb);border-radius:1.75rem;background:var(--surface,#fff);padding:20px;color:var(--text,#1f1b16);font-family:var(--font-figtree,Figtree,sans-serif);}.ds-goal-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:4px 12px;}.ds-goal-head p{margin:0;}.ds-goal-num{font:700 2.75rem/1 var(--font-bricolage,'Bricolage Grotesque',sans-serif);letter-spacing:-0.025em;font-variant-numeric:tabular-nums;}.ds-goal-num span{font-size:0.55em;font-weight:600;color:var(--text-muted,#6b6258);}.ds-goal-of{color:var(--text-muted,#6b6258);}.ds-goal-msg{font-weight:600;color:var(--primary,#2f6b3a);}.ds-goal-track{margin-top:12px;padding:3px;border-radius:9999px;background:var(--accent,#f2b33d);transition:background-color 300ms cubic-bezier(0.2,0.8,0.2,1);}.ds-goal-bar{display:flex;height:16px;overflow:hidden;border-radius:9999px;}.ds-goal-bar span{height:100%;border-right:3px solid var(--surface,#fff);transition:width 250ms cubic-bezier(0.2,0.8,0.2,1);}.ds-goal-bar span:last-child{border-right:0;}"
-    },
-    {
-      "name": "Badge Meta atingida",
+      "name": "Badge de treino",
       "kind": "chip",
       "refersTo": "badge-accent",
-      "description": "O amarelo só como fundo, com a tinta fixa por cima.",
-      "html": "<span class=\"ds-badge\">Meta atingida.</span>",
-      "css": ".ds-badge{display:inline-flex;border-radius:9999px;background:var(--accent,#f2b33d);color:#1f1b16;padding:6px 16px;font:700 1.125rem var(--font-figtree,Figtree,sans-serif);}"
+      "description": "Pré/pós-treino ao lado do nome da refeição: o amarelo só como fundo, com a tinta fixa.",
+      "html": "<span class=\"ds-badge\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\"/></svg>Pós-treino</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;gap:4px;border-radius:9999px;background:var(--accent,#f2b33d);color:#1f1b16;padding:2px 10px;font:700 0.75rem var(--font-figtree,Figtree,sans-serif);}"
+    },
+    {
+      "name": "Anel do dia",
+      "kind": "custom",
+      "refersTo": "day-ring",
+      "description": "O progresso do dia: um arco por refeição na cor da sua fatia, o número dentro e 'Faltam X g' por baixo (nunca vermelho).",
+      "html": "<section class=\"ds-dayring\"><div class=\"ds-dayring-ring\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\" style=\"position:absolute;inset:0;transform:rotate(-90deg)\"><circle cx=\"50\" cy=\"50\" r=\"45.5\" fill=\"none\" stroke=\"var(--track,#eae3d8)\" stroke-width=\"9\"/><circle cx=\"50\" cy=\"50\" r=\"45.5\" fill=\"none\" stroke=\"var(--meal-pequeno-almoco,#f2b33d)\" stroke-width=\"9\" stroke-dasharray=\"11.8 285.9\" stroke-dashoffset=\"0.0\"/><circle cx=\"50\" cy=\"50\" r=\"45.5\" fill=\"none\" stroke=\"var(--meal-almoco,#2f6b3a)\" stroke-width=\"9\" stroke-dasharray=\"131.9 285.9\" stroke-dashoffset=\"-14.3\"/><circle cx=\"50\" cy=\"50\" r=\"45.5\" fill=\"none\" stroke=\"var(--meal-lanche,#8fbf91)\" stroke-width=\"9\" stroke-dasharray=\"31.8 285.9\" stroke-dashoffset=\"-148.7\"/><circle cx=\"50\" cy=\"50\" r=\"45.5\" fill=\"none\" stroke=\"var(--meal-jantar,#1e4a27)\" stroke-width=\"9\" stroke-dasharray=\"83.3 285.9\" stroke-dashoffset=\"-183.0\"/></svg><span class=\"ds-dayring-in\"><span class=\"ds-dayring-num\">151<span>g</span></span><span class=\"ds-dayring-of\">de 160 g</span></span></div><p class=\"ds-dayring-msg\" aria-live=\"polite\">Faltam 9,2 g.</p></section>",
+      "css": ".ds-dayring{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text,#1f1b16);font-family:var(--font-figtree,Figtree,sans-serif);}.ds-dayring-ring{position:relative;width:208px;height:208px;display:grid;place-items:center;}.ds-dayring-ring circle{transition:stroke-dasharray 250ms cubic-bezier(0.2,0.8,0.2,1),stroke 300ms cubic-bezier(0.2,0.8,0.2,1);}.ds-dayring-in{position:relative;display:flex;flex-direction:column;align-items:center;}.ds-dayring-num{font:800 3.25rem/1 var(--font-bricolage,'Bricolage Grotesque',sans-serif);letter-spacing:-0.03em;font-variant-numeric:tabular-nums;}.ds-dayring-num span{margin-left:2px;font-size:0.55em;font-weight:600;color:var(--text-muted,#6b6258);}.ds-dayring-of{font-size:0.875rem;color:var(--text-muted,#6b6258);font-variant-numeric:tabular-nums;}.ds-dayring-msg{margin:0;font-size:1.25rem;font-weight:600;}"
+    },
+    {
+      "name": "Linha da agenda",
+      "kind": "card",
+      "refersTo": "meal-row",
+      "description": "Uma refeição: anel na cor da fatia, nome, 'X g de Y g' e o resumo dos alimentos. Acesa quando está aberta.",
+      "html": "<div class=\"ds-rows\"><button class=\"ds-row\"><svg width=\"44\" height=\"44\" viewBox=\"0 0 100 100\" aria-hidden=\"true\" style=\"transform:rotate(-90deg)\"><circle cx=\"50\" cy=\"50\" r=\"42\" fill=\"none\" stroke=\"var(--track,#eae3d8)\" stroke-width=\"16\"/><circle cx=\"50\" cy=\"50\" r=\"42\" fill=\"none\" stroke=\"var(--meal-pequeno-almoco,#f2b33d)\" stroke-width=\"16\" stroke-dasharray=\"60.7 263.9\"/></svg><span class=\"ds-row-txt\"><span class=\"ds-row-top\"><b>Pequeno-almoço</b><span><span class=\"ds-num\">8,4<span>g</span></span> <small>de 36 g</small></span></span><small>Ovo · Aveia em flocos</small></span></button><button class=\"ds-row\" data-selected=\"true\"><svg width=\"44\" height=\"44\" viewBox=\"0 0 100 100\" aria-hidden=\"true\" style=\"transform:rotate(-90deg)\"><circle cx=\"50\" cy=\"50\" r=\"42\" fill=\"none\" stroke=\"var(--track,#eae3d8)\" stroke-width=\"16\"/><circle cx=\"50\" cy=\"50\" r=\"42\" fill=\"none\" stroke=\"var(--meal-lanche,#8fbf91)\" stroke-width=\"16\" stroke-dasharray=\"263.9 263.9\"/></svg><span class=\"ds-row-txt\"><span class=\"ds-row-top\"><b>Lanche</b><span><span class=\"ds-num\">19<span>g</span></span> <small>de 18 g</small></span></span><small>Ovos de codorniz · Pão integral</small></span></button></div>",
+      "css": ".ds-rows{display:flex;flex-direction:column;gap:4px;border-top:2px solid var(--text,#1f1b16);padding-top:8px;}.ds-row{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:12px;border:0;border-radius:1.25rem;background:transparent;color:var(--text,#1f1b16);text-align:left;font-family:var(--font-figtree,Figtree,sans-serif);cursor:pointer;transition:background-color 200ms cubic-bezier(0.2,0.8,0.2,1);}.ds-row:hover{background:color-mix(in srgb,var(--primary-soft,#e3efe2) 60%,transparent);}.ds-row[data-selected=\"true\"]{background:var(--row-selected,var(--primary-soft,#e3efe2));box-shadow:inset 0 0 0 1px var(--row-selected-line,transparent);}.ds-row:focus-visible{outline:3px solid var(--primary,#2f6b3a);outline-offset:2px;}.ds-row svg{flex-shrink:0;}.ds-row-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}.ds-row-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;}.ds-row-top b{font:700 1.125rem var(--font-bricolage,'Bricolage Grotesque',sans-serif);letter-spacing:-0.02em;}.ds-row small{font-size:0.875rem;color:var(--text-muted,#6b6258);}.ds-num{font:700 1.25rem var(--font-bricolage,'Bricolage Grotesque',sans-serif);letter-spacing:-0.025em;font-variant-numeric:tabular-nums;}.ds-num span{margin-left:2px;font-size:0.55em;font-weight:600;color:var(--text-muted,#6b6258);}"
+    },
+    {
+      "name": "Para fechar a meta",
+      "kind": "custom",
+      "refersTo": "close-goal-callout",
+      "description": "Aviso verde com sugestões em linhas planas entre filetes: disco '+' de 36 px e '+N g' em primary.",
+      "html": "<section class=\"ds-close\"><h3>Para fechar a meta</h3><p>Faltam 9,2 g. Uma destas resolve:</p><ul><li><button class=\"ds-sug\"><span class=\"ds-sug-plus\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg></span><span class=\"ds-sug-txt\"><b>Queijo flamengo</b><small>1 × 2 fatias · Pequeno-almoço</small></span><span class=\"ds-sug-num\">+10<span>g</span></span></button></li><li><button class=\"ds-sug\"><span class=\"ds-sug-plus\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg></span><span class=\"ds-sug-txt\"><b>Feijão em lata</b><small>1,5 × meia lata · Jantar</small></span><span class=\"ds-sug-num\">+12<span>g</span></span></button></li></ul></section>",
+      "css": ".ds-close{border:1px solid color-mix(in srgb,var(--primary,#2f6b3a) 40%,transparent);border-radius:1.25rem;background:color-mix(in srgb,var(--primary-soft,#e3efe2) 50%,transparent);padding:16px;color:var(--text,#1f1b16);font-family:var(--font-figtree,Figtree,sans-serif);}.ds-close h3{margin:0;font:700 1.25rem var(--font-bricolage,'Bricolage Grotesque',sans-serif);letter-spacing:-0.02em;}.ds-close p{margin:4px 0 0;color:var(--text-muted,#6b6258);}.ds-close ul{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid color-mix(in srgb,var(--primary,#2f6b3a) 20%,transparent);}.ds-close li+li{border-top:1px solid color-mix(in srgb,var(--primary,#2f6b3a) 20%,transparent);}.ds-sug{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer;transition:transform 200ms cubic-bezier(0.2,0.8,0.2,1);}.ds-sug:active{transform:scale(0.99);}.ds-sug:focus-visible{outline:3px solid var(--primary,#2f6b3a);outline-offset:2px;}.ds-sug-plus{display:grid;place-items:center;width:36px;height:36px;flex-shrink:0;border-radius:9999px;border:1px solid color-mix(in srgb,var(--primary,#2f6b3a) 40%,transparent);color:var(--primary,#2f6b3a);transition:background-color 200ms,color 200ms,border-color 200ms;}.ds-sug:hover .ds-sug-plus{background:var(--primary,#2f6b3a);border-color:var(--primary,#2f6b3a);color:var(--on-primary,#fff);}.ds-sug-txt{flex:1;display:flex;flex-direction:column;}.ds-sug-txt b{font-weight:600;}.ds-sug-txt small{font-size:0.875rem;color:var(--text-muted,#6b6258);}.ds-sug-num{font:700 1.25rem var(--font-bricolage,'Bricolage Grotesque',sans-serif);letter-spacing:-0.025em;font-variant-numeric:tabular-nums;color:var(--primary,#2f6b3a);}.ds-sug-num span{margin-left:2px;font-size:0.55em;font-weight:600;color:color-mix(in srgb,var(--primary,#2f6b3a) 80%,transparent);}"
+    },
+    {
+      "name": "Alternador Explorar",
+      "kind": "nav",
+      "refersTo": "explore-switch",
+      "description": "Alimentos | Receitas no topo das duas páginas do Explorar: pílula com a metade atual em verde cheio.",
+      "html": "<nav class=\"ds-switch\" aria-label=\"Explorar\"><a href=\"#\" aria-current=\"page\">Alimentos</a><a href=\"#\">Receitas</a></nav>",
+      "css": ".ds-switch{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--border,#e3d9cb);border-radius:9999px;background:var(--surface,#fff);}.ds-switch a{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:9999px;font:600 1rem var(--font-figtree,Figtree,sans-serif);color:var(--text-muted,#6b6258);text-decoration:none;transition:background-color 200ms,color 200ms;}.ds-switch a:hover{background:var(--primary-soft,#e3efe2);color:var(--text,#1f1b16);}.ds-switch a[aria-current=\"page\"]{background:var(--primary,#2f6b3a);color:var(--on-primary,#fff);}.ds-switch a:focus-visible{outline:3px solid var(--primary,#2f6b3a);outline-offset:2px;}"
     }
   ],
   "narrative": {
     "northStar": "A Roda dos Alimentos",
-    "overview": "O dia é uma roda que se completa. Cada refeição é um setor da Roda dos Alimentos que se aprende na escola, pela ordem do dia a começar no topo; a meta de proteína é o aro cheio; o anel do logótipo (verde com um quarto amarelo) já é essa roda. Tudo o resto deriva daí: a cor de cada refeição é uma fatia, a barra de progresso é a roda desenrolada, a navegação e os passos marcam-se com uma fatia pequena acesa.\n\nO mundo é \"cozinha, não ginásio\": fundo creme quente, verdes e amarelos tirados do anel, comida ilustrada em 3D dentro dos setores e um número de proteína gigante e tabular como assinatura. A densidade é calma: listas com filetes em vez de caixas, uma só borda fina, pílulas para tudo o que se carrega. As páginas públicas (início, alimentos, detalhe, entrar) mostram o mundo em grande, com a roda inclinada a sangrar pela borda do ecrã; a app (O meu dia, receitas, formulário, conta) usa o mesmo sistema mais contido, em modo de trabalho.\n\nO movimento tem uma só gramática: rotação em torno de um centro, varrimento dos setores e do aro, números que contam, sempre com a mesma curva. O HTML é a fonte de verdade; a roda, o prato 3D e o movimento ilustram e são decorativos. Rejeitado: o hero dividido com um telemóvel e a fila de cartões de funcionalidades.",
+    "overview": "O dia é uma roda que se completa. Cada refeição é um setor da Roda dos Alimentos que se aprende na escola, pela ordem do dia a começar no topo; a meta de proteína é o aro cheio; o anel do logótipo (verde com um quarto amarelo) já é essa roda. Tudo o resto deriva daí: a cor de cada refeição é uma fatia, o progresso é sempre um anel que enche a partir do topo (o do dia com um arco por refeição, o de cada refeição na cor da sua fatia), a navegação e os passos marcam-se com uma fatia pequena acesa.\n\nO mundo é \"cozinha, não ginásio\": fundo creme quente, verdes e amarelos tirados do anel, comida ilustrada em 3D dentro dos setores e um número de proteína grande e tabular como assinatura. A densidade é calma: listas com filetes em vez de caixas, uma só borda fina, pílulas para tudo o que se carrega. As páginas públicas (início, alimentos, detalhe, entrar) mostram o mundo em grande, com a roda inclinada a sangrar pela borda do ecrã; a app (Hoje, Explorar, Perfil) usa o mesmo sistema mais contido, em modo de trabalho: linhas e anéis pequenos sobre o creme, e um só painel branco onde se mexe.\n\nO movimento tem uma só gramática: rotação em torno de um centro, varrimento dos setores e dos anéis, números que contam, sempre com a mesma curva. O HTML é a fonte de verdade; a roda, os anéis, o prato 3D e o movimento ilustram e são decorativos. Rejeitado: o hero dividido com um telemóvel, a fila de cartões de funcionalidades e a pilha de cartões de refeição com um stepper em cada alimento.",
     "keyCharacteristics": [
-      "O dia como roda: uma fatia por refeição, a meta como aro.",
-      "Número de proteína enorme em Bricolage Grotesque, tabular, com o \"g\" a 55 % e em tom apagado.",
+      "O dia como roda: uma fatia por refeição, a meta como aro, o progresso como anel.",
+      "Número de proteína grande em Bricolage Grotesque, tabular, com o \"g\" a 55 % e em tom apagado.",
       "Fundo creme, verdes e amarelos do anel; o amarelo só como fundo.",
-      "Listas com filetes, pílulas, uma só borda fina; painéis só onde a informação flutua.",
+      "Listas com filetes, pílulas, uma só borda fina; painéis só onde a informação flutua ou se edita.",
       "Zero culpa visual: nunca vermelho ligado à nutrição."
     ],
     "rules": [
       {
         "name": "The Só Fundo Rule",
-        "body": "O amarelo (accent) e todas as fatias (`--meal-*`, `--group-*`) são só fundo: nunca cor de texto, nunca texto em cima de uma fatia. Texto sobre o amarelo usa a tinta fixa.",
+        "body": "O amarelo (accent) e todas as fatias (`--meal-*`, `--group-*`) são só fundo ou traço de anel: nunca cor de texto, nunca texto em cima de uma fatia. Texto sobre o amarelo usa a tinta fixa.",
         "section": "colors"
       },
       {
         "name": "The Zero Culpa Rule",
-        "body": "Nada ligado à nutrição fica vermelho. Abaixo da meta é \"Faltam X g\" em tinta normal; ao chegar, verde e uma moldura amarela. `danger` existe só para erros técnicos.",
+        "body": "Nada ligado à nutrição fica vermelho. Abaixo da meta é \"Faltam X g\" em tinta normal; ao chegar, a mensagem passa a verde e a pista do anel a amarelo. `danger` existe só para erros técnicos.",
         "section": "colors"
       },
       {
         "name": "The Uma Fatia, Uma Refeição Rule",
-        "body": "A cor de uma refeição é a mesma na roda, na barra, no prato 3D e no glyph. Não se inventa cor nova para uma refeição ou grupo.",
+        "body": "A cor de uma refeição é a mesma na roda, no anel do dia, no anel da sua linha, no prato 3D e no glyph. Não se inventa cor nova para uma refeição ou grupo.",
         "section": "colors"
       },
       {
         "name": "The Número É a Assinatura Rule",
-        "body": "A proteína aparece sempre pelo `ProteinNumber`: Bricolage, bold, tabular, unidade mais pequena e apagada. Números em inputs também tabulares.",
+        "body": "A proteína aparece sempre pelo `ProteinNumber`: Bricolage, bold, tabular, unidade mais pequena e apagada. A única variação é a sugestão para juntar (\"+12 g\"), em que número e unidade vão em `primary` porque é uma ação. Números em inputs também tabulares.",
         "section": "typography"
       },
       {
@@ -628,25 +697,29 @@
       },
       {
         "name": "The Sombra Assenta Rule",
-        "body": "Uma sombra só existe para pousar um objeto (botão, cubo, roda, cartão de entrada). Listas, painéis e chips são planos, com filete.",
+        "body": "Uma sombra só existe para pousar um objeto (botão, cubo, roda, cartão que flutua sobre a página). Listas, linhas, painéis, avisos e chips são planos, com filete.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do pintar cada refeição com a sua `--meal-*` em todo o lado (roda, barra, prato 3D, glyph).",
+      "Do pintar cada refeição com a sua `--meal-*` em todo o lado (roda, anéis, prato 3D, glyph).",
+      "Do mostrar progresso como um anel que enche a partir do topo, com um arco por refeição e a pista a passar a `accent` na meta.",
       "Do mostrar proteína só pelo `ProteinNumber`, tabular, com o \"g\" a 0,55em em muted.",
-      "Do usar listas com filetes (1 px `border`; 2 px `text` por cima de refeições e receitas) em vez de caixas quando a informação é uma sequência.",
+      "Do usar listas com filetes (1 px `border`; 2 px `text` por cima de agendas, receitas e secções) em vez de caixas quando a informação é uma sequência.",
+      "Do manter um só painel `surface` por ecrã de trabalho; o resto fica no creme.",
       "Do fazer tudo o que se carrega em pílula com pelo menos 44 px.",
-      "Do marcar refeições, grupos, passos e a navegação ativa com o `SectorGlyph`.",
-      "Do usar o amarelo só como fundo de celebração (\"Meta atingida\", moldura da barra, faixa do aro), com a tinta fixa por cima.",
+      "Do marcar refeições, grupos, passos e o separador ativo com o `SectorGlyph`.",
+      "Do usar o amarelo só como fundo (badge de treino, pista do anel na meta, faixa do aro), com a tinta fixa por cima.",
       "Do mover só com rotação, varrimento e contagem, na curva `--ease-out`, parando tudo com `prefers-reduced-motion`.",
-      "Do manter a roda e o 3D decorativos: o HTML ao lado diz sempre o mesmo."
+      "Do manter a roda, os anéis e o 3D decorativos: o HTML ao lado diz sempre o mesmo."
     ],
     "donts": [
       "Don't usar vermelho, `danger` ou \"falhaste\" ligados à nutrição; abaixo da meta é \"Faltam X g\".",
       "Don't pôr texto sobre uma fatia nem usar `accent` ou `--meal-*` como cor de texto.",
       "Don't pôr eyebrows ou rótulos em maiúsculas com tracking largo por cima de títulos.",
-      "Don't pôr sombras em listas, chips ou painéis; a sombra só pousa botão, cubo, roda e o cartão de entrada.",
+      "Don't pôr sombras em listas, linhas, painéis, avisos ou chips; a sombra só pousa botão, cubo, roda e os cartões que flutuam sobre a página.",
+      "Don't pôr cartões brancos dentro de um aviso ou de um painel; dentro, linhas com filetes.",
+      "Don't empilhar as refeições em cartões com um stepper em cada alimento; a agenda mostra o resumo e o painel edita.",
       "Don't fazer o hero dividido com um telemóvel nem a fila de cartões de funcionalidades.",
       "Don't inventar cores fora da paleta do anel nem fontes além de Bricolage Grotesque e Figtree."
     ]
