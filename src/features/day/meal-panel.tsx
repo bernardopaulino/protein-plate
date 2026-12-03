@@ -105,6 +105,7 @@ export function MealPanel({
   /** Only this meal's items. */
   items: PlanItem[];
   title: string;
+  /** Beside the title: the meal's ring, which fills as the portions change. */
   glyph: ReactNode;
   badge?: string;
   total: number;

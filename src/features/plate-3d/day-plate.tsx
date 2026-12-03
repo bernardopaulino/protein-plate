@@ -90,8 +90,9 @@ export function DayPlate({
           onReady={() => setReady(true)}
           onUnavailable={() => setSupported(false)}
         />
-        {/* The wheel hub: the day's total (the HTML DayRing remains the source of truth) */}
-        {ready ? (
+        {/* The wheel hub: the day's total (the HTML DayRing remains the source of truth). In the
+            side column the ring right above says it already */}
+        {ready && placement !== "sidebar" ? (
           <div aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
             <div className="grid aspect-[1/0.8] w-[27%] place-items-center rounded-[50%] bg-surface text-center shadow-[0_12px_26px_-14px_rgb(31_27_22/0.5)]">
               <div>
