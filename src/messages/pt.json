@@ -505,7 +505,9 @@
   "error": {
     "title": "Algo correu mal",
     "body": "Não é contigo, é connosco. Tenta outra vez.",
-    "retry": "Tentar outra vez"
+    "retry": "Tentar outra vez",
+    "home": "Ir para o início",
+    "reference": "Referência do erro: {digest}"
   },
   "onboarding": {
     "title": "Vamos montar o teu plano",
