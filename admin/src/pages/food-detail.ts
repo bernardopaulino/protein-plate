@@ -1,7 +1,7 @@
-import { FOODS } from "../../../src/content/foods.generated";
-import { TODO } from "../../../src/domain/contracts/food";
-import type { Food } from "../../../src/domain/food";
-import { proteinForGrams } from "../../../src/domain/protein";
+import { FOODS } from "@/content/foods.generated";
+import { TODO } from "@/domain/contracts/food";
+import type { Food } from "@/domain/food";
+import { proteinForGrams } from "@/domain/protein";
 import { icon } from "../ui/charts";
 import { isId, type AdminDb } from "../data/db";
 import { counted, dayLabel, grams, num } from "../format";

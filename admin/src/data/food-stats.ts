@@ -1,4 +1,4 @@
-import type { Category } from "../../../src/domain/food";
+import type { Category } from "@/domain/food";
 import type { AdminDb } from "./db";
 import { CATALOG, catalogFood } from "./foods";
 import { CATEGORY_LABEL } from "../labels";

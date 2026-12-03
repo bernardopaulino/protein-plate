@@ -1,4 +1,4 @@
-import { ALLERGENS } from "../../../src/domain/food";
+import { ALLERGENS } from "@/domain/food";
 import { catalogFood, foodName } from "../data/foods";
 import { counted, num, pct } from "../format";
 import { escapeHtml } from "../ui/html";

@@ -1,4 +1,4 @@
-import { CATEGORIES } from "../../../src/domain/food";
+import { CATEGORIES } from "@/domain/food";
 import type { FoodFilters, FoodSort, FoodStat } from "../data/food-stats";
 import { counted, num } from "../format";
 import { escapeHtml } from "../ui/html";

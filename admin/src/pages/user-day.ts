@@ -1,7 +1,7 @@
-import { FOODS } from "../../../src/content/foods.generated";
-import { indexFoods } from "../../../src/domain/food";
-import { MEALS } from "../../../src/domain/meals";
-import { itemProtein } from "../../../src/domain/protein";
+import { FOODS } from "@/content/foods.generated";
+import { indexFoods } from "@/domain/food";
+import { MEALS } from "@/domain/meals";
+import { itemProtein } from "@/domain/protein";
 import { icon } from "../ui/charts";
 import { foodName } from "../data/foods";
 import { agoLabel, counted, dayLabel, grams, num } from "../format";
