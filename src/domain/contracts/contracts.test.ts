@@ -92,10 +92,17 @@ describe("conta", () => {
     expect(issues({ ...preferences, notes: "x" }).length).toBeGreaterThan(0);
   });
 
-  it("gravar o dia leva só os itens", () => {
-    expect(saveDayInputSchema.safeParse({ items: [] }).success).toBe(true);
-    expect(saveDayInputSchema.safeParse({ items: [], profile: {} }).success).toBe(false);
-    expect(saveDayInputSchema.safeParse({ owner: "u1", items: [] }).success).toBe(false);
+  it("gravar o dia leva só os itens e a revisão em que se baseiam", () => {
+    expect(saveDayInputSchema.safeParse({ items: [], revision: 0 }).success).toBe(true);
+    expect(saveDayInputSchema.safeParse({ items: [] }).success).toBe(false);
+    expect(saveDayInputSchema.safeParse({ items: [], revision: -1 }).success).toBe(false);
+    expect(saveDayInputSchema.safeParse({ items: [], revision: 1.5 }).success).toBe(false);
+    expect(saveDayInputSchema.safeParse({ items: [], revision: 0, profile: {} }).success).toBe(
+      false,
+    );
+    expect(saveDayInputSchema.safeParse({ owner: "u1", items: [], revision: 0 }).success).toBe(
+      false,
+    );
   });
 
   it("adicionar ao dia: refeição, alimento, porção dele e número de porções", () => {
@@ -122,7 +129,7 @@ describe("receitas", () => {
     expect(recipeRequestSchema.parse(request).variant).toBe(1);
     expect(recipeRequestSchema.safeParse({ ...request, notes: "sem glúten" }).success).toBe(false);
     expect(recipeRequestSchema.safeParse({ ...request, maxMinutes: 25 }).success).toBe(false);
-    // Os alimentos são opcionais (a app completa a base), até 6
+    // Foods are optional (the app fills in the base), up to 6
     expect(recipeRequestSchema.safeParse({ ...request, foodIds: [] }).success).toBe(true);
     expect(
       recipeRequestSchema.safeParse({
@@ -135,7 +142,11 @@ describe("receitas", () => {
       false,
     );
     expect(recipeRequestSchema.safeParse({ ...request, servings: 5 }).success).toBe(false);
-    // A meta da refeição e o treino vêm do perfil, nunca do pedido
+    expect(recipeRequestSchema.safeParse({ ...request, equipment: [] }).success).toBe(true);
+    expect(
+      recipeRequestSchema.safeParse({ ...request, equipment: ["stove", "stove"] }).success,
+    ).toBe(false);
+    // The meal target and the workout come from the profile, never from the request
     expect(recipeRequestSchema.safeParse({ ...request, mealTargetG: 46 }).success).toBe(false);
   });
 

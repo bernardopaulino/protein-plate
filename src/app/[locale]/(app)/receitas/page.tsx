@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ExploreSwitch } from "@/components/layout/explore-switch";
 import { RecipeLibrary } from "@/features/recipes/recipe-library";
 import { RecipeStarts } from "@/features/recipes/recipe-starts";
 import type { Locale } from "@/i18n/routing";
@@ -24,8 +25,8 @@ export async function generateMetadata({
 }
 
 /**
- * Receitas (ecrã 10): duas entradas claras no topo ("Uma receita" e "O dia todo") e, por baixo, o
- * livro de receitas (guardadas e recentes, filtráveis por refeição).
+ * Recipes: two clear entry points at the top ("Uma receita" and "O dia todo") and, below, the
+ * recipe book (saved and recent, filterable by meal).
  */
 export default async function RecipesPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
@@ -40,6 +41,7 @@ export default async function RecipesPage({ params }: { params: Promise<{ locale
 
   return (
     <div className="pb-8">
+      <ExploreSwitch current="recipes" />
       <h1 className="text-2xl font-extrabold lg:text-3xl">{t("title")}</h1>
       <p className="mt-2 max-w-2xl text-muted">{t("lead")}</p>
 

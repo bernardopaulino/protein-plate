@@ -4,16 +4,16 @@ import dynamic from "next/dynamic";
 import { Component, type ComponentProps, type ReactNode } from "react";
 
 /**
- * O único caminho para o three: o chunk (three + @react-three/fiber + modelos) só se pede quando
- * este componente monta. Quem o usa decide quando (depois do LCP, de um clique ou ao abrir).
+ * The only path to three: the chunk (three + @react-three/fiber + models) is only requested when
+ * this component mounts. The caller decides when (after the LCP, after a click or on open).
  */
 const Plate3D = dynamic(() => import("./plate-3d"), { ssr: false, loading: () => null });
 
 type Plate3DProps = ComponentProps<typeof Plate3D>;
 
 /**
- * Se o 3D falhar (o WebGL não arranca, o chunk não chega), não aparece nada e quem o usa fica a
- * saber (onUnavailable): a página continua como sem 3D.
+ * If the 3D fails (WebGL doesn't start, the chunk doesn't arrive), nothing shows and the caller is
+ * told (onUnavailable): the page carries on as it would without 3D.
  */
 class Plate3DBoundary extends Component<
   { children: ReactNode; onError?: () => void },

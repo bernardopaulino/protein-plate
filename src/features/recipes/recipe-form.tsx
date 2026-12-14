@@ -7,7 +7,7 @@ import { useId, useMemo, useState } from "react";
 import { FilterChips } from "@/components/protein/chips";
 import { Button } from "@/components/ui/button";
 import { CATALOG } from "@/content/catalog";
-import type { RecipeResponse } from "@/domain/contracts/recipe";
+import { recipeResponseSchema } from "@/domain/contracts/recipe-response";
 import type { Allergen } from "@/domain/food";
 import { isLightMeal, mealTargets, type Meal } from "@/domain/meals";
 import { allowedFoods, type Diet, type Equipment } from "@/domain/preferences";
@@ -15,7 +15,7 @@ import { formatProtein } from "@/domain/protein";
 import { servesLightMeal } from "@/domain/recipe-base";
 import type { MaxMinutes, RecipeErrorCode } from "@/domain/recipe-options";
 import { useRouter } from "@/i18n/navigation";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { EquipmentPicker, sameEquipment } from "./equipment-picker";
 import { ProteinTargetField, useProteinTarget } from "./protein-target";
 import { MoreOptions, RecipeFoodsField, RecipeSummary } from "./recipe-form-fields";
@@ -40,10 +40,10 @@ export interface RecipeProfile {
 }
 
 /**
- * Nova receita (ecrã 8): por defeito basta escolher a refeição; a app escolhe a base entre os
- * alimentos de que a pessoa gosta e aponta para a meta da refeição. Opcional: a proteína por dose à
- * escolha, os eletrodomésticos (ou sem cozinhar) e os alimentos que a pessoa tem; o tempo e as doses
- * ficam em "Mais opções", já com o que a pessoa disse no formulário.
+ * New recipe: by default picking the meal is enough; the app picks the base from the foods the
+ * person likes and aims for the meal's goal. Optional: a custom protein per serving, the appliances
+ * (or no cooking) and the foods the person has; time and servings sit under "Mais opções",
+ * prefilled with what the person said in the onboarding form.
  */
 export function RecipeForm({
   profile,
@@ -60,16 +60,16 @@ export function RecipeForm({
   initialFoods: string[];
   initialMinutes: number | null;
   initialServings: number;
-  /** Proteína por dose à escolha (de "Gerar outra"); null = a meta da refeição. */
+  /** Custom protein per serving (from "Gerar outra"); null = the meal's goal. */
   initialTarget: number | null;
-  /** Equipamento desta receita (de "Gerar outra"); null = o do perfil. */
+  /** This recipe's equipment (from "Gerar outra"); null = the profile's. */
   initialEquipment: Equipment[] | null;
   variant: number;
 }) {
   const t = useTranslations("recipes.form");
   const te = useTranslations("recipes.errors");
   const tm = useTranslations("meals");
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const lang = HTML_LANG[locale];
   const router = useRouter();
   const formId = useId();
@@ -92,8 +92,8 @@ export function RecipeForm({
   const [status, setStatus] = useState<"idle" | "loading">("idle");
   const [error, setError] = useState<RecipeErrorCode | null>(null);
 
-  // Numa refeição leve, o seletor só mostra alimentos de refeições leves (nada de frango ao
-  // pequeno-almoço); o que já vinha escolhido (do "O meu dia") fica, porque foi a pessoa a pô-lo
+  // For a light meal, the picker only shows light-meal foods (no chicken at breakfast); what was
+  // already chosen (from "O meu dia") stays, because the person put it there
   const light = isLightMeal(meal);
   const pickable = useMemo(() => (light ? foods.filter(servesLightMeal) : foods), [foods, light]);
 
@@ -130,7 +130,8 @@ export function RecipeForm({
           }),
         ),
       });
-      const body = (await response.json()) as RecipeResponse;
+      // An unexpected body (a proxy error page, an older deploy) ends up in the catch below
+      const body = recipeResponseSchema.parse(await response.json());
       if (body.ok) {
         router.push(`/receitas/${body.id}`);
         return;
@@ -210,7 +211,7 @@ export function RecipeForm({
             />
           </div>
 
-          {/* Desktop: o resumo e o botão ficam fixos ao lado; no telemóvel, no fim do formulário */}
+          {/* Desktop: summary and button sticky alongside; on mobile, at the end of the form */}
           <div className="flex flex-col gap-4 lg:sticky lg:top-24">
             <RecipeSummary
               meal={meal}

@@ -1,6 +1,6 @@
 import { useLocale } from "next-intl";
 import { formatProtein } from "@/domain/protein";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 
 const SIZES = {
@@ -12,8 +12,8 @@ const SIZES = {
 } as const;
 
 /**
- * O número de proteína (assinatura visual): grande, tabular, com a unidade mais pequena. Arredonda
- * só na apresentação (inteiros a partir de 10 g).
+ * The protein number (visual signature): large, tabular, with a smaller unit. Rounds only for
+ * display (whole numbers from 10 g up).
  */
 export function ProteinNumber({
   value,
@@ -24,12 +24,12 @@ export function ProteinNumber({
 }: {
   value: number;
   size?: keyof typeof SIZES;
-  /** Ex.: "+" nas sugestões */
+  /** E.g. "+" in suggestions */
   prefix?: string;
   className?: string;
   unitClassName?: string;
 }) {
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   return (
     <span className={cn("font-display font-bold tracking-tight tabular", SIZES[size], className)}>
       {prefix}

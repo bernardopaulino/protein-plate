@@ -1,15 +1,14 @@
 /**
- * CSS do backoffice: a organização do backoffice do Rejection Quest (barra lateral, conteúdo num
- * cartão com uma barra presa no topo, cartões de linha fina, sem sombras) com os tokens do
- * Protein Plate (src/app/globals.css, secção 11 da especificação): tons quentes, o verde
- * #2F6B3A como tinta dos dados e das ações, o âmbar só em fundos. Sempre em modo claro: é uma
- * ferramenta de trabalho. Letra do sistema a 14 px (a CSP não carrega fontes), números
- * tabulares, controlos de 36 px (44 px ao toque) e foco sempre visível. O vermelho só no que
- * apaga uma conta, nunca ligado à nutrição.
+ * Back office CSS: the layout of the Rejection Quest back office (sidebar, content in a card with a
+ * bar stuck to the top, thin-line cards, no shadows) with the Protein Plate tokens
+ * (src/app/globals.css): warm tones, green #2F6B3A as the ink for data and actions, amber only in
+ * backgrounds. Always light mode: it's a work tool. System font at 14 px (the CSP doesn't load
+ * fonts), tabular numbers, 36 px controls (44 px on touch) and always-visible focus. Red only on
+ * what deletes an account, never tied to nutrition.
  */
 :root {
   color-scheme: light;
-  /* Os tokens da app (claro) */
+  /* The app's tokens (light) */
   --bg: #fbf8f3;
   --surface: #ffffff;
   --text: #1f1b16;
@@ -21,15 +20,15 @@
   --danger: #b3261e;
   --border: #e3d9cb;
   --primary-soft: #e3efe2;
-  /* Só do backoffice, na mesma família */
+  /* Back office only, in the same family */
   --surface-sunken: #f5f0e8;
   --primary-hover: #255830;
-  /* A coluna do dia ou da semana em curso (3,7:1 no branco) */
+  /* The column for the current day or week (3.7:1 on white) */
   --primary-partial: #5e8f68;
   --attention-text: #7a4f00;
   --attention-soft: #fcf0d6;
   --danger-soft: #fbe9e7;
-  /* As colunas que pedem atenção (âmbar escuro: 4,5:1 no branco) */
+  /* Columns that need attention (dark amber: 4.5:1 on white) */
   --attention-mark: #a26c0a;
   --radius-card: 16px;
   --radius-inner: 10px;
@@ -111,7 +110,7 @@ code {
     monospace;
   overflow-wrap: anywhere;
 }
-/* Nas tabelas, um modelo ou um ID fica numa linha (a tabela desloca-se) */
+/* In tables, a model or an ID stays on one line (the table scrolls) */
 th code,
 td code {
   overflow-wrap: normal;
@@ -162,8 +161,8 @@ strong {
   }
 }
 
-/* Moldura: a barra lateral e, ao lado, o conteúdo. No telemóvel e no tablet, o conteúdo ocupa o
-   ecrã e a barra lateral abre como gaveta (popover), por cima dele */
+/* Frame: the sidebar and, next to it, the content. On mobile and tablet, the content takes the
+   screen and the sidebar opens as a drawer (popover) on top of it */
 .shell {
   min-height: 100vh;
   min-height: 100dvh;
@@ -202,7 +201,7 @@ strong {
     display: grid;
     grid-template-columns: 248px minmax(0, 1fr);
   }
-  /* No computador a barra está sempre à vista (o popover só serve à gaveta) */
+  /* On desktop the sidebar is always visible (the popover only serves the drawer) */
   .sidebar,
   .sidebar[popover] {
     position: sticky;
@@ -220,7 +219,7 @@ strong {
   }
 }
 
-/* A barra do topo: presa, com o botão da gaveta, o caminho e a hora da leitura */
+/* The top bar: sticky, with the drawer button, the breadcrumb and the read time */
 .topbar {
   position: sticky;
   top: 0;
@@ -310,7 +309,7 @@ main:focus {
   outline: none;
 }
 
-/* Botões só com ícone (a gaveta, o "⋯") */
+/* Icon-only buttons (the drawer, the "⋯") */
 .icon-button {
   display: inline-grid;
   place-items: center;
@@ -330,7 +329,7 @@ main:focus {
   color: var(--text);
 }
 
-/* Marca: o ícone da app, o nome e "Backoffice" por baixo */
+/* Brand: the app icon, the name and "Backoffice" below it */
 .sidebar-head {
   display: flex;
   align-items: center;
@@ -366,7 +365,7 @@ main:focus {
   font-size: 12px;
 }
 
-/* As secções; a escolhida a negrito, num fundo verde-claro e com a barra à esquerda */
+/* The sections; the selected one in bold, on a light green background with the bar on the left */
 .nav {
   display: grid;
   gap: 18px;
@@ -418,7 +417,7 @@ main:focus {
   color: var(--primary);
 }
 
-/* Quem entrou, no fundo da barra, com o seu menu */
+/* Who signed in, at the bottom of the sidebar, with their menu */
 .account {
   margin-top: auto;
 }
@@ -461,7 +460,7 @@ main:focus {
   font-size: 12px;
 }
 
-/* A inicial de uma pessoa */
+/* A person's initial */
 .avatar {
   display: inline-grid;
   place-items: center;
@@ -482,8 +481,8 @@ main:focus {
   font-size: 20px;
 }
 
-/* Menus (popover): o da conta, o "⋯" das linhas e o das fichas. Onde o navegador sabe ancorar
-   o menu ao botão, abre por baixo dele; nos outros, ao centro do ecrã */
+/* Menus (popover): the account one, the rows' "⋯" and the detail pages' one. Where the browser can
+   anchor the menu to the button, it opens below it; elsewhere, centered on the screen */
 .menu {
   min-width: 210px;
   max-width: min(320px, calc(100vw - 32px));
@@ -546,7 +545,7 @@ main:focus {
   background: var(--danger-soft);
 }
 
-/* O cabeçalho de cada página: a inicial, o título com as pílulas, a linha e os botões */
+/* Each page's header: the initial, the title with the pills, the line and the buttons */
 .page-head {
   display: flex;
   flex-wrap: wrap;
@@ -601,7 +600,7 @@ h1 {
   padding: 4px 0 2px;
 }
 
-/* Avisos em faixa (depois de uma ação, o porquê de uma ficha limitada) */
+/* Banner notices (after an action, why a detail page is limited) */
 .alert {
   display: flex;
   align-items: flex-start;
@@ -637,7 +636,7 @@ h1 {
   color: var(--text-muted);
 }
 
-/* A faixa de números do Painel */
+/* The dashboard's stats strip */
 .strip {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -647,8 +646,8 @@ h1 {
   border-radius: var(--radius-card);
   background: var(--surface);
 }
-/* As divisórias: uma linha à direita e por baixo de cada célula (as das bordas ficam por baixo
-   da borda da faixa); uma célula a menos na última fila deixa só fundo branco */
+/* The dividers: a line to the right of and below each cell (the edge ones sit under the strip's
+   border); one cell short in the last row leaves just white background */
 .strip-cell {
   min-width: 0;
   padding: 16px 18px 18px;
@@ -684,7 +683,7 @@ h1 {
   font-size: 12.5px;
 }
 
-/* Os blocos do Painel */
+/* The dashboard blocks */
 .row {
   margin-bottom: 32px;
 }
@@ -703,7 +702,7 @@ h1 {
   color: var(--text-muted);
 }
 
-/* Grelhas de cartões */
+/* Card grids */
 .grid {
   display: grid;
   align-items: start;
@@ -735,7 +734,7 @@ h1 {
   margin-bottom: 0;
 }
 
-/* Cartões: branco, linha fina, título num cabeçalho e, à direita, um link ou uma nota */
+/* Cards: white, thin line, title in a header and, on the right, a link or a note */
 .card {
   min-width: 0;
   margin-bottom: 16px;
@@ -743,7 +742,7 @@ h1 {
   border-radius: var(--radius-card);
   background: var(--surface);
 }
-/* O conteúdo de um cartão: com margens; as tabelas e o rodapé vão até às bordas */
+/* A card's content: with padding; tables and the footer extend to the edges */
 .card-body {
   padding: 0 18px 18px;
 }
@@ -799,7 +798,7 @@ h1 {
   padding: 0 18px 18px;
 }
 
-/* Números soltos num cartão (as receitas guardadas, os dados de saúde) */
+/* Standalone numbers in a card (saved recipes, health data) */
 .stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -824,7 +823,7 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
-/* Gráficos de colunas: a escala à esquerda, as colunas e as datas por baixo */
+/* Column charts: the scale on the left, the columns and the dates below */
 .chart-body {
   padding: 0 18px 14px;
 }
@@ -898,7 +897,7 @@ h1 {
   border-radius: var(--radius-inner);
 }
 
-/* Listas de barras horizontais (as distribuições e os alimentos) */
+/* Horizontal bar lists (distributions and foods) */
 .bars {
   display: grid;
   gap: 2px;
@@ -938,9 +937,9 @@ h1 {
   white-space: nowrap;
 }
 
-/* Tabelas */
-/* O contentor das tabelas desloca-se na horizontal (a página nunca); é também o bloco dos textos
-   só para leitores de ecrã das células, que de outra forma alargavam a página */
+/* Tables */
+/* The table container scrolls horizontally (the page never does); it's also the containing block
+   for the cells' screen-reader-only text, which would otherwise widen the page */
 .table-scroll {
   position: relative;
   overflow-x: auto;
@@ -1055,7 +1054,7 @@ table.list th a:hover {
   text-align: right;
 }
 
-/* Pílulas de estado: o ponto reforça a palavra, nunca a substitui */
+/* Status pills: the dot reinforces the word, never replaces it */
 .pill {
   display: inline-flex;
   align-items: center;
@@ -1097,7 +1096,7 @@ table.list th a:hover {
   background: var(--border);
 }
 
-/* A barra por cima das listas: a pesquisa, os filtros e quantos aparecem */
+/* The bar above lists: search, filters and how many are shown */
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -1159,7 +1158,7 @@ table.list th a:hover {
   font-variant-numeric: tabular-nums;
 }
 
-/* Botões: a tinta cheia só nas ações */
+/* Buttons: solid fill only on actions */
 .button {
   display: inline-flex;
   align-items: center;
@@ -1225,7 +1224,7 @@ table.list th a:hover {
   text-decoration: underline;
 }
 
-/* As páginas de uma lista */
+/* A list's pagination */
 .pager {
   display: flex;
   flex-wrap: wrap;
@@ -1240,7 +1239,7 @@ table.list th a:hover {
   gap: 8px;
 }
 
-/* Os detalhes de uma ficha: etiqueta e valor */
+/* A detail page's details: label and value */
 .details {
   display: grid;
   gap: 0;
@@ -1270,7 +1269,7 @@ table.list th a:hover {
   }
 }
 
-/* Os alimentos de uma pessoa, em etiquetas */
+/* A person's foods, as tags */
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -1284,7 +1283,7 @@ table.list th a:hover {
   font-size: 13px;
 }
 
-/* Listas curtas com link (as receitas guardadas de uma pessoa) */
+/* Short lists with links (a person's saved recipes) */
 .short-list li + li {
   border-top: 1px solid var(--track);
 }
@@ -1319,7 +1318,7 @@ table.list th a:hover {
   font-size: 12.5px;
 }
 
-/* As ações de uma ficha e a confirmação do apagar */
+/* A detail page's actions and the delete confirmation */
 .action {
   display: flex;
   flex-wrap: wrap;
@@ -1381,7 +1380,7 @@ table.list th a:hover {
   margin-top: 6px;
 }
 
-/* Os passos de uma receita */
+/* A recipe's steps */
 .steps {
   display: grid;
   gap: 10px;
@@ -1410,7 +1409,7 @@ table.list th a:hover {
   font-weight: 700;
 }
 
-/* Uma lista sem nada */
+/* An empty list */
 .empty {
   display: grid;
   justify-items: center;
@@ -1435,7 +1434,7 @@ table.list th a:hover {
   color: var(--text-muted);
 }
 
-/* O rodapé com o que o backoffice mostra e não mostra */
+/* The footer with what the back office shows and doesn't show */
 .foot {
   margin-top: 36px;
   padding-top: 14px;
@@ -1448,7 +1447,7 @@ table.list th a:hover {
   padding-top: 4px;
 }
 
-/* As páginas só com uma mensagem (sem acesso, não encontrada, erro) */
+/* Message-only pages (no access, not found, error) */
 .message {
   max-width: 520px;
   margin: 18vh auto 0;
@@ -1462,9 +1461,9 @@ table.list th a:hover {
   color: var(--text-muted);
 }
 
-/* ------------------------------------------------------------------ Adaptado do Rejection Quest */
+/* ----------------------------------------------------------------- Adapted from Rejection Quest */
 
-/* O cabeçalho de um bloco: o título e a nota à esquerda, o período e o estado à direita */
+/* A block's header: the title and the note on the left, the period and the state on the right */
 .row-head {
   justify-content: space-between;
   align-items: flex-end;
@@ -1481,7 +1480,7 @@ table.list th a:hover {
   gap: 8px 14px;
 }
 
-/* O período de um bloco: links lado a lado, o escolhido em verde */
+/* A block's period: links side by side, the selected one in green */
 .range {
   display: flex;
   align-items: center;
@@ -1523,7 +1522,7 @@ table.list th a:hover {
   }
 }
 
-/* Um estado: o ícone e a palavra (nunca só a cor) */
+/* A state: the icon and the word (never color alone) */
 .status {
   display: inline-flex;
   align-items: center;
@@ -1583,7 +1582,7 @@ table.list th a:hover {
   line-height: 1.4;
 }
 
-/* O funcionamento: quatro indicadores com o estado, o número, a razão, as colunas e a regra */
+/* Operations: four indicators with the state, the number, the reason, the columns and the rule */
 .grid-health {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -1643,7 +1642,7 @@ table.list th a:hover {
 .spark .axis {
   margin-top: 4px;
 }
-/* O arredondado de baixo das colunas fica dentro da área (não passa da linha de base) */
+/* The columns' bottom rounding stays inside the area (doesn't go past the baseline) */
 .spark .columns {
   overflow: hidden;
 }
@@ -1657,7 +1656,7 @@ table.list th a:hover {
   padding: 16px 18px;
 }
 
-/* A tabela completa por dia, aberta a pedido */
+/* The full per-day table, opened on demand */
 .data-panel > summary {
   padding: 12px 18px;
   font-weight: 600;
@@ -1691,7 +1690,7 @@ table.list th a:hover {
   white-space: nowrap;
 }
 
-/* A retenção: um mapa de calor em verde (o texto escuro até ao 3.º degrau, branco depois) */
+/* Retention: a green heat map (dark text up to the 3rd step, white after) */
 .heatmap td.heat {
   min-width: 52px;
   text-align: center;
@@ -1722,7 +1721,7 @@ table.list th a:hover {
   color: var(--track);
 }
 
-/* A ativação: um passo por linha, com a barra da parte das contas */
+/* Activation: one step per row, with the bar for the share of accounts */
 .funnel-steps {
   display: grid;
   gap: 12px;
@@ -1749,7 +1748,7 @@ table.list th a:hover {
   margin-top: 12px;
 }
 
-/* As listas curtas do Painel: o número à direita */
+/* The dashboard's short lists: the number on the right */
 .short-value {
   margin-left: auto;
   font-variant-numeric: tabular-nums;
@@ -1757,7 +1756,7 @@ table.list th a:hover {
   white-space: nowrap;
 }
 
-/* Os separadores de uma ficha */
+/* A detail page's tabs */
 .tabs {
   margin-bottom: 16px;
   border-bottom: 1px solid var(--border);
@@ -1795,7 +1794,7 @@ table.list th a:hover {
   font-variant-numeric: tabular-nums;
 }
 
-/* As refeições do dia de uma pessoa */
+/* A person's meals of the day */
 .meal-list li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

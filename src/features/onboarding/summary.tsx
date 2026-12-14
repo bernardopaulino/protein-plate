@@ -8,8 +8,8 @@ import { summarizeLiked } from "@/domain/food-groups";
 import { mealTargets } from "@/domain/meals";
 import { allowedFoods } from "@/domain/preferences";
 import { formatProtein } from "@/domain/protein";
-import { CATALOG, FOOD_INDEX, foodName } from "@/content/catalog";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { CATALOG, FOOD_INDEX, foodNameById } from "@/content/catalog";
+import { HTML_LANG } from "@/i18n/routing";
 import { goalState, hasHealthData, likedForDraft, training, type Step } from "./draft";
 import { StepHeader, type StepProps } from "./steps/step-parts";
 import { AnimatedNumber, Illustration } from "./ui";
@@ -53,7 +53,7 @@ export function SummaryStep({
   const tk = useTranslations("onboarding.kitchen");
   const tm = useTranslations("meals");
   const tf = useTranslations("onboarding.foods");
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const lang = HTML_LANG[locale];
   const consentId = useId();
   const target = goalState(draft).target ?? 0;
@@ -157,7 +157,7 @@ export function SummaryStep({
                   key={id}
                   className="rounded-full border border-border bg-surface px-3 py-1 text-sm font-semibold"
                 >
-                  {foodName(FOOD_INDEX.get(id)!, locale)}
+                  {foodNameById(id, locale)}
                 </li>
               ))}
               {likedSummary.foods.length > 12 ? (
@@ -200,7 +200,7 @@ export function SummaryStep({
   );
 }
 
-/** Ecrã de "Tudo pronto!" antes de abrir o dia. */
+/** The "Tudo pronto!" screen before opening the day. */
 export function DoneOverlay() {
   const t = useTranslations("onboarding.summary");
   return (

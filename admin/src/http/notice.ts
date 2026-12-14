@@ -5,11 +5,11 @@ import { flash } from "../ui/layout";
 import type { AdminEnv } from "../types";
 
 /**
- * O aviso depois de uma ação (POST, 303, GET): vai num cookie de uso único (cookies.ts) que só
- * um POST válido cria, e nunca no endereço, para um link de fora não conseguir mostrar um aviso
- * falso. Leva só o tipo do aviso, a conta e o número de sessões (ou se havia dados de saúde a
- * apagar), de uma lista fechada; dura um
- * minuto e sai na primeira página que o lê.
+ * The notice after an action (POST, 303, GET): it goes in a single-use cookie (cookies.ts) that
+ * only a valid POST creates, and never in the URL, so an outside link can't show a fake notice. It
+ * only carries the notice type, the account and the number of sessions (or whether there was health
+ * data to delete), from a closed list; it lasts one minute and is cleared by the first page that
+ * reads it.
  */
 
 export const NOTICE_COOKIE = "pp-admin-notice";
@@ -47,7 +47,7 @@ function text(notice: Notice): string {
   return notice.count === 1 ? "1 sessão terminada." : `${notice.count} sessões terminadas.`;
 }
 
-/** Guarda o aviso para a página a seguir ao redirecionamento. */
+/** Stores the notice for the page after the redirect. */
 export function setNotice(c: Context<AdminEnv>, notice: Notice): void {
   setCookie(c, cookieName(c, NOTICE_COOKIE), encode(notice), {
     ...cookieOptions(c),
@@ -56,8 +56,8 @@ export function setNotice(c: Context<AdminEnv>, notice: Notice): void {
 }
 
 /**
- * O aviso desta página (HTML), se houver um para ela: o das sessões só na ficha dessa conta, o
- * da conta apagada só na lista. Lê-o uma vez e apaga-o.
+ * This page's notice (HTML), if there's one for it: the sessions one only on that account's detail
+ * page, the deleted-account one only on the list. Reads it once and deletes it.
  */
 export function takeNotice(c: Context<AdminEnv>, page: { userId: string } | "users"): string {
   const name = cookieName(c, NOTICE_COOKIE);

@@ -1,13 +1,22 @@
-import { Box3, Group, Mesh, TextureLoader, Vector3, type Material, type Object3D } from "three";
+import {
+  Box3,
+  Group,
+  Mesh,
+  Texture,
+  TextureLoader,
+  Vector3,
+  type Material,
+  type Object3D,
+} from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-/** Altura máxima de um modelo, em raios da pegada (uma garrafa não fica uma torre no prato). */
+/** Max height of a model, in footprint radii (so a bottle doesn't become a tower on the plate). */
 const MAX_HEIGHT = 1.8;
 
 /**
- * Os modelos dos alimentos (.glb), cada um descarregado uma vez por prato. Ficam normalizados: a
- * pegada tem raio 1, a base em y = 0 e o centro na origem, para a cena só ter de os pôr no sítio e
- * escalar pelo raio da peça. `dispose()` liberta geometrias, materiais e texturas ao sair.
+ * The food models (.glb), each downloaded once per plate. They are normalized: footprint radius 1,
+ * base at y = 0 and centered on the origin, so the scene only has to place them and scale by the
+ * piece's radius. `dispose()` frees geometries, materials and textures on the way out.
  */
 export class ModelLibrary {
   private readonly loader = new GLTFLoader();
@@ -16,8 +25,8 @@ export class ModelLibrary {
   private disposed = false;
 
   constructor() {
-    // No Chrome, o GLTFLoader lê as texturas com fetch(blob:), que a CSP (connect-src 'self') não
-    // deixa; com o TextureLoader vão por <img> (img-src já aceita blob:), como no Safari.
+    // In Chrome, GLTFLoader reads textures with fetch(blob:), which the CSP (connect-src 'self')
+    // blocks; with TextureLoader they load via <img> (img-src already allows blob:), as in Safari.
     this.loader.register((parser) => {
       parser.textureLoader = new TextureLoader(parser.options.manager);
       return { name: "pp_image_textures" };
@@ -60,7 +69,7 @@ function normalize(scene: Object3D): Object3D {
   return wrapper;
 }
 
-/** Liberta o que está na GPU (geometria, materiais e as texturas de cada material). */
+/** Frees what is on the GPU (geometry, materials and each material's textures). */
 export function disposeObject(root: Object3D): void {
   root.traverse((node) => {
     if (!(node instanceof Mesh)) return;
@@ -68,9 +77,7 @@ export function disposeObject(root: Object3D): void {
     const materials: Material[] = Array.isArray(node.material) ? node.material : [node.material];
     for (const material of materials) {
       for (const value of Object.values(material)) {
-        if (value && typeof value === "object" && "isTexture" in value) {
-          (value as { dispose: () => void }).dispose();
-        }
+        if (value instanceof Texture) value.dispose();
       }
       material.dispose();
     }

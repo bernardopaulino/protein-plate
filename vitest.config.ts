@@ -7,7 +7,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@/": `${src}/`,
-      // Os módulos do servidor importam "server-only"; nos testes correm em Node
+      // Server modules import "server-only"; in tests they run in Node
       "server-only": fileURLToPath(new URL("./tests/support/empty.ts", import.meta.url)),
     },
   },

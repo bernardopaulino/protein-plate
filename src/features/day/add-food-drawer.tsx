@@ -16,13 +16,12 @@ import {
   matchesSearch,
   portionLabel,
 } from "@/content/catalog";
-import type { Locale } from "@/i18n/routing";
 
 const VISIBLE = 30;
 
 /**
- * Painel inferior "Adicionar a <refeição>": pesquisa, filtros e os mais fáceis para a refeição
- * primeiro (compatíveis com o momento, sem preparação, mais proteína).
+ * "Adicionar a <refeição>" bottom sheet: search, filters, and the easiest foods for the meal first
+ * (suited to that meal, no preparation, more protein).
  */
 export function AddFoodDrawer({
   meal,
@@ -36,9 +35,9 @@ export function AddFoodDrawer({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onAdd: (foodId: string, portionId: string) => void;
-  /** Só os alimentos que a pessoa pode comer (as restrições já aplicadas). */
+  /** Only the foods the person can eat (restrictions already applied). */
   foods?: readonly Food[];
-  /** Os de que gosta aparecem primeiro. */
+  /** The ones they like come first. */
   preferred?: ReadonlySet<string>;
 }) {
   const t = useTranslations("drawer");
@@ -46,7 +45,7 @@ export function AddFoodDrawer({
   const tc = useTranslations("categories");
   const te = useTranslations("ease");
   const tCatalog = useTranslations("catalog");
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const searchId = useId();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category[]>([]);

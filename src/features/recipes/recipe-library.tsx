@@ -54,9 +54,9 @@ function Card({ recipe, className }: { recipe: LibraryRecipe; className?: string
 const GRID = "grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4";
 
 /**
- * O livro de receitas (/receitas): dois separadores, as guardadas (favoritas primeiro, com a estrela
- * para marcar e "Só favoritas") e as recentes (tudo o que a pessoa gerou), com um filtro por
- * refeição. Abre nas guardadas se houver alguma; senão, nas recentes.
+ * The recipe book (/receitas): two tabs, saved (favorites first, with the star to mark them and
+ * "Só favoritas") and recent (everything the person generated), with a filter by meal. Opens on
+ * saved if there are any; otherwise on recent.
  */
 export function RecipeLibrary({ recent, saved }: { recent: LibraryRecipe[]; saved: Saved[] }) {
   const t = useTranslations("recipes");
@@ -134,7 +134,7 @@ export function RecipeLibrary({ recent, saved }: { recent: LibraryRecipe[]; save
                 ...meals.map((m) => ({ value: m, label: tm(m) })),
               ]}
               selected={[meal]}
-              onChange={(next) => setMeal((next[0] as Meal | undefined) ?? ALL)}
+              onChange={(next) => setMeal(next[0] ?? ALL)}
             />
           ) : null}
           {tab === "saved" && favorites > 0 ? (

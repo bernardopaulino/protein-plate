@@ -2,51 +2,49 @@ import type { RecipeRequest } from "@/domain/contracts/recipe";
 import { isMeal, type Meal } from "@/domain/meals";
 import type { Equipment } from "@/domain/preferences";
 import { RECIPE_MAX_CHOSEN } from "@/domain/recipe-base";
-import { MAX_MINUTES_OPTIONS, RECIPE_TARGET, type MaxMinutes } from "@/domain/recipe-options";
+import { RECIPE_TARGET, isMaxMinutes, type MaxMinutes } from "@/domain/recipe-options";
 
 /*
- * As regras do formulário "Nova receita", sem React: os valores iniciais (vindos do endereço, de
- * "Gerar outra" ou do "O meu dia"), os limites da proteína escolhida e o corpo do pedido.
+ * The "Nova receita" form rules, without React: initial values (from the URL, from "Gerar outra"
+ * or from "O meu dia"), the bounds of the chosen protein and the request body.
  */
 
-/** A proteína escolhida: inteiro, nos limites e em passos de 1 g (os botões andam de 5 em 5). */
+/** The chosen protein: an integer, within bounds, in 1 g steps (the buttons step by 5). */
 export function clampTarget(value: number): number {
   if (!Number.isFinite(value)) return RECIPE_TARGET.min;
   return Math.min(RECIPE_TARGET.max, Math.max(RECIPE_TARGET.min, Math.round(value)));
 }
 
-/** A meta da refeição arredondada ao passo dos botões (o ponto de partida da proteína à escolha). */
+/** The meal's goal rounded to the buttons' step (the starting point for a custom protein). */
 export function roundedMealTarget(mealTarget: number): number {
   return Math.round(mealTarget / RECIPE_TARGET.step) * RECIPE_TARGET.step;
 }
 
-/** O que se escreve no campo só conta quando é um número dentro dos limites (senão, espera). */
+/** What is typed in the field only counts when it is a number within bounds (otherwise, wait). */
 export function typedTarget(text: string): number | null {
   if (text === "") return null;
   const value = Number(text);
   return value >= RECIPE_TARGET.min && value <= RECIPE_TARGET.max ? Math.round(value) : null;
 }
 
-/** A refeição pedida, se for uma das da pessoa; senão a primeira (ou o almoço). */
+/** The requested meal, if it is one of the person's; otherwise the first (or lunch). */
 export function initialMealFor(requested: string | null, meals: readonly Meal[]): Meal {
   return requested && isMeal(requested) && meals.includes(requested)
     ? requested
     : (meals[0] ?? "almoco");
 }
 
-/** Os alimentos pedidos: sem repetidos, só os permitidos, no máximo RECIPE_MAX_CHOSEN. */
+/** The requested foods: no duplicates, only allowed ones, at most RECIPE_MAX_CHOSEN. */
 export function initialSelection(requested: readonly string[], allowed: ReadonlySet<string>) {
   return [...new Set(requested)].filter((id) => allowed.has(id)).slice(0, RECIPE_MAX_CHOSEN);
 }
 
-/** O tempo pedido, se for uma das opções; senão o do perfil. */
+/** The requested time, if it is one of the options; otherwise the profile's. */
 export function initialMinutesFor(requested: number | null, fallback: MaxMinutes): MaxMinutes {
-  return requested !== null && (MAX_MINUTES_OPTIONS as readonly number[]).includes(requested)
-    ? (requested as MaxMinutes)
-    : fallback;
+  return isMaxMinutes(requested) ? requested : fallback;
 }
 
-/** Doses entre 1 e 4. */
+/** Servings between 1 and 4. */
 export function clampServings(value: number): number {
   return Math.min(4, Math.max(1, Math.round(value)));
 }
@@ -66,8 +64,9 @@ export interface RecipeFormValues {
 }
 
 /**
- * O corpo do POST /api/recipes. A proteína e o equipamento só vão quando a pessoa os mudou: sem
- * eles, o servidor usa a meta da refeição e o perfil. Sem "escolher alimentos", a app escolhe.
+ * The POST /api/recipes body. Protein and equipment are only sent when the person changed them:
+ * without them, the server uses the meal's goal and the profile. Without "escolher alimentos", the
+ * app picks.
  */
 export function recipeRequestBody(values: RecipeFormValues) {
   return {

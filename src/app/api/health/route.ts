@@ -8,8 +8,8 @@ import { getEnv } from "@/server/env";
 export const dynamic = "force-dynamic";
 
 /**
- * Verificação do Worker: lê da D1 e, com a IA simulada, chama o modelo (nunca chama o modelo real,
- * para não gastar). Sem dados pessoais.
+ * Worker health check: reads from D1 and, with the mock AI, calls the model (never the real model,
+ * to avoid spending). No personal data.
  */
 export async function GET() {
   const env = getEnv();

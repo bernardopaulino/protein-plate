@@ -4,8 +4,8 @@ import { useRef, useState } from "react";
 import { setShowKcalAction } from "@/server/actions/account";
 
 /**
- * "Calorias": desligado por defeito; liga-se aqui e fica na conta. Muda logo no ecrã e volta atrás
- * se não se conseguir guardar (só o pedido mais recente conta).
+ * "Calorias": off by default; turned on here and stored in the account. Updates the screen at once
+ * and rolls back if saving fails (only the latest request counts).
  */
 export function useShowKcal(initial: boolean) {
   const [show, setShow] = useState(initial);

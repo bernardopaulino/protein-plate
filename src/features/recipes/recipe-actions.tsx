@@ -4,7 +4,7 @@ import { Bookmark, BookmarkCheck, Check, RefreshCw, Share2, Star, Utensils } fro
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { Meal } from "@/domain/meals";
+import { isMeal, type Meal } from "@/domain/meals";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 import {
@@ -15,9 +15,10 @@ import {
   type RecipeState,
 } from "@/server/actions/recipes";
 
-type SignedIn = Extract<RecipeState, { signedIn: true }>;
-
-/** "Usar no meu almoço": escolhe a refeição (a da receita, se a pessoa a tiver) e troca-a no dia. */
+/**
+ * "Usar no meu almoço": picks the meal (the recipe's, if the person has it) and swaps it into the
+ * day.
+ */
 function UseInDay({
   recipeId,
   recipeMeal,
@@ -61,7 +62,7 @@ function UseInDay({
           id={selectId}
           value={meal}
           onChange={(e) => {
-            setMeal(e.target.value as Meal);
+            if (isMeal(e.target.value)) setMeal(e.target.value);
             setStatus("idle");
           }}
           className="h-11 min-w-0 rounded-full border border-border bg-surface px-4 text-sm font-semibold"
@@ -97,8 +98,8 @@ function UseInDay({
 }
 
 /**
- * Guardar, favorita, usar no dia, partilhar e gerar outra. A página da receita é igual para toda
- * a gente (cache pública); o estado da pessoa vem depois, do browser.
+ * Save, favorite, use in the day, share and generate another. The recipe page is the same for
+ * everyone (public cache); the person's state comes afterwards, from the browser.
  */
 export function RecipeActions({
   recipeId,
@@ -127,7 +128,7 @@ export function RecipeActions({
     };
   }, [recipeId]);
 
-  const me = state?.signedIn ? (state as SignedIn) : null;
+  const me = state?.signedIn === true ? state : null;
 
   const toggleSaved = async () => {
     if (!me) return;
@@ -153,7 +154,7 @@ export function RecipeActions({
         await navigator.share({ title, url });
         return;
       } catch {
-        // cancelado: copia o link
+        // canceled: copy the link
       }
     }
     try {

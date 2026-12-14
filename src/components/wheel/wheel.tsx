@@ -4,21 +4,21 @@ import { polar, sectorAngles, wedgePath } from "./geometry";
 
 export interface WheelSector {
   key: string;
-  /** Cor da fatia (um token, ex.: "var(--meal-almoco)"). */
+  /** Slice color (a token, e.g. "var(--meal-almoco)"). */
   color: string;
-  /** Ilustrações dos alimentos da fatia (até 3 desenham-se). */
+  /** Illustrations of the slice's foods (up to 3 are drawn). */
   foods: string[];
-  /** A legenda curva no aro (o nome da refeição). */
+  /** The curved label on the rim (the meal name). */
   label?: string;
 }
 
 const RING = { radius: 96, width: 9 } as const;
 const SECTOR = { inner: 25, outer: 85 } as const;
 const FOOD_SIZE = 25;
-/** Raio da linha de base das legendas: por fora do aro (em baixo, as letras ficam para dentro). */
+/** Radius of the labels' baseline: outside the rim (at the bottom, the letters hang inward). */
 const LABEL = { top: 108, bottom: 116, size: 9.5 } as const;
 
-/** Posições das ilustrações dentro de uma fatia: em leque à volta do ângulo do meio. */
+/** Positions of the illustrations inside a slice: fanned out around the middle angle. */
 function foodSpots(mid: number, span: number, count: number): [number, number][] {
   const d = Math.min(span * 0.2, 26);
   const layouts: Record<number, [number, number][]> = {
@@ -39,8 +39,8 @@ function foodSpots(mid: number, span: number, count: number): [number, number][]
 const f = (n: number) => Number(n.toFixed(3));
 
 /**
- * O arco de uma legenda: em cima segue o sentido dos ponteiros do relógio; em baixo, o contrário,
- * para o texto se ler sempre da esquerda para a direita. Decide-se pelo ângulo depois de girar.
+ * A label's arc: at the top it runs clockwise; at the bottom, counterclockwise, so the text always
+ * reads left to right. Decided by the angle after rotation.
  */
 function labelArc(mid: number, half: number, finalAngle: number): string {
   const a = ((finalAngle % 360) + 360) % 360;
@@ -52,12 +52,13 @@ function labelArc(mid: number, half: number, finalAngle: number): string {
 }
 
 /**
- * A Roda: o dia como a Roda dos Alimentos. Cada refeição é uma fatia (pela ordem do dia, a começar
- * no topo), em cor cheia, com os seus alimentos lá dentro e o nome curvo no aro; o aro é a meta,
- * que enche em --primary (e ganha o --accent por trás ao chegar, só como fundo). Decorativa
- * (aria-hidden): o texto à volta diz o mesmo. `rotation` gira as fatias (os alimentos ficam de
- * pé), `active` acende uma fatia e esbate as outras, `tilt` inclina a roda em 3D (CSS). `layer`
- * "labels" desenha só as legendas (por cima do prato 3D). `children` é o cubo, em HTML.
+ * The Wheel: the day as the Roda dos Alimentos (food wheel). Each meal is a slice (in day order,
+ * starting at the top), in solid color, with its foods inside and its name curved on the rim; the
+ * rim is the goal, which fills in --primary (and gets --accent behind it once reached, only as a
+ * background). Decorative (aria-hidden): the surrounding text says the same. `rotation` rotates the
+ * slices (the foods stay upright), `active` lights one slice and fades the others, `tilt` tilts the
+ * wheel in 3D (CSS). `layer` "labels" draws only the labels (on top of the 3D plate). `children` is
+ * the hub, in HTML.
  */
 export function Wheel({
   sectors,
@@ -72,16 +73,16 @@ export function Wheel({
   className,
 }: {
   sectors: WheelSector[];
-  /** Proteína sobre a meta (0 a 1). */
+  /** Protein over goal (0 to 1). */
   progress: number;
   reached?: boolean;
   active?: number | null;
-  /** Graus, no sentido dos ponteiros do relógio. */
+  /** Degrees, clockwise. */
   rotation?: number;
-  /** Inclinação em graus (0 = de frente). */
+  /** Tilt in degrees (0 = face-on). */
   tilt?: number;
   layer?: "all" | "labels";
-  /** Prefixo dos ids dos arcos das legendas (único por roda na página). */
+  /** Prefix for the ids of the label arcs (unique per wheel on the page). */
   idPrefix?: string;
   children?: ReactNode;
   className?: string;

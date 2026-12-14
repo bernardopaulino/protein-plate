@@ -8,7 +8,7 @@ import { toSeedSql } from "../../scripts/content/generate";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 
-/** Divide um ficheiro SQL em instruções (migrações do drizzle-kit e o seed). */
+/** Splits a SQL file into statements (drizzle-kit migrations and the seed). */
 function statements(sql: string): string[] {
   return sql
     .split(/--> statement-breakpoint|;\s*\n/)
@@ -23,8 +23,8 @@ export interface TestD1 {
 }
 
 /**
- * Uma D1 local real (workerd, via getPlatformProxy), em memória: migrações aplicadas e catálogo
- * carregado com o mesmo seed que vai para a D1.
+ * A real local D1 (workerd, via getPlatformProxy), in memory: migrations applied and the catalog
+ * loaded with the same seed that goes to D1.
  */
 export async function createTestD1(): Promise<TestD1> {
   const proxy = await getPlatformProxy<{ DB: D1Database }>({
@@ -46,7 +46,7 @@ export async function createTestD1(): Promise<TestD1> {
 
 let counter = 0;
 
-/** Cria um utilizador (como o Better Auth faria) e devolve o id. */
+/** Creates a user (as Better Auth would) and returns the id. */
 export async function createUser(db: Db, name = "Pessoa"): Promise<string> {
   counter += 1;
   const id = `user-${counter}-${crypto.randomUUID().slice(0, 8)}`;

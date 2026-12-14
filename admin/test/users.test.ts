@@ -11,7 +11,7 @@ import {
 } from "../src/data/users";
 import { DAY, NOW, get, html, resetDb, seedUser } from "./seed";
 
-/** Os nomes da lista, pela ordem em que aparecem. */
+/** The list's names, in the order they appear. */
 function names(page: string): string[] {
   return [...page.matchAll(/<span class="person-name">([^<]*)<\/span>/g)].map((m) => m[1] ?? "");
 }
@@ -62,7 +62,7 @@ describe("pesquisa", () => {
     const page = await html(`/utilizadores?q=${"a".repeat(300)}`);
     expect(page).toContain(`value="${"a".repeat(QUERY_MAX_CHARS)}"`);
     expect(page).not.toContain("a".repeat(QUERY_MAX_CHARS + 1));
-    // Acentos (2 bytes) e caracteres escapados (\%, \_) também contam
+    // Accents (2 bytes) and escaped characters (\%, \_) count too
     for (const q of ["á".repeat(60), "%".repeat(60), "_a".repeat(40), "\\".repeat(60)]) {
       const res = await get(`/utilizadores?q=${encodeURIComponent(q)}`);
       expect(res.status, q).toBe(200);
@@ -90,7 +90,7 @@ describe("ordem e páginas", () => {
 
   beforeEach(async () => {
     await resetDb();
-    // u00 é a mais antiga, u29 a mais recente
+    // u00 is the oldest, u29 the most recent
     for (let i = 0; i < TOTAL; i++) {
       const n = String(i).padStart(2, "0");
       await seedUser({ id: `u${n}`, name: `Pessoa ${n}`, createdAt: NOW - (TOTAL - i) * DAY });
@@ -130,7 +130,7 @@ describe("ordem e páginas", () => {
     expect(page).toContain('aria-sort="ascending"');
     expect(page).toContain('href="/utilizadores?ordem=antigas&amp;pagina=2" rel="next"');
     expect(page).toContain('<input type="hidden" name="ordem" value="antigas">');
-    // O cabeçalho troca para a ordem contrária
+    // The header switches to the reverse order
     expect(page).toMatch(
       /<th scope="col" class="sortable" aria-sort="ascending"><a href="\/utilizadores"/,
     );

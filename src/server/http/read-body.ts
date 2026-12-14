@@ -1,11 +1,11 @@
 import { isCrossOrigin } from "./origin";
 
-/** Corpo máximo dos pedidos de receitas (só campos fechados). */
+/** Maximum body size for recipe requests (closed fields only). */
 export const BODY_MAX_BYTES = 4 * 1024;
 
 /**
- * Lê o JSON de um pedido às rotas das receitas: recusa outras origens, corpos grandes (antes de os
- * ler, pelo Content-Length, e depois, para pedidos sem ele) e JSON inválido.
+ * Reads the JSON of a request to the recipe routes: rejects other origins, large bodies (before
+ * reading, via Content-Length, and after, for requests without it) and invalid JSON.
  */
 export async function readRecipeBody(
   request: Request,

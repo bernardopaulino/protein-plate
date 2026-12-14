@@ -1,16 +1,16 @@
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
 
-/** Títulos e números (o número de proteína é a assinatura visual). */
+/** Headings and numbers (the protein number is the visual signature). */
 export const bricolage = Bricolage_Grotesque({
-  // Só latin: cobre o português e o inglês (ã, ç, é…); o latin-ext acrescentava 2 fontes pré-carregadas
+  // Latin only: covers Portuguese and English (ã, ç, é…); latin-ext would add 2 preloaded fonts
   subsets: ["latin"],
   variable: "--font-bricolage",
   display: "optional",
 });
 
-/** Texto corrido. */
+/** Body text. */
 export const figtree = Figtree({
-  // Só latin: cobre o português e o inglês (ã, ç, é…); o latin-ext acrescentava 2 fontes pré-carregadas
+  // Latin only: covers Portuguese and English (ã, ç, é…); latin-ext would add 2 preloaded fonts
   subsets: ["latin"],
   variable: "--font-figtree",
   display: "optional",

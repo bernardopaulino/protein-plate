@@ -1,11 +1,11 @@
 name: Deploy produção
-# Manual: lançar o workflow é a confirmação. Só publica um commit de main com o CI verde
-# (check, e2e e deploy de staging), por isso não repete os testes.
+# Manual: running the workflow is the confirmation. It only deploys a main commit with green CI
+# (check, e2e and staging deploy), so it does not rerun the tests.
 on:
   workflow_dispatch:
 permissions:
   contents: read
-  # Para ler o resultado do CI deste commit
+  # To read this commit's CI result
   actions: read
 concurrency:
   group: deploy-production
@@ -38,7 +38,7 @@ jobs:
           node-version: 24.18.0
           cache: npm
       - run: npm ci
-      # Em produção não há valores por confirmar: o content:check corre sem --allow-todo
+      # Production has no unconfirmed values: content:check runs without --allow-todo
       - run: npm run content:check
       - run: npm run db:migrate:production
       - run: npm run content:build && npx wrangler d1 execute DB --remote --env production --file=.seed/foods.sql

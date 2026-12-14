@@ -1,33 +1,34 @@
 import { MEALS, type Meal } from "./meals";
 
 /**
- * A disposição dos alimentos do dia no prato 3D (sem three: só números). O prato é um disco de raio
- * 1 no plano x/z, centrado na origem; cada refeição tem o seu setor (pela ordem do dia) e cada porção
- * é uma peça, até 3 por item (a partir daí uma peça maior e "×N" na legenda HTML). Tudo é
- * determinístico: o mesmo dia dá sempre o mesmo prato, e mudar uma refeição não mexe nas outras.
+ * Layout of the day's foods on the 3D plate (no three: numbers only). The plate is a disc of
+ * radius 1 on the x/z plane, centered on the origin; each meal has its own sector (in day order)
+ * and each portion is a piece, up to 3 per item (beyond that, one bigger piece and "×N" in the HTML
+ * legend). Everything is deterministic: the same day always gives the same plate, and changing one
+ * meal doesn't move the others.
  */
 
 export const PLATE = {
-  /** Raio útil: as peças ficam por dentro do anel da borda. */
+  /** Usable radius: pieces stay inside the rim ring. */
   usableRadius: 0.8,
-  /** O cubo da roda (com o número por cima, em HTML): sem peças, quando há mais de uma refeição. */
+  /** The wheel hub (number on top, in HTML): no pieces there when there is more than one meal. */
   hubRadius: 0.36,
-  /** Raio da pegada de uma peça normal (escala 1). */
+  /** Footprint radius of a normal piece (scale 1). */
   pieceRadius: 0.16,
-  /** Até onde duas peças se podem sobrepor (fração da soma dos raios). */
+  /** How far two pieces may overlap (fraction of the sum of their radii). */
   maxOverlap: 0.25,
-  /** Peças por item, no máximo; a partir daí uma peça maior. */
+  /** Max pieces per item; beyond that, one bigger piece. */
   maxPiecesPerItem: 3,
-  /** Escala da peça única de um item com mais de 3 porções. */
+  /** Scale of the single piece of an item with more than 3 portions. */
   bigScale: 1.3,
-  /** Escala da última peça quando a porção é meia (0,5, 1,5, 2,5). */
+  /** Scale of the last piece when the portion is a half (0.5, 1.5, 2.5). */
   halfScale: 0.7,
 } as const;
 
-/** Quanto encolhem as peças de um setor a cada tentativa de as arrumar, e quantas tentativas. */
+/** How much a sector's pieces shrink on each packing attempt, and how many attempts. */
 const SHRINK = 0.85;
 const MAX_ATTEMPTS = 10;
-/** Pontos candidatos no disco inteiro (o espaçamento acompanha o tamanho das peças). */
+/** Candidate points over the whole disc (the spacing follows the piece size). */
 const MAX_CANDIDATES = 1200;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
@@ -35,23 +36,23 @@ export interface PlateItem {
   id: string;
   meal: Meal;
   foodId: string;
-  /** Porções (passos de 0,5). */
+  /** Portions (steps of 0.5). */
   count: number;
 }
 
 export interface PlatePiece {
-  /** `<itemId>#<índice>` (estável: a animação de entrada só corre nas peças novas). */
+  /** `<itemId>#<index>` (stable: the entry animation only runs on new pieces). */
   key: string;
   itemId: string;
   foodId: string;
   meal: Meal;
   x: number;
   z: number;
-  /** Rotação em torno do eixo vertical (radianos, 0 a 2π). */
+  /** Rotation around the vertical axis (radians, 0 to 2π). */
   rotation: number;
-  /** Escala do modelo (1 = peça normal). */
+  /** Model scale (1 = normal piece). */
   scale: number;
-  /** Raio da pegada no prato (já com a escala). */
+  /** Footprint radius on the plate (scale already applied). */
   radius: number;
 }
 
@@ -60,9 +61,9 @@ export interface PlateEntry {
   foodId: string;
   meal: Meal;
   count: number;
-  /** Peças no prato (0 se a porção não for válida). */
+  /** Pieces on the plate (0 if the portion is invalid). */
   pieces: number;
-  /** Com mais de 3 porções: o N do "×N" da legenda; senão null. */
+  /** With more than 3 portions: the N in the legend's "×N"; otherwise null. */
   multiplier: number | null;
 }
 
@@ -71,7 +72,7 @@ export interface PlateLayout {
   entries: PlateEntry[];
 }
 
-/** As escalas das peças de um item com `count` porções e o multiplicador da legenda. */
+/** The piece scales for an item with `count` portions, and the legend multiplier. */
 export function piecesFor(count: number): { scales: number[]; multiplier: number | null } {
   if (!Number.isFinite(count) || count <= 0) return { scales: [], multiplier: null };
   if (count > PLATE.maxPiecesPerItem) return { scales: [PLATE.bigScale], multiplier: count };
@@ -83,7 +84,7 @@ export function piecesFor(count: number): { scales: number[]; multiplier: number
   };
 }
 
-/** FNV-1a de 32 bits: um número estável a partir de um texto. */
+/** 32-bit FNV-1a: a stable number from a string. */
 export function hashString(text: string): number {
   let hash = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {
@@ -93,7 +94,7 @@ export function hashString(text: string): number {
   return hash >>> 0;
 }
 
-/** Os setores do prato: as refeições do dia pela ordem do dia, mais as que só aparecem nos itens. */
+/** The plate's sectors: the day's meals in day order, plus any that only appear in the items. */
 export function plateSectors(items: readonly PlateItem[], meals: readonly Meal[] = []): Meal[] {
   const used = new Set<Meal>([...meals, ...items.map((i) => i.meal)]);
   return MEALS.filter((m) => used.has(m));
@@ -108,27 +109,27 @@ interface Sector {
 
 function sectorAt(index: number, total: number): Sector {
   const span = (Math.PI * 2) / total;
-  // A primeira refeição começa no topo do prato (de frente para a câmara fica a última)
+  // The first meal starts at the top of the plate (the last one faces the camera)
   const start = -Math.PI / 2 + index * span;
   const mid = start + span / 2;
   const reach = total === 1 ? 0 : PLATE.usableRadius * 0.55;
   return { start, span, anchorX: Math.cos(mid) * reach, anchorZ: Math.sin(mid) * reach };
 }
 
-/** Distância de um ponto a uma semirreta que sai da origem com o ângulo `angle`. */
+/** Distance from a point to a ray leaving the origin at angle `angle`. */
 function distanceToRay(x: number, z: number, angle: number): number {
   const along = x * Math.cos(angle) + z * Math.sin(angle);
   if (along <= 0) return Math.hypot(x, z);
   return Math.abs(-x * Math.sin(angle) + z * Math.cos(angle));
 }
 
-/** O ângulo do ponto medido a partir do início do setor (0 a 2π). */
+/** The point's angle measured from the start of the sector (0 to 2π). */
 function angleInSector(x: number, z: number, start: number): number {
   const full = Math.PI * 2;
   return (((Math.atan2(z, x) - start) % full) + full) % full;
 }
 
-/** Se uma peça de raio `radius` em (x, z) cabe inteira no setor (e no prato). */
+/** Whether a piece of radius `radius` at (x, z) fits entirely in the sector (and on the plate). */
 function fitsSector(x: number, z: number, radius: number, sector: Sector, total: number): boolean {
   if (Math.hypot(x, z) + radius > PLATE.usableRadius + 1e-9) return false;
   if (total === 1) return true;
@@ -140,7 +141,7 @@ function fitsSector(x: number, z: number, radius: number, sector: Sector, total:
   );
 }
 
-/** Pontos de um girassol (filotaxia) no disco útil, com espaçamento de cerca de meio raio. */
+/** Sunflower (phyllotaxis) points on the usable disc, spaced about half a radius apart. */
 function candidates(radius: number): { x: number; z: number }[] {
   const spacing = Math.max(radius * 0.5, 1e-3);
   const count = Math.min(MAX_CANDIDATES, Math.ceil((PLATE.usableRadius / spacing) ** 2));
@@ -159,7 +160,7 @@ interface Pending {
   scale: number;
 }
 
-/** Quanto falta para a peça não ultrapassar a sobreposição permitida (≥ 1 é aceitável). */
+/** How much room the piece has before exceeding the allowed overlap (≥ 1 is acceptable). */
 function clearance(x: number, z: number, radius: number, placed: readonly PlatePiece[]): number {
   let worst = Infinity;
   for (const other of placed) {
@@ -169,7 +170,7 @@ function clearance(x: number, z: number, radius: number, placed: readonly PlateP
   return worst;
 }
 
-/** Arruma as peças de um setor; encolhe-as até caberem (na última tentativa, aceita a melhor). */
+/** Packs a sector's pieces; shrinks them until they fit (on the last attempt, takes the best). */
 function packSector(
   pending: readonly Pending[],
   sector: Sector,
@@ -190,7 +191,7 @@ function packSector(
     let spot = inside.find((p) => clearance(p.x, p.z, radius, placed) >= 1);
     if (!spot) {
       if (!last) return packSector(pending, sector, total, attempt + 1);
-      // Prato cheio de mais para o tamanho mínimo: a peça vai para o sítio mais livre do setor
+      // Plate too full even at the minimum size: the piece goes to the sector's freest spot
       spot = inside.reduce<{ x: number; z: number; free: number }>(
         (best, p) => {
           const free = clearance(p.x, p.z, radius, placed);
@@ -212,8 +213,8 @@ function packSector(
 }
 
 /**
- * Dispõe os itens do dia no prato. `meals` são as refeições do dia (os setores ficam estáveis
- * mesmo com refeições vazias); itens de refeições fora da lista ganham setor na mesma.
+ * Lays out the day's items on the plate. `meals` are the day's meals (sectors stay stable even
+ * with empty meals); items from meals outside the list still get a sector.
  */
 export function plateLayout(items: readonly PlateItem[], meals: readonly Meal[] = []): PlateLayout {
   const sectors = plateSectors(items, meals);

@@ -3,7 +3,7 @@ import { LISTED_FOODS } from "@/content/catalog";
 import { ENABLED_LOCALES, HTML_LANG } from "@/i18n/routing";
 import { absoluteUrl } from "@/lib/seo";
 
-/** Páginas públicas, em cada idioma, com as alternativas hreflang (o Google junta as versões). */
+/** Public pages, in each language, with hreflang alternates (Google groups the versions). */
 const PAGES: {
   path: string;
   priority: number;

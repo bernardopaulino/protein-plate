@@ -1,12 +1,13 @@
 import type { FoodSection } from "@/domain/food-groups";
-import { MEALS, type Meal } from "@/domain/meals";
+import { MEALS, isMeal, type Meal } from "@/domain/meals";
+import { isOneOf } from "@/domain/one-of";
 import type { Locale } from "@/i18n/routing";
 import { normalizeSearch } from "@/lib/search";
 import type { CatalogGroup, CatalogItem, CatalogSection } from "./catalog-types";
 
 /*
- * As regras do catálogo, sem React: filtros por refeição e preparação, pesquisa, ordem, grupos
- * (por subgrupo numa secção, por secção em "Todos") e os filtros guardados na sessão.
+ * The catalog rules, without React: filters by meal and preparation, search, sort, groups (by
+ * subgroup within a section, by section in "Todos") and the filters saved in the session.
  */
 
 export type Sort = "protein" | "density" | "ease" | "name";
@@ -14,6 +15,7 @@ export type EaseFilter = "1" | "2" | "3";
 export type SectionFilter = FoodSection | "all";
 
 export const SORTS = ["protein", "density", "ease", "name"] as const satisfies readonly Sort[];
+export const EASE_FILTERS = ["1", "2", "3"] as const satisfies readonly EaseFilter[];
 
 const SORTERS: Record<Sort, (locale: Locale) => (a: CatalogItem, b: CatalogItem) => number> = {
   protein: () => (a, b) => b.protein - a.protein,
@@ -26,7 +28,7 @@ export function sorterFor(sort: Sort, locale: Locale) {
   return SORTERS[sort](locale);
 }
 
-/** Filtros de hoje guardados na sessão: ao voltar do detalhe, o catálogo está como estava. */
+/** Current filters, saved in the session: back from the detail page, the catalog is unchanged. */
 export const STATE_KEY = "protein-plate:catalog";
 
 export interface SavedState {
@@ -36,30 +38,30 @@ export interface SavedState {
   sort: Sort;
 }
 
-/** Só os campos guardados que ainda são válidos (o valor pode ser antigo ou estar estragado). */
+/** Only the saved fields that are still valid (the value may be stale or corrupted). */
 export function validSavedState(
   saved: unknown,
-  sectionIds: readonly string[],
+  sectionIds: readonly FoodSection[],
 ): Partial<SavedState> {
   if (typeof saved !== "object" || saved === null) return {};
-  const s = saved as Record<string, unknown>;
+  // Widening only: every value is checked below before it is kept
+  const s: Record<string, unknown> = { ...saved };
   const valid: Partial<SavedState> = {};
-  if (s.section === "all" || (typeof s.section === "string" && sectionIds.includes(s.section)))
-    valid.section = s.section as SectionFilter;
-  if (s.meal === "" || MEALS.includes(s.meal as Meal)) valid.meal = s.meal as Meal | "";
-  if (s.ease === "" || s.ease === "1" || s.ease === "2" || s.ease === "3") valid.ease = s.ease;
-  if ((SORTS as readonly unknown[]).includes(s.sort)) valid.sort = s.sort as Sort;
+  if (s.section === "all" || isOneOf(sectionIds, s.section)) valid.section = s.section;
+  if (s.meal === "" || isMeal(s.meal)) valid.meal = s.meal;
+  if (s.ease === "" || isOneOf(EASE_FILTERS, s.ease)) valid.ease = s.ease;
+  if (isOneOf(SORTS, s.sort)) valid.sort = s.sort;
   return valid;
 }
 
-/** A secção de cada alimento, pelo subgrupo. */
+/** Each food's section, from its subgroup. */
 export function sectionIndex(sections: readonly CatalogSection[]) {
   const by = new Map<string, FoodSection>();
   for (const s of sections) for (const g of s.subgroups) by.set(g.id, s.id);
   return (item: CatalogItem) => by.get(item.subgroup);
 }
 
-/** Refeição e preparação valem para tudo (também para as contagens das secções). */
+/** Meal and preparation apply to everything (including the section counts). */
 export function filterItems(
   items: readonly CatalogItem[],
   meal: Meal | "",
@@ -71,7 +73,7 @@ export function filterItems(
   );
 }
 
-/** Quantos alimentos há em cada secção (e em "Todos"), depois dos filtros. */
+/** How many foods each section (and "Todos") has, after the filters. */
 export function sectionCounts(
   filtered: readonly CatalogItem[],
   sectionOf: (item: CatalogItem) => FoodSection | undefined,
@@ -84,14 +86,14 @@ export function sectionCounts(
   return by;
 }
 
-/** O texto da pesquisa de cada alimento: o nome nos dois idiomas, normalizado. */
+/** Each food's search text: its name in both languages, normalized. */
 export function searchIndex(items: readonly CatalogItem[]) {
   return new Map(items.map((f) => [f.id, `${normalizeSearch(f.name)} ${f.en}`]));
 }
 
 /**
- * Os resultados, ordenados: com pesquisa, tudo o que a encontra (as secções não contam); sem ela,
- * os da secção escolhida.
+ * The results, sorted: with a search, everything that matches it (sections don't count); without
+ * one, the chosen section's foods.
  */
 export function catalogResults({
   filtered,
@@ -103,7 +105,7 @@ export function catalogResults({
 }: {
   filtered: readonly CatalogItem[];
   query: string;
-  /** O índice da pesquisa (searchIndex); null sem pesquisa */
+  /** The search index (searchIndex); null without a search */
   search: ReadonlyMap<string, string> | null;
   section: SectionFilter;
   sectionOf: (item: CatalogItem) => FoodSection | undefined;
@@ -119,7 +121,7 @@ export function catalogResults({
 
 export type ResultGroup = CatalogGroup & { items: CatalogItem[] };
 
-/** Grupos: por secção em "Todos"; por subgrupo dentro de uma secção (pela ordem do subgrupo). */
+/** Groups: by section in "Todos"; by subgroup within a section (in subgroup order). */
 export function groupResults({
   results,
   section,

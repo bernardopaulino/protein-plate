@@ -2,11 +2,13 @@ import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { OpsCounts } from "@/domain/ops-metrics";
 import { getDb } from "../db/client";
+import { errorName, log } from "../log";
 import { deferOps } from "./ops-counters";
 
 /**
- * Conta no pedido atual (Route Handlers e Server Actions): soma em memória e grava depois da
- * resposta com o waitUntil do pedido; sem ExecutionContext, grava já. Nunca falha o pedido.
+ * Counts within the current request (Route Handlers and Server Actions): adds in memory and writes
+ * after the response with the request's waitUntil; without an ExecutionContext, writes now. Never
+ * fails the request.
  */
 export function countRequestOps(metrics: OpsCounts): void {
   try {
@@ -17,12 +19,6 @@ export function countRequestOps(metrics: OpsCounts): void {
         : undefined;
     deferOps({ db: getDb(), waitUntil }, metrics);
   } catch (err) {
-    console.error(
-      JSON.stringify({
-        level: "error",
-        msg: "ops_counters_failed",
-        name: err instanceof Error ? err.name : "unknown",
-      }),
-    );
+    log({ level: "error", msg: "ops_counters_failed", name: errorName(err) });
   }
 }

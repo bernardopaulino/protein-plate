@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { Illustration } from "@/components/illustration";
 import { cn } from "@/lib/cn";
 
-/** Marca de "escolhido" que aparece com uma pequena mola. */
+/** The "selected" mark, which appears with a small spring. */
 export function CheckBadge({ on, className }: { on: boolean; className?: string }) {
   return (
     <m.span
@@ -25,8 +25,8 @@ export function CheckBadge({ on, className }: { on: boolean; className?: string 
 }
 
 /**
- * Cartão de escolha grande (dieta, intensidade, refeições, equipamento). `role`: radio (uma
- * escolha) ou checkbox (várias); o grupo à volta dá o nome.
+ * Large choice card (diet, intensity, meals, equipment). `role`: radio (single choice) or checkbox
+ * (multiple); the surrounding group provides the name.
  */
 export function OptionCard({
   selected,
@@ -62,8 +62,8 @@ export function OptionCard({
           : "border-border hover:border-primary/50",
       )}
     >
-      {/* No telemóvel, o visto vai para o canto da ilustração: em duas colunas, o texto precisa da
-          largura toda ("Breakfast", "Micro-ondas") */}
+      {/* On mobile, the check moves to the illustration's corner: in two columns, the text needs
+          the full width ("Breakfast", "Micro-ondas") */}
       <span className="relative shrink-0">
         <Illustration
           src={image}

@@ -34,6 +34,7 @@ import {
   applyRecipesToDay,
   loadMealRecipes,
   loadDay,
+  loadDayState,
   saveDayItems,
 } from "@/server/services/day";
 import { exportUserData } from "@/server/services/data-export";
@@ -75,6 +76,12 @@ async function onboard(id: string, overrides: Partial<PreferencesInput> = {}) {
   );
   if (!result.ok) throw new Error(result.code);
   return result.day;
+}
+
+/** Saves on top of what is stored, as the screen does right after loading the day. */
+async function saveDay(userId: string, dayItems: PlanItemInput[]) {
+  const { revision } = await loadDayState(t.db, userId);
+  return saveDayItems(t.db, userId, dayItems, FOOD_INDEX, { baseRevision: revision });
 }
 
 const items: PlanItemInput[] = [
@@ -140,14 +147,14 @@ describe("preferências e formulário de boas-vindas (dois utilizadores)", () =>
     expect(total).toBeGreaterThanOrEqual(160);
     expect(total).toBeLessThanOrEqual(176);
 
-    // A carne que o Rui marcou não fica (é vegetariano) e o dia só tem o que ele pode comer
+    // The meat Rui picked is dropped (he is vegetarian) and the day only has what he can eat
     const rui0 = await loadProfile(t.db, rui);
     expect(rui0?.dailyTargetG).toBe(120);
     expect(rui0?.likedFoods).toEqual(["tofu-firme", "grao-bico-lata", "iogurte-grego-natural"]);
     for (const item of dayRui.items) {
       expect(isAllowed(FOOD_INDEX.get(item.foodId)!, rui0!), item.foodId).toBe(true);
     }
-    // Cada pessoa só vê o seu
+    // Each user only sees their own
     expect((await loadDay(t.db, ana)).profile?.diet).toBe("omnivore");
     expect((await loadDay(t.db, rui)).profile?.diet).toBe("vegetarian");
   });
@@ -186,14 +193,14 @@ describe("preferências e formulário de boas-vindas (dois utilizadores)", () =>
   it("ao editar, mantém o dia que ainda cabe e tira o que deixou de caber", async () => {
     const id = await createUser(t.db);
     const first = await onboard(id);
-    await saveDayItems(t.db, id, items, FOOD_INDEX);
+    await saveDay(id, items);
     const onboardedAt = first.profile?.onboardedAt;
 
     const edited = await onboard(id, { diet: "pescatarian" });
     expect(edited.items.map((i) => i.foodId)).toEqual(["skyr-natural"]);
     expect(edited.profile?.onboardedAt).toBe(onboardedAt);
 
-    // Sem nada que caiba, volta ao dia exemplo (vegano)
+    // With nothing that fits, it falls back to the sample day (vegan)
     const vegan = await onboard(id, {
       diet: "vegan",
       likedFoods: ["tofu-firme", "grao-bico-lata", "lentilhas-castanhas"],
@@ -227,7 +234,7 @@ describe("mostrar calorias (dois utilizadores)", () => {
     expect((await loadProfile(t.db, ana))?.showKcal).toBe(true);
     expect((await loadProfile(t.db, rui))?.showKcal).toBe(false);
 
-    // Editar as preferências mantém a escolha; exportar inclui-a
+    // Editing the preferences keeps the choice; the export includes it
     await onboard(ana, { cookMinutes: 30 });
     expect((await loadProfile(t.db, ana))?.showKcal).toBe(true);
     expect((await exportUserData(t.db, ana)).profile?.showKcal).toBe(true);
@@ -246,9 +253,9 @@ describe("mostrar calorias (dois utilizadores)", () => {
 describe("dia (dois utilizadores)", () => {
   it("sem formulário concluído não guarda nada", async () => {
     const id = await createUser(t.db);
-    expect(await saveDayItems(t.db, id, items, FOOD_INDEX)).toBe(false);
+    expect(await saveDay(id, items)).toEqual({ status: "no_profile" });
     await recordConsent(t.db, id);
-    expect(await saveDayItems(t.db, id, items, FOOD_INDEX)).toBe(false);
+    expect(await saveDay(id, items)).toEqual({ status: "no_profile" });
   });
 
   it("cada pessoa só escreve o seu dia; ids gerados no servidor", async () => {
@@ -256,33 +263,115 @@ describe("dia (dois utilizadores)", () => {
     const rui = await createUser(t.db, "Rui");
     await onboard(ana);
     await onboard(rui);
-    await saveDayItems(t.db, ana, items, FOOD_INDEX);
-    await saveDayItems(t.db, rui, [items[0]!], FOOD_INDEX);
+    await saveDay(ana, items);
+    await saveDay(rui, [items[0]!]);
     const dayAna = await loadDay(t.db, ana);
     expect(dayAna.items.map((i) => i.foodId)).toEqual(["skyr-natural", "peito-frango"]);
     expect((await loadDay(t.db, rui)).items).toHaveLength(1);
     expect(dayAna.items.some((i) => i.id === "a")).toBe(false);
   });
 
+  it("revisão: cada escrita avança uma; gravar sobre uma revisão antiga não escreve e devolve o dia mais recente", async () => {
+    const ana = await createUser(t.db, "Ana");
+    const rui = await createUser(t.db, "Rui");
+    await onboard(ana);
+    await onboard(rui);
+    // Two tabs open on the same day
+    const opened = (await loadDayState(t.db, ana)).revision;
+    const first = await saveDayItems(t.db, ana, items, FOOD_INDEX, { baseRevision: opened });
+    expect(first).toEqual({ status: "saved", revision: opened + 1 });
+
+    const stale = await saveDayItems(t.db, ana, [items[0]!], FOOD_INDEX, {
+      baseRevision: opened,
+    });
+    expect(stale.status).toBe("conflict");
+    if (stale.status !== "conflict") return;
+    expect(stale.revision).toBe(opened + 1);
+    expect(stale.items.map((i) => i.foodId)).toEqual(["skyr-natural", "peito-frango"]);
+    // Nothing was written: the day and its revision are still the first tab's
+    const after = await loadDayState(t.db, ana);
+    expect(after.revision).toBe(opened + 1);
+    expect(after.items.map((i) => i.foodId)).toEqual(["skyr-natural", "peito-frango"]);
+    // The other tab, now on the latest revision, saves normally; Rui's day never moved
+    expect(
+      await saveDayItems(t.db, ana, [items[0]!], FOOD_INDEX, { baseRevision: stale.revision }),
+    ).toEqual({ status: "saved", revision: opened + 2 });
+    expect((await loadDayState(t.db, rui)).revision).toBe(opened);
+  });
+
+  it("revisão: duas gravações ao mesmo tempo sobre a mesma revisão, só uma escreve", async () => {
+    const id = await createUser(t.db);
+    await onboard(id);
+    const { revision } = await loadDayState(t.db, id);
+    const results = await Promise.all([
+      saveDayItems(t.db, id, items, FOOD_INDEX, { baseRevision: revision }),
+      saveDayItems(t.db, id, [items[0]!], FOOD_INDEX, { baseRevision: revision }),
+    ]);
+    expect(results.map((r) => r.status).sort()).toEqual(["conflict", "saved"]);
+    const winner = results.findIndex((r) => r.status === "saved");
+    const day = await loadDayState(t.db, id);
+    expect(day.revision).toBe(revision + 1);
+    expect(day.items).toHaveLength(winner === 0 ? 2 : 1);
+  });
+
+  it("revisão: o catálogo e as preferências avançam-na, e o ecrã antigo recebe o dia com essas mudanças", async () => {
+    const id = await createUser(t.db);
+    await onboard(id);
+    await saveDay(id, items);
+    const screen = (await loadDayState(t.db, id)).revision;
+
+    const added = await addDayItem(
+      t.db,
+      id,
+      { meal: "jantar", foodId: "ovo", portionId: "ovo:ovo", count: 1 },
+      FOOD_INDEX,
+    );
+    expect(added).toBe("ok");
+    await onboard(id, { cookMinutes: 30 });
+
+    const result = await saveDayItems(t.db, id, [], FOOD_INDEX, { baseRevision: screen });
+    expect(result.status).toBe("conflict");
+    if (result.status !== "conflict") return;
+    expect(result.revision).toBe(screen + 2);
+    expect(result.items.map((i) => i.foodId)).toEqual(["skyr-natural", "peito-frango", "ovo"]);
+  });
+
+  it("revisão: as mudanças do servidor ao mesmo tempo tentam outra vez e nenhuma se perde", async () => {
+    const id = await createUser(t.db);
+    await onboard(id);
+    await saveDay(id, []);
+    const foodsToAdd = [
+      { meal: "almoco", foodId: "peito-frango", portionId: "peito-frango:peito", count: 1 },
+      { meal: "jantar", foodId: "ovo", portionId: "ovo:ovo", count: 1 },
+      {
+        meal: "pequeno-almoco",
+        foodId: "skyr-natural",
+        portionId: "skyr-natural:iogurte",
+        count: 1,
+      },
+    ] as const;
+    const results = await Promise.all(
+      foodsToAdd.map((item) => addDayItem(t.db, id, { ...item }, FOOD_INDEX)),
+    );
+    expect(results).toEqual(["ok", "ok", "ok"]);
+    const day = await loadDayState(t.db, id);
+    expect(day.items.map((i) => i.foodId).sort()).toEqual(["ovo", "peito-frango", "skyr-natural"]);
+  });
+
   it("ignora alimentos que não existem, refeições fora do dia e o que as restrições excluem", async () => {
     const id = await createUser(t.db);
     await onboard(id, { allergies: ["milk"] });
-    await saveDayItems(
-      t.db,
-      id,
-      [
-        ...items,
-        { id: "x", meal: "jantar", foodId: "nao-existe", portionId: "nao-existe:dose", count: 1 },
-        {
-          id: "y",
-          meal: "ceia",
-          foodId: "peito-frango",
-          portionId: "peito-frango:peito",
-          count: 1,
-        },
-      ],
-      FOOD_INDEX,
-    );
+    await saveDay(id, [
+      ...items,
+      { id: "x", meal: "jantar", foodId: "nao-existe", portionId: "nao-existe:dose", count: 1 },
+      {
+        id: "y",
+        meal: "ceia",
+        foodId: "peito-frango",
+        portionId: "peito-frango:peito",
+        count: 1,
+      },
+    ]);
     expect((await loadDay(t.db, id)).items.map((i) => i.foodId)).toEqual(["peito-frango"]);
   });
 
@@ -294,7 +383,7 @@ describe("dia (dois utilizadores)", () => {
       diet: "vegetarian",
       likedFoods: ["tofu-firme", "grao-bico-lata", "iogurte-grego-natural"],
     });
-    await saveDayItems(t.db, ana, [items[1]!], FOOD_INDEX);
+    await saveDay(ana, [items[1]!]);
     const chicken = {
       meal: "almoco",
       foodId: "peito-frango",
@@ -306,7 +395,7 @@ describe("dia (dois utilizadores)", () => {
     expect(dayAna.items).toHaveLength(1);
     expect(dayAna.items[0]?.count).toBe(2.5);
 
-    // Vegetariano: o frango não entra; nem refeições que a pessoa não tem
+    // Vegetarian: no chicken; nor meals the user does not have
     expect(await addDayItem(t.db, rui, { ...chicken, count: 1 }, FOOD_INDEX)).toBe("not_allowed");
     expect(
       await addDayItem(
@@ -332,7 +421,7 @@ describe("dia (dois utilizadores)", () => {
         FOOD_INDEX,
       ),
     ).toBe("ok");
-    // O dia da Ana não mudou com os pedidos do Rui
+    // Ana's day did not change with Rui's requests
     expect((await loadDay(t.db, ana)).items).toHaveLength(1);
 
     const fresh = await createUser(t.db);
@@ -363,7 +452,7 @@ describe("receitas guardadas (dois utilizadores)", () => {
     const rui = await createUser(t.db);
     await insertRecipe("rcpAna0001");
     expect(await setRecipeSaved(t.db, ana, "rcpAna0001", true)).toBe(true);
-    expect(await setRecipeSaved(t.db, ana, "rcpAna0001", true)).toBe(true); // sem duplicados
+    expect(await setRecipeSaved(t.db, ana, "rcpAna0001", true)).toBe(true); // no duplicates
     expect(await isRecipeSaved(t.db, ana, "rcpAna0001")).toBe(true);
     expect(await isRecipeSaved(t.db, rui, "rcpAna0001")).toBe(false);
     expect(await listSavedRecipes(t.db, ana)).toHaveLength(1);
@@ -377,13 +466,13 @@ describe("receitas guardadas (dois utilizadores)", () => {
     const ana = await createUser(t.db, "Ana");
     const rui = await createUser(t.db, "Rui");
     await onboard(ana, { allergies: ["egg"] });
-    await saveDayItems(t.db, ana, items, FOOD_INDEX);
+    await saveDay(ana, items);
     await insertRecipe("rcpExport1");
     await setRecipeSaved(t.db, ana, "rcpExport1", true);
     const exported = await exportUserData(t.db, ana);
     expect(exported.account?.name).toBe("Ana");
     expect(exported.day).toHaveLength(2);
-    // A própria pessoa recebe todos os seus dados, incluindo os de saúde
+    // The user themselves gets all their data, including health data
     expect(exported.profile?.weightKg).toBe(80);
     expect(exported.profile?.allergies).toEqual(["egg"]);
     expect(exported.profile?.likedFoods).toContain("skyr-natural");
@@ -426,7 +515,7 @@ describe("livro de receitas: favoritas, recentes e pôr no dia (dois utilizadore
       saved: false,
       favorite: false,
     });
-    // Tirar das favoritas mantém guardada
+    // Removing it from favorites keeps it saved
     await setRecipeFavorite(t.db, ana, "rcpFav0002", false);
     expect(await recipeStateFor(t.db, ana, "rcpFav0002")).toEqual({ saved: true, favorite: false });
   });
@@ -465,12 +554,12 @@ describe("livro de receitas: favoritas, recentes e pôr no dia (dois utilizadore
       diet: "vegetarian",
       likedFoods: ["tofu-firme", "grao-bico-lata", "iogurte-grego-natural"],
     });
-    await saveDayItems(t.db, ana, items, FOOD_INDEX);
+    await saveDay(ana, items);
     await recipeWithIngredients("rcpUse0001");
 
     expect(await applyRecipeToDay(t.db, ana, "rcpUse0001", "almoco", FOOD_INDEX)).toBe("ok");
     const day = await loadDay(t.db, ana);
-    // O pequeno-almoço fica; o almoço passa a ser frango + arroz (sem o azeite da despensa)
+    // Breakfast stays; lunch becomes chicken + rice (without the pantry olive oil)
     expect(day.items.filter((i) => i.meal === "pequeno-almoco").map((i) => i.foodId)).toEqual([
       "skyr-natural",
     ]);
@@ -482,12 +571,12 @@ describe("livro de receitas: favoritas, recentes e pôr no dia (dois utilizadore
       almoco: { id: "rcpUse0001", title: "Receita" },
     });
 
-    // Vegetariano: o frango fica de fora; o arroz entra
+    // Vegetarian: the chicken is left out; the rice goes in
     expect(await applyRecipeToDay(t.db, rui, "rcpUse0001", "almoco", FOOD_INDEX)).toBe("ok");
     expect(
       (await loadDay(t.db, rui)).items.filter((i) => i.meal === "almoco").map((i) => i.foodId),
     ).toEqual(["arroz-branco"]);
-    // Refeições que a pessoa não tem, receitas que não existem, contas sem plano
+    // Meals the user does not have, recipes that do not exist, accounts without a plan
     expect(await applyRecipeToDay(t.db, ana, "rcpUse0001", "ceia", FOOD_INDEX)).toBe("not_allowed");
     expect(await applyRecipeToDay(t.db, ana, "nao-existe", "almoco", FOOD_INDEX)).toBe("not_found");
     const fresh = await createUser(t.db);
@@ -495,22 +584,20 @@ describe("livro de receitas: favoritas, recentes e pôr no dia (dois utilizadore
       "no_profile",
     );
 
-    // Esvaziar a refeição desliga a receita
-    await saveDayItems(
-      t.db,
+    // Emptying the meal unlinks the recipe
+    await saveDay(
       ana,
       day.items.filter((i) => i.meal !== "almoco"),
-      FOOD_INDEX,
     );
     expect(await loadMealRecipes(t.db, ana)).toEqual({});
-    // A ligação do Rui não mudou
+    // Rui's link did not change
     expect(Object.keys(await loadMealRecipes(t.db, rui))).toEqual(["almoco"]);
   });
 
   it("dia completo: várias receitas numa só escrita, tudo ou nada", async () => {
     const ana = await createUser(t.db);
     await onboard(ana);
-    await saveDayItems(t.db, ana, items, FOOD_INDEX);
+    await saveDay(ana, items);
     await recipeWithIngredients("rcpDay0001");
     await recipeWithIngredients("rcpDay0002", 1);
 
@@ -526,7 +613,7 @@ describe("livro de receitas: favoritas, recentes e pôr no dia (dois utilizadore
       ),
     ).toBe("ok");
     const day = await loadDay(t.db, ana);
-    // O pequeno-almoço fica; almoço e jantar passam a ser os das receitas
+    // Breakfast stays; lunch and dinner become the recipes' ones
     expect(day.items.filter((i) => i.meal === "pequeno-almoco").map((i) => i.foodId)).toEqual([
       "skyr-natural",
     ]);
@@ -538,7 +625,7 @@ describe("livro de receitas: favoritas, recentes e pôr no dia (dois utilizadore
     }
     expect(Object.keys(await loadMealRecipes(t.db, ana)).sort()).toEqual(["almoco", "jantar"]);
 
-    // Uma receita que não existe ou uma refeição repetida: nada muda
+    // A recipe that does not exist or a repeated meal: nothing changes
     const before = (await loadDay(t.db, ana)).items;
     expect(
       await applyRecipesToDay(
@@ -594,8 +681,8 @@ describe("apagar um utilizador", () => {
     const other = await createUser(t.db);
     await onboard(id);
     await onboard(other);
-    await saveDayItems(t.db, id, items, FOOD_INDEX);
-    await saveDayItems(t.db, other, items, FOOD_INDEX);
+    await saveDay(id, items);
+    await saveDay(other, items);
     await insertRecipe("rcpCascade");
     await setRecipeSaved(t.db, id, "rcpCascade", true);
     await setRecipeSaved(t.db, other, "rcpCascade", true);
@@ -631,7 +718,7 @@ describe("apagar um utilizador", () => {
       )
       .first<{ n: number }>();
     expect(orphanItems?.n).toBe(0);
-    // A outra pessoa e a receita (sem dono) continuam
+    // The other user and the recipe (ownerless) remain
     expect((await loadDay(t.db, other)).items).toHaveLength(2);
     expect(await isRecipeSaved(t.db, other, "rcpCascade")).toBe(true);
   });

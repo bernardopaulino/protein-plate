@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-// Caminhos desconhecidos dentro de um idioma: o not-found do idioma (com o layout da app)
+// Unknown paths within a locale: the locale's not-found (with the app layout)
 export default function CatchAll() {
   notFound();
 }

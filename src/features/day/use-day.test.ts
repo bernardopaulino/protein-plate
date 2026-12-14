@@ -1,0 +1,180 @@
+// @vitest-environment happy-dom
+import { act, cleanup, renderHook } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { SaveDayOutcome } from "@/domain/contracts/account";
+import { FIXTURE_FOODS } from "@/domain/__fixtures__/foods";
+import type { PlanItem } from "@/domain/protein";
+import { saveDayAction } from "@/server/actions/day";
+import type { Result } from "@/server/actions/shared";
+import { SAVE_DEBOUNCE_MS, useDay } from "./use-day";
+
+vi.mock("@/server/actions/day", () => ({ saveDayAction: vi.fn() }));
+const save = vi.mocked(saveDayAction);
+
+const saved = (revision: number): Result<SaveDayOutcome> => ({
+  ok: true,
+  data: { status: "saved", revision },
+});
+
+/** A save that only answers when the test says so (to hold one request in flight). */
+function pending() {
+  let resolve: (value: Result<SaveDayOutcome>) => void = () => {};
+  const promise = new Promise<Result<SaveDayOutcome>>((r) => {
+    resolve = r;
+  });
+  return { promise, resolve };
+}
+
+const chicken: PlanItem = {
+  id: "a",
+  meal: "almoco",
+  foodId: "frango",
+  portionId: "frango:peito",
+  count: 1,
+};
+
+function renderDay(initialRevision = 3) {
+  return renderHook(() =>
+    useDay({
+      initialItems: [chicken],
+      initialRevision,
+      profile: {
+        dailyTargetG: 120,
+        meals: ["almoco", "jantar"],
+        preWorkoutMeal: null,
+        postWorkoutMeal: null,
+      },
+      personal: { foods: FIXTURE_FOODS, preferred: new Set() },
+    }),
+  );
+}
+
+/** The counts sent in each save, in order. */
+const sentCounts = () =>
+  save.mock.calls.map(([input]) => (input as { items: PlanItem[] }).items.map((i) => i.count));
+const sentRevisions = () =>
+  save.mock.calls.map(([input]) => (input as { revision: number }).revision);
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  // Unmounting saves whatever is pending, so every test needs an answer by default
+  save.mockReset().mockResolvedValue(saved(1));
+});
+
+afterEach(() => {
+  // Without vitest globals, Testing Library does not unmount by itself between tests
+  cleanup();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
+describe("useDay: gravar o dia", () => {
+  it("o ecrã muda logo e uma rajada de mudanças sai num só pedido, com o último dia", async () => {
+    save.mockResolvedValue(saved(4));
+    const { result } = renderDay();
+
+    act(() => result.current.setCount("a", 1.5));
+    act(() => result.current.setCount("a", 2));
+    expect(result.current.items[0]?.count).toBe(2);
+    expect(result.current.status).toBe("saving");
+    expect(save).not.toHaveBeenCalled();
+
+    await act(() => vi.advanceTimersByTimeAsync(SAVE_DEBOUNCE_MS));
+    expect(sentCounts()).toEqual([[2]]);
+    expect(sentRevisions()).toEqual([3]);
+    expect(result.current.status).toBe("saved");
+  });
+
+  it("um pedido de cada vez; quando acaba, segue o dia mais recente com a revisão nova", async () => {
+    const first = pending();
+    save.mockReturnValueOnce(first.promise).mockResolvedValue(saved(5));
+    const { result } = renderDay();
+
+    act(() => result.current.setCount("a", 1.5));
+    await act(() => vi.advanceTimersByTimeAsync(SAVE_DEBOUNCE_MS));
+    // Two more changes while the first save is still going: no second request yet
+    act(() => result.current.setCount("a", 2));
+    act(() => result.current.setCount("a", 2.5));
+    await act(() => vi.advanceTimersByTimeAsync(SAVE_DEBOUNCE_MS));
+    expect(save).toHaveBeenCalledTimes(1);
+
+    await act(async () => first.resolve(saved(4)));
+    expect(sentCounts()).toEqual([[1.5], [2.5]]);
+    expect(sentRevisions()).toEqual([3, 4]);
+    expect(result.current.status).toBe("saved");
+  });
+
+  it("se falhar, mostra o erro e 'Tentar outra vez' envia o mesmo dia", async () => {
+    save.mockRejectedValueOnce(new Error("offline")).mockResolvedValue(saved(4));
+    const { result } = renderDay();
+
+    act(() => result.current.setCount("a", 2));
+    await act(() => vi.advanceTimersByTimeAsync(SAVE_DEBOUNCE_MS));
+    expect(result.current.status).toBe("error");
+
+    await act(async () => result.current.retry());
+    expect(sentCounts()).toEqual([[2], [2]]);
+    expect(result.current.status).toBe("saved");
+  });
+
+  it("uma recusa do servidor também fica para 'Tentar outra vez'", async () => {
+    save.mockResolvedValueOnce({ ok: false, code: "invalid" });
+    const { result } = renderDay();
+
+    act(() => result.current.setCount("a", 2));
+    await act(() => vi.advanceTimersByTimeAsync(SAVE_DEBOUNCE_MS));
+    expect(result.current.status).toBe("error");
+  });
+
+  it("conflito: mostra o dia que outra aba gravou e a próxima mudança parte dele", async () => {
+    const theirs: PlanItem = { ...chicken, id: "b", count: 3 };
+    save
+      .mockResolvedValueOnce({
+        ok: true,
+        data: { status: "conflict", items: [theirs], revision: 7 },
+      })
+      .mockResolvedValue(saved(8));
+    const { result } = renderDay();
+
+    act(() => result.current.setCount("a", 2));
+    await act(() => vi.advanceTimersByTimeAsync(SAVE_DEBOUNCE_MS));
+    expect(result.current.status).toBe("conflict");
+    expect(result.current.items).toEqual([theirs]);
+
+    act(() => result.current.setCount("b", 3.5));
+    await act(() => vi.advanceTimersByTimeAsync(SAVE_DEBOUNCE_MS));
+    expect(sentCounts()).toEqual([[2], [3.5]]);
+    expect(sentRevisions()).toEqual([3, 7]);
+    expect(result.current.status).toBe("saved");
+  });
+
+  it("ao esconder a aba ou sair da página, grava logo o que falta", async () => {
+    save.mockResolvedValue(saved(4));
+    const { result, unmount } = renderDay();
+
+    act(() => result.current.setCount("a", 2));
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    await act(async () => document.dispatchEvent(new Event("visibilitychange")));
+    expect(sentCounts()).toEqual([[2]]);
+
+    act(() => result.current.setCount("a", 2.5));
+    unmount();
+    await act(async () => {});
+    expect(sentCounts()).toEqual([[2], [2.5]]);
+  });
+
+  it("'Outras opções' troca para o dia exemplo da pessoa e grava-o", async () => {
+    save.mockResolvedValue(saved(4));
+    const { result } = renderDay();
+    expect(result.current.isExample).toBe(false);
+
+    act(() => result.current.otherOptions());
+    expect(result.current.isExample).toBe(true);
+    expect(result.current.items.length).toBeGreaterThan(0);
+    await act(() => vi.advanceTimersByTimeAsync(SAVE_DEBOUNCE_MS));
+    expect(save).toHaveBeenCalledTimes(1);
+
+    act(() => result.current.remove(result.current.items[0]?.id ?? ""));
+    expect(result.current.isExample).toBe(false);
+  });
+});

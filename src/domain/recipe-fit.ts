@@ -4,18 +4,18 @@ import { RECIPE_TARGET_TOLERANCE } from "./recipe-options";
 
 export interface Ingredient {
   foodId: string;
-  /** Gramas para a receita completa (todas as doses). */
+  /** Grams for the whole recipe (all servings). */
   grams: number;
 }
 
-/** No máximo 3 porções habituais por dose (a mesma regra da validação da receita). */
+/** At most 3 usual portions per serving (the same rule as the recipe validation). */
 const MAX_PORTIONS_PER_SERVING = 3;
-/** Nunca menos do que isto por dose numa fonte de proteína (uma receita com 4 g de frango não é). */
+/** Never less than this per serving of a protein source (4 g of chicken isn't a recipe). */
 const MIN_GRAMS_PER_SERVING = 20;
-/** Quanto a app pode mudar as fontes de proteína (multiplicador) sem desfigurar a receita. */
+/** How much the app may change the protein sources (multiplier) without distorting the recipe. */
 const FACTOR = { min: 0.4, max: 2.5 } as const;
 
-/** Proteína por dose, calculada pela app a partir da TCA (nunca pela IA). */
+/** Protein per serving, computed by the app from the TCA (never by the AI). */
 export function proteinPerServingOf(
   ingredients: readonly Ingredient[],
   servings: number,
@@ -28,21 +28,29 @@ export function proteinPerServingOf(
   return total / servings;
 }
 
-/** Gramas "de cozinha": múltiplos de 5 a partir de 20 g; os ovos em ovos inteiros por dose. */
-function tidyGrams(foodId: string, grams: number, servings: number, foods: FoodIndex): number {
+/**
+ * Kitchen grams, after the app changes a quantity (servings or protein): multiples of 5 from 20 g,
+ * at least 1 g below that, and eggs as whole eggs per serving.
+ */
+export function kitchenGrams(
+  foodId: string,
+  grams: number,
+  servings: number,
+  foods: FoodIndex,
+): number {
   const food = foods.get(foodId);
   if (food?.category === "ovos") {
     const unit = defaultPortion(food).grams;
     return Math.max(1, Math.round(grams / servings / unit)) * unit * servings;
   }
-  return grams >= 20 ? Math.round(grams / 5) * 5 : Math.round(grams);
+  return grams >= 20 ? Math.round(grams / 5) * 5 : Math.max(1, Math.round(grams));
 }
 
 /**
- * Ajusta as quantidades das fontes de proteína para a proteína por dose chegar perto de `targetG`
- * (dentro de `RECIPE_TARGET_TOLERANCE`, não mexe). Os acompanhamentos e a despensa ficam como a IA
- * os escreveu; cada fonte fica entre 20 g e 3 porções habituais por dose. Devolve a receita (igual
- * ou ajustada) e se mudou; quem chama decide se o resultado está perto o suficiente.
+ * Adjusts the amounts of the protein sources so protein per serving gets close to `targetG`
+ * (within `RECIPE_TARGET_TOLERANCE`, it leaves them alone). Sides and pantry stay as the AI wrote
+ * them; each source stays between 20 g and 3 usual portions per serving. Returns the recipe
+ * (unchanged or adjusted) and whether it changed; the caller decides if the result is close enough.
  */
 export function fitProtein(
   ingredients: readonly Ingredient[],
@@ -66,7 +74,10 @@ export function fitProtein(
     const max = MAX_PORTIONS_PER_SERVING * defaultPortion(food).grams * servings;
     const min = Math.min(MIN_GRAMS_PER_SERVING * servings, i.grams);
     const grams = Math.min(max, Math.max(min, i.grams * factor));
-    return { foodId: i.foodId, grams: Math.min(max, tidyGrams(i.foodId, grams, servings, foods)) };
+    return {
+      foodId: i.foodId,
+      grams: Math.min(max, kitchenGrams(i.foodId, grams, servings, foods)),
+    };
   });
   const adjusted = next.some((i, index) => i.grams !== ingredients[index]!.grams);
   return { ingredients: next, adjusted };

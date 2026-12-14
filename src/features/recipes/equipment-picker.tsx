@@ -5,15 +5,15 @@ import { UI_IMAGES } from "@/content/food-images.generated";
 import { EQUIPMENT, type Equipment } from "@/domain/preferences";
 import { OptionCard } from "@/components/option-card";
 
-/** O mesmo conjunto de equipamento, sem olhar à ordem. */
+/** The same set of equipment, regardless of order. */
 export function sameEquipment(a: readonly Equipment[], b: readonly Equipment[]): boolean {
   return a.length === b.length && a.every((e) => b.includes(e));
 }
 
 /**
- * Os eletrodomésticos para uma receita (ou para o dia): os mesmos cartões do formulário de boas-
- * vindas, mais "Sem cozinhar" (lista vazia). Começa com o que a pessoa tem em casa; escolher "Sem
- * cozinhar" desliga os outros e escolher um eletrodoméstico desliga o "Sem cozinhar".
+ * The appliances for a recipe (or for the day): the same cards as the onboarding form, plus
+ * "Sem cozinhar" (empty list). Starts with what the person has at home; picking "Sem cozinhar"
+ * turns the others off and picking an appliance turns "Sem cozinhar" off.
  */
 export function EquipmentPicker({
   value,
@@ -79,7 +79,7 @@ export function EquipmentPicker({
   );
 }
 
-/** "Fogão, Micro-ondas" ou "Sem cozinhar" (resumos). */
+/** "Fogão, Micro-ondas" or "Sem cozinhar" (summaries). */
 export function EquipmentSummary({ value }: { value: readonly Equipment[] }) {
   const t = useTranslations("recipes.form");
   const tk = useTranslations("onboarding.kitchen");

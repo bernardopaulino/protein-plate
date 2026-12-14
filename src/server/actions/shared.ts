@@ -1,8 +1,8 @@
 import "server-only";
 import { countRequestOps } from "../services/request-ops";
 
-// O que as Server Actions partilham (account.ts, day.ts, recipes.ts). Sem "use server": este módulo
-// não é uma action, só ajuda a escrevê-las.
+// What the Server Actions share (account.ts, day.ts, recipes.ts). No "use server": this module is
+// not an action, it only helps write them.
 
 export type Result<T> =
   | { ok: true; data: T }
@@ -15,9 +15,9 @@ export const unauthorized = { ok: false, code: "unauthorized" } as const;
 export const invalid = { ok: false, code: "invalid" } as const;
 
 /**
- * Server Action com contadores: `actions.rejected` quando devolve uma recusa (`ok: false`: sessão,
- * validação, dono, perfil em falta) e `actions.error` quando lança uma exceção (que segue como
- * antes). O resultado e os argumentos não mudam.
+ * Server Action with counters: `actions.rejected` when it returns a rejection (`ok: false`:
+ * session, validation, ownership, missing profile) and `actions.error` when it throws (the
+ * exception propagates as before). The result and arguments are unchanged.
  */
 export function countedAction<Args extends unknown[], R extends { ok: boolean }>(
   action: (...args: Args) => Promise<R>,

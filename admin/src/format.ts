@@ -1,4 +1,4 @@
-/** Números, percentagens, dinheiro e datas do backoffice, em português e sempre em UTC. */
+/** Back office numbers, percentages, money and dates, in Portuguese and always in UTC. */
 
 export const DAY_MS = 86_400_000;
 
@@ -36,19 +36,19 @@ const compact = new Intl.NumberFormat("pt-PT", {
 
 export const num = (value: number) => integer.format(value);
 
-/** Uma média com uma casa decimal ("6,2"). */
+/** An average with one decimal place ("6,2"). */
 export const decimal = (value: number) => oneDecimal.format(value);
 
-/** Gramas, com uma casa só quando faz falta ("32 g", "12,5 g"). */
+/** Grams, with one decimal place only when needed ("32 g", "12,5 g"). */
 export const grams = (value: number) => `${upToOneDecimal.format(value)} g`;
 
-/** Tokens: exatos até 10 000, depois abreviados ("1,2 mi"). */
+/** Tokens: exact up to 10 000, then abbreviated ("1,2 mi"). */
 export const tokens = (value: number) =>
   value < 10_000 ? integer.format(value) : compact.format(value);
 
 /**
- * Dólares (os preços da Anthropic estão em USD). Abaixo de um cêntimo leva quatro casas, para
- * um custo pequeno nunca parecer zero.
+ * Dollars (Anthropic's prices are in USD). Below one cent it uses four decimal places, so a small
+ * cost never looks like zero.
  */
 export function usd(value: number): string {
   if (value > 0 && value < 0.01) return smallDollars.format(value);
@@ -56,8 +56,8 @@ export function usd(value: number): string {
 }
 
 /**
- * Uma proporção (0 a 1) em percentagem. Abaixo de 10 % leva uma casa decimal; um valor que
- * arredondaria para zero aparece como "<0,1%", para nunca parecer zero.
+ * A ratio (0 to 1) as a percentage. Below 10 % it gets one decimal place; a value that would round
+ * to zero shows as "<0,1%", so it never looks like zero.
  */
 export function pct(ratio: number): string {
   if (ratio <= 0) return wholePercent.format(0);
@@ -80,26 +80,26 @@ const MONTHS = [
   "dez",
 ] as const;
 
-/** Um dia em UTC, como "13 out" (com o ano, quando pedido). */
+/** A day in UTC, like "13 out" (with the year, when requested). */
 export function dayLabel(ms: number, withYear = false): string {
   const date = new Date(ms);
   const label = `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()] ?? ""}`;
   return withYear ? `${label} ${date.getUTCFullYear()}` : label;
 }
 
-/** A hora em UTC, como "09:05". */
+/** The time in UTC, like "09:05". */
 export function timeLabel(ms: number): string {
   const date = new Date(ms);
   const pad = (value: number) => String(value).padStart(2, "0");
   return `${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`;
 }
 
-/** Um dia e a hora em UTC, como "13 out 2026, 09:05". */
+/** A day and time in UTC, like "13 out 2026, 09:05". */
 export function dateTimeLabel(ms: number): string {
   return `${dayLabel(ms, true)}, ${timeLabel(ms)}`;
 }
 
-/** Há quanto tempo, em palavras curtas ("há 3 h", "há 2 dias"). */
+/** How long ago, in short words ("há 3 h", "há 2 dias"). */
 export function agoLabel(ms: number, now: number): string {
   const minutes = Math.max(0, Math.floor((now - ms) / 60_000));
   if (minutes < 60) return minutes <= 1 ? "agora" : `há ${minutes} min`;
@@ -109,10 +109,10 @@ export function agoLabel(ms: number, now: number): string {
   return days === 1 ? "há 1 dia" : `há ${num(days)} dias`;
 }
 
-/** O dia (desde 1/1/1970, UTC) de `ms`. */
+/** The day (since 1/1/1970, UTC) of `ms`. */
 export const dayOf = (ms: number) => Math.floor(ms / DAY_MS);
 
-/** O dia (desde 1/1/1970, UTC) da segunda-feira da semana de `ms`; 1/1/1970 foi uma quinta. */
+/** The day (since 1/1/1970, UTC) of the Monday of `ms`'s week; 1/1/1970 was a Thursday. */
 export function weekStartDay(ms: number): number {
   const day = dayOf(ms);
   return day - ((day + 3) % 7);
@@ -120,17 +120,17 @@ export function weekStartDay(ms: number): number {
 
 export const plural = (count: number, one: string, many: string) => (count === 1 ? one : many);
 
-/** O texto de uma contagem com o nome no singular ou no plural ("1 receita", "3 receitas"). */
+/** A count's text with the noun in singular or plural ("1 receita", "3 receitas"). */
 export const counted = (count: number, one: string, many: string) =>
   `${num(count)} ${plural(count, one, many)}`;
 
-/** Um dia em UTC como texto AAAA-MM-DD (o formato dos contadores do funcionamento). */
+/** A day in UTC as YYYY-MM-DD text (the format of the operations counters). */
 export const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
-/** O início (00:00 UTC) de um dia AAAA-MM-DD, em ms. */
+/** The start (00:00 UTC) of a YYYY-MM-DD day, in ms. */
 export const isoDayMs = (day: string) => Date.parse(`${day}T00:00:00Z`);
 
-/** Uma variação com sinal, em percentagem inteira ("+12%", "−40%", "0%"). */
+/** A signed change, as a whole percentage ("+12%", "−40%", "0%"). */
 export function signedPct(ratio: number): string {
   const rounded = Math.round(ratio * 100);
   if (rounded === 0) return "0%";

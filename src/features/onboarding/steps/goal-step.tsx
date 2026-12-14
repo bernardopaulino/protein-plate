@@ -9,7 +9,7 @@ import { OptionCard } from "@/components/option-card";
 import { AnimatedNumber, Illustration } from "../ui";
 import { Section, StepHeader, input, type StepProps } from "./step-parts";
 
-/* ------------------------------------------------------------------ 1. Meta */
+/* ------------------------------------------------------------------ 1. Goal */
 
 export function GoalStep({ draft, update }: StepProps) {
   const t = useTranslations("onboarding.goal");
@@ -27,7 +27,7 @@ export function GoalStep({ draft, update }: StepProps) {
         lead={t(draft.manual ? "manualLead" : "lead")}
       />
 
-      {/* O resultado fica sempre à vista: muda à medida que a pessoa escreve */}
+      {/* The result stays in view: it updates as the person types */}
       <div className="mb-6 flex items-center gap-4 rounded-card bg-primary-soft p-5">
         <Illustration src={UI_IMAGES["misc:target"]} size={56} />
         <div aria-live="polite">

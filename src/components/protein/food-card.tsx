@@ -5,8 +5,8 @@ import { cn } from "@/lib/cn";
 import { ProteinNumber } from "./protein-number";
 
 /**
- * Cartão de alimento: a proteína por porção em destaque, a porção por baixo. `href` torna o cartão
- * num link; `onAdd` mostra o botão de adicionar.
+ * Food card: the protein per portion up front, the portion below it. `href` turns the card into a
+ * link; `onAdd` shows the add button.
  */
 export function FoodCard({
   name,
@@ -22,15 +22,15 @@ export function FoodCard({
   className,
 }: {
   name: string;
-  /** Ilustração do alimento (decorativa) */
+  /** Food illustration (decorative) */
   image?: string;
   portionLabel: string;
   protein: number;
-  /** Linha secundária (ex.: categoria · facilidade) */
+  /** Secondary line (e.g. category · ease) */
   meta?: string;
   badge?: ReactNode;
   href?: string;
-  /** Link do router (o componente não conhece o next-intl) */
+  /** Router link (the component doesn't know about next-intl) */
   renderLink?: (props: { href: string; className: string; children: ReactNode }) => ReactNode;
   onAdd?: () => void;
   addLabel?: string;

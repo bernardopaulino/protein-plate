@@ -18,7 +18,7 @@ export async function generateMetadata({
   return { title: t("title"), robots: { index: false } };
 }
 
-/** Depois do login: consentimento e o passo seguinte. */
+/** After sign-in: consent and the next step. */
 export default async function WelcomePage({
   params,
   searchParams,

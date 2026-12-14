@@ -5,7 +5,7 @@ import type { PlatePiece } from "@/domain/plate-layout";
 import type { Easing } from "@/lib/easing";
 import { PLATE_TOP } from "./dimensions";
 
-/** Duração da queda de uma peça nova e da mudança de lugar (entre 250 e 350 ms). */
+/** Duration of a new piece's drop and of a move (between 250 and 350 ms). */
 export const DROP_MS = 300;
 const DROP_HEIGHT = 0.45;
 
@@ -16,7 +16,7 @@ interface Pose {
   s: number;
 }
 
-/** Uma peça: cai no prato quando é nova e muda de lugar com a mesma curva quando o setor se arruma. */
+/** A piece: drops onto the plate when new and moves with the same curve when its sector settles. */
 export function Piece({
   piece,
   template,
@@ -34,7 +34,7 @@ export function Piece({
 }) {
   const invalidate = useThree((s) => s.invalidate);
   const group = useRef<Group>(null);
-  // Os clones partilham a geometria e os materiais do modelo (libertados pela ModelLibrary)
+  // Clones share the model's geometry and materials (freed by the ModelLibrary)
   const object = useMemo(() => template.clone(true), [template]);
   const tween = useRef<{ from: Pose; to: Pose; start: number | null } | null>(null);
   const first = useRef(true);
@@ -61,7 +61,7 @@ export function Piece({
       setPose(node, to);
     }
     invalidate();
-    // A queda só se decide ao montar; depois, só a pose muda
+    // The drop is decided only on mount; after that, only the pose changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [piece.x, piece.z, piece.radius]);
 

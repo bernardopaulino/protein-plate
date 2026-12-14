@@ -72,7 +72,7 @@ describe("passos", () => {
     expect(stepIsValid("foods", draft({ likedFoods: PROTEINS.slice(0, 1) }), FOOD_INDEX)).toBe(
       false,
     );
-    // Vegetariano: o frango e o atum deixam de contar
+    // Vegetarian: chicken and tuna no longer count
     expect(stepIsValid("foods", draft({ diet: "vegetarian" }), FOOD_INDEX)).toBe(false);
   });
 

@@ -47,9 +47,9 @@ import { parseUserTab, userHref, usersPage } from "./pages/users";
 import { deletePage, userPage } from "./pages/user-detail";
 
 /**
- * Cada fonte do Painel lê-se à parte: se uma falhar, o resto aparece e o que dependia dela diz
- * que falhou. Do erro só fica o nome nos registos (a mensagem de um erro da D1 pode trazer os
- * parâmetros).
+ * Each dashboard source is read separately: if one fails, the rest still renders and whatever
+ * depended on it says it failed. Only the error's name goes to the logs (a D1 error message can
+ * include the parameters).
  */
 async function load<T>(source: string, read: () => Promise<T>): Promise<Loaded<T>> {
   try {
@@ -96,24 +96,25 @@ const forbiddenForm = (c: Context<AdminEnv>) =>
     403,
   );
 
-/** Os formulários das ações são pequenos: o token e, no apagar, o email de confirmação. */
+/** Action forms are small: the token and, for delete, the confirmation email. */
 const smallForm = bodyLimit({
   maxSize: 4 * 1024,
   onError: (c) => c.html(messagePage("Pedido recusado", "O pedido é demasiado grande."), 413),
 });
 
-/** O texto de um campo de formulário (um ficheiro ou um campo repetido não contam). */
+/** A form field's text (a file or a repeated field doesn't count). */
 function field(body: Record<string, unknown>, name: string): string | null {
   const value = body[name];
   return typeof value === "string" ? value : null;
 }
 
 /**
- * O Worker do backoffice. Tudo atrás do Access (incluindo o CSS, o ícone e as páginas de erro).
- * Os GET só leem, pela D1 só de leitura; as ações (terminar sessões e apagar uma conta) são POST
- * com o token do formulário (csrf.ts), e o aviso de cada uma vai num cookie de uso único
- * (notice.ts). Os registos dizem só a ação: nunca o ID, o email nem o corpo do pedido.
- * `getKeys` só existe para os testes.
+ * The back office Worker. Everything sits behind Access (including the CSS, the icon and the error
+ * pages). GETs only read, through the read-only D1; the actions (ending sessions, deleting health
+ * data and deleting an account) are POSTs with the form token (csrf.ts), and each one's notice
+ * goes in a single-use cookie (notice.ts). Logs only state the action: never the ID, the email or
+ * the request body.
+ * `getKeys` exists only for tests.
  */
 export function createAdminApp({ getKeys }: { getKeys?: KeySource } = {}) {
   const app = new Hono<AdminEnv>()
@@ -124,18 +125,18 @@ export function createAdminApp({ getKeys }: { getKeys?: KeySource } = {}) {
           styleSrc: ["'self'"],
           imgSrc: ["'self'"],
           baseUri: ["'none'"],
-          // A pesquisa, os filtros e as ações: só para o próprio backoffice
+          // Search, filters and actions: only to the back office itself
           formAction: ["'self'"],
           frameAncestors: ["'none'"],
         },
-        // Nada sai para outros sítios; nos pedidos ao próprio backoffice, o navegador manda a
-        // origem (com "no-referrer", um POST de formulário leva "Origin: null" e o csrf.ts recusa)
+        // Nothing leaks to other sites; for same-origin requests the browser sends the origin (with
+        // "no-referrer", a form POST sends "Origin: null", which csrf.ts rejects)
         referrerPolicy: "same-origin",
         xFrameOptions: "DENY",
         crossOriginResourcePolicy: "same-origin",
       }),
     )
-    // Em todas as respostas, incluindo 403 e 404: nada fica em cache nem em motores de busca
+    // On every response, including 403 and 404: nothing gets cached or indexed by search engines
     .use(async (c, next) => {
       await next();
       c.res.headers.set("Cache-Control", "no-store");
@@ -200,7 +201,7 @@ export function createAdminApp({ getKeys }: { getKeys?: KeySource } = {}) {
       if (!validCsrf(c, field(body, CSRF_FIELD))) return forbiddenForm(c);
       if (!isId(id) || (await accountEmail(adminDb(c.env.DB), id)) === null) return notFound(c);
       const ended = await endSessions(c.env.DB, id);
-      // Sem o ID nem o email: quem e o quê ficam no Access e no próprio pedido
+      // Without the ID or the email: who and what stay in Access and in the request itself
       console.log("admin_action", { action: "end_sessions" });
       setNotice(c, { kind: "sessions", userId: id, count: Math.min(ended, 9999) });
       return c.redirect(userHref(id, "gestao"), 303);
@@ -294,13 +295,13 @@ export function createAdminApp({ getKeys }: { getKeys?: KeySource } = {}) {
       return c.html(foodPage({ adminEmail: c.get("adminEmail"), now: Date.now(), detail }));
     })
     .get("/styles.css", (c) => c.body(STYLES, 200, { "Content-Type": "text/css; charset=utf-8" }))
-    // Sem ele, cada página pedia /favicon.ico e recebia um 404
+    // Without it, every page requested /favicon.ico and got a 404
     .get("/favicon.svg", (c) => c.body(FAVICON_SVG, 200, { "Content-Type": "image/svg+xml" }));
 
   app.notFound(notFound);
 
   app.onError((err, c) => {
-    // Só o nome do erro: a mensagem de um erro da D1 pode trazer os parâmetros da consulta
+    // Only the error name: a D1 error message can include the query parameters
     console.error("admin_unhandled_error", { path: c.req.routePath, name: err.name });
     return c.html(messagePage("Erro", "Não foi possível mostrar esta página."), 500);
   });

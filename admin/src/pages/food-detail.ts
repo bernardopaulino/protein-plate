@@ -1,7 +1,7 @@
-import { FOODS } from "../../../src/content/foods.generated";
-import { TODO } from "../../../src/domain/contracts/food";
-import type { Food } from "../../../src/domain/food";
-import { proteinForGrams } from "../../../src/domain/protein";
+import { FOODS } from "@/content/foods.generated";
+import { TODO } from "@/domain/contracts/food";
+import type { Food } from "@/domain/food";
+import { proteinForGrams } from "@/domain/protein";
 import { icon } from "../ui/charts";
 import { isId, type AdminDb } from "../data/db";
 import { counted, dayLabel, grams, num } from "../format";
@@ -13,14 +13,14 @@ import { recipeHref } from "./recipes";
 import { card, cardMeta, detailsGrid, emptyState, note, pill, tableScroll } from "../ui/components";
 
 /**
- * A página de um alimento: os dados do catálogo (de content/foods, como a app os usa) e o que as
- * pessoas fazem com ele, só em contagens (quantas gostam, em quantos dias e em quantas receitas),
- * e as receitas mais recentes que o usam. Nunca diz quem.
+ * A food's page: the catalog data (from content/foods, as the app uses it) and what people do with
+ * it, as counts only (how many like it, in how many days and in how many recipes), plus the most
+ * recent recipes using it. Never says who.
  */
 
 const BY_ID: ReadonlyMap<string, Food> = new Map(FOODS.map((f) => [f.id, f]));
 
-/** Quantas receitas recentes com o alimento aparecem na página. */
+/** How many recent recipes with the food appear on the page. */
 export const FOOD_RECIPES_LIMIT = 10;
 
 export interface FoodDetail {

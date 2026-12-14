@@ -114,7 +114,7 @@ describe("biblioteca de receitas: o que serve a pessoa", () => {
     expect(libraryRecipeFits(lentilhas, { ...breakfast, chosenIds: ["lentilhas-castanhas"] })).toBe(
       true,
     );
-    // Ao almoço, a mesma receita serve
+    // At lunch, the same recipe fits
     expect(
       libraryRecipeFits({ ...lentilhas, meal: "almoco" }, { ...breakfast, meal: "almoco" }),
     ).toBe(true);
@@ -130,6 +130,15 @@ describe("biblioteca de receitas: o que serve a pessoa", () => {
     expect(pickLibraryRecipe(both, { ...liking, targetG: 20 }, () => 0.5)?.recipe.id).toBe("grao1");
     const avoiding = need({ avoid: new Set(["grao-bico-lata"]), targetG: 20 });
     expect(pickLibraryRecipe(both, avoiding, () => 0.5)?.recipe.id).toBe("frango1");
+    // Only proteins are avoided: repeating the rice of another meal is fine
+    const rice = need({ avoid: new Set(["arroz-branco", "ja-nao-existe"]) });
+    expect(pickLibraryRecipe([frango], rice, () => 0.5)?.recipe.id).toBe("frango1");
+    const old = {
+      ...frango,
+      id: "old",
+      ingredients: [...frango.ingredients, { foodId: "ja-nao-existe", grams: 50 }],
+    };
+    expect(pickLibraryRecipe([old], rice, () => 0.5)).toBeNull();
   });
 });
 
@@ -151,6 +160,45 @@ describe("biblioteca de receitas: reajuste às doses e à proteína", () => {
 
   it("uma meta que a receita não alcança: não serve (vai ao modelo)", () => {
     expect(adaptLibraryRecipe(frango, { servings: 2, targetG: 120, foods: INDEX })).toBeNull();
+  });
+
+  it("não serve com um ingrediente que saiu do catálogo, a mais de 3 porções por dose ou sem proteína", () => {
+    const adapt = (ingredients: LibraryRecipe["ingredients"], targetG: number) =>
+      adaptLibraryRecipe({ ...frango, ingredients }, { servings: 2, targetG, foods: INDEX });
+    const target = proteinPerServingOf(frango.ingredients, 2, INDEX);
+    expect(
+      adapt([...frango.ingredients, { foodId: "ja-nao-existe", grams: 50 }], target),
+    ).toBeNull();
+    expect(adapt([...frango.ingredients, { foodId: "tomate", grams: 5000 }], target)).toBeNull();
+    expect(
+      adapt(
+        [
+          { foodId: "azeite", grams: 10 },
+          { foodId: "sal", grams: 2 },
+        ],
+        0,
+      ),
+    ).toBeNull();
+  });
+
+  it("entre receitas igualmente boas, o sorteio decide", () => {
+    const twin: LibraryRecipe = { ...frango, id: "frango2" };
+    const draws = (values: number[]) => () => values.shift() ?? 0;
+    expect(pickLibraryRecipe([frango, twin], need(), draws([0.9, 0.1]))?.recipe.id).toBe("frango2");
+    expect(pickLibraryRecipe([frango, twin], need(), draws([0.1, 0.9]))?.recipe.id).toBe("frango1");
+  });
+
+  it("escolhe a seguinte quando a mais bem classificada não se adapta; nenhuma: null", () => {
+    const tooMuch: LibraryRecipe = {
+      ...frango,
+      id: "frango-tomate",
+      ingredients: [...frango.ingredients, { foodId: "tomate", grams: 5000 }],
+    };
+    const liked = new Set(["tomate"]);
+    expect(pickLibraryRecipe([tooMuch, frango], need({ liked }), () => 0)?.recipe.id).toBe(
+      "frango1",
+    );
+    expect(pickLibraryRecipe([tooMuch], need({ liked }), () => 0)).toBeNull();
   });
 });
 
@@ -206,7 +254,7 @@ describe("biblioteca de receitas: garantias (fast-check)", () => {
         for (const { foodId } of pick.ingredients) {
           expect(isAllowed(INDEX.get(foodId)!, partial.restrictions)).toBe(true);
         }
-        // A proteína é a da app e fica a menos de 20% do alvo
+        // Protein is the app's and stays within 20% of the target
         const protein = proteinPerServingOf(pick.ingredients, partial.servings, INDEX);
         expect(pick.proteinPerServingG).toBeCloseTo(protein, 9);
         expect(Math.abs(protein - partial.targetG)).toBeLessThanOrEqual(partial.targetG * 0.2);

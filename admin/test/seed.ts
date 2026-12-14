@@ -2,13 +2,13 @@ import { env } from "cloudflare:workers";
 import { createAdminApp } from "../src/app";
 import type { AdminBindings } from "../src/types";
 
-/** Ajudas dos testes: escrevem na D1 local de cada ficheiro como a app escreveria. */
+/** Test helpers: they write to each file's local D1 the way the app would. */
 
 export const DAY = 86_400_000;
 export const NOW = Date.now();
 export const ORIGIN = "http://localhost:8789";
 
-/** O backoffice em local (entrada sem Access, só a pedidos a localhost). */
+/** The back office locally (sign-in without Access, only on requests to localhost). */
 export const localBindings = (): AdminBindings => ({
   DB: env.DB,
   ACCESS_TEAM_DOMAIN: "",
@@ -18,7 +18,7 @@ export const localBindings = (): AdminBindings => ({
   APP_URL: "https://protein-plate.app",
 });
 
-/** Um GET ao backoffice em local, com cookies opcionais. */
+/** A GET to the local back office, with optional cookies. */
 export async function get(path: string, cookie = ""): Promise<Response> {
   return createAdminApp().request(
     `${ORIGIN}${path}`,
@@ -27,7 +27,7 @@ export async function get(path: string, cookie = ""): Promise<Response> {
   );
 }
 
-/** O HTML de uma página (e confirma o 200). */
+/** A page's HTML (and asserts the 200). */
 export async function html(path: string, cookie = ""): Promise<string> {
   const res = await get(path, cookie);
   if (res.status !== 200) throw new Error(`GET ${path}: ${res.status}`);
@@ -36,7 +36,7 @@ export async function html(path: string, cookie = ""): Promise<string> {
 
 const run = (sql: string, ...params: unknown[]) => env.DB.prepare(sql).bind(...params);
 
-/** Todas as tabelas com linhas dos testes, pela ordem em que se podem apagar. */
+/** Every table with test rows, in the order they can be deleted. */
 const TABLES = [
   "plan_items",
   "day_plans",
@@ -180,7 +180,7 @@ export interface RecipeSeed {
   outputTokens?: number | null;
   createdAt?: number;
   ingredients?: { foodId: string; grams: number }[];
-  /** Cópia reajustada de uma receita da biblioteca (sem tokens). */
+  /** A rescaled copy of a library recipe (no tokens). */
   sourceRecipeId?: string | null;
 }
 
@@ -261,7 +261,7 @@ export async function seedDayPlan(userId: string, foodIds: string[]): Promise<vo
   ]);
 }
 
-/** Quantas linhas de uma tabela pertencem à conta. */
+/** How many rows of a table belong to the account. */
 export async function countRows(table: string, column: string, id: string): Promise<number> {
   const row = await env.DB.prepare(`select count(*) as n from ${table} where ${column} = ?`)
     .bind(id)
@@ -269,7 +269,7 @@ export async function countRows(table: string, column: string, id: string): Prom
   return row?.n ?? 0;
 }
 
-/** Uma receita pedida pela pessoa (o histórico "Recentes"). */
+/** A recipe requested by the person (the "Recentes" history). */
 export async function seedRequested(userId: string, recipeId: string, at = NOW): Promise<void> {
   await run(
     "insert into user_recipes (user_id, recipe_id, created_at) values (?, ?, ?)",
@@ -279,7 +279,7 @@ export async function seedRequested(userId: string, recipeId: string, at = NOW):
   ).run();
 }
 
-/** Uma receita posta numa refeição do dia ("Pôr no meu dia"). */
+/** A recipe added to a meal of the day ("Pôr no meu dia"). */
 export async function seedMealRecipe(
   userId: string,
   meal: string,
@@ -295,7 +295,7 @@ export async function seedMealRecipe(
   ).run();
 }
 
-/** Contadores do funcionamento de um dia (AAAA-MM-DD), como a app os grava. */
+/** Operations counters for one day (YYYY-MM-DD), as the app records them. */
 export async function seedOps(day: string, metrics: Record<string, number>): Promise<void> {
   await env.DB.batch(
     Object.entries(metrics).map(([metric, count]) =>

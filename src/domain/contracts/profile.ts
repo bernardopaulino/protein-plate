@@ -9,8 +9,8 @@ import { dailyTargetSchema, intensitySchema, mealSchema, mealsSchema, slugSchema
 const unique = <T>(items: readonly T[]) => new Set(items).size === items.length;
 
 /**
- * Formulário de boas-vindas (e "As minhas preferências" na conta). A meta calcula-se no servidor a
- * partir do peso, exceto se a pessoa a escrever à mão (`manualTargetG`).
+ * Welcome form (and "As minhas preferências" in the account). The target is computed on the server
+ * from the weight, unless the person types it in by hand (`manualTargetG`).
  */
 export const preferencesInputSchema = z
   .object({
@@ -24,15 +24,8 @@ export const preferencesInputSchema = z
     allergies: z.array(z.enum(ALLERGENS)).max(ALLERGENS.length).refine(unique, "repetidos"),
     likedFoods: z.array(slugSchema).max(200).refine(unique, "repetidos"),
     equipment: z.array(z.enum(EQUIPMENT)).min(1).max(EQUIPMENT.length).refine(unique, "repetidos"),
-    cookMinutes: z.union(
-      MAX_MINUTES_OPTIONS.map((m) => z.literal(m)) as [
-        z.ZodLiteral<10>,
-        z.ZodLiteral<20>,
-        z.ZodLiteral<30>,
-        z.ZodLiteral<45>,
-      ],
-    ),
-    /** Consentimento explícito para guardar o peso e as alergias (dados de saúde). */
+    cookMinutes: z.literal(MAX_MINUTES_OPTIONS),
+    /** Explicit consent to store the weight and allergies (health data). */
     healthConsent: z.boolean(),
   })
   .strict()
@@ -66,12 +59,12 @@ export const preferencesInputSchema = z
 export type PreferencesInput = z.infer<typeof preferencesInputSchema>;
 
 /**
- * Versão dos termos e da política de privacidade aceites ao criar conta. A 2 (login obrigatório,
- * preferências, peso e alergias com consentimento) substitui a 1.
+ * Version of the terms and privacy policy accepted at sign-up. Version 2 (login required,
+ * preferences, weight and allergies with consent) replaces version 1.
  */
 export const CONSENT_VERSION = 2;
 
-/** O perfil que chega ao browser (sem datas internas): o servidor monta-o, o formulário lê-o. */
+/** The profile sent to the browser (no internal dates): the server builds it, the form reads it. */
 export interface ClientProfile {
   dailyTargetG: number;
   intensity: Intensity;

@@ -5,7 +5,10 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
-/** "Outras opções" no dia exemplo; num dia da pessoa, "Recomeçar com um exemplo" pede confirmação. */
+/**
+ * "Outras opções" on the example day; on the person's own day, "Recomeçar com um exemplo" asks
+ * for confirmation.
+ */
 export function ResetActions({
   isExample,
   otherOptions,
@@ -17,7 +20,7 @@ export function ResetActions({
   const tCommon = useTranslations("common");
   const [confirmReset, setConfirmReset] = useState(false);
   return (
-    <div className="order-4 flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       {isExample ? (
         <Button variant="secondary" onClick={otherOptions}>
           <Shuffle aria-hidden />

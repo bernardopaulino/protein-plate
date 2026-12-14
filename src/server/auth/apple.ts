@@ -14,8 +14,8 @@ export interface AppleCredentials {
 let cached: { key: string; secret: string; expiresAt: number } | undefined;
 
 /**
- * Client secret da Apple: JWT ES256 assinado com a chave "Sign in with Apple" (.p8), válido 180
- * dias. Gerado com jose e guardado em memória no isolate até faltar um dia para expirar.
+ * Apple client secret: an ES256 JWT signed with the "Sign in with Apple" key (.p8), valid for 180
+ * days. Generated with jose and kept in isolate memory until one day before it expires.
  */
 export async function appleClientSecret(
   creds: AppleCredentials,
@@ -40,7 +40,7 @@ export async function appleClientSecret(
   return secret;
 }
 
-/** Revoga o refresh token da Apple ao apagar a conta (exigência da Apple). */
+/** Revokes the Apple refresh token when the account is deleted (an Apple requirement). */
 export async function revokeAppleToken(
   creds: AppleCredentials,
   refreshToken: string,

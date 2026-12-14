@@ -4,9 +4,9 @@ import { escapeHtml } from "../ui/html";
 import { FAILED_NOTE, dataDetails, dataTable, row } from "../ui/components";
 import type { DashboardData } from "./dashboard";
 
-/** O HTML do bloco de crescimento do Painel: as contas e as receitas novas por semana. */
+/** HTML for the dashboard's growth block: new accounts and new recipes per week. */
 
-/* ---------------------------------------------------------------- Gráficos */
+/* ---------------------------------------------------------------- Charts */
 
 function chartPanel(id: string, title: string, sub: string, plot: string, data: string): string {
   return `<article class="card chart" aria-labelledby="${id}">
@@ -19,7 +19,7 @@ ${dataDetails("Ver os dados", data)}
 </article>`;
 }
 
-/** As datas por baixo de um gráfico: a primeira, a do meio e a atual. */
+/** The dates under a chart: the first, the middle and the current one. */
 function axis(labels: readonly [string, string, string]): string {
   return `<p class="axis" aria-hidden="true">${labels.map((l) => `<span>${escapeHtml(l)}</span>`).join("")}</p>`;
 }
@@ -30,7 +30,7 @@ function plot(columns: readonly Column[], label: string, height: number, axisHtm
   return `<div class="plot">${yAxis}<div class="plot-area">${columnChart(columns, { height, label })}${axisHtml}</div></div>`;
 }
 
-/** O máximo de uma série ("Máximo: 12, na semana de 3 nov."). */
+/** A series' maximum ("Máximo: 12, na semana de 3 nov."). */
 function peak(values: readonly number[], keys: readonly number[], label: (key: number) => string) {
   let best = -1;
   values.forEach((v, i) => {
@@ -42,7 +42,7 @@ function peak(values: readonly number[], keys: readonly number[], label: (key: n
     : `Máximo: <strong>${num(values[best] ?? 0)}</strong>, ${escapeHtml(label(key))}.`;
 }
 
-/** Um gráfico de colunas por semana (as contas novas ou as receitas novas). */
+/** A weekly column chart (new accounts or new recipes). */
 function weeklyChart({
   id,
   title,

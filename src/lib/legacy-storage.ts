@@ -1,6 +1,6 @@
 /**
- * Até novembro de 2026 o dia vivia numa cópia no localStorage (com o peso). Agora vive só na conta:
- * apaga o que tiver ficado no browser, uma vez por página.
+ * Until November 2026 the day lived in a localStorage copy (with the weight). Now it lives only in
+ * the account: this clears whatever was left in the browser, once per page.
  */
 export const LEGACY_KEYS = ["protein-plate:guest"] as const;
 
@@ -8,6 +8,6 @@ export function clearLegacyStorage(): void {
   try {
     for (const key of LEGACY_KEYS) window.localStorage.removeItem(key);
   } catch {
-    // armazenamento bloqueado: não há nada a apagar
+    // storage blocked: nothing to clear
   }
 }

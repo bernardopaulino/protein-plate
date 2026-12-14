@@ -1,7 +1,7 @@
 import { findPortion, type Food, type FoodIndex } from "./food";
 import type { Meal } from "./meals";
 
-/** Um alimento no dia: porção escolhida × número de porções (passos de 0,5). */
+/** A food in the day: chosen portion × number of portions (steps of 0.5). */
 export interface PlanItem {
   id: string;
   meal: Meal;
@@ -10,7 +10,7 @@ export interface PlanItem {
   count: number;
 }
 
-/** Limites de porções por item (0,5 a 4, passos de 0,5). */
+/** Portion limits per item (0.5 to 4, steps of 0.5). */
 export const PORTION_COUNT = { min: 0.5, max: 4, step: 0.5 } as const;
 
 export function isValidPortionCount(count: number): boolean {
@@ -22,19 +22,19 @@ export function isValidPortionCount(count: number): boolean {
   );
 }
 
-/** proteina_g = gramas × proteina_por_100g / 100 (exato). */
+/** protein_g = grams × protein_per_100g / 100 (exact). */
 export function proteinForGrams(grams: number, proteinPer100g: number): number {
   return (grams * proteinPer100g) / 100;
 }
 
-/** Proteína de `count` porções de um alimento (exato). */
+/** Protein in `count` portions of a food (exact). */
 export function portionProtein(food: Food, portionId: string, count = 1): number {
   const portion = findPortion(food, portionId);
   if (!portion) throw new Error(`Porção desconhecida: ${portionId}`);
   return proteinForGrams(portion.grams * count, food.proteinPer100g);
 }
 
-/** Proteína de um item do dia (0 se o alimento ou a porção já não existirem no catálogo). */
+/** Protein of a day item (0 if the food or the portion is no longer in the catalog). */
 export function itemProtein(
   item: Pick<PlanItem, "foodId" | "portionId" | "count">,
   foods: FoodIndex,
@@ -44,7 +44,7 @@ export function itemProtein(
   return portionProtein(food, item.portionId, item.count);
 }
 
-/** Total exato (a soma das parcelas arredondadas pode diferir 1 g; ver o teste). */
+/** Exact total (the sum of the rounded parts may differ by 1 g; see the test). */
 export function totalProtein(
   items: readonly Pick<PlanItem, "foodId" | "portionId" | "count">[],
   foods: FoodIndex,
@@ -59,7 +59,7 @@ export function mealProtein(items: readonly PlanItem[], meal: Meal, foods: FoodI
   );
 }
 
-/** Arredondamento de apresentação: inteiros a partir de 10 g, uma casa decimal abaixo. */
+/** Display rounding: whole numbers from 10 g up, one decimal place below. */
 export function roundForDisplay(grams: number): number {
   const oneDecimal = Math.round(grams * 10) / 10;
   return oneDecimal >= 10 ? Math.round(grams) : oneDecimal;
@@ -80,23 +80,23 @@ function formatter(locale: string, decimals: 0 | 1): Intl.NumberFormat {
   return f;
 }
 
-/** "23" ou "7,5" (sem unidade), com Intl.NumberFormat('pt-PT'). */
+/** "23" or "7,5" (no unit), with Intl.NumberFormat('pt-PT'). */
 export function formatProtein(grams: number, locale = "pt-PT"): string {
   const value = roundForDisplay(grams);
   return formatter(locale, value >= 10 ? 0 : 1).format(value);
 }
 
-/** Número de porções para apresentação: "1", "1,5". */
+/** Number of portions for display: "1", "1,5". */
 export function formatCount(count: number, locale = "pt-PT"): string {
   return formatter(locale, 1).format(count);
 }
 
-/** Arredonda a passos de meia porção (0,5). */
+/** Rounds to half-portion steps (0.5). */
 export function roundToHalf(value: number): number {
   return Math.round(value * 2) / 2;
 }
 
-/** Arredonda para cima a passos de meia porção. */
+/** Rounds up to half-portion steps. */
 export function ceilToHalf(value: number): number {
   return Math.ceil(value * 2 - 1e-9) / 2;
 }

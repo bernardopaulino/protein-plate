@@ -10,8 +10,8 @@ export interface ChipOption<T extends string> {
 }
 
 /**
- * Chips de filtro (botões com aria-pressed). `multiple`: vários ativos; senão, um só (tocar no ativo
- * desliga-o). Fazem scroll horizontal no telemóvel.
+ * Filter chips (buttons with aria-pressed). `multiple`: several active; otherwise only one (tapping
+ * the active one turns it off). They scroll horizontally on mobile.
  */
 export function FilterChips<T extends string>({
   label,
@@ -27,7 +27,7 @@ export function FilterChips<T extends string>({
   selected: readonly T[];
   onChange: (selected: T[]) => void;
   multiple?: boolean;
-  /** Em várias linhas em vez de scroll horizontal (listas compridas) */
+  /** Wrap onto several lines instead of scrolling horizontally (long lists) */
   wrap?: boolean;
   className?: string;
 }) {
@@ -69,9 +69,9 @@ export function FilterChips<T extends string>({
 }
 
 /**
- * Sugestão de um toque ("Para fechar a meta"): +X g e o que é. O nome acessível é o próprio texto
- * visível, com a ação antes só para leitores de ecrã ("Adicionar: Skyr natural, 1 × 1 iogurte ·
- * Lanche, +17 g"), para quem usa voz poder dizer o que vê (WCAG 2.5.3).
+ * One-tap suggestion ("Para fechar a meta"): +X g and what it is. The accessible name is the
+ * visible text itself, with the action prepended for screen readers only ("Adicionar: Skyr natural,
+ * 1 × 1 iogurte · Lanche, +17 g"), so voice users can say what they see (WCAG 2.5.3).
  */
 export function SuggestionChip({
   protein,
@@ -84,22 +84,22 @@ export function SuggestionChip({
   title: string;
   detail: string;
   onSelect: () => void;
-  /** "Adicionar" (só para leitores de ecrã, antes do texto visível). */
+  /** "Adicionar" (screen readers only, before the visible text). */
   actionLabel: string;
 }) {
   return (
     <button
       type="button"
       onClick={onSelect}
-      className="group flex min-h-16 w-full items-center gap-3 rounded-card border border-border bg-surface p-3 text-left transition-[border-color,transform] duration-200 ease-out hover:border-primary active:scale-[0.99]"
+      className="group flex min-h-16 w-full items-center gap-3 py-3 text-left transition-transform duration-200 ease-out active:scale-[0.99]"
     >
-      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-on-primary">
+      <span className="grid size-9 shrink-0 place-items-center rounded-full border border-primary/40 text-primary transition-colors duration-200 group-hover:border-primary group-hover:bg-primary group-hover:text-on-primary">
         <Plus aria-hidden className="size-5" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="sr-only">{actionLabel}: </span>
-        <span className="block truncate font-semibold">{title}</span>
-        <span className="block truncate text-sm text-muted">{detail}</span>
+        <span className="block leading-snug font-semibold">{title}</span>
+        <span className="block text-sm leading-snug text-muted">{detail}</span>
       </span>
       <ProteinNumber
         value={protein}

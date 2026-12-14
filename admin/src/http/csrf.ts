@@ -4,18 +4,18 @@ import { cookieName, cookieOptions } from "./cookies";
 import type { AdminEnv } from "../types";
 
 /**
- * Os formulários das ações (terminar sessões, apagar uma conta) contra pedidos forjados por
- * outros sítios, como no backoffice do Rejection Quest: o token do formulário tem de ser igual
- * ao do cookie (cookies.ts: `__Host-` em HTTPS, HttpOnly e SameSite=Strict), o pedido tem de
- * trazer a origem do próprio backoffice e o navegador não pode dizer que veio de outro sítio.
+ * Protects the action forms (ending sessions, deleting health data or an account) against
+ * cross-site request forgery, as in the Rejection Quest back office: the form token must match the
+ * cookie's (cookies.ts: `__Host-` over HTTPS, HttpOnly and SameSite=Strict), the request must carry
+ * the back office's own origin, and the browser must not report it as coming from another site.
  */
 
-/** O nome do cookie em http://localhost, onde o navegador não aceita o `__Host-`. */
+/** The cookie name on http://localhost, where the browser doesn't accept `__Host-`. */
 export const CSRF_COOKIE_LOCAL = "pp-admin-csrf";
 export const CSRF_COOKIE = `__Host-${CSRF_COOKIE_LOCAL}`;
 export const CSRF_FIELD = "csrf";
 
-/** 32 bytes aleatórios em base64url (43 caracteres). */
+/** 32 random bytes in base64url (43 characters). */
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 
 function newToken(): string {
@@ -25,7 +25,7 @@ function newToken(): string {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-/** O token deste navegador para os formulários da página (cria o cookie, se faltar). */
+/** This browser's token for the page's forms (creates the cookie if missing). */
 export function csrfToken(c: Context<AdminEnv>): string {
   const name = cookieName(c, CSRF_COOKIE_LOCAL);
   const current = getCookie(c, name);
@@ -35,7 +35,7 @@ export function csrfToken(c: Context<AdminEnv>): string {
   return token;
 }
 
-/** Comparação em tempo constante (o tamanho já é igual quando os dois passam no TOKEN). */
+/** Constant-time comparison (the lengths are already equal once both pass TOKEN). */
 function sameToken(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let diff = 0;
@@ -43,7 +43,7 @@ function sameToken(a: string, b: string): boolean {
   return diff === 0;
 }
 
-/** Um POST de formulário só vale se vier deste sítio, com o token certo. */
+/** A form POST is only valid if it comes from this site, with the right token. */
 export function validCsrf(c: Context<AdminEnv>, formToken: unknown): boolean {
   const origin = c.req.header("Origin");
   if (!origin || origin !== new URL(c.req.url).origin) return false;

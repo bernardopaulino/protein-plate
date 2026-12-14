@@ -6,13 +6,13 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { formatProtein } from "@/domain/protein";
 import { RECIPE_TARGET } from "@/domain/recipe-options";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { clampTarget, roundedMealTarget, typedTarget } from "./recipe-form-state";
 
 /**
- * A proteína por dose: a meta da refeição (por defeito) ou um valor à escolha. O texto do campo
- * pode estar a meio (vazio, fora dos limites) sem mudar o valor; ao sair, corrige-se.
+ * Protein per serving: the meal's goal (by default) or a custom value. The field text can be
+ * half-typed (empty, out of bounds) without changing the value; it is corrected on blur.
  */
 export function useProteinTarget(mealTarget: number, initialTarget: number | null) {
   const [custom, setCustom] = useState(initialTarget !== null);
@@ -29,7 +29,7 @@ export function useProteinTarget(mealTarget: number, initialTarget: number | nul
     custom,
     target,
     text,
-    /** A proteína à escolha começa na meta da refeição, arredondada ao passo dos botões. */
+    /** The custom protein starts at the meal's goal, rounded to the buttons' step. */
     choose(nextCustom: boolean) {
       if (nextCustom && !custom) set(roundedMealTarget(mealTarget));
       setCustom(nextCustom);
@@ -58,7 +58,7 @@ export function ProteinTargetField({
   mealTarget: number;
 }) {
   const t = useTranslations("recipes.form");
-  const lang = HTML_LANG[useLocale() as Locale];
+  const lang = HTML_LANG[useLocale()];
   const options = [
     {
       custom: false,

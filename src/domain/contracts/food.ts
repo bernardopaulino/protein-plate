@@ -11,16 +11,16 @@ import {
 import { MEALS } from "../meals";
 import { portionIdSchema, slugSchema } from "./common";
 
-/** Marcador de curadoria: alimento ainda sem os valores confirmados na TCA. */
+/** Curation marker: a food whose values are not yet confirmed against the TCA. */
 export const TODO = "TODO";
 
 /**
- * Valores de referência revistos (alinhados com a TCA e tabelas equivalentes), sem o código do item
- * na TCA. Passa no content:check; quando o código for confirmado, substitui este marcador.
+ * Reviewed reference values (aligned with the TCA and equivalent tables), without the item's TCA
+ * code. Passes content:check; once the code is confirmed, it replaces this marker.
  */
 export const TCA_REFERENCE = "REF";
 
-/** Porção mínima (g) fora da despensa. */
+/** Minimum portion (g) outside the pantry. */
 export const PORTION_MIN_GRAMS = 5;
 
 const localized = z
@@ -33,7 +33,7 @@ export const portionSchema = z
   .object({
     id: portionIdSchema,
     label: localized,
-    // 1 g só na despensa (uma pitada de sal); os outros alimentos a partir de 5 g (superRefine)
+    // 1 g only in the pantry (a pinch of salt); other foods from 5 g (superRefine)
     grams: z.number().min(1).max(500),
     default: z.literal(true).optional(),
   })
@@ -109,12 +109,12 @@ export const foodSchema = z
     }
   });
 
-/** Um ficheiro content/foods/<categoria>.json */
+/** One content/foods/<category>.json file */
 export const foodFileSchema = z.array(foodSchema);
 
 export const foodsMetaSchema = z
   .object({
-    /** Incrementa a cada alteração dos alimentos (entra na cache das receitas). */
+    /** Bumped on every change to the foods (part of the recipe cache key). */
     foodDataVersion: z.number().int().positive(),
     source: z.string(),
   })
@@ -125,7 +125,7 @@ export interface CatalogIssue {
   message: string;
 }
 
-/** Validações entre ficheiros: ids únicos e marcadores TODO (só aceites com allowTodo). */
+/** Cross-file checks: unique ids and TODO markers (accepted only with allowTodo). */
 export function checkCatalog(
   foods: readonly Food[],
   options: { allowTodo: boolean },

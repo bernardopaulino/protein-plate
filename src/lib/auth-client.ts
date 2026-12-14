@@ -2,5 +2,5 @@
 
 import { createAuthClient } from "better-auth/react";
 
-/** Cliente do Better Auth (mesma origem; só os endpoints da allowlist respondem). */
+/** Better Auth client (same origin; only allowlisted endpoints respond). */
 export const authClient = createAuthClient();

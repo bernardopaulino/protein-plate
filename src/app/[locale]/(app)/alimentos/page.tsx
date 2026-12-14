@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ExploreSwitch } from "@/components/layout/explore-switch";
 import { CatalogBrowser } from "@/features/catalog/catalog-browser";
 import { ALL_IMAGE, catalogItems, catalogSections } from "@/features/catalog/catalog-index";
 import { getPathname } from "@/i18n/navigation";
@@ -29,14 +30,15 @@ export default async function FoodsPage({ params }: { params: Promise<{ locale: 
   const common = await getTranslations("common");
   const tc = await getTranslations("categories");
   const tf = await getTranslations("onboarding.foods");
-  // O browser recebe só o índice do catálogo (nomes, porção, proteína, filtros), já traduzido
-  const items = catalogItems(locale, (c) => tc(c as Parameters<typeof tc>[0]));
+  // The browser only gets the catalog index (names, portion, protein, filters), already translated
+  const items = catalogItems(locale, (c) => tc(c));
   const sections = catalogSections(
-    (s) => tf(`sections.${s}` as Parameters<typeof tf>[0]),
-    (s) => tf(`subgroups.${s}` as Parameters<typeof tf>[0]),
+    (s) => tf(`sections.${s}`),
+    (s) => tf(`subgroups.${s}`),
   );
   return (
     <div className="pb-8">
+      <ExploreSwitch current="foods" />
       <h1 className="text-2xl font-extrabold">{t("title")}</h1>
       <p className="mt-2 max-w-2xl text-muted">{t("lead")}</p>
       <div className="mt-6">

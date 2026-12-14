@@ -1,23 +1,23 @@
-import type { Category } from "../../../src/domain/food";
+import type { Category } from "@/domain/food";
 import type { AdminDb } from "./db";
 import { CATALOG, catalogFood } from "./foods";
 import { CATEGORY_LABEL } from "../labels";
 import { jsonList } from "./metrics";
 
 /**
- * Os alimentos, um a um: quantas pessoas os escolheram como "gosto e tenho" (o onboarding), em
- * quantos dias guardados aparecem e quantas receitas os usam. Só contagens; os ids que já não
- * estão no catálogo aparecem também (a base não tem chave estrangeira para os alimentos).
+ * Foods, one by one: how many people picked them as "gosto e tenho" (onboarding), how many saved
+ * days they appear in and how many recipes use them. Counts only; ids no longer in the catalog show
+ * up too (the database has no foreign key to foods).
  */
 
 export const FOOD_SORTS = ["gostam", "dias", "receitas", "nome"] as const;
 export type FoodSort = (typeof FOOD_SORTS)[number];
 
 export interface FoodFilters {
-  /** Parte do nome ou do id (sem diferença de acentos nem maiúsculas); vazio: todos. */
+  /** Part of the name or id (accent- and case-insensitive); empty: all. */
   q: string;
   sort: FoodSort;
-  /** Vazio: todas as categorias. */
+  /** Empty: all categories. */
   category: Category | "";
 }
 
@@ -36,7 +36,7 @@ export function parseFoodFilters(query: {
 export interface FoodStat {
   id: string;
   name: string;
-  /** null: o id já não está no catálogo. */
+  /** null: the id is no longer in the catalog. */
   category: Category | null;
   likedBy: number;
   dayPlans: number;
@@ -80,8 +80,8 @@ export async function foodStats(db: AdminDb): Promise<FoodStat[]> {
 
 const COLLATOR = new Intl.Collator("pt-PT", { sensitivity: "base" });
 
-/** A lista filtrada e ordenada (do maior para o menor; o nome por ordem alfabética). */
-/** Sem acentos nem maiúsculas, para a pesquisa ("grao" encontra "Grão-de-bico"). */
+/** The filtered, sorted list (largest to smallest; the name alphabetically). */
+/** Without accents or case, for search ("grao" matches "Grão-de-bico"). */
 const fold = (text: string) =>
   text
     .normalize("NFD")

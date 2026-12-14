@@ -2,24 +2,25 @@ import { lt, sql } from "drizzle-orm";
 import { opsDay, type OpsCounts } from "@/domain/ops-metrics";
 import type { Db } from "../db/client-core";
 import { opsCounters } from "../db/schema";
+import { errorName, log } from "../log";
 
 /**
- * Contadores diários do funcionamento, para o backoffice (nomes em src/domain/ops-metrics.ts): só
- * nomes e totais por dia, gravados depois da resposta (waitUntil), num só batch com o que estiver
- * pendente. Os que podem vir em rajadas sem custo para quem pede (4xx do login, ações recusadas)
- * ficam em memória e gravam-se no máximo uma vez por minuto por isolate: um ciclo de pedidos
- * inválidos não enche a D1 de escritas. Os outros (receitas, erros do servidor) gravam-se logo: com
- * pouco tráfego, um isolate pode morrer sem outro pedido que grave o que ficou em memória. Uma
- * falha a gravá-los nunca afeta o pedido. Sem `server-only`: o cron também usa este módulo.
+ * Daily ops counters for the backoffice (names in src/domain/ops-metrics.ts): only names and daily
+ * totals, written after the response (waitUntil), in a single batch with whatever is pending. The
+ * ones that can come in bursts at no cost to the requester (sign-in 4xx, rejected actions) stay in
+ * memory and are written at most once a minute per isolate: a loop of invalid requests doesn't
+ * flood D1 with writes. The others (recipes, server errors) are written right away: with little
+ * traffic, an isolate may die without another request to write what was left in memory. A failure
+ * to write them never affects the request. No `server-only`: the cron uses this module too.
  */
 
-/** Quantos dias ficam os contadores (o cron apaga os mais antigos). */
+/** How many days the counters are kept (the cron deletes older ones). */
 export const OPS_RETENTION_DAYS = 90;
 
-/** Só com contadores de BATCHED: no máximo uma gravação por isolate neste intervalo. */
+/** Only with BATCHED counters: at most one write per isolate within this interval. */
 export const OPS_FLUSH_INTERVAL_MS = 60_000;
 
-/** Os contadores que esperam pelo intervalo (podem vir em rajadas de pedidos sem sessão). */
+/** Counters that wait for the interval (they may come in bursts of requests without a session). */
 export const BATCHED: ReadonlySet<string> = new Set([
   "auth.400",
   "auth.401",
@@ -32,17 +33,17 @@ export const BATCHED: ReadonlySet<string> = new Set([
 
 const DAY_MS = 86_400_000;
 
-/** Onde gravar: a D1 do pedido e o waitUntil dele (sem ExecutionContext, grava já). */
+/** Where to write: the request's D1 and its waitUntil (without an ExecutionContext, writes now). */
 export interface OpsTarget {
   db: Db;
   waitUntil?: (promise: Promise<unknown>) => void;
 }
 
-/** O que ainda não foi gravado neste isolate: dia → nome → total. */
+/** What this isolate hasn't written yet: day → name → total. */
 const pending = new Map<string, Map<string, number>>();
 let lastFlushAt = 0;
 
-/** Soma as linhas (dia, nome) na D1 (upsert: uma linha por dia e por nome), num só batch. */
+/** Adds the (day, name) rows in D1 (upsert: one row per day and name), in a single batch. */
 async function writeOps(
   db: Db,
   rows: { day: string; metric: string; count: number }[],
@@ -62,7 +63,7 @@ async function writeOps(
   if (first) await db.batch([first, ...rest]);
 }
 
-/** Soma os contadores do dia e grava-os já (fora dos pedidos, ex.: testes). */
+/** Adds the day's counters and writes them now (outside requests, e.g. tests). */
 export async function countOps(db: Db, metrics: OpsCounts, now = Date.now()): Promise<void> {
   const day = opsDay(now);
   await writeOps(
@@ -71,7 +72,7 @@ export async function countOps(db: Db, metrics: OpsCounts, now = Date.now()): Pr
   );
 }
 
-/** Grava o que está pendente neste isolate e esvazia-o. */
+/** Writes what is pending in this isolate and clears it. */
 export async function flushOps(db: Db): Promise<void> {
   const rows = [...pending].flatMap(([day, metrics]) =>
     [...metrics].map(([metric, count]) => ({ day, metric, count })),
@@ -81,9 +82,9 @@ export async function flushOps(db: Db): Promise<void> {
 }
 
 /**
- * Soma em memória e grava tudo o que está pendente depois da resposta: já, se houver um contador
- * fora de BATCHED; senão, no máximo uma vez por minuto (waitUntil; sem ExecutionContext, a escrita
- * arranca já, sem esperar por ela).
+ * Adds in memory and writes everything pending after the response: right away if there is a
+ * counter outside BATCHED; otherwise at most once a minute (waitUntil; without an ExecutionContext,
+ * the write starts now, without awaiting it).
  */
 export function deferOps(target: OpsTarget, metrics: OpsCounts, now = Date.now()): void {
   const day = opsDay(now);
@@ -98,19 +99,13 @@ export function deferOps(target: OpsTarget, metrics: OpsCounts, now = Date.now()
   if (!urgent && now - lastFlushAt < OPS_FLUSH_INTERVAL_MS) return;
   lastFlushAt = now;
   const write = flushOps(target.db).catch((err: unknown) => {
-    // Só o nome: a mensagem de um erro da D1 pode trazer os parâmetros da consulta
-    console.error(
-      JSON.stringify({
-        level: "error",
-        msg: "ops_counters_failed",
-        name: err instanceof Error ? err.name : "unknown",
-      }),
-    );
+    // Name only: a D1 error message may carry the query parameters
+    log({ level: "error", msg: "ops_counters_failed", name: errorName(err) });
   });
   target.waitUntil?.(write);
 }
 
-/** Para a limpeza de hora a hora: os dias que já passaram do prazo. */
+/** For the hourly cleanup: the days past the retention period. */
 export function expiredOpsRows(db: Db, now: number) {
   return db
     .delete(opsCounters)

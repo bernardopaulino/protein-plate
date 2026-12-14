@@ -7,12 +7,13 @@ import { and, eq } from "drizzle-orm";
 import type { AppEnv } from "@/lib/env";
 import type { Db } from "../db/client-core";
 import * as authSchema from "../db/auth-schema";
+import { log } from "../log";
 import { appleClientSecret, revokeAppleToken, type AppleCredentials } from "./apple";
 import { CONSENT_COOKIE, FRESH_SESSION_SECONDS, SESSION_EXPIRES_IN } from "./config";
 
 const NAME_MAX_CHARS = 80;
 
-/** Do perfil do Google ou da Apple só fica o nome (sem fotografia). */
+/** From the Google or Apple profile we keep only the name (no photo). */
 function socialProfileToUser(profile: { name?: unknown }) {
   const name = typeof profile.name === "string" ? profile.name.trim().slice(0, NAME_MAX_CHARS) : "";
   return { name, image: undefined };
@@ -39,10 +40,10 @@ export function readCookie(header: string | null | undefined, name: string): str
 }
 
 /**
- * Better Auth por pedido (o cliente Drizzle é do pedido). Login só Google e Apple, por redirect.
- * Regras (secção 7): conta nova só a partir de "Criar conta" com os termos aceites; sem ligação
- * implícita entre contas com o mesmo email; apagar conta só com um login acabado de fazer; a Apple
- * revoga os tokens; sessões sem IP nem user agent.
+ * Better Auth per request (the Drizzle client belongs to the request). Google and Apple sign-in
+ * only, via redirect. Rules: new accounts only from "Criar conta" with the terms accepted; no
+ * implicit linking between accounts with the same email; deleting the account requires a fresh
+ * sign-in; Apple tokens are revoked; sessions store no IP or user agent.
  */
 export async function createAuth(
   env: AppEnv,
@@ -60,13 +61,13 @@ export async function createAuth(
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
     trustedOrigins: [env.BETTER_AUTH_URL, "https://appleid.apple.com"],
-    // A D1 não suporta transações interativas
+    // D1 does not support interactive transactions
     database: drizzleAdapter(db, { provider: "sqlite", schema: authSchema, transaction: false }),
     emailAndPassword: { enabled: false },
     session: {
       expiresIn: SESSION_EXPIRES_IN,
       updateAge: 24 * 60 * 60,
-      // Apagar a conta (sem password) só com uma sessão criada há menos de 5 minutos
+      // Deleting the account (no password) requires a session created less than 5 minutes ago
       freshAge: FRESH_SESSION_SECONDS,
     },
     socialProviders: {
@@ -92,16 +93,16 @@ export async function createAuth(
         : {}),
     },
     account: {
-      // Um login com o email de outra conta não entra nela
+      // Signing in with another account's email does not get into that account
       accountLinking: { enabled: false, disableImplicitLinking: true },
-      // O refresh token da Apple (para a revogar ao apagar a conta) fica cifrado
+      // The Apple refresh token (to revoke it when the account is deleted) is stored encrypted
       encryptOAuthTokens: true,
     },
     user: {
       deleteUser: {
         enabled: true,
-        // A Apple exige revogar os tokens; o resto apaga-se em cascata (perfil, dias, itens,
-        // receitas guardadas, sessões e contas)
+        // Apple requires revoking the tokens; everything else is deleted by cascade (profile,
+        // days, items, saved recipes, sessions and accounts)
         beforeDelete: async (user) => {
           if (!apple) return;
           const rows = await db
@@ -121,7 +122,7 @@ export async function createAuth(
             }).catch(() => null);
             if (refreshToken) {
               const ok = await revokeAppleToken(apple, refreshToken).catch(() => false);
-              if (!ok) console.warn(JSON.stringify({ level: "warn", msg: "apple_revoke_failed" }));
+              if (!ok) log({ level: "warn", msg: "apple_revoke_failed" });
             }
           }
         },
@@ -129,7 +130,7 @@ export async function createAuth(
     },
     databaseHooks: {
       account: {
-        // Minimização: só fica o refresh token da Apple (cifrado), que serve para revogar
+        // Minimization: only the Apple refresh token is kept (encrypted), used for revocation
         create: {
           before: async (account) => ({
             data: {
@@ -156,7 +157,7 @@ export async function createAuth(
         },
       },
       session: {
-        // Minimização: a sessão não guarda IP nem user agent
+        // Minimization: the session stores no IP or user agent
         create: {
           before: async (session) => ({ data: { ...session, ipAddress: null, userAgent: null } }),
         },
@@ -164,7 +165,7 @@ export async function createAuth(
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
-        // Conta nova só depois de aceitar os termos no ecrã "Criar conta" (cookie de 10 minutos)
+        // New account only after accepting the terms on the "Criar conta" screen (10-minute cookie)
         if (ctx.path === "/sign-in/social" && ctx.body?.requestSignUp === true) {
           const consent = readCookie(ctx.headers?.get("cookie"), CONSENT_COOKIE);
           if (!consent) {
@@ -174,7 +175,7 @@ export async function createAuth(
             });
           }
         }
-        // Sem ID tokens vindos do browser: o login é sempre por redirect
+        // No ID tokens from the browser: sign-in is always via redirect
         if (ctx.path === "/sign-in/social" && ctx.body?.idToken !== undefined) {
           throw new APIError("BAD_REQUEST", {
             message: "Redirect sign-in only",
@@ -203,19 +204,16 @@ export async function createAuth(
     },
     onAPIError: { errorURL: "/entrar" },
     logger: {
-      // Explícito: os registos "info" do Better Auth podem ter emails
+      // Explicit: Better Auth "info" logs may contain emails
       level: "warn",
-      // Só a mensagem, curta e numa linha: os erros do Drizzle trazem os parâmetros das queries
+      // Only the message, short and on one line: Drizzle errors carry the query parameters
       log: (level, message) => {
-        const text = `[better-auth] ${String(message).split("\nparams:")[0]}`
+        const detail = (String(message).split("\nparams:")[0] ?? "")
           .replace(/\p{Cc}+/gu, " ")
           .slice(0, 300);
-        if (level === "error") console.error(text);
-        else console.warn(text);
+        log({ level: level === "error" ? "error" : "warn", msg: "better_auth", detail });
       },
     },
     plugins: [nextCookies()],
   });
 }
-
-export type Auth = Awaited<ReturnType<typeof createAuth>>;

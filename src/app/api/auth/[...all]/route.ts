@@ -4,8 +4,8 @@ import { getAuth } from "@/server/auth/session";
 import { countRequestOps } from "@/server/services/request-ops";
 
 /**
- * Better Auth em /api/auth/*: só os endpoints da allowlist ficam acessíveis (os outros dão 404),
- * com um limite de tamanho para o corpo.
+ * Better Auth at /api/auth/*: only allowlisted endpoints are reachable (the rest return 404), with
+ * a body size limit.
  */
 async function authResponse(request: Request): Promise<Response> {
   const { pathname } = new URL(request.url);
@@ -20,7 +20,7 @@ async function authResponse(request: Request): Promise<Response> {
   return auth.handler(request);
 }
 
-/** Conta as respostas que interessam ao backoffice (recusas, limites e erros, os 5xx juntos). */
+/** Counts the responses the backoffice cares about (rejections, limits and errors, 5xx grouped). */
 async function handle(request: Request): Promise<Response> {
   let response: Response;
   try {

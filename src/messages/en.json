@@ -8,9 +8,10 @@
   "nav": {
     "label": "Main navigation",
     "today": "Today",
+    "explore": "Explore",
     "foods": "Foods",
     "recipes": "Recipes",
-    "account": "Account",
+    "profile": "Profile",
     "skip": "Skip to content",
     "home": "Protein Plate, home page"
   },
@@ -160,7 +161,8 @@
     "missing": "{grams} g to go.",
     "reached": "Goal reached.",
     "over": "Goal reached, with {grams} g to spare.",
-    "mealTarget": "≈ {grams} g",
+    "mealOfTarget": "of {target} g in this meal",
+    "mealsLabel": "Meals of the day",
     "mealEmpty": "Nothing here yet.",
     "addFood": "Add food",
     "addTo": "Add to {meal}",
@@ -178,6 +180,7 @@
     "editGoal": "Change preferences",
     "syncError": "We couldn't save.",
     "synced": "Saved to your account.",
+    "conflict": "Your day changed in another tab or device. You're now seeing the latest version.",
     "item": {
       "portions": "{count} × {portion}",
       "decrease": "Half a portion less of {food}",
@@ -504,7 +507,9 @@
   "error": {
     "title": "Something went wrong",
     "body": "It's not you, it's us. Try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "home": "Go to the home page",
+    "reference": "Error reference: {digest}"
   },
   "onboarding": {
     "title": "Let's build your plan",
@@ -721,6 +726,7 @@
     "reset": "Reset view",
     "viewerLabel": "{food}, in 3D",
     "hint": "Drag or use the arrow keys to rotate.",
-    "dayToggle": "Your plate in 3D"
+    "dayToggle": "See the plate",
+    "dayClose": "Close the plate"
   }
 }

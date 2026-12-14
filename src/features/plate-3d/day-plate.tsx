@@ -1,19 +1,19 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, UtensilsCrossed } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import type { Meal } from "@/domain/meals";
 import { PLATE, type PlateItem } from "@/domain/plate-layout";
 import { formatCount, formatProtein } from "@/domain/protein";
-import { HTML_LANG, type Locale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { LazyPlate3D } from "./lazy-plate";
 import { canUse3D, mightUse3D } from "./support";
 
 const DESKTOP = "(min-width: 1024px)";
 
-/** lg em diante (o prato vai na coluna fixa); null até se saber, no cliente. */
+/** lg and up (the plate goes in the sticky column); null until known, on the client. */
 function useDesktop(): boolean | null {
   const [desktop, setDesktop] = useState<boolean | null>(null);
   useEffect(() => {
@@ -27,10 +27,10 @@ function useDesktop(): boolean | null {
 }
 
 /**
- * O prato do dia no "O meu dia": no desktop (lg) na coluna fixa, por baixo do GoalProgress; no
- * telemóvel num bloco recolhível por cima das refeições, fechado por omissão (o three só se pede ao
- * abrir). Os dois sítios existem no HTML, mas só um tem canvas de cada vez. Sem WebGL ou com
- * poupança de dados não aparece nada.
+ * The day's plate on "O meu dia": on desktop (lg) in the sticky column, below the day's ring; on
+ * mobile behind "Ver o prato" in the day's bar, closed by default (three is only requested on
+ * open). Both spots exist in the HTML, but only one has a canvas at a time. Without WebGL or with
+ * data saver on, nothing shows.
  */
 export function DayPlate({
   placement,
@@ -50,7 +50,7 @@ export function DayPlate({
   className?: string;
 }) {
   const t = useTranslations("plate3d");
-  const lang = HTML_LANG[useLocale() as Locale];
+  const lang = HTML_LANG[useLocale()];
   const desktop = useDesktop();
   const [supported, setSupported] = useState(false);
   const [open, setOpen] = useState(false);
@@ -58,14 +58,14 @@ export function DayPlate({
   const tt = useTranslations("today");
 
   useEffect(() => {
-    // Só no browser, depois de hidratar. No desktop o prato aparece logo: o teste completo (com um
-    // contexto WebGL) faz-se já; no telemóvel, só ao abrir o bloco
+    // Browser only, after hydration. On desktop the plate shows right away, so the full check (with
+    // a WebGL context) runs now; on mobile, only when the block is opened
     const shownNow = placement === "sidebar" && window.matchMedia(DESKTOP).matches;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSupported(shownNow ? canUse3D() : mightUse3D());
   }, [placement]);
 
-  // A legenda do "×N": os itens com mais porções do que peças no prato
+  // The "×N" caption: items with more portions than pieces on the plate
   const legend = useMemo(
     () =>
       items
@@ -90,8 +90,9 @@ export function DayPlate({
           onReady={() => setReady(true)}
           onUnavailable={() => setSupported(false)}
         />
-        {/* O cubo da roda: o total do dia (o GoalProgress em HTML continua a ser a fonte de verdade) */}
-        {ready ? (
+        {/* The wheel hub: the day's total (the HTML DayRing remains the source of truth). In the
+            side column the ring right above says it already */}
+        {ready && placement !== "sidebar" ? (
           <div aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
             <div className="grid aspect-[1/0.8] w-[27%] place-items-center rounded-[50%] bg-surface text-center shadow-[0_12px_26px_-14px_rgb(31_27_22/0.5)]">
               <div>
@@ -119,9 +120,11 @@ export function DayPlate({
     return <div className={cn("flex flex-col gap-1", className)}>{plate}</div>;
   }
 
+  // A pill in the day's bar; the plate opens as a card right below the bar (positioned against the
+  // nearest positioned ancestor, the bar itself)
   return (
     <details
-      className={cn("group rounded-card border border-border bg-surface", className)}
+      className={cn("group", className)}
       onToggle={(e) => {
         const next = e.currentTarget.open;
         if (next && !canUse3D()) {
@@ -131,14 +134,21 @@ export function DayPlate({
         setOpen(next);
       }}
     >
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 py-2 font-semibold [&::-webkit-details-marker]:hidden">
-        {t("dayToggle")}
+      {/* Below 380 px only the icon shows (the text stays for screen readers) */}
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-sm font-semibold transition-colors duration-200 hover:bg-primary-soft max-[379px]:w-11 max-[379px]:px-0 [&::-webkit-details-marker]:hidden">
+        <UtensilsCrossed aria-hidden className="size-5 min-[380px]:hidden" />
         <ChevronDown
           aria-hidden
-          className="size-5 text-muted transition-transform duration-200 group-open:rotate-180"
+          className="size-4 text-muted transition-transform duration-200 group-open:rotate-180 max-[379px]:hidden"
         />
+        <span className="group-open:hidden max-[379px]:sr-only">{t("dayToggle")}</span>
+        <span className="hidden group-open:inline max-[379px]:sr-only">{t("dayClose")}</span>
       </summary>
-      {open ? <div className="flex flex-col gap-1 px-2 pb-3">{plate}</div> : null}
+      {open ? (
+        <div className="absolute inset-x-0 top-full mt-2 flex flex-col gap-1 rounded-[1.75rem] border border-border bg-surface p-2 pb-3 shadow-[0_24px_44px_-26px_rgb(31_27_22/0.45)]">
+          {plate}
+        </div>
+      ) : null}
     </details>
   );
 }

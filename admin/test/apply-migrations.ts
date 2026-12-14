@@ -1,5 +1,5 @@
 import { applyD1Migrations } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 
-// Corre antes de cada ficheiro de teste; as migrações já aplicadas são ignoradas
+// Runs before each test file; already-applied migrations are skipped
 await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);

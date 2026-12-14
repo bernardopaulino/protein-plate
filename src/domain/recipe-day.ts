@@ -3,25 +3,25 @@ import type { Meal } from "./meals";
 import { recipeBase } from "./recipe-base";
 
 export interface DayBasesInput {
-  /** As refeições da pessoa, pela ordem do dia. */
+  /** The person's meals, in day order. */
   meals: readonly Meal[];
-  /** O que a pessoa pode comer (já sem a despensa). */
+  /** What the person can eat (pantry already left out). */
   foods: readonly Food[];
   preferred: ReadonlySet<string>;
   preWorkoutMeal: Meal | null;
   noCooking: boolean;
-  /** Há fogão ou micro-ondas (ver `needsBoiling`). */
+  /** Has a stove or microwave (see `needsBoiling`). */
   canBoil: boolean;
-  /** A meta de cada refeição (a base escolhe proteínas que lá chegam). */
+  /** Each meal's target (the base picks proteins that reach it). */
   targets: ReadonlyMap<Meal, number>;
-  /** Varia o dia inteiro (inteiro ≥ 0). */
+  /** Varies the whole day (integer ≥ 0). */
   seed: number;
 }
 
 /**
- * As bases do dia completo: uma por refeição, completadas pela app como numa receita sem alimentos
- * escolhidos, mas sem repetir alimentos entre refeições enquanto houver alternativas (um dia com
- * frango ao almoço e ao jantar não é o que se espera).
+ * The full day's bases: one per meal, completed by the app as for a recipe with no chosen foods,
+ * but without repeating foods across meals while there are alternatives (a day with chicken at
+ * lunch and at dinner is not what people expect).
  */
 export function dayRecipeBases(input: DayBasesInput): Map<Meal, Food[]> {
   const used = new Set<string>();

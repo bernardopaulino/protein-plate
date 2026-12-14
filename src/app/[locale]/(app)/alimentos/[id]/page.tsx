@@ -42,7 +42,7 @@ export default async function FoodPage({ params }: { params: Params }) {
   const { locale, id } = await params;
   setRequestLocale(locale);
   const food = FOOD_INDEX.get(id);
-  // A despensa (azeite, sal, especiarias) só entra nas receitas: sem página própria
+  // Pantry items (olive oil, salt, spices) only appear in recipes: no page of their own
   if (!food || food.role === "pantry") notFound();
 
   return <FoodDetail food={food} locale={locale} />;

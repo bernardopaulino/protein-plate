@@ -1,3 +1,3 @@
-/** Altura do fundo do prato e da aba (onde fica o anel). */
+/** Heights of the plate floor and of the rim (where the ring sits). */
 export const PLATE_TOP = 0;
 export const RIM_TOP = 0.055;

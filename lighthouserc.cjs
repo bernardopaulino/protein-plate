@@ -1,16 +1,18 @@
-// Lighthouse CI: mínimo de 90 nas quatro categorias em mobile (secção 12).
-// Por defeito corre contra o Worker local (indicativo: o `wrangler dev` não comprime as respostas e
-// o HTML do catálogo pesa ~220 KB em vez de ~20 KB); a medida que conta é a do workflow Lighthouse
-// (.github/workflows/lighthouse.yml): LHCI_BASE_URL=https://staging.protein-plate.app (ou a
-// produção) e LHCI_RUNS=5 (mediana de 5 corridas).
-// Só as páginas públicas: desde o login obrigatório, as da app redirecionam para /entrar.
+// Lighthouse CI: at least 90 in all four categories on mobile.
+// By default it runs against the local Worker (indicative only: `wrangler dev` does not compress
+// responses and the catalog HTML weighs ~220 KB instead of ~20 KB); the score that counts comes
+// from the Lighthouse workflow (.github/workflows/lighthouse.yml):
+// LHCI_BASE_URL=https://staging.protein-plate.app (or production) and LHCI_RUNS=5 (median of 5
+// runs).
+// Public pages only: since login became mandatory, the app pages redirect to /entrar.
 const base = (process.env.LHCI_BASE_URL || "http://localhost:8787").replace(/\/$/, "");
 const runs = Number(process.env.LHCI_RUNS || 1);
-// Fora da produção (local e staging) o Worker serve noindex e um robots.txt fechado
-// (worker/index.ts): a nota de SEO desceria por isso. Aí contam as auditorias de SEO uma a uma,
-// menos as de indexação; na produção, a categoria inteira.
+// Outside production (local and staging) the Worker serves noindex and a closed robots.txt
+// (worker/index.ts), which would lower the SEO score. There the SEO audits count one by one,
+// except the indexing ones; in production, the whole category counts.
 const production = base === "https://protein-plate.app";
-// No Worker local a performance é só um aviso: sem compressão, a simulação fica abaixo da real.
+// On the local Worker performance is only a warning: without compression, the simulation scores
+// below the real thing.
 const local = /^http:\/\/(localhost|127\.0\.0\.1)/.test(base);
 const SEO_AUDITS = [
   "document-title",
@@ -30,11 +32,11 @@ module.exports = {
         (path) => base + path,
       ),
       numberOfRuns: runs,
-      // Por defeito o Lighthouse emula um telemóvel (Moto G Power, rede lenta)
+      // By default Lighthouse emulates a phone (Moto G Power, slow network)
       settings: { chromeFlags: "--headless=new --no-sandbox" },
     },
     assert: {
-      // Com várias corridas, conta a mediana (com assertMatrix, a opção vai em cada entrada)
+      // With several runs, the median counts (with assertMatrix, the option goes in each entry)
       assertMatrix: [
         {
           matchingUrlPattern: ".*",
@@ -45,7 +47,7 @@ module.exports = {
             "categories:best-practices": ["error", { minScore: 0.9 }],
           },
         },
-        // O SEO só conta nas páginas indexáveis (o /entrar e o dia da pessoa têm noindex)
+        // SEO only counts on indexable pages (/entrar and the user's day have noindex)
         {
           matchingUrlPattern: "^(?!.*(o-meu-dia|entrar)).*$",
           aggregationMethod: "median-run",

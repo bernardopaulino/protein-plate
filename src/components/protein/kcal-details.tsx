@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * "Calorias" nas páginas públicas (detalhe do alimento e receita): fechado até a pessoa o abrir.
- * <details> nativo, sem JavaScript, para as páginas continuarem estáticas e com cache pública
- * (a preferência da conta só vale no "Hoje" e no dia de receitas).
+ * "Calorias" on public pages (food detail and recipe): closed until the person opens it. Native
+ * <details>, no JavaScript, so the pages stay static and publicly cacheable (the account preference
+ * only applies to "Hoje" and the recipes day).
  */
 export function KcalDetails({
   title,

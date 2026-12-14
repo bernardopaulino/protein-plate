@@ -1,7 +1,7 @@
 /**
- * Pedidos de outro site são recusados (defesa em profundidade: o cookie da sessão já é
- * SameSite=Lax). Compara o cabeçalho Origin com a origem do próprio pedido. Sem Origin (apps
- * nativas, ferramentas), segue: a sessão continua a ser obrigatória.
+ * Cross-site requests are rejected (defense in depth: the session cookie is already SameSite=Lax).
+ * Compares the Origin header with the request's own origin. Without an Origin (native apps,
+ * tools), it passes: a session is still required.
  */
 export function isCrossOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");

@@ -16,7 +16,7 @@ import {
 import { indexFoods, type Food } from "./food";
 import type { PlanItem } from "./protein";
 
-// Nos fixtures todos os alimentos têm 100 kcal/100 g; aqui o frango tem os valores reais
+// In the fixtures every food has 100 kcal/100 g; here the chicken has its real values
 const frango: Food = { ...FIXTURE_FOODS.find((f) => f.id === "frango")!, kcalPer100g: 110 };
 const foods = indexFoods(FIXTURE_FOODS.map((f) => (f.id === "frango" ? frango : f)));
 
@@ -83,7 +83,7 @@ describe("calorias", () => {
   it("receitas: calorias por dose, com a despensa e sem os ingredientes desconhecidos", () => {
     const ingredients = [
       { foodId: "frango", grams: 300 }, // 330
-      { foodId: "azeite", grams: 20 }, // 20 (100 kcal/100 g nos fixtures)
+      { foodId: "azeite", grams: 20 }, // 20 (100 kcal/100 g in the fixtures)
       { foodId: "nada", grams: 500 },
     ];
     expect(kcalPerServingOf(ingredients, 2, foods)).toBeCloseTo(175, 10);
@@ -107,7 +107,7 @@ describe("calorias", () => {
 
   it("formata como estimativa, sem casas decimais", () => {
     expect(formatKcal(1846, "pt-PT")).toBe("1850");
-    expect(formatKcal(12_346, "pt-PT")).toMatch(/^12\s350$/); // espaço inseparável
+    expect(formatKcal(12_346, "pt-PT")).toMatch(/^12\s350$/); // non-breaking space
     expect(formatKcal(1846, "en-US")).toBe("1,850");
     expect(formatKcal(78.65)).toBe("80");
   });
@@ -122,8 +122,8 @@ describe("calorias no catálogo", () => {
   });
 
   it("as calorias batem com os macros (4/4/9) nos alimentos com proteína", () => {
-    // A fibra e os ácidos explicam desvios em legumes, fruta, sementes e especiarias; nas fontes
-    // de proteína (o centro da app) o valor tem de ser coerente
+    // Fiber and acids explain deviations in vegetables, fruit, seeds and spices; for protein
+    // sources (the core of the app) the value has to be consistent
     for (const food of FOODS.filter((f) => f.role === "protein")) {
       const atwater = 4 * food.proteinPer100g + 4 * food.carbsPer100g + 9 * food.fatPer100g;
       expect(Math.abs(food.kcalPer100g - atwater) / food.kcalPer100g, food.id).toBeLessThan(0.15);

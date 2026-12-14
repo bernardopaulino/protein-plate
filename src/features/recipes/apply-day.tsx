@@ -8,7 +8,7 @@ import type { Meal } from "@/domain/meals";
 import { Link } from "@/i18n/navigation";
 import { applyRecipeDayAction } from "@/server/actions/recipes";
 
-/** "Pôr o dia todo no meu dia": cada refeição passa a ter uma dose da sua receita. */
+/** "Pôr o dia todo no meu dia": each meal becomes one serving of its recipe. */
 export function ApplyDay({ recipes }: { recipes: { recipeId: string; meal: Meal }[] }) {
   const t = useTranslations("recipes.dayView");
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");

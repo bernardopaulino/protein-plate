@@ -1,4 +1,4 @@
-import { RECIPE_ERROR_CODES } from "../../../src/domain/recipe-options";
+import { RECIPE_ERROR_CODES } from "@/domain/recipe-options";
 import { columnChart, type Column, type IconName } from "../ui/charts";
 import type { AdminDb } from "../data/db";
 import { DAY_MS, dayLabel, isoDay, isoDayMs, num, pct, plural } from "../format";
@@ -8,15 +8,15 @@ import type { Loaded } from "../types";
 import { FAILED_NOTE, dataTable, note, row, statusChip, type Status } from "../ui/components";
 
 /**
- * O funcionamento: os contadores diários que a app grava (src/server/services/ops-counters.ts),
- * só nomes e totais por dia, nunca uma pessoa. Os dias são em UTC, como na app, e o de hoje
- * ainda está a decorrer. Adaptado do backoffice do Rejection Quest.
+ * Operations: the daily counters the app records (src/server/services/ops-counters.ts), only names
+ * and per-day totals, never a person. Days are in UTC, as in the app, and today is still in
+ * progress. Adapted from the Rejection Quest back office.
  */
 
 export interface OpsMetrics {
-  /** Os dias (AAAA-MM-DD), do mais antigo para hoje. */
+  /** The days (YYYY-MM-DD), oldest to today. */
   days: string[];
-  /** Contadores por dia e por nome. */
+  /** Counters by day and by name. */
   byDay: Record<string, Record<string, number>>;
 }
 
@@ -49,7 +49,7 @@ const withPrefix = (m: Counters, prefix: string) =>
   );
 const error = (code: (typeof RECIPE_ERROR_CODES)[number]) => `recipes.error.${code}`;
 
-/** Os pedidos recusados antes do modelo (pedido inválido, alimento, sessão ou formulário). */
+/** Requests rejected before reaching the model (invalid request, food, session or form). */
 const REFUSED = [
   error("invalid_request"),
   error("unknown_food"),
@@ -59,7 +59,7 @@ const REFUSED = [
   error("onboarding_required"),
 ];
 
-/** Cada valor a partir dos contadores de um dia. */
+/** Each value from one day's counters. */
 export const VALUE = {
   fresh: (m: Counters) => m["recipes.ok.new"] ?? 0,
   cached: (m: Counters) => m["recipes.ok.cached"] ?? 0,
@@ -77,7 +77,7 @@ export const VALUE = {
   server: (m: Counters) => sum(m, ["recipes.5xx", "auth.5xx", "actions.error"]),
 };
 
-/** As colunas da tabela completa, com o que cada uma conta (à vista, por baixo da tabela). */
+/** The full table's columns, with what each one counts (shown below the table). */
 export const COLUMNS: { label: string; meaning: string; value: (m: Counters) => number }[] = [
   { label: "Novas", meaning: "Receitas novas, geradas pelo modelo.", value: VALUE.fresh },
   {
@@ -149,43 +149,43 @@ export const COLUMNS: { label: string; meaning: string; value: (m: Counters) => 
   },
 ];
 
-/** Acima desta parte das receitas pedidas ao modelo, as falhadas pedem atenção. */
+/** Above this share of recipes requested from the model, failures need attention. */
 export const FAILED_LIMIT = 0.05;
-/** Acima desta parte das receitas novas, as lentas pedem atenção. */
+/** Above this share of new recipes, slow ones need attention. */
 export const SLOW_LIMIT = 0.1;
 /**
- * "Desde ontem": os contadores são por dia (UTC), por isso hoje e ontem cobrem sempre as
- * últimas 24 horas (e às vezes um pouco mais).
+ * "Desde ontem": counters are per day (UTC), so today and yesterday always cover the last 24 hours
+ * (and sometimes a bit more).
  */
 const RECENT_DAYS = 2;
 
 export interface HealthTile {
   id: "5xx" | "falhadas" | "lentas" | "limite";
   title: string;
-  /** O código ou a família, ao lado do título. */
+  /** The code or family, next to the title. */
   code: string;
   iconName: IconName;
   status: Status;
-  /** O número grande: um total, ou uma percentagem. */
+  /** The big number: a total, or a percentage. */
   value: string;
-  /** O que o número conta. */
+  /** What the number counts. */
   unit: string;
-  /** Porque está neste estado, ou o que quer dizer. */
+  /** Why it's in this state, or what it means. */
   reason: string;
-  /** A regra do estado, sempre à vista. */
+  /** The state's rule, always visible. */
   rule: string;
-  /** O valor de cada dia, do mais antigo para hoje. */
+  /** Each day's value, oldest to today. */
   series: number[];
-  /** Os dias que dão o estado de atenção (na cor de aviso). */
+  /** The days that trigger the attention state (in the warning color). */
   alert: boolean[];
-  /** Para o texto de cada coluna: [uma, várias]. */
+  /** For each column's text: [one, many]. */
   noun: [string, string];
 }
 
 const total = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
 const ratio = (part: number, whole: number) => (whole > 0 ? part / whole : null);
 
-/** Os quatro indicadores do funcionamento, com o estado de cada um. */
+/** The four operations indicators, each with its state. */
 export function healthTiles(m: OpsMetrics): HealthTile[] {
   const perDay = (value: (c: Counters) => number) => m.days.map((day) => value(m.byDay[day] ?? {}));
   const span = `em ${m.days.length} dias`;
@@ -318,7 +318,7 @@ function tileHtml(tile: HealthTile, days: readonly string[]): string {
 </article>`;
 }
 
-/** A tabela completa por dia, com o que cada coluna conta. */
+/** The full per-day table, with what each column counts. */
 function opsTable(m: OpsMetrics, now: number): string {
   const year = new Date(now).getUTCFullYear();
   const today = m.days.at(-1);
@@ -349,7 +349,7 @@ ${dataTable(
 
 const SUB = "Contadores diários da app, em UTC; sem pessoas, só totais.";
 
-/** O funcionamento; `filterHtml` é o período (os dias), no cabeçalho do bloco. */
+/** Operations; `filterHtml` is the period (the days), in the block header. */
 export function healthRow(loaded: Loaded<OpsMetrics>, now: number, filterHtml = ""): string {
   if (!loaded.ok) {
     return row(

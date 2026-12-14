@@ -4,13 +4,13 @@ const PORT = 8787;
 const serve = `npx wrangler dev --port ${PORT} --log-level warn`;
 
 /**
- * E2E contra o Worker local (o mesmo build que vai para produção). Na CI o build vem do job
- * anterior (PLAYWRIGHT_SKIP_BUILD=1); em local, faz o build do OpenNext antes.
+ * E2E against the local Worker (the same build that ships to production). In CI the build comes
+ * from the previous job (PLAYWRIGHT_SKIP_BUILD=1); locally, the OpenNext build runs first.
  */
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: false,
-  // Um só worker: os testes com login partilham a pessoa do setup (e o dia dela)
+  // A single worker: logged-in tests share the setup user (and their day)
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
@@ -18,12 +18,12 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     locale: "pt-PT",
-    // Sem animações: o motion e o CSS respeitam prefers-reduced-motion
+    // No animations: motion and the CSS honor prefers-reduced-motion
     reducedMotion: "reduce",
     trace: "retain-on-failure",
   },
   projects: [
-    // Entra sem o Google (sessão na D1 local) e conclui o formulário uma vez
+    // Signs in without Google (session in the local D1) and completes the form once
     { name: "setup", testMatch: /global.setup.ts/ },
     { name: "mobile", use: { ...devices["Pixel 7"] }, dependencies: ["setup"] },
     { name: "desktop", use: { ...devices["Desktop Chrome"] }, dependencies: ["setup"] },

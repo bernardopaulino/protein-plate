@@ -5,7 +5,7 @@ import { escapeHtml } from "../ui/html";
 import { CATEGORY_LABEL, mealLabel } from "../labels";
 import { pageShell } from "../ui/layout";
 import { estimatedCost } from "../data/pricing";
-import { MEALS } from "../../../src/domain/meals";
+import { MEALS } from "@/domain/meals";
 import {
   RECIPES_PAGE_SIZE,
   hasRecipeFilters,
@@ -32,16 +32,16 @@ import {
 import { QUERY_MAX_CHARS } from "../data/users";
 
 /**
- * As receitas geradas: a lista, da mais recente, e a ficha de cada uma (os ingredientes com os
- * nomes do catálogo, os passos e o link para a página pública na app). O título, o resumo e os
- * passos vêm do modelo de IA: são sempre escapados.
+ * Generated recipes: the list, newest first, and each one's detail page (ingredients with catalog
+ * names, steps and the link to the public page in the app). The title, summary and steps come from
+ * the AI model: they're always escaped.
  */
 
 export function recipeHref(id: string): string {
   return `/receitas/${encodeURIComponent(id)}`;
 }
 
-/** O endereço da lista com estes filtros (os valores por omissão não aparecem). */
+/** The list URL with these filters (defaults are omitted). */
 export function recipesHref(f: Partial<RecipeFilters>): string {
   const query = new URLSearchParams();
   if (f.q) query.set("q", f.q);
@@ -194,7 +194,7 @@ export function recipePage({
   adminEmail: string;
   now: number;
   recipe: RecipeDetail;
-  /** A página pública na app, ou null se APP_URL não estiver configurado. */
+  /** The public page in the app, or null if APP_URL isn't configured. */
   publicUrl: string | null;
 }): string {
   const r = recipe;
