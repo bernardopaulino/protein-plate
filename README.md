@@ -38,7 +38,7 @@
 src/domain/      pure rules: goal, meals, protein, example day, suggestions, recipe base, Zod contracts
 src/server/      D1, Better Auth, AI, services and Server Actions (server-only, injected db)
 src/features/    UI per feature: onboarding, catalog, day, recipes, account, landing, plate-3d
-src/components/  ProteinNumber, GoalProgress, MealSection, PortionStepper, Wheel, chips…
+src/components/  ProteinNumber, ProgressRing, DayRing, PortionStepper, Wheel, chips…
 content/foods/   single source of truth for foods → D1 seed + typed module
 worker/          custom Worker: validates env (won't start without valid secrets), headers, cron
 admin/           back office (own Worker, Cloudflare Access, server-rendered HTML, no JavaScript)

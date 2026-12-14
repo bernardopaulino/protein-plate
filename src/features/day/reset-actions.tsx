@@ -20,7 +20,7 @@ export function ResetActions({
   const tCommon = useTranslations("common");
   const [confirmReset, setConfirmReset] = useState(false);
   return (
-    <div className="order-4 flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       {isExample ? (
         <Button variant="secondary" onClick={otherOptions}>
           <Shuffle aria-hidden />

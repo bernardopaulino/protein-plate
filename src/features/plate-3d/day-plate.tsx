@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, UtensilsCrossed } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import type { Meal } from "@/domain/meals";
@@ -27,8 +27,8 @@ function useDesktop(): boolean | null {
 }
 
 /**
- * The day's plate on "O meu dia": on desktop (lg) in the sticky column, below GoalProgress; on
- * mobile in a collapsible block above the meals, closed by default (three is only requested on
+ * The day's plate on "O meu dia": on desktop (lg) in the sticky column, below the day's ring; on
+ * mobile behind "Ver o prato" in the day's bar, closed by default (three is only requested on
  * open). Both spots exist in the HTML, but only one has a canvas at a time. Without WebGL or with
  * data saver on, nothing shows.
  */
@@ -90,8 +90,9 @@ export function DayPlate({
           onReady={() => setReady(true)}
           onUnavailable={() => setSupported(false)}
         />
-        {/* The wheel hub: the day's total (the HTML GoalProgress remains the source of truth) */}
-        {ready ? (
+        {/* The wheel hub: the day's total (the HTML DayRing remains the source of truth). In the
+            side column the ring right above says it already */}
+        {ready && placement !== "sidebar" ? (
           <div aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
             <div className="grid aspect-[1/0.8] w-[27%] place-items-center rounded-[50%] bg-surface text-center shadow-[0_12px_26px_-14px_rgb(31_27_22/0.5)]">
               <div>
@@ -119,9 +120,11 @@ export function DayPlate({
     return <div className={cn("flex flex-col gap-1", className)}>{plate}</div>;
   }
 
+  // A pill in the day's bar; the plate opens as a card right below the bar (positioned against the
+  // nearest positioned ancestor, the bar itself)
   return (
     <details
-      className={cn("group rounded-card border border-border bg-surface", className)}
+      className={cn("group", className)}
       onToggle={(e) => {
         const next = e.currentTarget.open;
         if (next && !canUse3D()) {
@@ -131,14 +134,21 @@ export function DayPlate({
         setOpen(next);
       }}
     >
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 py-2 font-semibold [&::-webkit-details-marker]:hidden">
-        {t("dayToggle")}
+      {/* Below 380 px only the icon shows (the text stays for screen readers) */}
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-sm font-semibold transition-colors duration-200 hover:bg-primary-soft max-[379px]:w-11 max-[379px]:px-0 [&::-webkit-details-marker]:hidden">
+        <UtensilsCrossed aria-hidden className="size-5 min-[380px]:hidden" />
         <ChevronDown
           aria-hidden
-          className="size-5 text-muted transition-transform duration-200 group-open:rotate-180"
+          className="size-4 text-muted transition-transform duration-200 group-open:rotate-180 max-[379px]:hidden"
         />
+        <span className="group-open:hidden max-[379px]:sr-only">{t("dayToggle")}</span>
+        <span className="hidden group-open:inline max-[379px]:sr-only">{t("dayClose")}</span>
       </summary>
-      {open ? <div className="flex flex-col gap-1 px-2 pb-3">{plate}</div> : null}
+      {open ? (
+        <div className="absolute inset-x-0 top-full mt-2 flex flex-col gap-1 rounded-[1.75rem] border border-border bg-surface p-2 pb-3 shadow-[0_24px_44px_-26px_rgb(31_27_22/0.45)]">
+          {plate}
+        </div>
+      ) : null}
     </details>
   );
 }

@@ -25,7 +25,7 @@ export function CloseGoalPanel({
   return (
     <section
       aria-labelledby="fechar-meta"
-      className="order-3 rounded-card border border-primary/40 bg-primary-soft/50 p-4"
+      className="rounded-card border border-primary/40 bg-primary-soft/50 p-4"
     >
       <h2 id="fechar-meta" className="flex items-center gap-2 text-lg font-bold">
         <Sparkles aria-hidden className="size-5 text-primary" />
@@ -40,7 +40,7 @@ export function CloseGoalPanel({
               ? t("closeLead", { grams: formatProtein(close.missing, lang) })
               : t("closePartial", { grams: formatProtein(close.missing, lang) })}
           </p>
-          <ul className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2 md:grid-cols-3 lg:grid-cols-1">
+          <ul className="mt-2 divide-y divide-primary/20 border-t border-primary/20">
             {close.suggestions.map((s) => {
               const food = FOOD_INDEX.get(s.foodId);
               const portion = food && findPortion(food, s.portionId);

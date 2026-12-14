@@ -3,12 +3,19 @@
 import { useState } from "react";
 import { FilterChips, SuggestionChip } from "@/components/protein/chips";
 import { FoodCard } from "@/components/protein/food-card";
-import { GoalProgress } from "@/components/protein/goal-progress";
-import { MealSection } from "@/components/protein/meal-section";
+import { DayRing } from "@/components/protein/day-ring";
 import { PortionStepper } from "@/components/protein/portion-stepper";
+import { ProgressRing } from "@/components/protein/progress-ring";
 import { ProteinNumber } from "@/components/protein/protein-number";
 import { RecipeCard } from "@/components/protein/recipe-card";
 import { Button } from "@/components/ui/button";
+
+const SEGMENTS = [
+  { key: "pequeno-almoco", value: 18, color: "var(--meal-pequeno-almoco)" },
+  { key: "almoco", value: 75, color: "var(--meal-almoco)" },
+  { key: "jantar", value: 44, color: "var(--meal-jantar)" },
+];
+const LATE_SNACK = { key: "ceia", value: 26, color: "var(--meal-ceia)" };
 
 /** Every base component, to review focus states, keyboard and both themes. */
 export function UiShowcase() {
@@ -23,21 +30,28 @@ export function UiShowcase() {
         <ProteinNumber value={137} size="xl" />
         <ProteinNumber value={160} size="hero" className="text-primary" />
       </div>
-      <GoalProgress total={137} target={160} />
-      <GoalProgress total={163} target={160} />
-      <MealSection title="Lanche" postWorkoutLabel="Pós-treino" total={23} targetLabel="≈ 23 g">
-        <div className="flex items-center justify-between">
-          <span>Skyr natural</span>
-          <PortionStepper
-            count={count}
-            onChange={setCount}
-            onRemove={() => setCount(0.5)}
-            decreaseLabel="Menos meia porção"
-            increaseLabel="Mais meia porção"
-            removeLabel="Tirar"
-          />
-        </div>
-      </MealSection>
+      <div className="flex flex-wrap items-center gap-8">
+        <DayRing layout="large" total={137} target={160} segments={SEGMENTS} />
+        <DayRing layout="large" total={163} target={160} segments={[...SEGMENTS, LATE_SNACK]} />
+        <DayRing layout="compact" total={137} target={160} segments={SEGMENTS} />
+        <ProgressRing
+          arcs={[{ key: "lanche", value: 7, color: "var(--meal-lanche)" }]}
+          target={18}
+          thickness={16}
+          className="size-11"
+        />
+      </div>
+      <div className="flex items-center justify-between">
+        <span>Skyr natural</span>
+        <PortionStepper
+          count={count}
+          onChange={setCount}
+          onRemove={() => setCount(0.5)}
+          decreaseLabel="Menos meia porção"
+          increaseLabel="Mais meia porção"
+          removeLabel="Tirar"
+        />
+      </div>
       <FoodCard
         name="Atum em lata ao natural"
         portionLabel="1 lata (escorrida)"

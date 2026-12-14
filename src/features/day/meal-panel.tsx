@@ -4,7 +4,6 @@ import { ChefHat, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Illustration } from "@/components/illustration";
-import { MealSection } from "@/components/protein/meal-section";
 import { PortionStepper } from "@/components/protein/portion-stepper";
 import { ProteinNumber } from "@/components/protein/protein-number";
 import { Button } from "@/components/ui/button";
@@ -13,9 +12,11 @@ import { foodImage } from "@/content/food-images.generated";
 import { itemKcal } from "@/domain/calories";
 import { findPortion } from "@/domain/food";
 import type { Meal } from "@/domain/meals";
-import { formatCount, itemProtein, type PlanItem } from "@/domain/protein";
+import { formatCount, formatProtein, itemProtein, type PlanItem } from "@/domain/protein";
 import { Link } from "@/i18n/navigation";
 import { HTML_LANG } from "@/i18n/routing";
+import { cn } from "@/lib/cn";
+import { MealBadge } from "./meal-badge";
 
 /** A food in the meal: name, portions, protein and the stepper to change the portions. */
 function DayItemRow({
@@ -33,7 +34,6 @@ function DayItemRow({
   const t = useTranslations("today");
   const locale = useLocale();
   const lang = HTML_LANG[locale];
-  const kcalOn = kcalText !== undefined;
   const food = FOOD_INDEX.get(item.foodId);
   const portion = food ? findPortion(food, item.portionId) : undefined;
   const name = food ? foodName(food, locale) : t("item.unknown");
@@ -59,7 +59,7 @@ function DayItemRow({
             : null}
         </p>
         {/* Own line: on mobile the portion already fills the clamp's 2 lines */}
-        {portion && kcalOn ? (
+        {portion && kcalText ? (
           <p className="text-sm leading-snug whitespace-nowrap text-muted tabular">
             {kcalText(itemKcal(item, FOOD_INDEX))}
           </p>
@@ -78,30 +78,38 @@ function DayItemRow({
   );
 }
 
-/** A meal in "Hoje": its foods, "Adicionar alimento" and, with two or more, "Receita". */
-export function DayMeal({
+/**
+ * The open meal: its protein against its target, its foods with the portion stepper, "Adicionar
+ * alimento" and, with two or more foods, "Cozinhar isto". The same content goes in the desktop
+ * panel and in the mobile sheet (`id` differs, so the page never has two equal ids).
+ */
+export function MealPanel({
+  id,
   meal,
   items,
   title,
   glyph,
   badge,
   total,
-  targetLabel,
+  target,
   kcalLabel,
   kcalText,
   recipe,
   onAddFood,
   setCount,
   remove,
+  className,
 }: {
+  id: string;
   meal: Meal;
   /** Only this meal's items. */
   items: PlanItem[];
   title: string;
+  /** Beside the title: the meal's ring, which fills as the portions change. */
   glyph: ReactNode;
   badge?: string;
   total: number;
-  targetLabel: string;
+  target: number;
   kcalLabel?: string;
   kcalText?: (kcal: number) => string;
   /** The recipe used in this meal ("Pôr no meu dia" on the recipe page). */
@@ -109,72 +117,85 @@ export function DayMeal({
   onAddFood: () => void;
   setCount: (id: string, count: number) => void;
   remove: (id: string) => void;
+  className?: string;
 }) {
   const t = useTranslations("today");
-  const mealItems = items;
-  const recipeFoods = [...new Set(mealItems.map((i) => i.foodId))].filter((id) =>
-    FOOD_INDEX.has(id),
+  const lang = HTML_LANG[useLocale()];
+  const headingId = `${id}-titulo`;
+  const recipeFoods = [...new Set(items.map((i) => i.foodId))].filter((foodId) =>
+    FOOD_INDEX.has(foodId),
   );
   return (
-    <MealSection
-      id={`refeicao-${meal}`}
-      title={title}
-      glyph={glyph}
-      postWorkoutLabel={badge}
-      total={total}
-      targetLabel={targetLabel}
-      kcalLabel={kcalLabel}
-      footer={
-        <>
-          <Button variant="soft" size="sm" onClick={onAddFood}>
-            <Plus aria-hidden />
-            {t("addFood")}
-          </Button>
-          {recipeFoods.length >= 2 ? (
-            <Button
-              asChild
-              variant="ghost"
-              size="sm"
-              className="h-auto min-h-11 max-w-full py-2 text-left whitespace-normal"
-            >
-              <Link
-                href={{
-                  pathname: "/receitas/nova",
-                  query: { refeicao: meal, alimentos: recipeFoods.slice(0, 6).join(",") },
-                }}
-              >
-                <ChefHat aria-hidden />
-                {t("recipe")}
-              </Link>
-            </Button>
-          ) : null}
-        </>
-      }
-    >
-      {recipe && mealItems.length > 0 ? (
+    <section id={id} aria-labelledby={headingId} className={cn("flex flex-col", className)}>
+      <header>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {glyph}
+          <h2 id={headingId} className="text-2xl leading-tight font-bold">
+            {title}
+          </h2>
+          {badge ? <MealBadge label={badge} /> : null}
+        </div>
+        <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
+          <ProteinNumber value={total} size="xl" />
+          <span className="text-muted tabular">
+            {t("mealOfTarget", { target: formatProtein(target, lang) })}
+          </span>
+        </p>
+        {kcalLabel ? <p className="text-sm text-muted tabular">{kcalLabel}</p> : null}
+      </header>
+
+      {recipe && items.length > 0 ? (
         <Link
           href={`/receitas/${recipe.id}`}
-          className="mb-2 flex items-center gap-2 rounded-2xl bg-primary-soft px-3 py-2 text-sm font-semibold hover:underline"
+          className="mt-3 flex items-center gap-2 rounded-2xl bg-primary-soft px-3 py-2 text-sm font-semibold hover:underline"
         >
           <ChefHat aria-hidden className="size-4 shrink-0 text-primary" />
           <span className="min-w-0 truncate">{t("fromRecipe", { title: recipe.title })}</span>
         </Link>
       ) : null}
-      {mealItems.length === 0 ? (
-        <p className="text-sm text-muted">{t("mealEmpty")}</p>
-      ) : (
-        <ul className="flex flex-col divide-y divide-border">
-          {mealItems.map((item) => (
-            <DayItemRow
-              key={item.id}
-              item={item}
-              kcalText={kcalText}
-              setCount={setCount}
-              remove={remove}
-            />
-          ))}
-        </ul>
-      )}
-    </MealSection>
+
+      <div className="mt-3 border-t border-border">
+        {items.length === 0 ? (
+          <p className="py-4 text-muted">{t("mealEmpty")}</p>
+        ) : (
+          <ul className="flex flex-col divide-y divide-border">
+            {items.map((item) => (
+              <DayItemRow
+                key={item.id}
+                item={item}
+                kcalText={kcalText}
+                setCount={setCount}
+                remove={remove}
+              />
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="flex flex-wrap gap-2 border-t border-border pt-3">
+        <Button variant="soft" size="sm" onClick={onAddFood}>
+          <Plus aria-hidden />
+          {t("addFood")}
+        </Button>
+        {recipeFoods.length >= 2 ? (
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="h-auto min-h-11 max-w-full py-2 text-left whitespace-normal"
+          >
+            <Link
+              href={{
+                pathname: "/receitas/nova",
+                query: { refeicao: meal, alimentos: recipeFoods.slice(0, 6).join(",") },
+              }}
+            >
+              <ChefHat aria-hidden />
+              {t("recipe")}
+            </Link>
+          </Button>
+        ) : null}
+      </div>
+    </section>
   );
 }
