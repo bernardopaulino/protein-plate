@@ -19,6 +19,8 @@ export function ExploreSwitch({ current }: { current: (typeof HALVES)[number]["k
             <li key={key}>
               <Link
                 href={href}
+                // Recipes need a session; the foods page is public and static
+                prefetch={key === "recipes" ? false : undefined}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "inline-flex min-h-11 items-center rounded-full px-5 font-semibold text-muted transition-colors duration-200 hover:bg-primary-soft hover:text-text",

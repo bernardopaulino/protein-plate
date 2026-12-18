@@ -6,7 +6,7 @@ import { SuggestionChip } from "@/components/protein/chips";
 import { FOOD_INDEX, foodName } from "@/content/catalog";
 import { findPortion } from "@/domain/food";
 import type { NewItem } from "@/domain/plan";
-import { formatCount, formatProtein } from "@/domain/protein";
+import { formatPortions, missingGrams } from "@/domain/protein";
 import type { closeTheGoal } from "@/domain/suggestions";
 import { HTML_LANG } from "@/i18n/routing";
 
@@ -37,8 +37,8 @@ export function CloseGoalPanel({
         <>
           <p className="mt-1 text-muted">
             {close.suggestions.some((s) => s.covers)
-              ? t("closeLead", { grams: formatProtein(close.missing, lang) })
-              : t("closePartial", { grams: formatProtein(close.missing, lang) })}
+              ? t("closeLead", { grams: missingGrams(close.missing) })
+              : t("closePartial", { grams: missingGrams(close.missing) })}
           </p>
           <ul className="mt-2 divide-y divide-primary/20 border-t border-primary/20">
             {close.suggestions.map((s) => {
@@ -47,7 +47,7 @@ export function CloseGoalPanel({
               // Suggestions come from the catalog, so both always exist
               if (!food || !portion) return null;
               const name = foodName(food, locale);
-              const detail = `${formatCount(s.count, lang)} × ${portion.label[locale].toLowerCase()} · ${tm(s.meal)}`;
+              const detail = `${formatPortions(s.count, portion.label[locale], lang)} · ${tm(s.meal)}`;
               return (
                 <li key={s.foodId}>
                   <SuggestionChip

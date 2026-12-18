@@ -6,7 +6,7 @@ import { foodImage } from "@/content/food-images.generated";
 import { buildExampleDay } from "@/domain/example-day";
 import { defaultPortion } from "@/domain/food";
 import { DEFAULT_COMBINATIONS, sortMeals } from "@/domain/meals";
-import { formatCount, formatProtein, itemProtein, totalProtein } from "@/domain/protein";
+import { formatPortions, formatProtein, itemProtein, totalProtein } from "@/domain/protein";
 import { CATALOG, FOOD_INDEX, foodName } from "@/content/catalog";
 import { LandingStory, type StoryMeal } from "./landing-story";
 import { SectorGlyph } from "@/components/wheel/sector-glyph";
@@ -46,7 +46,7 @@ export async function Landing({ locale }: { locale: Locale }) {
           foodId: food.id,
           count: i.count,
           name: foodName(food, locale),
-          portion: `${formatCount(i.count, lang)} × ${portion.label[locale].toLowerCase()}`,
+          portion: formatPortions(i.count, portion.label[locale], lang),
           protein: itemProtein(i, FOOD_INDEX),
           image: foodImage(food.id),
         };
@@ -89,7 +89,7 @@ export async function Landing({ locale }: { locale: Locale }) {
 
   const start = (
     <Button asChild size="lg">
-      <Link href="/comecar">
+      <Link href="/comecar" prefetch={false}>
         {t("cta")}
         <ArrowRight aria-hidden />
       </Link>
@@ -195,7 +195,7 @@ export async function Landing({ locale }: { locale: Locale }) {
             size="lg"
             className="mt-8 bg-bg text-text shadow-[0_10px_24px_-12px_rgb(0_0_0/0.5)] hover:bg-surface hover:brightness-100"
           >
-            <Link href="/comecar">
+            <Link href="/comecar" prefetch={false}>
               {t("cta")}
               <ArrowRight aria-hidden />
             </Link>

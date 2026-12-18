@@ -12,7 +12,7 @@ import { foodImage } from "@/content/food-images.generated";
 import { itemKcal } from "@/domain/calories";
 import { findPortion } from "@/domain/food";
 import type { Meal } from "@/domain/meals";
-import { formatCount, formatProtein, itemProtein, type PlanItem } from "@/domain/protein";
+import { formatPortions, formatProtein, itemProtein, type PlanItem } from "@/domain/protein";
 import { Link } from "@/i18n/navigation";
 import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
@@ -51,12 +51,7 @@ function DayItemRow({
           )}
         </p>
         <p className="line-clamp-2 text-sm leading-snug text-muted">
-          {portion
-            ? t("item.portions", {
-                count: formatCount(item.count, lang),
-                portion: portion.label[locale].toLowerCase(),
-              })
-            : null}
+          {portion ? formatPortions(item.count, portion.label[locale], lang) : null}
         </p>
         {/* Own line: on mobile the portion already fills the clamp's 2 lines */}
         {portion && kcalText ? (

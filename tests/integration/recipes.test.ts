@@ -402,10 +402,9 @@ describe("POST /api/recipes: pipeline com o modelo simulado", () => {
     expect(logs).toContainEqual(expect.objectContaining({ msg: "recipe_retry_skipped" }));
   });
 
-  it("segunda falha: erro amigável e não conta para a quota", async () => {
+  it("segunda falha: erro amigável, a quota da pessoa é devolvida e o total global fica gasto", async () => {
     const userId = await createUser(t.db);
     const respond = vi.fn(() => JSON.stringify({ title: "x" }));
-    const before = await t.db.select().from(usageCounters);
     const result = await generateRecipe(
       request(),
       person(userId),
@@ -413,7 +412,33 @@ describe("POST /api/recipes: pipeline com o modelo simulado", () => {
     );
     expect(result).toMatchObject({ ok: false, code: "generation_failed" });
     expect(respond).toHaveBeenCalledTimes(2);
-    expect(await t.db.select().from(usageCounters)).toEqual(before);
+    const rows = await t.db.select().from(usageCounters);
+    // The model ran, so the global cap (what the model can cost per day) counts it
+    expect(rows.find((r) => r.keyHash === "global")?.count).toBe(1);
+    expect(rows.filter((r) => r.keyHash !== "global").every((r) => r.count === 0)).toBe(true);
+  });
+
+  it("pedidos em paralelo nunca passam a quota (reserva atómica)", async () => {
+    const userId = await createUser(t.db);
+    const small = { ...env, QUOTA_USER: 2 };
+    // Four different requests (no cache between them), all at once
+    const results = await Promise.all(
+      [1, 2, 3, 4].map((servings) =>
+        generateRecipe(request({ servings }), person(userId), deps({ env: small })),
+      ),
+    );
+    expect(results.filter((r) => r.ok)).toHaveLength(2);
+    expect(results.filter((r) => !r.ok && r.code === "quota_exceeded")).toHaveLength(2);
+  });
+
+  it("o total global também trava pedidos em paralelo", async () => {
+    const users = await Promise.all([1, 2, 3].map(() => createUser(t.db)));
+    const capped = { ...env, AI_DAILY_LIMIT: 1 };
+    const results = await Promise.all(
+      users.map((id) => generateRecipe(request(), person(id), deps({ env: capped }))),
+    );
+    expect(results.filter((r) => r.ok)).toHaveLength(1);
+    expect(results.filter((r) => !r.ok && r.code === "service_unavailable")).toHaveLength(2);
   });
 
   it("contadores: receita nova, da cache e quota esgotada", async () => {

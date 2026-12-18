@@ -3,12 +3,19 @@
  * serves both the big wheel and the small slices.
  */
 
+/**
+ * Rounded to 3 decimals: Math.sin/cos can differ in the last digit between the server's runtime and
+ * the browser, and an unrounded coordinate then breaks hydration (the SVG attributes don't match).
+ */
 export function polar(radius: number, degrees: number): [number, number] {
   const a = (degrees * Math.PI) / 180;
-  return [radius * Math.sin(a), -radius * Math.cos(a)];
+  return [f(radius * Math.sin(a)), f(-radius * Math.cos(a))];
 }
 
-const f = (n: number) => Number(n.toFixed(3));
+function f(n: number): number {
+  // + 0 turns -0 into 0, so "-0" never ends up in an attribute
+  return Number(n.toFixed(3)) + 0;
+}
 
 /** A slice between two radii (ring) or down to the center (inner = 0). */
 export function wedgePath(inner: number, outer: number, start: number, end: number): string {
