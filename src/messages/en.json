@@ -703,12 +703,12 @@
   "demo": {
     "start": "See the app without an account",
     "starting": "Opening the demo…",
-    "hint": "A shared demo account, reset every hour. None of your data.",
+    "hint": "A demo account just for you, deleted after 2 hours. None of your data.",
     "error": "Couldn't open the demo right now. Try again in a minute.",
     "homeLink": "Or see the app without an account",
     "bannerLabel": "Demo mode",
     "bannerTitle": "You're in the demo.",
-    "bannerBody": "Change anything: the day goes back to the start every hour. To keep your own, create your account.",
+    "bannerBody": "Change anything: this account is yours alone and is deleted after 2 hours. To keep your day, create your account.",
     "createAccount": "Create my account"
   },
   "seo": {

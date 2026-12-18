@@ -100,7 +100,13 @@ export async function generateRecipeDay(
 
   // The quota must cover the remaining ones, reserved at once (cache and library recipes don't count)
   if (pending.length > 0) {
-    const reserved = await reserveRecipes(db, personKey, pending.length, quotaLimits(env, quota), now());
+    const reserved = await reserveRecipes(
+      db,
+      personKey,
+      pending.length,
+      quotaLimits(env, quota),
+      now(),
+    );
     const blocked: { code: RecipeErrorCode; status: number; remaining?: number } | null =
       reserved === null
         ? null

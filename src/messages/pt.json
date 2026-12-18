@@ -703,12 +703,12 @@
   "demo": {
     "start": "Ver a app sem conta",
     "starting": "A abrir a demo…",
-    "hint": "Uma conta de demonstração, partilhada e reposta a cada hora. Sem dados teus.",
+    "hint": "Uma conta de demonstração só tua, que se apaga ao fim de 2 horas. Sem dados teus.",
     "error": "Não deu para abrir a demo agora. Tenta daqui a um minuto.",
     "homeLink": "Ou vê a app sem conta",
     "bannerLabel": "Modo demonstração",
     "bannerTitle": "Estás na demo.",
-    "bannerBody": "Mexe à vontade: o dia volta ao início a cada hora. Para guardares o teu, cria a tua conta.",
+    "bannerBody": "Mexe à vontade: esta conta é só tua e apaga-se ao fim de 2 horas. Para guardares o teu dia, cria a tua conta.",
     "createAccount": "Criar a minha conta"
   },
   "seo": {

@@ -10,7 +10,7 @@ import { InvalidEnvError, parseEnv } from "../src/lib/env";
 import { createDb } from "../src/server/db/client-core";
 import { errorName, log } from "../src/server/log";
 import { cleanUpExpiredRows } from "../src/server/services/cleanup";
-import { resetDemo } from "../src/server/services/demo";
+import { deleteExpiredDemos } from "../src/server/services/demo";
 
 const app = openNext as Required<Pick<ExportedHandler<CloudflareEnv>, "fetch">>;
 
@@ -91,14 +91,12 @@ const handler: ExportedHandler<CloudflareEnv> = {
         log({ level: "error", msg: "cleanup_failed", name: errorName(err) });
       }),
     );
-    // The shared demo account goes back to its starting day every hour
-    if (env.DEMO === "on") {
-      ctx.waitUntil(
-        resetDemo(db).catch((err: unknown) => {
-          log({ level: "error", msg: "demo_reset_failed", name: errorName(err) });
-        }),
-      );
-    }
+    // Demo accounts last as long as their session (even with the demo turned off: none is left)
+    ctx.waitUntil(
+      deleteExpiredDemos(db).catch((err: unknown) => {
+        log({ level: "error", msg: "demo_cleanup_failed", name: errorName(err) });
+      }),
+    );
   },
 };
 

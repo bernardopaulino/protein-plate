@@ -6,7 +6,7 @@ import type { OpsCounts } from "@/domain/ops-metrics";
 import { FOOD_INDEX } from "@/content/catalog";
 import { parseEnv, type AppEnv } from "@/lib/env";
 import { mockModel } from "@/server/ai/model";
-import { DEMO_USER_ID } from "@/domain/demo";
+import { demoIdentity } from "@/domain/demo";
 import { user } from "@/server/db/auth-schema";
 import { recipeIngredients, recipes, usageCounters } from "@/server/db/schema";
 import { generateRecipe, type Actor, type GenerateDeps } from "@/server/recipes/generate";
@@ -163,9 +163,8 @@ describe("POST /api/recipes: pipeline com o modelo simulado", () => {
     await t.db
       .insert(user)
       .values({
-        id: DEMO_USER_ID,
+        ...demoIdentity("quota-test"),
         name: "Demo",
-        email: "demo@example.test",
         emailVerified: true,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -174,7 +173,7 @@ describe("POST /api/recipes: pipeline com o modelo simulado", () => {
     const small = { ...env, QUOTA_DEMO: 2 };
     // Foods no other test asks for together: no cache hit, so every call spends quota. A fixed
     // profile (person() would move the shared target counter the other tests rely on)
-    const me = person(DEMO_USER_ID);
+    const me = person(demoIdentity("quota-test").id);
     targetCounter -= 1;
     const generate = (ip: string, foodIds: string[]) =>
       generateRecipe(request({ foodIds }), { ...me, ip }, deps({ env: small }));
