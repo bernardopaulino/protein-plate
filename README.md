@@ -4,11 +4,11 @@
 
 **Live:** [protein-plate.app](https://protein-plate.app) (English at [/en](https://protein-plate.app/en)); no account needed: **See the app without an account** on the sign-in page opens a shared demo · **Case study:** [docs/case-study.en.md](docs/case-study.en.md) · [Versão em português](README.pt.md)
 
-![Protein Plate home page on desktop: "Protein without the diet." next to the day as a food wheel](docs/screenshots/home-desktop.png)
+![Protein Plate home page on desktop: "Protein without the diet." next to the example day as a 3D plate](docs/screenshots/home-desktop.png)
 
-| My day                                                                                                            | AI recipe                                                                                                     | Dark mode                                                                             |
-| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| ![My day on a phone: the goal bar as an unrolled wheel and the meals of the day](docs/screenshots/day-mobile.png) | ![A generated recipe on a phone: protein per serving computed by the app](docs/screenshots/recipe-mobile.png) | ![The food catalog on a phone in dark mode](docs/screenshots/catalog-mobile-dark.png) |
+| My day                                                                                                                     | AI recipe                                                                                                     | Dark mode                                                                             |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| ![My day on a phone (demo): the day ring at 153 of 150 g and each meal with its own ring](docs/screenshots/day-mobile.png) | ![A generated recipe on a phone: protein per serving computed by the app](docs/screenshots/recipe-mobile.png) | ![The food catalog on a phone in dark mode](docs/screenshots/catalog-mobile-dark.png) |
 
 ## What it does
 
@@ -19,7 +19,7 @@
 - **AI recipes** (`POST /api/recipes`): closed fields only; the meal goal, training, equipment and diet come from the profile; foods with allergens never reach the model; rate limiting and daily per-account quotas; cache, then a library of pre-generated recipes re-fitted to your portions, then the model; post-model validation with one retry. **Protein is always computed by the app**, never by the model.
 - **Whole-day recipes**: one recipe per meal, in parallel, then "Put the whole day in My day".
 - **Food catalog**: 147 foods as static pages (plus 21 pantry staples, like olive oil and salt, that only appear in recipes), grouped like the welcome form, with protein per portion front and center and an optional "most protein per calorie" sort.
-- **"Food Wheel" design**: the day is a wheel that fills up, each meal a slice, like the food wheel from Portuguese schools. The home page is a story where scrolling turns the wheel. A **3D plate** (three + React Three Fiber) fills up with the day's foods on desktop, loaded only after the LCP.
+- **Calm, data-first design**: a neutral base, a single green, Geist with tabular numbers and line icons; the protein number leads and the wheel stays only where it measures something (the day's ring and each meal's). The home page is a story where scrolling turns the wheel, and a **3D plate** (three + React Three Fiber) fills up with the example day on desktop, loaded only after the LCP.
 - **Accounts**: Google and Apple via Better Auth, versioned consent, data export (JSON) and account deletion with recent login.
 - **Back office** (`admin/`, a separate Worker behind Cloudflare Access): dashboard, users, recipes and foods, never health data per person.
 
