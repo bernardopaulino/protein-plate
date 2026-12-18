@@ -6,12 +6,14 @@ import { ALLERGENS } from "@/domain/food";
 import { DIETS, allowedFoods } from "@/domain/preferences";
 import { CATALOG } from "@/content/catalog";
 import { OptionCard } from "@/components/option-card";
-import { Section, StepHeader, type StepProps } from "./step-parts";
+import { HealthConsent, Section, StepHeader, type StepProps } from "./step-parts";
 
 /* ------------------------------------------------------------------ 3. Restrictions */
 
-export function RestrictionsStep({ draft, update }: StepProps) {
+/** `last`: the welcome form ends here (foods and kitchen come later, in the preferences). */
+export function RestrictionsStep({ draft, update, last = false }: StepProps & { last?: boolean }) {
   const t = useTranslations("onboarding.restrictions");
+  const tc = useTranslations("onboarding.consent");
   const excluded = CATALOG.length - allowedFoods(CATALOG, draft).length;
 
   return (
@@ -63,7 +65,16 @@ export function RestrictionsStep({ draft, update }: StepProps) {
           {t("excluded", { count: excluded })}
         </p>
         <p className="mt-1 text-sm text-muted">{t("safety")}</p>
+        {draft.allergies.length > 0 ? (
+          <HealthConsent
+            checked={draft.healthConsent}
+            onChange={(healthConsent) => update({ healthConsent })}
+            label={tc("allergies")}
+            note={draft.healthConsent ? tc("allergiesOn") : tc("allergiesOff")}
+          />
+        ) : null}
       </Section>
+      {last ? <p className="mt-7 text-sm text-muted">{t("laterNote")}</p> : null}
     </div>
   );
 }

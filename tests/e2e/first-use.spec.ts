@@ -176,8 +176,10 @@ test.describe("com o plano feito", () => {
     await page.goto("/conta");
     await page.getByRole("link", { name: /As minhas preferências/ }).click();
     await expect(page).toHaveURL(/\/conta\/preferencias$/);
-    await expect(page.getByRole("heading", { name: "Quanto pesas?" })).toBeVisible();
-    await expect(page.getByLabel("Peso")).toHaveValue("80");
+    // The form was filled in without consent: only the goal (160 g) was saved, never the weight
+    await expect(page.getByRole("heading", { name: "Qual é a tua meta?" })).toBeVisible();
+    await expect(page.getByLabel("Meta diária")).toHaveValue("160");
+    await expect(page.getByText("Passo 1 de 6")).toBeVisible();
   });
 });
 

@@ -7,7 +7,7 @@ import { INTENSITY_KEYS, MANUAL_TARGET_LIMITS } from "@/domain/goal";
 import { goalState } from "../draft";
 import { OptionCard } from "@/components/option-card";
 import { AnimatedNumber, Illustration } from "../ui";
-import { Section, StepHeader, input, type StepProps } from "./step-parts";
+import { HealthConsent, Section, StepHeader, input, type StepProps } from "./step-parts";
 
 /* ------------------------------------------------------------------ 1. Goal */
 
@@ -15,6 +15,7 @@ export function GoalStep({ draft, update }: StepProps) {
   const t = useTranslations("onboarding.goal");
   const ti = useTranslations("intensity");
   const td = useTranslations("disclaimer");
+  const tc = useTranslations("onboarding.consent");
   const ids = { weight: useId(), manual: useId(), hint: useId() };
   const goal = goalState(draft);
   const showWeightError = draft.weightText.trim() !== "" && !goal.weightOk;
@@ -106,6 +107,14 @@ export function GoalStep({ draft, update }: StepProps) {
               </label>
             ) : null}
           </div>
+          {goal.weightOk ? (
+            <HealthConsent
+              checked={draft.healthConsent}
+              onChange={(healthConsent) => update({ healthConsent })}
+              label={tc("weight")}
+              note={draft.healthConsent ? tc("weightOn") : tc("weightOff")}
+            />
+          ) : null}
         </div>
       )}
       <button

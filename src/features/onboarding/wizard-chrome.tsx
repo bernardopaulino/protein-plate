@@ -6,14 +6,16 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { SectorGlyph } from "@/components/wheel/sector-glyph";
 import { cn } from "@/lib/cn";
-import { STEPS } from "./draft";
+import type { Step } from "./draft";
 
-/** The current step (symbol, "Passo 2 de 6") and the progress bar with the step names. */
+/** The current step (symbol, "Passo 2 de 3") and the progress bar with the step names. */
 export function ProgressHeader({
+  steps,
   index,
   onBack,
   title,
 }: {
+  steps: readonly Step[];
   index: number;
   onBack: (() => void) | null;
   title: string;
@@ -24,11 +26,11 @@ export function ProgressHeader({
       <div className="flex items-center justify-between gap-3">
         <p className="flex items-center gap-2.5 text-sm font-semibold text-muted">
           <SectorGlyph
-            parts={STEPS.length}
-            filled={STEPS.slice(0, index + 1).map((_, i) => i)}
+            parts={steps.length}
+            filled={steps.slice(0, index + 1).map((_, i) => i)}
             className="size-6"
           />
-          {title} · {t("stepOf", { step: index + 1, total: STEPS.length })}
+          {title} · {t("stepOf", { step: index + 1, total: steps.length })}
         </p>
         {onBack ? (
           <button
@@ -40,8 +42,12 @@ export function ProgressHeader({
           </button>
         ) : null}
       </div>
-      <ol className="mt-3 grid grid-cols-6 gap-1.5" aria-label={title}>
-        {STEPS.map((s, i) => (
+      <ol
+        className="mt-3 grid gap-1.5"
+        style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}
+        aria-label={title}
+      >
+        {steps.map((s, i) => (
           <li key={s} className="flex flex-col gap-1.5">
             <span className="relative block h-1.5 overflow-hidden rounded-full bg-track">
               <m.span
@@ -73,14 +79,15 @@ export function ActionBar({
   onNext,
   disabled,
   saving,
-  isSummary,
+  isLast,
   edit,
 }: {
   onBack: (() => void) | null;
   onNext: () => void;
   disabled: boolean;
   saving: boolean;
-  isSummary: boolean;
+  /** The step that saves. */
+  isLast: boolean;
   edit: boolean;
 }) {
   const t = useTranslations("onboarding");
@@ -95,14 +102,14 @@ export function ActionBar({
         ) : null}
         <Button size="lg" className="flex-1" disabled={disabled} onClick={onNext}>
           {saving ? <Loader2 aria-hidden className="animate-spin" /> : null}
-          {isSummary
+          {isLast
             ? saving
               ? t("summary.saving")
               : edit
                 ? t("summary.save")
                 : t("summary.submit")
             : t("next")}
-          {!isSummary ? <ArrowRight aria-hidden /> : null}
+          {!isLast ? <ArrowRight aria-hidden /> : null}
         </Button>
       </div>
     </div>

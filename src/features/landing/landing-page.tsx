@@ -24,6 +24,7 @@ export async function Landing({ locale }: { locale: Locale }) {
   const t = await getTranslations("landing");
   const tm = await getTranslations("meals");
   const td = await getTranslations("disclaimer");
+  const tdemo = await getTranslations("demo");
   const tt = await getTranslations("today");
 
   const day = buildExampleDay({ target: EXAMPLE.target, meals: EXAMPLE.meals, foods: CATALOG });
@@ -113,7 +114,18 @@ export async function Landing({ locale }: { locale: Locale }) {
                 <Link href="/alimentos">{t("secondary")}</Link>
               </Button>
             </div>
-            <p className="mt-6 max-w-xl text-sm text-muted">{td("health")}</p>
+            {/* The demo button itself lives on /entrar (it needs the environment's DEMO flag) */}
+            <p className="mt-4">
+              <Link
+                href="/entrar"
+                prefetch={false}
+                className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary underline underline-offset-4 hover:no-underline"
+              >
+                {tdemo("homeLink")}
+                <ArrowRight aria-hidden className="size-4" />
+              </Link>
+            </p>
+            <p className="mt-2 max-w-xl text-sm text-muted">{td("health")}</p>
           </div>
         }
         title={t("exampleTitle")}

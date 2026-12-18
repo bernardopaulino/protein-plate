@@ -4,6 +4,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { symmetricDecrypt } from "better-auth/crypto";
 import { nextCookies } from "better-auth/next-js";
 import { and, eq } from "drizzle-orm";
+import { isDemoUser } from "@/domain/demo";
 import type { AppEnv } from "@/lib/env";
 import type { Db } from "../db/client-core";
 import * as authSchema from "../db/auth-schema";
@@ -105,6 +106,10 @@ export async function createAuth(
         // Apple requires revoking the tokens; everything else is deleted by cascade (profile,
         // days, items, saved recipes, sessions and accounts)
         beforeDelete: async (user) => {
+          // The shared demo account is never deleted (the cron resets it instead)
+          if (isDemoUser(user.id)) {
+            throw new APIError("FORBIDDEN", { message: "Demo account", code: "DEMO_ACCOUNT" });
+          }
           if (!apple) return;
           const rows = await db
             .select({ refreshToken: authSchema.account.refreshToken })

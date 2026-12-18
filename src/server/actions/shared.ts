@@ -1,14 +1,21 @@
 import "server-only";
 import { countRequestOps } from "../services/request-ops";
 
-// What the Server Actions share (account.ts, day.ts, recipes.ts). No "use server": this module is
+// What the Server Actions share (account.ts, day.ts, demo.ts, recipes.ts). No "use server": this module is
 // not an action, it only helps write them.
 
 export type Result<T> =
   | { ok: true; data: T }
   | {
       ok: false;
-      code: "unauthorized" | "invalid" | "liked_foods" | "no_profile" | "not_allowed" | "not_found";
+      code:
+        | "unauthorized"
+        | "invalid"
+        | "liked_foods"
+        | "no_profile"
+        | "not_allowed"
+        | "not_found"
+        | "rate_limited";
     };
 
 export const unauthorized = { ok: false, code: "unauthorized" } as const;

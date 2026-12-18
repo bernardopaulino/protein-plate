@@ -3,6 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ExploreSwitch } from "@/components/layout/explore-switch";
 import { RecipeLibrary } from "@/features/recipes/recipe-library";
 import { RecipeStarts } from "@/features/recipes/recipe-starts";
+import { isDemoUser } from "@/domain/demo";
+import { DemoBanner } from "@/features/account/demo-banner";
 import type { Locale } from "@/i18n/routing";
 import { requireProfile } from "@/server/auth/guard";
 import { getDb } from "@/server/db/client";
@@ -41,6 +43,7 @@ export default async function RecipesPage({ params }: { params: Promise<{ locale
 
   return (
     <div className="pb-8">
+      {isDemoUser(session.user.id) ? <DemoBanner /> : null}
       <ExploreSwitch current="recipes" />
       <h1 className="text-2xl font-extrabold lg:text-3xl">{t("title")}</h1>
       <p className="mt-2 max-w-2xl text-muted">{t("lead")}</p>

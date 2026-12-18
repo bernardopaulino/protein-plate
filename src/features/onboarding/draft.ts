@@ -21,8 +21,18 @@ import {
 } from "@/domain/preferences";
 import type { MaxMinutes } from "@/domain/recipe-options";
 
+/** "As minhas preferências" (account): every step, ending with the summary. */
 export const STEPS = ["goal", "meals", "restrictions", "foods", "kitchen", "summary"] as const;
 export type Step = (typeof STEPS)[number];
+/**
+ * The welcome form: three steps, the last one saves. Liked foods start as "Como de tudo" and the
+ * kitchen as the defaults; both can change later in "As minhas preferências".
+ */
+export const ONBOARDING_STEPS = ["goal", "meals", "restrictions"] as const satisfies Step[];
+
+export function stepsFor(mode: "onboarding" | "edit"): readonly Step[] {
+  return mode === "onboarding" ? ONBOARDING_STEPS : STEPS;
+}
 
 /** What the person is choosing (numbers stay as text while they type). */
 export interface Draft {
@@ -50,7 +60,11 @@ export function parseNumber(text: string): number {
 
 const formatWeight = (kg: number) => String(kg).replace(".", ",");
 
-export function initialDraft(profile: ClientProfile | null): Draft {
+/** `everything`: the liked foods a new person starts with ("Como de tudo"). */
+export function initialDraft(
+  profile: ClientProfile | null,
+  everything: readonly string[] = [],
+): Draft {
   if (!profile?.onboarded) {
     return {
       weightText: profile?.weightKg ? formatWeight(profile.weightKg) : "",
@@ -64,7 +78,7 @@ export function initialDraft(profile: ClientProfile | null): Draft {
       postWorkoutMeal: null,
       diet: DEFAULT_DIET,
       allergies: [],
-      likedFoods: [],
+      likedFoods: [...everything],
       cookMinutes: DEFAULT_COOK_MINUTES,
       equipment: [...DEFAULT_EQUIPMENT],
       healthConsent: false,
@@ -124,8 +138,17 @@ export function likedForDraft(d: Draft, foods: FoodIndex): string[] {
   return cleanLikedFoods(d.likedFoods, foods, { diet: d.diet, allergies: d.allergies });
 }
 
-export function hasHealthData(d: Draft): boolean {
-  return (!d.manual && goalState(d).weightOk) || d.allergies.length > 0;
+/**
+ * Health data never blocks the form: without consent the weight stays in the browser and only the
+ * goal computed from it is saved. Allergies are different (they must be stored to keep the foods
+ * out), so choosing one asks for consent right there.
+ */
+export function storesWeight(d: Draft): boolean {
+  return d.healthConsent && !d.manual && goalState(d).weightOk;
+}
+
+export function allergiesNeedConsent(d: Draft): boolean {
+  return d.allergies.length > 0 && !d.healthConsent;
 }
 
 export function stepIsValid(step: Step, d: Draft, foods: FoodIndex): boolean {
@@ -135,13 +158,13 @@ export function stepIsValid(step: Step, d: Draft, foods: FoodIndex): boolean {
     case "meals":
       return d.meals.length >= 2;
     case "restrictions":
-      return true;
+      return !allergiesNeedConsent(d);
     case "foods":
       return proteinCount(likedForDraft(d, foods), foods) >= MIN_LIKED_PROTEINS;
     case "kitchen":
       return d.equipment.length > 0;
     case "summary":
-      return !hasHealthData(d) || d.healthConsent;
+      return !allergiesNeedConsent(d);
   }
 }
 
@@ -149,10 +172,12 @@ export function stepIsValid(step: Step, d: Draft, foods: FoodIndex): boolean {
 export function toInput(d: Draft, foods: FoodIndex): PreferencesInput {
   const goal = goalState(d);
   const meals = sortMeals(d.meals);
+  const weight = storesWeight(d);
   return {
-    weightKg: !d.manual && goal.weightOk ? goal.weight : null,
+    weightKg: weight ? goal.weight : null,
     intensity: d.intensity,
-    manualTargetG: d.manual && goal.manualOk ? parseNumber(d.manualText) : null,
+    // Without the weight, the goal itself is what gets saved
+    manualTargetG: weight ? null : goal.target,
     meals,
     ...training({ ...d, meals }),
     diet: d.diet,

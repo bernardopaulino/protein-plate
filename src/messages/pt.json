@@ -448,7 +448,7 @@
       },
       "health": {
         "title": "Dados de saúde",
-        "body": "O teu peso e as tuas alergias e intolerâncias são dados de saúde. Só os guardamos com o teu consentimento explícito, dado no fim do formulário inicial, e só para calcular a meta e excluir alimentos. Podes retirar o consentimento a qualquer momento: escreve a meta à mão e tira as alergias nas preferências, ou apaga a conta."
+        "body": "O teu peso e as tuas alergias e intolerâncias são dados de saúde. Só os guardamos com o teu consentimento explícito, dado numa caixa ao lado do peso e das alergias (sem ela, guardamos só a meta), e só para calcular a meta e excluir alimentos. Podes retirar o consentimento a qualquer momento: escreve a meta à mão e tira as alergias nas preferências, ou apaga a conta."
       },
       "ai": {
         "title": "Receitas por IA",
@@ -544,9 +544,8 @@
     },
     "meals": {
       "title": "Como é o teu dia?",
-      "lead": "Escolhe as refeições que costumas fazer. Distribuímos a proteína por elas.",
-      "count": "Quantas refeições fazes?",
-      "which": "Quais?",
+      "lead": "Toca nas refeições que costumas fazer. Distribuímos a proteína por elas.",
+      "which": "As tuas refeições",
       "min": "Escolhe pelo menos duas refeições.",
       "trains": "Alguma refeição à volta do treino?",
       "yes": "Sim",
@@ -596,7 +595,8 @@
         "mustard": "Mostarda"
       },
       "excluded": "{count, plural, =0 {Nenhum alimento excluído.} one {# alimento fica de fora.} other {# alimentos ficam de fora.}}",
-      "safety": "Confirma sempre os rótulos: a app ajuda, mas não substitui o teu cuidado."
+      "safety": "Confirma sempre os rótulos: a app ajuda, mas não substitui o teu cuidado.",
+      "laterNote": "Os alimentos de que gostas e a tua cozinha ficam para depois: começas com tudo e ajustas em «As minhas preferências»."
     },
     "foods": {
       "title": "Do que gostas?",
@@ -686,13 +686,19 @@
       "foods": "{count, plural, one {# alimento escolhido} other {# alimentos escolhidos}}",
       "kitchen": "Até {minutes} min · {equipment}",
       "edit": "Mudar",
-      "consent": "Autorizo o Protein Plate a guardar o meu peso e as minhas alergias para personalizar o meu plano. Posso apagá-los quando quiser.",
-      "consentRequired": "Para guardar o peso e as alergias precisamos da tua autorização. Se preferires, volta à meta e escreve-a à mão.",
       "submit": "Criar o meu plano",
       "save": "Guardar alterações",
       "saving": "A preparar o teu dia…",
       "likedError": "Escolhe pelo menos 3 fontes de proteína que possas comer.",
       "done": "Tudo pronto!"
+    },
+    "consent": {
+      "weight": "Guardar o meu peso na conta",
+      "weightOff": "Sem isto, guardamos só a meta. O peso é um dado de saúde: fica só neste ecrã.",
+      "weightOn": "Assim a meta acompanha-te se mudares a intensidade. Podes tirá-lo quando quiseres.",
+      "allergies": "Guardar as minhas alergias na conta (e o peso, se o escreveste)",
+      "allergiesOff": "São dados de saúde: precisamos do teu sim para as guardar e deixar estes alimentos de fora.",
+      "allergiesOn": "Só servem para tirar alimentos do teu dia e das receitas. Podes apagá-las quando quiseres."
     }
   },
   "signIn": {
@@ -705,6 +711,17 @@
     },
     "legal": "Ao continuar, confirmas que tens 16 anos ou mais e aceitas os <terms>Termos</terms> e a <privacy>Política de Privacidade</privacy>.",
     "error": "Não conseguimos entrar. Tenta outra vez."
+  },
+  "demo": {
+    "start": "Ver a app sem conta",
+    "starting": "A abrir a demo…",
+    "hint": "Uma conta de demonstração, partilhada e reposta a cada hora. Sem dados teus.",
+    "error": "Não deu para abrir a demo agora. Tenta daqui a um minuto.",
+    "homeLink": "Ou vê a app sem conta",
+    "bannerLabel": "Modo demonstração",
+    "bannerTitle": "Estás na demo.",
+    "bannerBody": "Mexe à vontade: o dia volta ao início a cada hora. Para guardares o teu, cria a tua conta.",
+    "createAccount": "Criar a minha conta"
   },
   "seo": {
     "homeTitle": "Protein Plate: proteína sem dieta, com comida de verdade",

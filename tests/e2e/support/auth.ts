@@ -30,28 +30,22 @@ export async function signIn(
   await context.addCookies([{ name, value, url: baseURL, httpOnly: true, sameSite: "Lax" }]);
 }
 
-/** Fills in the welcome form with the minimum (80 kg, 4 meals, poultry and eggs). */
+/**
+ * Fills in the welcome form: three steps (80 kg, the default four meals, no restrictions). Liked
+ * foods start as "Como de tudo"; no consent, so only the goal is saved (the weight stays in the
+ * browser).
+ */
 export async function completeOnboarding(page: Page) {
   await page.goto("/comecar");
   await page.getByLabel("Peso").fill("80");
   // The live result proves the page is already hydrated
   await expect(page.getByText("160", { exact: true })).toBeVisible();
+  await expect(page.getByText("Passo 1 de 3")).toBeVisible();
   const next = page.getByRole("button", { name: "Continuar" });
   await next.click();
   await expect(page.getByRole("heading", { name: "Como é o teu dia?" })).toBeVisible();
   await next.click();
   await expect(page.getByRole("heading", { name: "Há alguma coisa que não comes?" })).toBeVisible();
-  await next.click();
-  await expect(page.getByRole("heading", { name: "Do que gostas?" })).toBeVisible();
-  await expect(page.getByText(/Escolhe pelo menos 3 fontes de proteína/)).toBeVisible();
-  await page.getByRole("button", { name: "Escolher todos: Aves" }).click();
-  await page.getByRole("button", { name: "Escolher todos: Ovos" }).click();
-  await expect(page.getByText(/Escolhe pelo menos 3 fontes de proteína/)).toBeHidden();
-  await next.click();
-  await expect(page.getByRole("heading", { name: "E na cozinha?" })).toBeVisible();
-  await next.click();
-  await expect(page.getByRole("heading", { name: "O teu plano está pronto" })).toBeVisible();
-  await page.getByLabel(/Autorizo o Protein Plate/).check();
   await page.getByRole("button", { name: "Criar o meu plano" }).click();
   await expect(page).toHaveURL(/\/o-meu-dia$/, { timeout: 20_000 });
   await expect(

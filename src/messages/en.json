@@ -448,7 +448,7 @@
       },
       "health": {
         "title": "Health data",
-        "body": "Your weight and your allergies and intolerances are health data. We only store them with your explicit consent, given at the end of the initial form, and only to calculate your goal and exclude foods. You can withdraw your consent at any time: enter your goal by hand and remove your allergies in your preferences, or delete your account."
+        "body": "Your weight and your allergies and intolerances are health data. We only store them with your explicit consent, given in a checkbox next to the weight and the allergies (without it, we only store your goal), and only to calculate your goal and exclude foods. You can withdraw your consent at any time: enter your goal by hand and remove your allergies in your preferences, or delete your account."
       },
       "ai": {
         "title": "AI recipes",
@@ -544,9 +544,8 @@
     },
     "meals": {
       "title": "What does your day look like?",
-      "lead": "Pick the meals you usually have. We spread the protein across them.",
-      "count": "How many meals do you have?",
-      "which": "Which ones?",
+      "lead": "Tap the meals you usually have. We spread the protein across them.",
+      "which": "Your meals",
       "min": "Pick at least two meals.",
       "trains": "Any meal around your workout?",
       "yes": "Yes",
@@ -596,7 +595,8 @@
         "mustard": "Mustard"
       },
       "excluded": "{count, plural, =0 {No foods excluded.} one {# food is left out.} other {# foods are left out.}}",
-      "safety": "Always check the labels: the app helps, but it doesn't replace your own care."
+      "safety": "Always check the labels: the app helps, but it doesn't replace your own care.",
+      "laterNote": "The foods you like and your kitchen come later: you start with everything and adjust in “My preferences”."
     },
     "foods": {
       "title": "What do you like?",
@@ -686,13 +686,19 @@
       "foods": "{count, plural, one {# food picked} other {# foods picked}}",
       "kitchen": "Up to {minutes} min · {equipment}",
       "edit": "Change",
-      "consent": "I allow Protein Plate to store my weight and my allergies to personalize my plan. I can delete them whenever I want.",
-      "consentRequired": "To store your weight and allergies, we need your permission. If you prefer, go back to the goal and enter it by hand.",
       "submit": "Create my plan",
       "save": "Save changes",
       "saving": "Getting your day ready…",
       "likedError": "Pick at least 3 protein sources you can eat.",
       "done": "All set!"
+    },
+    "consent": {
+      "weight": "Keep my weight in my account",
+      "weightOff": "Without this, we only save the goal. Weight is health data: it stays on this screen.",
+      "weightOn": "That way the goal follows you if you change the intensity. You can remove it anytime.",
+      "allergies": "Keep my allergies in my account (and my weight, if you entered it)",
+      "allergiesOff": "They're health data: we need your yes to store them and leave these foods out.",
+      "allergiesOn": "They're only used to leave foods out of your day and recipes. You can delete them anytime."
     }
   },
   "signIn": {
@@ -705,6 +711,17 @@
     },
     "legal": "By continuing, you confirm that you are 16 or older and accept the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>.",
     "error": "We couldn't sign you in. Try again."
+  },
+  "demo": {
+    "start": "See the app without an account",
+    "starting": "Opening the demo…",
+    "hint": "A shared demo account, reset every hour. None of your data.",
+    "error": "Couldn't open the demo right now. Try again in a minute.",
+    "homeLink": "Or see the app without an account",
+    "bannerLabel": "Demo mode",
+    "bannerTitle": "You're in the demo.",
+    "bannerBody": "Change anything: the day goes back to the start every hour. To keep your own, create your account.",
+    "createAccount": "Create my account"
   },
   "seo": {
     "homeTitle": "Protein Plate: protein without the diet, with real food",
