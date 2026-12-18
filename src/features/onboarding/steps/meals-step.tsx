@@ -164,7 +164,7 @@ function TrainingPicker({
               disabled={blocked}
               onClick={() => onChange(meal)}
               className={cn(
-                "min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors duration-150 disabled:opacity-40",
+                "min-h-11 rounded-control border px-4 text-sm font-semibold transition-colors duration-150 disabled:opacity-40",
                 on
                   ? "border-primary bg-primary text-on-primary"
                   : "border-border bg-bg hover:border-primary/60",

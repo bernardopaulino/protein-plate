@@ -52,7 +52,7 @@ export function MealRow({
       aria-expanded={expanded}
       aria-controls={controls}
       data-selected={selected}
-      className="group flex min-h-17 w-full items-center gap-3 rounded-[1.25rem] px-2.5 py-2.5 text-left transition-colors duration-200 ease-out hover:bg-primary-soft/60 sm:min-h-19 sm:gap-3.5 sm:px-3 sm:py-3 xl:data-[selected=true]:bg-(--row-selected) xl:data-[selected=true]:shadow-[inset_0_0_0_1px_var(--row-selected-line)]"
+      className="group flex min-h-17 w-full items-center gap-3 rounded-card px-2.5 py-2.5 text-left transition-colors duration-200 ease-out hover:bg-primary-soft/60 sm:min-h-19 sm:gap-3.5 sm:px-3 sm:py-3 xl:data-[selected=true]:bg-(--row-selected) xl:data-[selected=true]:shadow-[inset_0_0_0_1px_var(--row-selected-line)]"
     >
       <ProgressRing
         arcs={[{ key: meal, value: total, color }]}

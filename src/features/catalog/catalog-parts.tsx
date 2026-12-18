@@ -41,7 +41,7 @@ export function SelectPill<T extends string>({
           if (option) onChange(option.value);
         }}
         className={cn(
-          "h-11 w-full min-w-0 cursor-pointer appearance-none truncate rounded-full border pr-10 pl-4 text-sm font-semibold transition-colors duration-200",
+          "h-11 w-full min-w-0 cursor-pointer appearance-none truncate rounded-control border pr-10 pl-4 text-sm font-semibold transition-colors duration-200",
           active
             ? "border-primary bg-primary-soft text-text"
             : "border-border bg-surface text-text hover:border-primary/50",
@@ -183,7 +183,7 @@ export function SectionTiles({
               tabIndex={disabled ? -1 : undefined}
               onClick={() => onChange(s)}
               className={cn(
-                "relative inline-flex min-h-12 items-center gap-2 rounded-full border py-1.5 pr-4 pl-1.5 text-left transition-[border-color,background-color] duration-200 ease-out",
+                "relative inline-flex min-h-12 items-center gap-2 rounded-control border py-1.5 pr-4 pl-1.5 text-left transition-[border-color,background-color] duration-200 ease-out",
                 on
                   ? "border-primary bg-primary text-on-primary"
                   : "border-border bg-surface hover:border-primary/60",

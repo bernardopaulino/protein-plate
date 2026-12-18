@@ -96,7 +96,7 @@ export function DayPlate({
           <div aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
             <div className="grid aspect-[1/0.8] w-[27%] place-items-center rounded-[50%] bg-surface text-center shadow-[0_12px_26px_-14px_rgb(31_27_22/0.5)]">
               <div>
-                <p className="font-display text-[clamp(1.5rem,3.2vw,2.25rem)] leading-none font-extrabold tracking-[-0.03em] text-primary tabular">
+                <p className="font-display text-[clamp(1.5rem,3.2vw,2.25rem)] leading-none font-semibold tracking-[-0.03em] text-primary tabular">
                   {formatProtein(total, lang)}
                   <span className="ml-0.5 text-[0.5em] text-muted">g</span>
                 </p>
@@ -135,7 +135,7 @@ export function DayPlate({
       }}
     >
       {/* Below 380 px only the icon shows (the text stays for screen readers) */}
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-sm font-semibold transition-colors duration-200 hover:bg-primary-soft max-[379px]:w-11 max-[379px]:px-0 [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center gap-1.5 rounded-control border border-border bg-surface px-3.5 text-sm font-semibold transition-colors duration-200 hover:bg-primary-soft max-[379px]:w-11 max-[379px]:px-0 [&::-webkit-details-marker]:hidden">
         <UtensilsCrossed aria-hidden className="size-5 min-[380px]:hidden" />
         <ChevronDown
           aria-hidden
@@ -145,7 +145,7 @@ export function DayPlate({
         <span className="hidden group-open:inline max-[379px]:sr-only">{t("dayClose")}</span>
       </summary>
       {open ? (
-        <div className="absolute inset-x-0 top-full mt-2 flex flex-col gap-1 rounded-[1.75rem] border border-border bg-surface p-2 pb-3 shadow-[0_24px_44px_-26px_rgb(31_27_22/0.45)]">
+        <div className="absolute inset-x-0 top-full mt-2 flex flex-col gap-1 rounded-card border border-border bg-surface p-2 pb-3 shadow-[0_24px_44px_-26px_rgb(31_27_22/0.45)]">
           {plate}
         </div>
       ) : null}

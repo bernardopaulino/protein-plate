@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Logo } from "@/components/layout/logo";
 import { errorDigest } from "@/lib/error-digest";
 import "./globals.css";
-import { bricolage, figtree } from "./fonts";
+import { geist } from "./fonts";
 
 /**
  * Errors in the layouts themselves (the page error boundary sits below them). It replaces the whole
@@ -13,7 +13,7 @@ import { bricolage, figtree } from "./fonts";
 export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
   const digest = errorDigest(error);
   return (
-    <html lang="pt-PT" className={`${bricolage.variable} ${figtree.variable}`}>
+    <html lang="pt-PT" className={geist.variable}>
       <body className="grid min-h-dvh place-items-center p-6 text-center">
         <title>Algo correu mal · Protein Plate</title>
         <div role="alert">

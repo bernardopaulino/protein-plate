@@ -76,7 +76,7 @@ export function SummaryStep({
         <Illustration src={UI_IMAGES["misc:target"]} size={64} />
         <div>
           <p className="text-sm font-semibold opacity-90">{t("target")}</p>
-          <p className="font-display text-[3.5rem] leading-none font-extrabold">
+          <p className="font-display text-[3.5rem] leading-none font-semibold">
             <AnimatedNumber value={target} />
             <span className="ml-1 text-2xl">g</span>
           </p>
@@ -201,7 +201,7 @@ export function DoneOverlay() {
         initial={{ y: 12, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.15 }}
-        className="font-display text-2xl font-extrabold"
+        className="font-display text-2xl font-semibold"
       >
         {t("done")}
       </m.p>

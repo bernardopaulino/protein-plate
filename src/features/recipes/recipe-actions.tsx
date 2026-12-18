@@ -65,7 +65,7 @@ function UseInDay({
             if (isMeal(e.target.value)) setMeal(e.target.value);
             setStatus("idle");
           }}
-          className="h-11 min-w-0 rounded-full border border-border bg-surface px-4 text-sm font-semibold"
+          className="h-11 min-w-0 rounded-control border border-border bg-surface px-4 text-sm font-semibold"
         >
           {meals.map((m) => (
             <option key={m} value={m}>

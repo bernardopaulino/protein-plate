@@ -12,7 +12,7 @@ export function ExploreSwitch({ current }: { current: (typeof HALVES)[number]["k
   const t = useTranslations("nav");
   return (
     <nav aria-label={t("explore")} className="mb-5">
-      <ul className="inline-flex gap-1 rounded-full border border-border bg-surface p-1">
+      <ul className="inline-flex gap-1 rounded-control border border-border bg-surface p-1">
         {HALVES.map(({ href, key }) => {
           const active = key === current;
           return (
@@ -23,7 +23,7 @@ export function ExploreSwitch({ current }: { current: (typeof HALVES)[number]["k
                 prefetch={key === "recipes" ? false : undefined}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center rounded-full px-5 font-semibold text-muted transition-colors duration-200 hover:bg-primary-soft hover:text-text",
+                  "inline-flex min-h-11 items-center rounded-[0.375rem] px-5 font-semibold text-muted transition-colors duration-200 hover:bg-primary-soft hover:text-text",
                   active && "bg-primary text-on-primary hover:bg-primary hover:text-on-primary",
                 )}
               >

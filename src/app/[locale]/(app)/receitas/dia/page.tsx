@@ -38,7 +38,7 @@ export default async function DayRecipesPage({ params }: { params: Promise<{ loc
 
   return (
     <div className="pb-8">
-      <h1 className="text-2xl font-extrabold lg:text-3xl">{t("day.title")}</h1>
+      <h1 className="text-2xl font-semibold lg:text-3xl">{t("day.title")}</h1>
       <p className="mt-2 max-w-2xl text-muted">{t("day.lead")}</p>
       <div className="mt-6">
         <DayRecipeForm

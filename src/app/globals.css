@@ -6,99 +6,99 @@
 
 /* Tokens: light / dark */
 :root {
-  --bg: #fbf8f3;
+  --bg: #f7f7f5;
   --surface: #ffffff;
   --row-selected: var(--primary-soft);
   --row-selected-line: transparent;
-  --text: #1f1b16;
-  --text-muted: #6b6258;
-  --primary: #2f6b3a;
+  --text: #1a1a18;
+  --text-muted: #5c5c57;
+  --primary: #1f6b45;
   --on-primary: #ffffff;
-  --accent: #f2b33d; /* background only */
-  --track: #eae3d8;
+  --accent: #e6dcc3; /* background only: training badge, the goal reached */
+  --track: #e8e8e4;
   --danger: #b3261e; /* technical errors only, never tied to nutrition */
-  --border: #e3d9cb;
-  --primary-soft: #e3efe2;
-  /* Wheel slices: one color per meal, derived from the ring's green and yellow (background only) */
-  --meal-pequeno-almoco: #f2b33d;
-  --meal-meio-da-manha: #f6d48c;
-  --meal-almoco: #2f6b3a;
-  --meal-lanche: #8fbf91;
-  --meal-jantar: #1e4a27;
-  --meal-ceia: #d6c9b4;
+  --border: #e2e2dd;
+  --primary-soft: #e7f0ea;
+  /* One tone per meal: a sober scale of the green and neutral greys (background and strokes only) */
+  --meal-pequeno-almoco: #9fc3ad;
+  --meal-meio-da-manha: #cfe0d5;
+  --meal-almoco: #1f6b45;
+  --meal-lanche: #6f9e82;
+  --meal-jantar: #123f29;
+  --meal-ceia: #bdbdb6;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
-    --bg: #12110f;
-    --surface: #1c1a17;
+    --bg: #111211;
+    --surface: #1a1b1a;
     --row-selected: var(--surface);
     --row-selected-line: color-mix(in srgb, var(--primary) 45%, transparent);
-    --text: #f3eee7;
-    --text-muted: #a99f93;
-    --primary: #6fbf7a;
-    --on-primary: #12110f;
-    --accent: #f5c25e;
-    --track: #2a2723;
+    --text: #ededea;
+    --text-muted: #a3a39d;
+    --primary: #6cc08f;
+    --on-primary: #0e1a13;
+    --accent: #cfc4a6; /* light in both modes: the text on it is always the fixed dark ink */
+    --track: #2a2b29;
     --danger: #f2b8b5;
-    --border: #34302a;
-    --primary-soft: #1f2e21;
-    --meal-pequeno-almoco: #f5c25e;
-    --meal-meio-da-manha: #b8913f;
-    --meal-almoco: #6fbf7a;
-    --meal-lanche: #3f7d49;
-    --meal-jantar: #a9ddb0;
-    --meal-ceia: #4a4339;
+    --border: #2f302e;
+    --primary-soft: #18281f;
+    --meal-pequeno-almoco: #4f7d62;
+    --meal-meio-da-manha: #2f4a3a;
+    --meal-almoco: #6cc08f;
+    --meal-lanche: #3f6b52;
+    --meal-jantar: #a8dcbd;
+    --meal-ceia: #4a4b47;
     color-scheme: dark;
   }
 }
 
 .dark {
-  --bg: #12110f;
-  --surface: #1c1a17;
+  --bg: #111211;
+  --surface: #1a1b1a;
   --row-selected: var(--surface);
   --row-selected-line: color-mix(in srgb, var(--primary) 45%, transparent);
-  --text: #f3eee7;
-  --text-muted: #a99f93;
-  --primary: #6fbf7a;
-  --on-primary: #12110f;
-  --accent: #f5c25e;
-  --track: #2a2723;
+  --text: #ededea;
+  --text-muted: #a3a39d;
+  --primary: #6cc08f;
+  --on-primary: #0e1a13;
+  --accent: #cfc4a6; /* light in both modes: the text on it is always the fixed dark ink */
+  --track: #2a2b29;
   --danger: #f2b8b5;
-  --border: #34302a;
-  --primary-soft: #1f2e21;
-  --meal-pequeno-almoco: #f5c25e;
-  --meal-meio-da-manha: #b8913f;
-  --meal-almoco: #6fbf7a;
-  --meal-lanche: #3f7d49;
-  --meal-jantar: #a9ddb0;
-  --meal-ceia: #4a4339;
+  --border: #2f302e;
+  --primary-soft: #18281f;
+  --meal-pequeno-almoco: #4f7d62;
+  --meal-meio-da-manha: #2f4a3a;
+  --meal-almoco: #6cc08f;
+  --meal-lanche: #3f6b52;
+  --meal-jantar: #a8dcbd;
+  --meal-ceia: #4a4b47;
   color-scheme: dark;
 }
 
 /* Forces light mode inside a page in dark mode (/dev/ui) */
 .light {
-  --bg: #fbf8f3;
+  --bg: #f7f7f5;
   --surface: #ffffff;
   --row-selected: var(--primary-soft);
   --row-selected-line: transparent;
-  --text: #1f1b16;
-  --text-muted: #6b6258;
-  --primary: #2f6b3a;
+  --text: #1a1a18;
+  --text-muted: #5c5c57;
+  --primary: #1f6b45;
   --on-primary: #ffffff;
-  --accent: #f2b33d;
-  --track: #eae3d8;
-  --danger: #b3261e;
-  --border: #e3d9cb;
-  --primary-soft: #e3efe2;
-  /* Wheel slices: one color per meal, derived from the ring's green and yellow (background only) */
-  --meal-pequeno-almoco: #f2b33d;
-  --meal-meio-da-manha: #f6d48c;
-  --meal-almoco: #2f6b3a;
-  --meal-lanche: #8fbf91;
-  --meal-jantar: #1e4a27;
-  --meal-ceia: #d6c9b4;
+  --accent: #e6dcc3; /* background only: training badge, the goal reached */
+  --track: #e8e8e4;
+  --danger: #b3261e; /* technical errors only, never tied to nutrition */
+  --border: #e2e2dd;
+  --primary-soft: #e7f0ea;
+  /* One tone per meal: a sober scale of the green and neutral greys (background and strokes only) */
+  --meal-pequeno-almoco: #9fc3ad;
+  --meal-meio-da-manha: #cfe0d5;
+  --meal-almoco: #1f6b45;
+  --meal-lanche: #6f9e82;
+  --meal-jantar: #123f29;
+  --meal-ceia: #bdbdb6;
   color-scheme: light;
 }
 
@@ -124,8 +124,8 @@
   --color-danger: var(--danger);
   --color-border: var(--border);
 
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 
   /* Scale 12/14/16/20/24/32/56 */
   --text-xs: 0.75rem;
@@ -147,7 +147,9 @@
   --text-display--line-height: 0.92;
   --text-display--letter-spacing: -0.035em;
 
-  --radius-card: 1.25rem;
+  /* Corners: 12 px for containers, 8 px for controls (buttons, chips, fields) */
+  --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* Foods floating on "Entrar" (decorative; still under prefers-reduced-motion) */
@@ -178,15 +180,15 @@
     background-color: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
+    font-feature-settings: "ss01";
     -webkit-font-smoothing: antialiased;
     caret-color: var(--primary);
     accent-color: var(--primary);
   }
 
-  /* Browser UI also follows the Wheel's look: yellow-highlighter selection, cream scrollbar */
   ::selection {
-    background-color: var(--accent);
-    color: #1f1b16;
+    background-color: var(--primary-soft);
+    color: var(--text);
   }
 
   html {
@@ -207,7 +209,7 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
 

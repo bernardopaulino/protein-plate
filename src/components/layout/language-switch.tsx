@@ -24,7 +24,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
       hrefLang={HTML_LANG[other]}
       lang={HTML_LANG[other]}
       className={cn(
-        "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border px-3 text-sm font-semibold text-muted transition-colors duration-200 hover:border-primary/50 hover:text-text",
+        "inline-flex min-h-11 items-center gap-1.5 rounded-control border border-border px-3 text-sm font-semibold text-muted transition-colors duration-200 hover:border-primary/50 hover:text-text",
         className,
       )}
     >

@@ -63,7 +63,7 @@ export function DayHeader({
   const t = useTranslations("today");
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-      <h1 className="text-2xl font-extrabold lg:text-3xl">{t("title")}</h1>
+      <h1 className="text-2xl font-semibold lg:text-3xl">{t("title")}</h1>
       {/* Phones: the preferences as a pencil beside the title (the text is its accessible name),
           so the save status and "Calorias" fit on one line */}
       <Button asChild variant="ghost" size="sm" className="size-11 px-0 sm:hidden">
@@ -74,7 +74,7 @@ export function DayHeader({
       </Button>
       <div className="flex w-full flex-wrap items-center gap-x-1 sm:w-auto sm:gap-x-2">
         <SaveIndicator status={status} onRetry={onRetry} />
-        <label className="ml-auto inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-2 text-sm font-semibold transition-colors duration-200 hover:bg-primary-soft sm:ml-0 sm:px-3">
+        <label className="ml-auto inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-2 text-sm font-semibold transition-colors duration-200 hover:bg-primary-soft sm:ml-0 sm:px-3">
           <Switch checked={kcalOn} onCheckedChange={onKcalChange} />
           {t("kcalToggle")}
         </label>

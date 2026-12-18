@@ -5,12 +5,11 @@ import { cn } from "@/lib/cn";
 
 export const buttonVariants = cva(
   // Targets of at least 44 px; short transitions (off with prefers-reduced-motion)
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-base font-semibold whitespace-nowrap transition-[background-color,color,transform,box-shadow] duration-200 ease-out select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0",
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-5 text-base font-semibold whitespace-nowrap transition-[background-color,color,transform,box-shadow] duration-200 ease-out select-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary:
-          "bg-primary text-on-primary shadow-[0_8px_18px_-10px_rgb(31_27_22/0.55)] hover:-translate-y-px hover:brightness-110 hover:shadow-[0_12px_22px_-10px_rgb(31_27_22/0.55)]",
+        primary: "bg-primary text-on-primary hover:brightness-110 dark:hover:brightness-95",
         secondary:
           "border border-border bg-surface text-text hover:border-primary/40 hover:bg-primary-soft",
         soft: "bg-primary-soft text-text hover:brightness-95 dark:hover:brightness-125",

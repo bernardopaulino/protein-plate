@@ -95,7 +95,7 @@ export function AddFoodDrawer({
     >
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-50 bg-black/40" />
-        <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] max-w-2xl flex-col rounded-t-[1.75rem] border border-border bg-bg outline-none">
+        <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] max-w-2xl flex-col rounded-t-card border border-border bg-bg outline-none">
           <div aria-hidden className="mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-track" />
           <div className="flex items-center justify-between gap-3 px-4 pt-2">
             <Drawer.Title className="font-display text-lg font-bold">
@@ -126,7 +126,7 @@ export function AddFoodDrawer({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("searchPlaceholder")}
                 autoComplete="off"
-                className="h-12 w-full rounded-full border border-border bg-surface pr-4 pl-12 focus:border-primary"
+                className="h-12 w-full rounded-control border border-border bg-surface pr-4 pl-12 focus:border-primary"
               />
             </div>
             <FilterChips

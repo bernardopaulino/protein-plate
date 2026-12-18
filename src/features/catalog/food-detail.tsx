@@ -70,7 +70,7 @@ export async function FoodDetail({ food, locale }: { food: Food; locale: Locale 
 
       <header className="mt-2 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[2.5rem] leading-[0.95] font-extrabold tracking-[-0.03em] sm:text-[4rem]">
+          <h1 className="text-[2.5rem] leading-[0.95] font-semibold tracking-[-0.03em] sm:text-[4rem]">
             {foodName(food, locale)}
           </h1>
           <p className="mt-3 flex items-center gap-2 font-semibold text-muted">
@@ -80,7 +80,7 @@ export async function FoodDetail({ food, locale }: { food: Food; locale: Locale 
             {tc(food.category)} · {te(String(food.ease) as "1" | "2" | "3")}
           </p>
           {food.processing === "ultra" ? (
-            <p className="mt-2 inline-block rounded-full bg-accent px-3 py-1 text-sm font-bold text-[#1f1b16]">
+            <p className="mt-2 inline-block rounded-md bg-accent px-3 py-1 text-sm font-bold text-[#1f1b16]">
               {common("whey")}
             </p>
           ) : null}
@@ -159,7 +159,10 @@ export async function FoodDetail({ food, locale }: { food: Food; locale: Locale 
               </h2>
               <ul className="mt-3 flex flex-col gap-2">
                 {ideas.map((idea) => (
-                  <li key={idea} className="flex items-start gap-3 rounded-2xl bg-primary-soft p-3">
+                  <li
+                    key={idea}
+                    className="flex items-start gap-3 rounded-card bg-primary-soft p-3"
+                  >
                     <Lightbulb aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />
                     {idea}
                   </li>

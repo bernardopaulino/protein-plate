@@ -46,7 +46,7 @@ export function SignIn({
   return (
     <div className="mx-auto grid max-w-6xl items-center gap-10 pb-10 md:grid-cols-2 md:pt-6 lg:gap-16">
       <div>
-        <h1 className="text-[2.5rem] leading-[0.98] font-extrabold tracking-[-0.03em] sm:text-[3.5rem]">
+        <h1 className="text-[2.5rem] leading-[0.98] font-semibold tracking-[-0.03em] sm:text-[3.5rem]">
           {t("title")}
         </h1>
         <p className="mt-3 text-lg text-muted">{t("lead")}</p>
@@ -66,7 +66,7 @@ export function SignIn({
             </li>
           ))}
         </ul>
-        <div className="mt-8 w-full max-w-sm animate-in rounded-[2rem] border border-border bg-surface p-6 shadow-[0_24px_44px_-26px_rgb(31_27_22/0.45)] delay-100 duration-500 ease-out fade-in-0 fill-mode-both slide-in-from-bottom-4">
+        <div className="mt-8 w-full max-w-sm animate-in rounded-card border border-border bg-surface p-6 shadow-[0_24px_44px_-26px_rgb(31_27_22/0.45)] delay-100 duration-500 ease-out fade-in-0 fill-mode-both slide-in-from-bottom-4">
           {failed ? (
             <p role="alert" className="mb-4 rounded-card bg-primary-soft p-3 text-sm font-semibold">
               {t("error")}

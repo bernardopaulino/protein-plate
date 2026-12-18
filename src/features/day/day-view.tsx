@@ -255,7 +255,7 @@ export function DayView({
         </div>
 
         {/* xl: the open meal, the only white panel on the table */}
-        <div className="hidden rounded-[1.75rem] border border-border bg-surface p-5 xl:sticky xl:top-24 xl:block xl:max-h-[calc(100dvh-7rem)] xl:overflow-y-auto">
+        <div className="hidden rounded-card border border-border bg-surface p-5 xl:sticky xl:top-24 xl:block xl:max-h-[calc(100dvh-7rem)] xl:overflow-y-auto">
           {panel(PANEL_ID)}
         </div>
 

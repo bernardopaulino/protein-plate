@@ -130,7 +130,7 @@ export function CatalogBrowser({
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("searchPlaceholder")}
           autoComplete="off"
-          className="h-13 w-full rounded-full border border-border bg-surface pr-12 pl-12 text-base focus:border-primary"
+          className="h-13 w-full rounded-control border border-border bg-surface pr-12 pl-12 text-base focus:border-primary"
         />
         {query ? (
           <button

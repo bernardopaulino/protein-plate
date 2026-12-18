@@ -142,7 +142,7 @@ export function MealPanel({
       {recipe && items.length > 0 ? (
         <Link
           href={`/receitas/${recipe.id}`}
-          className="mt-3 flex items-center gap-2 rounded-2xl bg-primary-soft px-3 py-2 text-sm font-semibold hover:underline"
+          className="mt-3 flex items-center gap-2 rounded-card bg-primary-soft px-3 py-2 text-sm font-semibold hover:underline"
         >
           <ChefHat aria-hidden className="size-4 shrink-0 text-primary" />
           <span className="min-w-0 truncate">{t("fromRecipe", { title: recipe.title })}</span>

@@ -39,7 +39,7 @@ export default async function FoodsPage({ params }: { params: Promise<{ locale: 
   return (
     <div className="pb-8">
       <ExploreSwitch current="foods" />
-      <h1 className="text-2xl font-extrabold">{t("title")}</h1>
+      <h1 className="text-2xl font-semibold">{t("title")}</h1>
       <p className="mt-2 max-w-2xl text-muted">{t("lead")}</p>
       <div className="mt-6">
         <CatalogBrowser

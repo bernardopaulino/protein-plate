@@ -49,7 +49,7 @@ export async function DayRecipesView({
   if (day.length === 0) {
     return (
       <div className="pb-8">
-        <h1 className="text-2xl font-extrabold lg:text-3xl">{t("title")}</h1>
+        <h1 className="text-2xl font-semibold lg:text-3xl">{t("title")}</h1>
         <p className="mt-4 text-muted">{t("empty")}</p>
         <Button asChild className="mt-4">
           <Link href="/receitas/dia">{t("again")}</Link>
@@ -62,7 +62,7 @@ export async function DayRecipesView({
     <div className="pb-8">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold lg:text-3xl">{t("title")}</h1>
+          <h1 className="text-2xl font-semibold lg:text-3xl">{t("title")}</h1>
           <p className="mt-2 max-w-2xl text-muted">{t("lead")}</p>
         </div>
         <div className="self-start rounded-card border border-border bg-surface px-5 py-3 lg:self-auto">

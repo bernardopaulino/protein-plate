@@ -104,7 +104,7 @@ export async function Landing({ locale }: { locale: Locale }) {
       <LandingStory
         hero={
           <div className="pt-6 md:pt-10 lg:pt-0">
-            <h1 className="max-w-[11ch] text-[3.25rem] leading-[0.95] font-extrabold tracking-[-0.035em] sm:text-display">
+            <h1 className="max-w-[11ch] text-[3.25rem] leading-[0.95] font-semibold tracking-[-0.035em] sm:text-display">
               {t("title")}
             </h1>
             <p className="mt-6 max-w-xl text-lg text-muted sm:text-xl">{t("lead")}</p>
@@ -144,7 +144,7 @@ export async function Landing({ locale }: { locale: Locale }) {
         className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16"
       >
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <h2 id="passos" className="text-[2rem] leading-tight font-extrabold lg:text-[2.75rem]">
+          <h2 id="passos" className="text-[2rem] leading-tight font-semibold lg:text-[2.75rem]">
             {t("stepsTitle")}
           </h2>
           <div className="mt-8 hidden lg:block">{start}</div>
@@ -171,7 +171,7 @@ export async function Landing({ locale }: { locale: Locale }) {
       </section>
 
       <section aria-labelledby="faq">
-        <h2 id="faq" className="text-[2rem] leading-tight font-extrabold lg:text-[2.75rem]">
+        <h2 id="faq" className="text-[2rem] leading-tight font-semibold lg:text-[2.75rem]">
           {t("faqTitle")}
         </h2>
         <div className="mt-8 gap-x-12 lg:columns-2">
@@ -195,10 +195,10 @@ export async function Landing({ locale }: { locale: Locale }) {
 
       <section
         aria-labelledby="fecho"
-        className="relative overflow-hidden rounded-[2.5rem] bg-primary px-6 py-14 text-on-primary sm:px-12 sm:py-20"
+        className="relative overflow-hidden rounded-card bg-primary px-6 py-14 text-on-primary sm:px-12 sm:py-20"
       >
         <div className="relative z-10 max-w-2xl">
-          <h2 id="fecho" className="text-[2.25rem] leading-[1.02] font-extrabold sm:text-[3.5rem]">
+          <h2 id="fecho" className="text-[2.25rem] leading-[1.02] font-semibold sm:text-[3.5rem]">
             {t("closeTitle")}
           </h2>
           <p className="mt-5 max-w-xl text-lg">{t("closeBody")}</p>

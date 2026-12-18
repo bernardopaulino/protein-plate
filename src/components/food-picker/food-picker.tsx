@@ -109,7 +109,7 @@ export function FoodPicker({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("search")}
-            className="h-12 w-full rounded-full border border-border bg-surface pr-4 pl-11 outline-none focus:border-primary"
+            className="h-12 w-full rounded-control border border-border bg-surface pr-4 pl-11 outline-none focus:border-primary"
           />
         </div>
         {!searching ? (
@@ -129,7 +129,7 @@ export function FoodPicker({
                   aria-checked={on}
                   onClick={() => setSection(s)}
                   className={cn(
-                    "relative inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-200",
+                    "relative inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control border px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-200",
                     on
                       ? "border-primary text-on-primary"
                       : "border-border bg-surface text-muted hover:text-text",
@@ -139,7 +139,7 @@ export function FoodPicker({
                     <m.span
                       layoutId="food-section"
                       aria-hidden
-                      className="absolute inset-0 rounded-full bg-primary"
+                      className="absolute inset-0 rounded-[0.375rem] bg-primary"
                       transition={{ type: "spring", stiffness: 450, damping: 35 }}
                     />
                   ) : null}

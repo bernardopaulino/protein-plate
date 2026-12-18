@@ -68,7 +68,7 @@ export function Segmented<T extends string | number>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="flex w-full rounded-full border border-border bg-surface p-1"
+      className="flex w-full rounded-control border border-border bg-surface p-1"
     >
       {options.map((option) => {
         const on = option === value;
@@ -80,7 +80,7 @@ export function Segmented<T extends string | number>({
             aria-checked={on}
             onClick={() => onChange(option)}
             className={cn(
-              "relative min-h-11 flex-1 rounded-full px-2 text-base font-semibold transition-colors duration-200",
+              "relative min-h-11 flex-1 rounded-control px-2 text-base font-semibold transition-colors duration-200",
               on ? "text-on-primary" : "text-muted hover:text-text",
             )}
           >
@@ -88,7 +88,7 @@ export function Segmented<T extends string | number>({
               <m.span
                 layoutId={layoutId}
                 aria-hidden
-                className="absolute inset-0 rounded-full bg-primary"
+                className="absolute inset-0 rounded-[0.375rem] bg-primary"
                 transition={{ type: "spring", stiffness: 450, damping: 35 }}
               />
             ) : null}

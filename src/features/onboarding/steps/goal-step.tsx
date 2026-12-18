@@ -33,7 +33,7 @@ export function GoalStep({ draft, update }: StepProps) {
         <Illustration src={UI_IMAGES["misc:target"]} size={56} />
         <div aria-live="polite">
           <p className="text-sm font-semibold text-muted">{t("result")}</p>
-          <p className="font-display text-[2.75rem] leading-none font-extrabold text-primary">
+          <p className="font-display text-[2.75rem] leading-none font-semibold text-primary">
             {goal.target !== null ? <AnimatedNumber value={goal.target} /> : "—"}
             <span className="ml-1 text-xl font-bold">g</span>
           </p>

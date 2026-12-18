@@ -53,13 +53,10 @@ export function OptionCard({
       role={role}
       aria-checked={selected}
       onClick={onSelect}
-      whileTap={{ scale: 0.97 }}
       className={cn(
-        "relative flex w-full items-center gap-3 rounded-card border-2 bg-surface text-left transition-[border-color,background-color,box-shadow] duration-200 ease-out",
+        "relative flex w-full items-center gap-3 rounded-card border bg-surface text-left transition-[border-color,background-color,box-shadow] duration-200 ease-out",
         compact ? "min-h-14 px-3 py-2" : "min-h-20 px-3 py-3 sm:px-4",
-        selected
-          ? "border-primary bg-primary-soft shadow-[0_6px_20px_-12px_var(--primary)]"
-          : "border-border hover:border-primary/50",
+        selected ? "border-primary bg-primary-soft" : "border-border hover:border-primary/50",
       )}
     >
       {/* On mobile, the check moves to the illustration's corner: in two columns, the text needs
