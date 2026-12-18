@@ -215,11 +215,11 @@ test.describe("o meu dia", () => {
     const now = Number(await progress.getAttribute("aria-valuenow"));
     const max = Number(await progress.getAttribute("aria-valuemax"));
     const message = (await page
-      .getByText(/^(Faltam \d+ g\.|Meta atingida.*)$/)
+      .getByText(/^(Faltam? \d+ g\.|Meta atingida.*)$/)
       .first()
       .textContent())!;
     if (now < max) {
-      const missing = Number(/Faltam (\d+) g/.exec(message)?.[1]);
+      const missing = Number(/Faltam? (\d+) g/.exec(message)?.[1]);
       expect(Math.abs(missing - (max - now))).toBeLessThanOrEqual(1);
     } else {
       expect(message).toMatch(/^Meta atingida/);

@@ -63,7 +63,7 @@ export function UiShowcase() {
       <SuggestionChip
         protein={16.5}
         title="Skyr natural"
-        detail="1 × 1 iogurte · Lanche"
+        detail="1 iogurte · Lanche"
         onSelect={() => {}}
         actionLabel="Adicionar"
       />

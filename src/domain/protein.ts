@@ -86,9 +86,29 @@ export function formatProtein(grams: number, locale = "pt-PT"): string {
   return formatter(locale, value >= 10 ? 0 : 1).format(value);
 }
 
+/**
+ * Grams still missing, for "Faltam X g": whole grams, rounded up (3.1 → 4, so following it
+ * actually reaches the goal) and never 0 while something is missing. Decimals there were noise.
+ */
+export function missingGrams(grams: number): number {
+  return grams <= 0 ? 0 : Math.max(1, Math.ceil(grams - 1e-9));
+}
+
 /** Number of portions for display: "1", "1,5". */
 export function formatCount(count: number, locale = "pt-PT"): string {
   return formatter(locale, 1).format(count);
+}
+
+/**
+ * How many portions, the way people say it: one portion is just its label ("1 iogurte"); more of a
+ * "1 …" portion drops the redundant one ("2 × iogurte", not "2 × 1 iogurte"); other labels keep
+ * their own number ("2 × 3 fatias finas"). Labels come from content/foods, already lowercase-able.
+ */
+export function formatPortions(count: number, label: string, locale = "pt-PT"): string {
+  const text = label.toLowerCase();
+  if (count === 1) return text;
+  const single = /^1\s+(.+)$/.exec(text);
+  return `${formatCount(count, locale)} × ${single ? single[1] : text}`;
 }
 
 /** Rounds to half-portion steps (0.5). */

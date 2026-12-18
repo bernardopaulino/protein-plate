@@ -103,7 +103,7 @@ test.describe("com o plano feito", () => {
     const lunch = await openMeal(page, "Almoço");
     const decrease = lunch.getByRole("button", { name: /^(Menos meia porção|Tirar) / }).first();
     const missing = page
-      .getByText(/^Faltam \d+ g\.$/)
+      .getByText(/^Faltam? \d+ g\.$/)
       .filter({ visible: true })
       .first();
     for (let i = 0; i < 12 && !(await missing.isVisible()); i++) {
