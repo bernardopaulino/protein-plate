@@ -8,7 +8,6 @@ import { DEFAULT_COMBINATIONS, sortMeals } from "@/domain/meals";
 import { formatPortions, formatProtein, itemProtein, totalProtein } from "@/domain/protein";
 import { CATALOG, FOOD_INDEX, foodName } from "@/content/catalog";
 import { LandingStory, type StoryMeal } from "./landing-story";
-import { SectorGlyph } from "@/components/wheel/sector-glyph";
 import { Link } from "@/i18n/navigation";
 import { HTML_LANG, type Locale } from "@/i18n/routing";
 import { absoluteUrl } from "@/lib/seo";
@@ -152,13 +151,14 @@ export async function Landing({ locale }: { locale: Locale }) {
               key={key}
               className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-5 border-t border-border py-7 last:border-b sm:gap-7"
             >
-              <SectorGlyph
-                parts={steps.length}
-                filled={steps.slice(0, index + 1).map((_, i) => i)}
-                className="size-14 sm:size-16"
-              />
+              <span
+                aria-hidden
+                className="grid size-10 place-items-center rounded-control bg-primary-soft font-semibold text-primary tabular"
+              >
+                {index + 1}
+              </span>
               <div>
-                <h3 className="text-xl font-bold sm:text-2xl">{t(`steps.${key}.title`)}</h3>
+                <h3 className="text-xl font-semibold sm:text-2xl">{t(`steps.${key}.title`)}</h3>
                 <p className="mt-2 max-w-prose text-lg text-muted">{t(`steps.${key}.body`)}</p>
               </div>
             </li>
