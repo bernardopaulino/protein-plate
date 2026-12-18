@@ -18,7 +18,12 @@ import { useRouter } from "@/i18n/navigation";
 import { HTML_LANG } from "@/i18n/routing";
 import { EquipmentPicker, sameEquipment } from "./equipment-picker";
 import { ProteinTargetField, useProteinTarget } from "./protein-target";
-import { MoreOptions, RecipeFoodsField, RecipeSummary } from "./recipe-form-fields";
+import {
+  MoreOptions,
+  RecipeFoodsField,
+  RecipeSummary,
+  TimeAndServingsFields,
+} from "./recipe-form-fields";
 import {
   clampServings,
   initialMealFor,
@@ -179,36 +184,42 @@ export function RecipeForm({
               </p>
             </fieldset>
 
-            <ProteinTargetField value={protein} mealTarget={mealTarget} />
-
-            <fieldset className="min-w-0 border-t-2 border-text pt-4 [&>legend]:float-left [&>legend]:mb-3 [&>legend]:w-full [&>legend]:px-0 [&>legend~*]:clear-both">
-              <legend className="px-1 font-display text-lg font-bold">{t("equipment")}</legend>
-              <p className="mt-1 text-sm text-muted">{t("equipmentHint")}</p>
-              <EquipmentPicker
-                className="mt-3"
-                value={equipment}
-                onChange={setEquipment}
-                profileEquipment={profile.equipment}
-              />
-            </fieldset>
-
-            <RecipeFoodsField
-              headingId={`${formId}-foods`}
-              picking={picking}
-              onPickingChange={setPicking}
-              selected={selected}
-              onSelectedChange={setSelected}
-              pickable={pickable}
-              light={light}
-            />
-
             <MoreOptions
               id={`${formId}-more`}
               minutes={minutes}
-              onMinutesChange={setMinutes}
               servings={servings}
-              onServingsChange={setServings}
-            />
+              defaultOpen={picking || protein.custom || initialEquipment !== null}
+            >
+              <ProteinTargetField value={protein} mealTarget={mealTarget} />
+
+              <fieldset className="min-w-0 border-t-2 border-text pt-4 [&>legend]:float-left [&>legend]:mb-3 [&>legend]:w-full [&>legend]:px-0 [&>legend~*]:clear-both">
+                <legend className="px-1 font-display text-lg font-bold">{t("equipment")}</legend>
+                <p className="mt-1 text-sm text-muted">{t("equipmentHint")}</p>
+                <EquipmentPicker
+                  className="mt-3"
+                  value={equipment}
+                  onChange={setEquipment}
+                  profileEquipment={profile.equipment}
+                />
+              </fieldset>
+
+              <RecipeFoodsField
+                headingId={`${formId}-foods`}
+                picking={picking}
+                onPickingChange={setPicking}
+                selected={selected}
+                onSelectedChange={setSelected}
+                pickable={pickable}
+                light={light}
+              />
+
+              <TimeAndServingsFields
+                minutes={minutes}
+                onMinutesChange={setMinutes}
+                servings={servings}
+                onServingsChange={setServings}
+              />
+            </MoreOptions>
           </div>
 
           {/* Desktop: summary and button sticky alongside; on mobile, at the end of the form */}

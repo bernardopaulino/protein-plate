@@ -86,6 +86,8 @@ test.describe("conta própria (o limite é de 5 receitas por minuto por conta)",
 
     // With a food chosen through the groups
     await page.goto("/receitas/nova");
+    // One tap is enough for a recipe: everything else is under "Mais opções"
+    await page.getByRole("button", { name: /^Mais opções/ }).click();
     await page.getByRole("button", { name: "Quero usar alimentos que tenho" }).click();
     // Opens at breakfast (a light meal): the picker only shows light-meal foods
     await expect(page.getByText(/Como é uma refeição leve/)).toBeVisible();

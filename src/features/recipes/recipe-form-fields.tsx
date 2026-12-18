@@ -2,7 +2,7 @@
 
 import { ChevronDown, Sparkles, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { FilterChips } from "@/components/protein/chips";
 import { Button } from "@/components/ui/button";
 import { foodNameById } from "@/content/catalog";
@@ -117,22 +117,26 @@ export function RecipeFoodsField({
   );
 }
 
-/** "Mais opções": time and servings, closed by default (prefilled with what the person said). */
+/**
+ * "Mais opções": everything beyond the meal (protein, equipment, foods, time, servings), closed by
+ * default so a recipe is one tap away; the summary line says what will be used. Opens by itself
+ * when the person arrives with something already chosen (foods from "O meu dia", "Gerar outra").
+ */
 export function MoreOptions({
   id,
   minutes,
-  onMinutesChange,
   servings,
-  onServingsChange,
+  defaultOpen,
+  children,
 }: {
   id: string;
   minutes: MaxMinutes;
-  onMinutesChange: (minutes: MaxMinutes) => void;
   servings: number;
-  onServingsChange: (servings: number) => void;
+  defaultOpen: boolean;
+  children: ReactNode;
 }) {
   const t = useTranslations("recipes.form");
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
 
   return (
     <div className="border-y border-border">
@@ -154,34 +158,54 @@ export function MoreOptions({
           className={cn("size-5 transition-transform duration-200", open && "rotate-180")}
         />
       </button>
-      <div id={id} hidden={!open} className="grid gap-5 border-t border-border py-5 sm:grid-cols-2">
-        <fieldset className="min-w-0">
-          <legend className="font-semibold">{t("time")}</legend>
-          <FilterChips
-            className="mt-2"
-            label={t("time")}
-            options={MAX_MINUTES_OPTIONS.map((m) => ({
-              value: String(m),
-              label: t("minutes", { minutes: m }),
-            }))}
-            selected={[String(minutes)]}
-            onChange={(next) => {
-              const value = Number(next[0]);
-              if (isMaxMinutes(value)) onMinutesChange(value);
-            }}
-          />
-        </fieldset>
-        <fieldset className="min-w-0">
-          <legend className="font-semibold">{t("servings")}</legend>
-          <FilterChips
-            className="mt-2"
-            label={t("servings")}
-            options={["1", "2", "3", "4"].map((s) => ({ value: s, label: s }))}
-            selected={[String(servings)]}
-            onChange={(next) => next[0] && onServingsChange(Number(next[0]))}
-          />
-        </fieldset>
+      <div id={id} hidden={!open} className="flex flex-col gap-5 border-t border-border py-5">
+        {children}
       </div>
+    </div>
+  );
+}
+
+/** Time and servings, prefilled with what the person said in the preferences. */
+export function TimeAndServingsFields({
+  minutes,
+  onMinutesChange,
+  servings,
+  onServingsChange,
+}: {
+  minutes: MaxMinutes;
+  onMinutesChange: (minutes: MaxMinutes) => void;
+  servings: number;
+  onServingsChange: (servings: number) => void;
+}) {
+  const t = useTranslations("recipes.form");
+  return (
+    <div className="grid gap-5 border-t-2 border-text pt-4 sm:grid-cols-2">
+      <fieldset className="min-w-0">
+        <legend className="font-semibold">{t("time")}</legend>
+        <FilterChips
+          className="mt-2"
+          label={t("time")}
+          options={MAX_MINUTES_OPTIONS.map((m) => ({
+            value: String(m),
+            label: t("minutes", { minutes: m }),
+          }))}
+          selected={[String(minutes)]}
+          onChange={(next) => {
+            const value = Number(next[0]);
+            if (isMaxMinutes(value)) onMinutesChange(value);
+          }}
+        />
+      </fieldset>
+      <fieldset className="min-w-0">
+        <legend className="font-semibold">{t("servings")}</legend>
+        <FilterChips
+          className="mt-2"
+          label={t("servings")}
+          options={["1", "2", "3", "4"].map((s) => ({ value: s, label: s }))}
+          selected={[String(servings)]}
+          onChange={(next) => next[0] && onServingsChange(Number(next[0]))}
+        />
+      </fieldset>
     </div>
   );
 }
