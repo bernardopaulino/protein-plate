@@ -402,7 +402,7 @@ describe("POST /api/recipes: pipeline com o modelo simulado", () => {
     expect(logs).toContainEqual(expect.objectContaining({ msg: "recipe_retry_skipped" }));
   });
 
-  it("second failure: friendly error, the person's quota is given back, the daily total keeps it", async () => {
+  it("segunda falha: erro amigável, a quota da pessoa é devolvida e o total global fica gasto", async () => {
     const userId = await createUser(t.db);
     const respond = vi.fn(() => JSON.stringify({ title: "x" }));
     const result = await generateRecipe(
@@ -418,7 +418,7 @@ describe("POST /api/recipes: pipeline com o modelo simulado", () => {
     expect(rows.filter((r) => r.keyHash !== "global").every((r) => r.count === 0)).toBe(true);
   });
 
-  it("parallel requests never go past the quota (atomic reservation)", async () => {
+  it("pedidos em paralelo nunca passam a quota (reserva atómica)", async () => {
     const userId = await createUser(t.db);
     const small = { ...env, QUOTA_USER: 2 };
     // Four different requests (no cache between them), all at once
@@ -431,7 +431,7 @@ describe("POST /api/recipes: pipeline com o modelo simulado", () => {
     expect(results.filter((r) => !r.ok && r.code === "quota_exceeded")).toHaveLength(2);
   });
 
-  it("the daily total caps parallel requests too", async () => {
+  it("o total global também trava pedidos em paralelo", async () => {
     const users = await Promise.all([1, 2, 3].map(() => createUser(t.db)));
     const capped = { ...env, AI_DAILY_LIMIT: 1 };
     const results = await Promise.all(
