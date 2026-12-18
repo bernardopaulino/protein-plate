@@ -18,7 +18,7 @@
 - **Adjust the day**: half-portion steppers, an add-food drawer, "23 g to go" in an `aria-live` region and three one-tap suggestions to hit the goal.
 - **AI recipes** (`POST /api/recipes`): closed fields only; the meal goal, training, equipment and diet come from the profile; foods with allergens never reach the model; rate limiting and daily per-account quotas; cache, then a library of pre-generated recipes re-fitted to your portions, then the model; post-model validation with one retry. **Protein is always computed by the app**, never by the model.
 - **Whole-day recipes**: one recipe per meal, in parallel, then "Put the whole day in My day".
-- **Food catalog**: 168 foods as static pages, grouped like the welcome form, with protein per portion front and center and an optional "most protein per calorie" sort.
+- **Food catalog**: 147 foods as static pages (plus 21 pantry staples, like olive oil and salt, that only appear in recipes), grouped like the welcome form, with protein per portion front and center and an optional "most protein per calorie" sort.
 - **"Food Wheel" design**: the day is a wheel that fills up, each meal a slice, like the food wheel from Portuguese schools. The home page is a story where scrolling turns the wheel. A **3D plate** (three + React Three Fiber) fills up with the day's foods on desktop, loaded only after the LCP.
 - **Accounts**: Google and Apple via Better Auth, versioned consent, data export (JSON) and account deletion with recent login.
 - **Back office** (`admin/`, a separate Worker behind Cloudflare Access): dashboard, users, recipes and foods, never health data per person.
