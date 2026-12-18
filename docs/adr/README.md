@@ -1,0 +1,11 @@
+# Registos de decisões de arquitetura (ADR)
+
+Cada ADR regista uma decisão com peso: o contexto, o que se escolheu, o que ficou de fora e quando vale a pena revê-la. A especificação diz *o que* o sistema faz; os ADR dizem *porque* é assim e não de outra forma.
+
+| # | Decisão | Estado |
+| --- | --- | --- |
+| [0001](0001-contadores-de-operacao-na-d1.md) | Contadores de operação numa tabela da D1, não no Workers Analytics Engine | Aceite (4/11/2026) |
+| [0002](0002-conta-demo-partilhada.md) | Uma conta demo partilhada, reposta a cada hora, com quota por visitante | Aceite (18/12/2026) |
+| [0003](0003-sessao-em-cookie-cifrado.md) | A sessão em cache num cookie cifrado durante 5 minutos | Aceite (18/12/2026) |
+
+Formato: Contexto · Decisão · Alternativas · Consequências · Rever quando. Um ADR aceite não se reescreve; se a decisão mudar, escreve-se um novo que o substitui.
