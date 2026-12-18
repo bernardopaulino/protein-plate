@@ -64,7 +64,7 @@ export interface RecipeFormValues {
 }
 
 /**
- * The POST /api/recipes body. Protein and equipment are only sent when the person changed them:
+ * The POST /api/v1/recipes body. Protein and equipment are only sent when the person changed them:
  * without them, the server uses the meal's goal and the profile. Without "escolher alimentos", the
  * app picks.
  */

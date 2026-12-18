@@ -69,7 +69,7 @@ export function DayRecipeForm({
     setStatus("loading");
     setError(null);
     try {
-      const response = await fetch("/api/recipes/day", {
+      const response = await fetch("/api/v1/recipes/day", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

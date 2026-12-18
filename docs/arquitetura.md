@@ -108,7 +108,7 @@ Regras à parte, também no ESLint:
 
 ## Fluxos principais
 
-**Gerar uma receita** (`POST /api/recipes`): `app/api/recipes/route.ts` → `server/http/read-body.ts` (origem, tamanho, JSON) → contrato Zod (`domain/contracts/recipe.ts`) → sessão → `server/recipes/generate.ts`: base completada pela app (`domain/recipe-base.ts`) → rate limiting → cache → biblioteca (`server/recipes/library.ts`) → quotas (`server/services/quota.ts`) → modelo (`server/recipes/model-call.ts`, prompt em `server/ai/`) → `server/recipes/recipe-rules.ts` valida e a proteína é calculada pela app (`domain/protein.ts`) → D1 → `server/services/request-ops.ts` conta o resultado.
+**Gerar uma receita** (`POST /api/v1/recipes`): `app/api/v1/recipes/route.ts` → `server/http/read-body.ts` (origem, tamanho, JSON) → contrato Zod (`domain/contracts/recipe.ts`) → sessão → `server/recipes/generate.ts`: base completada pela app (`domain/recipe-base.ts`) → rate limiting → cache → biblioteca (`server/recipes/library.ts`) → quotas (`server/services/quota.ts`) → modelo (`server/recipes/model-call.ts`, prompt em `server/ai/`) → `server/recipes/recipe-rules.ts` valida e a proteína é calculada pela app (`domain/protein.ts`) → D1 → `server/services/request-ops.ts` conta o resultado.
 
 **Mudar o dia** (`/o-meu-dia`): `features/day/use-day.ts` aplica a mudança logo no ecrã e chama `saveDayAction` (`server/actions/day.ts`), que valida com Zod, confirma a ownership pela sessão e grava em `server/services/day.ts`.
 

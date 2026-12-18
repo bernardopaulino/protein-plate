@@ -170,9 +170,21 @@ test("sem sessão, gerar receitas pede para entrar", async ({ browser }) => {
   const page = await context.newPage();
   await page.goto("/receitas/nova");
   await expect(page).toHaveURL(/\/entrar\?next=%2Freceitas%2Fnova$/);
-  const response = await page.request.post("/api/recipes", {
-    data: { foodIds: ["ovo", "tomate"], meal: "almoco", maxMinutes: 20, servings: 1, locale: "pt" },
-  });
-  expect(response.status()).toBe(401);
+  const data = {
+    foodIds: ["ovo", "tomate"],
+    meal: "almoco",
+    maxMinutes: 20,
+    servings: 1,
+    locale: "pt",
+  };
+  // The versioned path and the one from before /api/v1 are the same handler
+  for (const path of ["/api/v1/recipes", "/api/recipes"]) {
+    const response = await page.request.post(path, { data });
+    expect([path, response.status()]).toEqual([path, 401]);
+  }
+  for (const path of ["/api/v1/recipes/day/0123456789abcdef01234567", "/api/recipes/day/x"]) {
+    const response = await page.request.get(path);
+    expect([path, response.status()]).toEqual([path, 401]);
+  }
   await context.close();
 });

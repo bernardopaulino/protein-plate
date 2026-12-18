@@ -19,7 +19,7 @@ export function DayJobProgress({ jobId, settled }: { jobId: string; settled: num
     let timer: ReturnType<typeof setTimeout> | undefined;
     const tick = async () => {
       try {
-        const response = await fetch(`/api/recipes/day/${jobId}`, { cache: "no-store" });
+        const response = await fetch(`/api/v1/recipes/day/${jobId}`, { cache: "no-store" });
         const body = recipeDayJobSchema.parse(await response.json());
         if (!alive || !body.ok) return;
         if (body.meals.filter((m) => m.status !== "pending").length !== settled) {

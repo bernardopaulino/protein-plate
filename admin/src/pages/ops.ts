@@ -146,7 +146,7 @@ export const COLUMNS: { label: string; meaning: string; value: (m: Counters) => 
   },
   {
     label: "5xx",
-    meaning: "Erros do servidor em /api/recipes, /api/auth e nas server actions.",
+    meaning: "Erros do servidor em /api/v1/recipes, /api/auth e nas server actions.",
     value: VALUE.server,
   },
 ];

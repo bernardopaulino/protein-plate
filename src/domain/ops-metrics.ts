@@ -21,7 +21,7 @@ export const OPS_METRICS = [
   "recipes.retry_skipped",
   // New recipe whose total model time exceeded RECIPE_SLOW_MS
   "recipes.slow",
-  // Unhandled exception in POST /api/recipes
+  // Unhandled exception in POST /api/v1/recipes
   "recipes.5xx",
   // /api/auth responses: invalid request, no session, forbidden, outside the allowlist,
   // body too large, Better Auth rate limiting, and server errors grouped together

@@ -104,7 +104,7 @@ function person(userId: string, profile: Partial<Actor["profile"]> = {}): Actor 
   };
 }
 
-describe("POST /api/recipes: pipeline com o modelo simulado", () => {
+describe("POST /api/v1/recipes: pipeline com o modelo simulado", () => {
   it("gera, calcula a proteína pela app e guarda receita + ingredientes", async () => {
     const userId = await createUser(t.db);
     const req = request();
@@ -679,7 +679,7 @@ describe("proteína à escolha, equipamento e sem cozinhar", () => {
   });
 });
 
-describe("POST /api/recipes/day: dia completo", () => {
+describe("POST /api/v1/recipes/day: dia completo", () => {
   const dayRequest = { maxMinutes: 20 as const, servings: 1, locale: "pt" as const };
 
   it("como job: a parte rápida deixa as refeições pendentes e cada uma aparece no job quando acaba", async () => {

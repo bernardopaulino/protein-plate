@@ -4,7 +4,7 @@ import { z } from "zod/mini";
 import { RECIPE_ERROR_CODES } from "../recipe-options";
 import { mealSchema } from "./common";
 
-/** `POST /api/recipes`: the new recipe's id, or why there isn't one. */
+/** `POST /api/v1/recipes`: the new recipe's id, or why there isn't one. */
 export const recipeResponseSchema = z.union([
   z.object({ ok: z.literal(true), id: z.string(), cached: z.boolean() }),
   z.object({ ok: z.literal(false), code: z.enum(RECIPE_ERROR_CODES) }),
@@ -12,8 +12,8 @@ export const recipeResponseSchema = z.union([
 export type RecipeResponse = z.infer<typeof recipeResponseSchema>;
 
 /**
- * `POST /api/recipes/day` (202): the job that generates the day after the response; the browser
- * follows it at `GET /api/recipes/day/<jobId>`. Refusals for the whole request come right away.
+ * `POST /api/v1/recipes/day` (202): the job that generates the day after the response; the browser
+ * follows it at `GET /api/v1/recipes/day/<jobId>`. Refusals for the whole request come right away.
  */
 export const recipeDayResponseSchema = z.union([
   z.object({ ok: z.literal(true), jobId: z.string() }),
@@ -26,7 +26,7 @@ export const recipeDayResponseSchema = z.union([
 ]);
 export type RecipeDayResponse = z.infer<typeof recipeDayResponseSchema>;
 
-/** `GET /api/recipes/day/<jobId>`: each meal pending, with its recipe, or with its own error. */
+/** `GET /api/v1/recipes/day/<jobId>`: each meal pending, with its recipe, or with its own error. */
 export const recipeDayJobSchema = z.union([
   z.object({
     ok: z.literal(true),
