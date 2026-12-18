@@ -9,6 +9,7 @@ import type { Db } from "../db/client-core";
 import * as authSchema from "../db/auth-schema";
 import { log } from "../log";
 import { appleClientSecret, revokeAppleToken, type AppleCredentials } from "./apple";
+import { hashedRateLimitStorage } from "./rate-limit-storage";
 import { CONSENT_COOKIE, FRESH_SESSION_SECONDS, SESSION_EXPIRES_IN } from "./config";
 
 const NAME_MAX_CHARS = 80;
@@ -186,7 +187,8 @@ export async function createAuth(
     },
     rateLimit: {
       enabled: true,
-      storage: "database",
+      // Not storage: "database": that one keeps the IP in plaintext in the key
+      customStorage: hashedRateLimitStorage(db, env.IP_HASH_SECRET),
       customRules: {
         "/delete-user": { window: 60, max: 5 },
         "/sign-in/social": { window: 60, max: 10 },

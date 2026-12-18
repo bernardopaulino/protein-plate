@@ -287,7 +287,8 @@ Desde 3/11/2026 o dia **vive só na D1**. O `/o-meu-dia` carrega-o do servidor e
 - User ID só da sessão; ownership antes de cada escrita; Zod em todas as fronteiras.
 - Cookies `HttpOnly`, `Secure`, `SameSite=Lax`; limites de tamanho de pedidos.
 - HSTS acrescentado pelo Worker só em HTTPS (o preview em `http://localhost` continua a funcionar).
-- Cabeçalhos: CSP restrita (próprio domínio + providers de login; sem Turnstile desde o login obrigatório), HSTS, `nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` restritiva, `frame-ancestors 'none'`.
+- Cabeçalhos: CSP que só abre o próprio domínio e os providers de login (sem Turnstile desde o login obrigatório). `script-src` mantém `'unsafe-inline'` para os scripts de hidratação do Next: um nonce obrigava a renderizar por pedido as páginas públicas, que hoje são estáticas; não há nenhum `dangerouslySetInnerHTML` com dados do utilizador. HSTS, `nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` restritiva, `frame-ancestors 'none'`.
+- O rate limiting do Better Auth não guarda o IP: a chave na tabela `rate_limit` é um HMAC com a chave diária, como nas quotas (`src/server/auth/rate-limit-storage.ts`). Os assets estáticos recebem `nosniff` e HSTS do `public/_headers`, porque não passam pelo Worker.
 - A IA só recebe ids e nomes de alimentos, a refeição, o equipamento e a dieta.
 - **Dados de saúde (RGPD, art. 9.º):** o peso e as alergias só se guardam com consentimento explícito (caixa no resumo do formulário, `health_consent_at`); sem consentimento, a pessoa escreve a meta à mão e não indica alergias. Exportar inclui-os; apagar a conta apaga-os. O backoffice nunca os mostra por pessoa (só contagens agregadas, com "<5" abaixo de 5).
 - Os contadores do funcionamento (`ops_counters`) são só nomes de um conjunto fixo e totais por dia: nunca o utilizador, o email, o IP, os alimentos ou o corpo de um pedido.
