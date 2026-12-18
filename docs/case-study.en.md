@@ -6,20 +6,22 @@
 >
 > Next.js 16 · TypeScript strict · Cloudflare Workers + D1 · Better Auth · AI SDK · Vitest + fast-check · Playwright
 
-<!-- TODO(launch): GIF of the first-time flow (landing → /comecar → /o-meu-dia) and link to production -->
+**Live:** [protein-plate.app](https://protein-plate.app) · **How it was built:** [README › How I built this](../README.md#how-i-built-this)
+
+![Protein Plate home page on desktop: "Protein without the diet." next to the day as a food wheel](screenshots/home-desktop.png)
 
 ## The problem
 
 People who want to eat more protein usually find one of two things: diet apps that ask you to log everything, count calories and weigh your food, or lists of "high-protein foods" with no sense of portion size. The real question is simpler: *with the food I already eat, how much am I missing, and what should I add?*
 
-Protein Plate answers that in under two minutes, with no account: you work out your goal, see a full day that already reaches it, adjust real portions and, if you want, generate a recipe from the foods you picked.
+Protein Plate answers that in under two minutes after signing in: a short welcome form (goal, meals and training, what you don't eat, what you like, your kitchen), then a full day built from your own foods that already reaches the goal. You adjust real portions and, if you want, generate recipes made for you.
 
 ## Principles behind the decisions
 
-Every feature was checked against seven principles written before any code (`docs/especificacao.md`, section 1). Three of them carried the most weight in technical decisions:
+Every feature was checked against seven principles written before any code (in [`docs/especificacao.md`](especificacao.md)). Three of them carried the most weight in technical decisions:
 
-- **Numbers you can trust.** Protein always comes from a curated database (Portugal's national food composition table, TCA, from INSA), never from the AI.
-- **Value before sign-up.** Everything works as a guest; the account only saves and syncs.
+- **Numbers you can trust.** Protein always comes from a curated food database in the repo (`content/foods`), never from the AI. The 168 foods have reviewed reference values; linking each one to its code in Portugal's food composition table (TCA, from INSA) is still to do.
+- **Personal from the start.** The first version worked without an account. Sign-in became mandatory once the day and the recipes depended on the person's preferences and restrictions; the home page and the food catalog stay open.
 - **Zero guilt.** Below the goal you see "23 g to go", never red and never "you failed".
 
 ## Technical decisions
@@ -45,7 +47,7 @@ Weight and allergies are health data (GDPR, Art. 9). They are stored only with e
 
 ### 4. Pure domain, property-tested
 
-The rules (goal, meals, example day, "To reach your goal" suggestions) live in `src/domain`, with no I/O and ~99% line coverage. The trickiest rule is the **deterministic example day**: for any goal from 80 to 250 g and any of the 57 meal combinations, the total must land between 100% and 110%. Instead of hand-picking cases, a **property-based** test (fast-check) covers the whole space.
+The rules (goal, meals, example day, "To reach your goal" suggestions) live in `src/domain`, with no I/O and 100% test coverage. The trickiest rule is the **deterministic example day**: for any goal from 80 to 250 g and any of the 57 meal combinations, the total must land between 100% and 110%. Instead of hand-picking cases, a **property-based** test (fast-check) covers the whole space.
 
 ### 5. Next.js 16 on Cloudflare Workers
 
@@ -58,7 +60,7 @@ Deployment uses `@opennextjs/cloudflare` on top of D1 in the EU jurisdiction. So
 
 ### 6. Privacy by design
 
-- No personal data in logs. For guest quotas, the IP only exists as an **HMAC with a daily key** derived from a secret and the date: enough to count today's requests, but not to track anyone from one day to the next.
+- No personal data in logs. Quotas are counted by an **HMAC with a daily key** derived from a secret and the date: the account id or IP is never stored, there's enough to count today's requests, but not to track anyone from one day to the next.
 - Sessions don't store IP or user agent. OAuth tokens are discarded, except Apple's refresh token (encrypted), which is needed to revoke access when the account is deleted.
 - Exporting your data (JSON) and deleting your account are built into the app, and deleting requires a recent login.
 
@@ -66,11 +68,11 @@ Deployment uses `@opennextjs/cloudflare` on top of D1 in the EU jurisdiction. So
 
 | Area | How |
 | --- | --- |
-| Domain | Vitest with ~99% line coverage in `src/domain`; fast-check for the example day |
+| Domain | Vitest with 100% coverage in `src/domain` (enforced in CI); fast-check for the example day |
 | Integration | Server Actions and `/api/recipes` against a local D1, with two users |
-| E2E | Playwright on mobile and desktop: first-time use, adjusting the day, generating a recipe (mocked model) |
+| E2E | Playwright on mobile and desktop: sign-in to a full day, the day surviving a reload and another browser, adjusting the day, generating a recipe (mocked model), the 3D plate, English |
 | Accessibility | axe-core on the main pages in light and dark mode; `aria-live` announcements for "X g to go"; `prefers-reduced-motion` |
-| AI | `eval:recipes`: 20 fixed combinations against the real model (validity, off-list ingredients, plausible protein, latency) |
+| AI | `eval:recipes`: 27 fixed cases against the real model (validity, off-list ingredients, plausible protein, latency) |
 | Performance | Lighthouse CI on mobile (weekly against staging and manually against production; fails below 90) |
 | Security | Strict CSP, Better Auth endpoint allowlist, mandatory login, rate limiting and per-account quotas, health data only with consent |
 
@@ -82,8 +84,6 @@ Deployment uses `@opennextjs/cloudflare` on top of D1 in the EU jurisdiction. So
 - **The runtime shapes the architecture.** Choosing Workers over a Node server had consequences for routing (no middleware), the database (a client per request) and testing (a real local D1 instead of mocks).
 
 ## Results
-
-<!-- To add: people and recipes generated in production (back office Dashboard) -->
 
 | Metric | Target | Result |
 | --- | --- | --- |

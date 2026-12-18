@@ -61,6 +61,15 @@ Decisions worth knowing:
 | Tests                                                     | unit and property-based tests for `src/domain`, integration tests on a real local D1 with two users per action, Playwright end-to-end on mobile and desktop, axe-core in light and dark mode |
 | CI                                                        | format, lint, types, content checks, unit and integration tests, OpenNext build, e2e, then deploy to staging; production is a manual workflow that refuses commits without a green CI        |
 
+## How I built this
+
+I built Protein Plate with Claude Code as a pair programmer. Using AI well was part of the work, so here is how it was split:
+
+- **What I decided:** the product and its seven principles, the domain rules (goal, meal weights, the example day), the architecture (Workers + D1, layers enforced by ESLint, the model never doing the math) and the trade-offs behind them. They were written in [`docs/especificacao.md`](docs/especificacao.md) before any code, and a change of decision goes there in the same commit as the code.
+- **What I delegated:** most of the typing: the scaffold, components, tests for the cases I specified, and refactors that touch many files. [`CLAUDE.md`](CLAUDE.md) holds the rules the agent has to follow, starting with the ten that never break (protein computed by the app, user id only from the session, no personal data in logs…).
+- **How I checked it:** nothing reaches `main` without lint, types, unit and integration tests, e2e and axe in CI. The rules where a wrong number would hurt have property-based tests, and the AI recipes have evals against the real model. When the output was wrong, the fix went into the spec or the rules as well as the code, so it wouldn't happen again.
+- **Why the history looks like this:** the first commits share the same minute because the project started from a written spec and a generated scaffold, committed together.
+
 ## Run locally
 
 Requires Node 24.

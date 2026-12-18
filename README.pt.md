@@ -48,6 +48,15 @@ Decisões que vale a pena conhecer:
 - **Dados de saúde só com consentimento**: o peso e as alergias guardam-se só com consentimento explícito, nunca vão para a IA nem aparecem por pessoa no backoffice.
 - **Sem PII nos registos**: quotas por HMAC com chave diária; sessões sem IP nem user agent; tokens OAuth descartados (exceto o refresh token da Apple, cifrado, para a revogar ao apagar a conta).
 
+## Como o fiz
+
+Fiz o Protein Plate com o Claude Code como par de programação. Usar bem a IA fez parte do trabalho, por isso fica aqui como se dividiu:
+
+- **O que decidi:** o produto e os seus sete princípios, as regras de domínio (meta, pesos das refeições, o dia exemplo), a arquitetura (Workers + D1, camadas verificadas pelo ESLint, o modelo nunca faz as contas) e os compromissos por trás. Ficaram escritos em [`docs/especificacao.md`](docs/especificacao.md) antes do código, e uma decisão que muda vai para lá no mesmo commit que o código.
+- **O que deleguei:** a maior parte da escrita: a base do projeto, componentes, testes para os casos que especifiquei e refactors que tocam muitos ficheiros. O [`CLAUDE.md`](CLAUDE.md) tem as regras que o agente tem de seguir, a começar pelas dez que nunca se quebram (proteína calculada pela app, user id só da sessão, sem dados pessoais nos registos…).
+- **Como verifiquei:** nada chega ao `main` sem lint, tipos, testes unitários e de integração, e2e e axe no CI. As regras em que um número errado faria mal têm testes property-based, e as receitas por IA têm avaliações contra o modelo real. Quando o resultado estava errado, a correção foi para a especificação ou para as regras, além do código, para não voltar a acontecer.
+- **Porque é que a história é assim:** os primeiros commits têm o mesmo minuto porque o projeto começou com uma especificação escrita e uma base gerada, registadas juntas.
+
 ## Correr localmente
 
 Precisa de Node 24.

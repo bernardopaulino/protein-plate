@@ -6,20 +6,22 @@
 >
 > Next.js 16 · TypeScript strict · Cloudflare Workers + D1 · Better Auth · AI SDK · Vitest + fast-check · Playwright
 
-<!-- TODO(lançamento): GIF da primeira utilização (landing → /comecar → /o-meu-dia) e link para produção -->
+**No ar:** [protein-plate.app](https://protein-plate.app) · **Como foi feito:** [README › Como o fiz](../README.pt.md#como-o-fiz)
+
+![Página inicial do Protein Plate no desktop: "Protein without the diet." ao lado do dia como uma roda dos alimentos](screenshots/home-desktop.png)
 
 ## O problema
 
 Quem quer comer mais proteína encontra quase sempre o mesmo: apps de dieta que pedem para registar tudo, contar calorias e pesar comida, ou listas de "alimentos proteicos" sem noção de porção. A pergunta real é mais simples: *com a comida que já como, quanto me falta e o que acrescento?*
 
-O Protein Plate responde a isso em menos de dois minutos, sem conta: calculas a meta, vês um dia completo que já lá chega, ajustas porções reais e, se quiseres, geras uma receita com os alimentos escolhidos.
+O Protein Plate responde a isso em menos de dois minutos depois de entrar: um formulário de boas-vindas curto (meta, refeições e treino, o que não comes, o que gostas, a tua cozinha) e logo a seguir um dia completo, com os teus alimentos, que já atinge a meta. Ajustas porções reais e, se quiseres, geras receitas feitas para ti.
 
 ## Princípios que guiaram as decisões
 
-Cada funcionalidade foi avaliada contra sete princípios escritos antes do código (`docs/especificacao.md`, secção 1). Três tiveram mais peso nas decisões técnicas:
+Cada funcionalidade foi avaliada contra sete princípios escritos antes do código (em [`docs/especificacao.md`](especificacao.md)). Três tiveram mais peso nas decisões técnicas:
 
-- **Números fiáveis.** A proteína vem sempre de uma base curada (TCA do INSA), nunca da IA.
-- **Valor antes de registo.** Tudo funciona como convidado; a conta só guarda e sincroniza.
+- **Números fiáveis.** A proteína vem sempre de uma base de alimentos curada no repositório (`content/foods`), nunca da IA. Os 168 alimentos têm valores de referência revistos; falta associar cada um ao seu código na TCA do INSA.
+- **Personalizado desde o início.** A primeira versão funcionava sem conta. O login passou a ser obrigatório quando o dia e as receitas passaram a depender das preferências e restrições da pessoa; a página inicial e o catálogo continuam abertos.
 - **Zero culpa.** Abaixo da meta aparece "Faltam 23 g", nunca vermelho nem "falhaste".
 
 ## Decisões técnicas
@@ -45,7 +47,7 @@ O peso e as alergias são dados de saúde (RGPD, art. 9.º): só se guardam com 
 
 ### 4. Domínio puro, testado por propriedades
 
-As regras (meta, refeições, dia exemplo, "fechar a meta") estão em `src/domain`, sem I/O, com ~99% das linhas cobertas por testes. A regra mais delicada é o **dia exemplo determinístico**: para qualquer meta de 80 a 250 g e qualquer uma das 57 combinações de refeições, o total tem de ficar entre 100% e 110%. Em vez de escolher casos à mão, um teste **property-based** (fast-check) percorre o espaço todo.
+As regras (meta, refeições, dia exemplo, "fechar a meta") estão em `src/domain`, sem I/O, com 100% de cobertura. A regra mais delicada é o **dia exemplo determinístico**: para qualquer meta de 80 a 250 g e qualquer uma das 57 combinações de refeições, o total tem de ficar entre 100% e 110%. Em vez de escolher casos à mão, um teste **property-based** (fast-check) percorre o espaço todo.
 
 ### 5. Next.js 16 em Cloudflare Workers
 
@@ -58,7 +60,7 @@ O deploy é feito com `@opennextjs/cloudflare` sobre D1 na jurisdição UE. Algu
 
 ### 6. Privacidade por construção
 
-- Sem dados pessoais nos registos. Para as quotas de convidado, o IP só existe como **HMAC com uma chave diária** derivada de um segredo e da data: dá para contar pedidos de hoje, mas não para seguir alguém de um dia para o outro.
+- Sem dados pessoais nos registos. As quotas contam-se por um **HMAC com uma chave diária** derivada de um segredo e da data: o id da conta ou o IP nunca se guardam, dá para contar os pedidos de hoje, mas não para seguir alguém de um dia para o outro.
 - As sessões não guardam IP nem user agent. Os tokens OAuth são descartados, exceto o refresh token da Apple (cifrado), que é preciso para revogar o acesso ao apagar a conta.
 - Exportar os dados (JSON) e apagar a conta fazem parte da app, e apagar exige login recente.
 
@@ -66,11 +68,11 @@ O deploy é feito com `@opennextjs/cloudflare` sobre D1 na jurisdição UE. Algu
 
 | Área | Como |
 | --- | --- |
-| Domínio | Vitest com ~99% das linhas de `src/domain` cobertas; fast-check para o dia exemplo |
+| Domínio | Vitest com 100% de cobertura em `src/domain` (exigida no CI); fast-check para o dia exemplo |
 | Integração | Server Actions e `/api/recipes` contra uma D1 local, com dois utilizadores |
-| E2E | Playwright em mobile e desktop: primeira utilização, ajustar o dia, gerar receita (modelo simulado) |
+| E2E | Playwright em mobile e desktop: de entrar a um dia completo, o dia a sobreviver a recarregar e a outro browser, ajustar o dia, gerar receita (modelo simulado), o prato 3D, inglês |
 | Acessibilidade | axe-core nas páginas principais em claro e escuro; anúncios `aria-live` no "Faltam X g"; `prefers-reduced-motion` |
-| IA | `eval:recipes`: 20 combinações fixas contra o modelo real (validade, ingredientes fora da lista, proteína plausível, latência) |
+| IA | `eval:recipes`: 27 casos fixos contra o modelo real (validade, ingredientes fora da lista, proteína plausível, latência) |
 | Performance | Lighthouse CI em mobile (semanal contra o staging e à mão contra a produção; falha abaixo de 90) |
 | Segurança | CSP restrita, allowlist dos endpoints do Better Auth, login obrigatório, rate limiting e quotas por conta, dados de saúde só com consentimento |
 
@@ -82,8 +84,6 @@ O deploy é feito com `@opennextjs/cloudflare` sobre D1 na jurisdição UE. Algu
 - **O runtime manda na arquitetura.** Escolher Workers em vez de um servidor Node teve consequências nas rotas (sem middleware), na base de dados (cliente por pedido) e nos testes (D1 local real em vez de mocks).
 
 ## Resultados
-
-<!-- Por acrescentar: pessoas e receitas geradas em produção (Painel do backoffice) -->
 
 | Métrica | Meta | Resultado |
 | --- | --- | --- |
