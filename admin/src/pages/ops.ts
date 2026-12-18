@@ -1,3 +1,5 @@
+// The same limits as the app's hourly alerts
+import { FAILED_LIMIT, SLOW_LIMIT } from "@/domain/ops-alerts";
 import { RECIPE_ERROR_CODES } from "@/domain/recipe-options";
 import { columnChart, type Column, type IconName } from "../ui/charts";
 import type { AdminDb } from "../data/db";
@@ -149,10 +151,6 @@ export const COLUMNS: { label: string; meaning: string; value: (m: Counters) => 
   },
 ];
 
-/** Above this share of recipes requested from the model, failures need attention. */
-export const FAILED_LIMIT = 0.05;
-/** Above this share of new recipes, slow ones need attention. */
-export const SLOW_LIMIT = 0.1;
 /**
  * "Desde ontem": counters are per day (UTC), so today and yesterday always cover the last 24 hours
  * (and sometimes a bit more).

@@ -1,3 +1,4 @@
+import { OPS_ALERTS } from "./ops-alerts";
 import { RECIPE_ERROR_CODES, type RecipeErrorCode } from "./recipe-options";
 
 /**
@@ -35,6 +36,8 @@ export const OPS_METRICS = [
   "actions.error",
   // Server Action that returned a rejection (session, validation, owner, missing profile)
   "actions.rejected",
+  // An hourly alert went out (at most one per name and day: src/server/services/ops-alerts.ts)
+  ...OPS_ALERTS.map((alert) => `alerts.${alert}` as const),
 ] as const;
 
 export type OpsMetric = (typeof OPS_METRICS)[number];
@@ -44,6 +47,12 @@ export type OpsCounts = Partial<Record<OpsMetric, number>>;
 
 /** Above this (total model time, both attempts), a new recipe counts as slow. */
 export const RECIPE_SLOW_MS = 10_000;
+
+const METRIC_NAMES: ReadonlySet<string> = new Set(OPS_METRICS);
+
+export function isOpsMetric(name: string): name is OpsMetric {
+  return METRIC_NAMES.has(name);
+}
 
 /** The counter's day, in UTC (on purpose: they are server counters, not anyone's local time). */
 export function opsDay(ms: number): string {

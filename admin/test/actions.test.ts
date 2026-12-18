@@ -369,6 +369,7 @@ describe("apagar uma conta", () => {
         "day_plans",
         "meal_recipes",
         "profiles",
+        "recipe_jobs",
         "saved_recipes",
         "session",
         "user_recipes",

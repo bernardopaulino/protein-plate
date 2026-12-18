@@ -373,7 +373,10 @@ O prato do dia em 3D, para a ideia se perceber num segundo (com comida de verdad
 - `recipes.error.<código>`, um por código de `RECIPE_ERROR_CODES` (`invalid_request`, `unknown_food`, `restricted_food`, `needs_cooking`, `unauthorized`, `onboarding_required`, `rate_limited`, `quota_exceeded`, `generation_failed`, `service_unavailable`);
 - `recipes.retry` (houve segunda tentativa), `recipes.retry_skipped` (não arrancou por causa do prazo de 14 s), `recipes.slow` (receita nova com mais de 10 s de modelo), `recipes.5xx` (exceção em `POST /api/recipes`; a resposta continua a ser a do Next);
 - `auth.400`, `auth.401`, `auth.403`, `auth.404`, `auth.413`, `auth.429` e `auth.5xx` (respostas de `/api/auth/*`, os 5xx e as exceções juntos);
-- `actions.rejected` (Server Action devolveu `ok: false`) e `actions.error` (lançou uma exceção), via `countedAction` (`src/server/actions/shared.ts`).
+- `actions.rejected` (Server Action devolveu `ok: false`) e `actions.error` (lançou uma exceção), via `countedAction` (`src/server/actions/shared.ts`);
+- `alerts.<nome>`: um alerta de hora a hora saiu (ver abaixo).
+
+**Alertas** (decidido a 18/12/2026): o backoffice só mostra os problemas a quem o abre. Por isso, o cron de hora a hora avalia os contadores de hoje e de ontem (UTC) com as mesmas regras do backoffice, que vivem num só sítio (`src/domain/ops-alerts.ts`): algum erro do servidor, mais de 5% das receitas pedidas ao modelo falhadas ou mais de 10% das novas lentas (as duas só com 10 receitas ou mais, para não alertar por 1 em 3), ou o limite global atingido. Cada alerta sai no máximo uma vez por dia (o envio conta como `alerts.<nome>`) e vai sempre para os registos do Worker (`ops_alert`, só nomes); por email também, quando o ambiente tem o binding `ALERTS` (Email Routing) e `ALERT_TO`/`ALERT_FROM` (`docs/setup.md`). O email não leva dados pessoais.
 
 ## 13. Backoffice
 
