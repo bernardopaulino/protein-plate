@@ -706,6 +706,17 @@
     "legal": "Ao continuar, confirmas que tens 16 anos ou mais e aceitas os <terms>Termos</terms> e a <privacy>Política de Privacidade</privacy>.",
     "error": "Não conseguimos entrar. Tenta outra vez."
   },
+  "demo": {
+    "start": "Ver a app sem conta",
+    "starting": "A abrir a demo…",
+    "hint": "Uma conta de demonstração, partilhada e reposta a cada hora. Sem dados teus.",
+    "error": "Não deu para abrir a demo agora. Tenta daqui a um minuto.",
+    "homeLink": "Ou vê a app sem conta",
+    "bannerLabel": "Modo demonstração",
+    "bannerTitle": "Estás na demo.",
+    "bannerBody": "Mexe à vontade: o dia volta ao início a cada hora. Para guardares o teu, cria a tua conta.",
+    "createAccount": "Criar a minha conta"
+  },
   "seo": {
     "homeTitle": "Protein Plate: proteína sem dieta, com comida de verdade",
     "homeDescription": "Calcula a tua meta diária de proteína e vê um dia completo com os alimentos de que gostas, em porções reais, e receitas feitas para ti. Sem dieta e sem contar calorias.",

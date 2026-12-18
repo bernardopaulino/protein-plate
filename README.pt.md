@@ -1,6 +1,6 @@
 # Protein Plate
 
-> [English](README.md) · No ar em [protein-plate.app](https://protein-plate.app)
+> [English](README.md) · No ar em [protein-plate.app](https://protein-plate.app) · sem conta: **Ver a app sem conta** na página de entrada abre uma demo partilhada
 
 **Protein without the diet.** Uma web app que mostra que atingir a meta diária de proteína é fácil com comida de verdade: entras com o Google ou a Apple, respondes a um formulário de dois minutos (meta, refeições e treino, o que não comes, o que gostas, a tua cozinha), vês um dia completo com os teus alimentos que já chega à meta e geras receitas por IA feitas para ti. Sem dieta, sem contar calorias.
 

@@ -7,6 +7,7 @@ import { Wheel } from "@/components/wheel/wheel";
 import { Link, getPathname } from "@/i18n/navigation";
 import type { SocialProvider } from "@/lib/auth-providers";
 import { acceptTermsAction } from "@/server/actions/account";
+import { DemoButton } from "./demo-button";
 import { ProviderButtons } from "./provider-buttons";
 
 /** The wheel behind the card: a half-finished day, waiting to be completed (decorative). */
@@ -28,10 +29,13 @@ export function SignIn({
   providers,
   next,
   failed,
+  demo,
 }: {
   providers: SocialProvider[];
   next: string;
   failed: boolean;
+  /** "Ver a app sem conta" (the shared demo account), when the environment has it on. */
+  demo: boolean;
 }) {
   const t = useTranslations("signIn");
   const tm = useTranslations("meals");
@@ -88,6 +92,11 @@ export function SignIn({
               ),
             })}
           </p>
+          {demo ? (
+            <div className="mt-5 border-t border-border pt-5">
+              <DemoButton />
+            </div>
+          ) : null}
         </div>
       </div>
 

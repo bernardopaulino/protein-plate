@@ -706,6 +706,17 @@
     "legal": "By continuing, you confirm that you are 16 or older and accept the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>.",
     "error": "We couldn't sign you in. Try again."
   },
+  "demo": {
+    "start": "See the app without an account",
+    "starting": "Opening the demo…",
+    "hint": "A shared demo account, reset every hour. None of your data.",
+    "error": "Couldn't open the demo right now. Try again in a minute.",
+    "homeLink": "Or see the app without an account",
+    "bannerLabel": "Demo mode",
+    "bannerTitle": "You're in the demo.",
+    "bannerBody": "Change anything: the day goes back to the start every hour. To keep your own, create your account.",
+    "createAccount": "Create my account"
+  },
   "seo": {
     "homeTitle": "Protein Plate: protein without the diet, with real food",
     "homeDescription": "Work out your daily protein goal and see a full day with the foods you like, in real portions, plus recipes made for you. No diet and no calorie counting.",

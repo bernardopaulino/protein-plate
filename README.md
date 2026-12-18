@@ -2,7 +2,7 @@
 
 **Protein without the diet.** A web app that shows hitting your daily protein goal is easy with real food. Sign in with Google or Apple, answer a two-minute welcome form (goal, meals and training, what you don't eat, what you like, your kitchen), and you get a full day built from your own foods that already reaches the goal. Adjust real portions, then generate AI recipes made for you. No diet, no calorie counting.
 
-**Live:** [protein-plate.app](https://protein-plate.app) (English at [/en](https://protein-plate.app/en)) · **Case study:** [docs/case-study.en.md](docs/case-study.en.md) · [Versão em português](README.pt.md)
+**Live:** [protein-plate.app](https://protein-plate.app) (English at [/en](https://protein-plate.app/en)); no account needed: **See the app without an account** on the sign-in page opens a shared demo · **Case study:** [docs/case-study.en.md](docs/case-study.en.md) · [Versão em português](README.pt.md)
 
 ![Protein Plate home page on desktop: "Protein without the diet." next to the day as a food wheel](docs/screenshots/home-desktop.png)
 

@@ -1,6 +1,6 @@
 /**
  * Our own Worker (OpenNext custom worker): validates the variables before serving any dynamic
- * request and runs the hourly cleanup (cron in wrangler.jsonc).
+ * request and runs the hourly cleanup and the demo reset (cron in wrangler.jsonc).
  */
 // The file only exists after the OpenNext build (@ts-expect-error would fail after the build)
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -10,6 +10,7 @@ import { InvalidEnvError, parseEnv } from "../src/lib/env";
 import { createDb } from "../src/server/db/client-core";
 import { errorName, log } from "../src/server/log";
 import { cleanUpExpiredRows } from "../src/server/services/cleanup";
+import { resetDemo } from "../src/server/services/demo";
 
 const app = openNext as Required<Pick<ExportedHandler<CloudflareEnv>, "fetch">>;
 
@@ -84,11 +85,20 @@ const handler: ExportedHandler<CloudflareEnv> = {
   },
 
   async scheduled(_event, env, ctx) {
+    const db = createDb(env.DB);
     ctx.waitUntil(
-      cleanUpExpiredRows(createDb(env.DB)).catch((err: unknown) => {
+      cleanUpExpiredRows(db).catch((err: unknown) => {
         log({ level: "error", msg: "cleanup_failed", name: errorName(err) });
       }),
     );
+    // The shared demo account goes back to its starting day every hour
+    if (env.DEMO === "on") {
+      ctx.waitUntil(
+        resetDemo(db).catch((err: unknown) => {
+          log({ level: "error", msg: "demo_reset_failed", name: errorName(err) });
+        }),
+      );
+    }
   },
 };
 

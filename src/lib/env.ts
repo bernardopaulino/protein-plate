@@ -28,6 +28,8 @@ export const envSchema = z
     QUOTA_USER: positiveInt,
     ANTHROPIC_API_KEY: optional,
     IP_HASH_SECRET: z.string().min(32, "mínimo 32 caracteres"),
+    /** "Ver a app sem conta": signs into the shared demo account (src/server/services/demo.ts). */
+    DEMO: z.enum(["on", "off"]).default("off"),
   })
   .superRefine((env, ctx) => {
     const issue = (path: string, message: string) =>
