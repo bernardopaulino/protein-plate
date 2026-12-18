@@ -71,6 +71,10 @@ export async function createAuth(
       updateAge: 24 * 60 * 60,
       // Deleting the account (no password) requires a session created less than 5 minutes ago
       freshAge: FRESH_SESSION_SECONDS,
+      // The session in a cookie for 5 minutes: most requests skip the D1 read. Encrypted (JWE), so
+      // the name and email in it can't be read from the cookie. The cost: a session deleted
+      // elsewhere (another device) stays valid here for up to 5 minutes
+      cookieCache: { enabled: true, maxAge: 5 * 60, strategy: "jwe" },
     },
     socialProviders: {
       ...(google
