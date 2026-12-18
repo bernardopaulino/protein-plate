@@ -185,7 +185,23 @@
     "fromRecipe": "Recipe: {title}",
     "kcalToggle": "Calories",
     "kcalDay": "≈ {kcal} kcal with these foods",
-    "suggestionAction": "Add"
+    "suggestionAction": "Add",
+    "log": {
+      "title": "Your week",
+      "lead": "If you like, mark the days you ate your day. It stays just for you.",
+      "weekLabel": "Last 7 days",
+      "grams": "{grams} g",
+      "dayMarked": "{date}: {grams} g of protein",
+      "dayEmpty": "{date}: not marked",
+      "mark": "I ate this today",
+      "todayMarked": "Today: {grams} g of protein.",
+      "update": "Update",
+      "unmark": "Remove the mark",
+      "marked": "Marked: {grams} g of protein today.",
+      "unmarked": "Mark removed.",
+      "stillSaving": "Your day is still saving. Try again in a moment.",
+      "error": "We couldn't mark it. Try again."
+    }
   },
   "drawer": {
     "title": "Add to {meal}",
@@ -422,7 +438,7 @@
     "privacyTitle": "Privacy policy",
     "termsTitle": "Terms of use",
     "updated": "Last updated: {date}",
-    "date": "November 6, 2026",
+    "date": "December 18, 2026",
     "privacy": {
       "who": {
         "title": "Who we are",
@@ -434,7 +450,7 @@
       },
       "plan": {
         "title": "Your plan",
-        "body": "We store your daily goal, training intensity, meals (including the ones before and after training), type of diet, the foods you like, the equipment and time you have to cook, whether you want to see calories, your day and the recipes you save. We use this to personalize your day and your recipes (performance of the contract)."
+        "body": "We store your daily goal, training intensity, meals (including the ones before and after training), type of diet, the foods you like, the equipment and time you have to cook, whether you want to see calories, your day, the days you mark with \"I ate this today\" (the date, the foods and that day's protein) and the recipes you save. We use this to personalize your day and your recipes (performance of the contract)."
       },
       "health": {
         "title": "Health data",

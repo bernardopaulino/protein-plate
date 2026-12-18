@@ -257,6 +257,27 @@ export const userRecipes = sqliteTable(
 );
 
 /** The recipe used for a meal of the day ("Usar no meu almoço"): one per meal. */
+/**
+ * "Comi isto hoje" (optional): one row per person and local date, with a snapshot of the day as it
+ * was (items as JSON) and the protein the app calculated. Never a meal-by-meal diary.
+ */
+export const dayLogs = sqliteTable(
+  "day_logs",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** The person's local date, YYYY-MM-DD. */
+    date: text("date").notNull(),
+    proteinG: real("protein_g").notNull(),
+    /** The daily target on that date (it may change later). */
+    targetG: integer("target_g").notNull(),
+    itemsJson: text("items_json").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.date] })],
+);
+
 export const mealRecipes = sqliteTable(
   "meal_recipes",
   {

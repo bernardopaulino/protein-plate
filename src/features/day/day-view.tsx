@@ -12,11 +12,13 @@ import { mealTargets, sortMeals, type Meal } from "@/domain/meals";
 import { mealProtein, roundForDisplay, totalProtein, type PlanItem } from "@/domain/protein";
 import { allowedFoods, type Diet } from "@/domain/preferences";
 import { closeTheGoal } from "@/domain/suggestions";
+import type { DayLogEntry } from "@/domain/day-log";
 import { HTML_LANG } from "@/i18n/routing";
 import { clearLegacyStorage } from "@/lib/legacy-storage";
 import { AddFoodDrawer } from "./add-food-drawer";
 import { CloseGoalPanel } from "./close-goal-panel";
 import { DayHeader } from "./day-header";
+import { DayLog } from "./day-log";
 import { MealPanel } from "./meal-panel";
 import { MealRow } from "./meal-row";
 import { MealSheet } from "./meal-sheet";
@@ -47,6 +49,7 @@ export function DayView({
   preferences,
   mealRecipes = {},
   showKcal = false,
+  dayLogs = {},
 }: {
   day: { profile: DayProfile; items: PlanItem[]; revision: number };
   preferences: DayPreferences;
@@ -54,6 +57,8 @@ export function DayView({
   showKcal?: boolean;
   /** The recipe used in each meal ("Pôr no meu dia" on the recipe page). */
   mealRecipes?: Partial<Record<Meal, { id: string; title: string }>>;
+  /** "Comi isto hoje": the marked dates around this week. */
+  dayLogs?: Record<string, DayLogEntry>;
 }) {
   const t = useTranslations("today");
   const tm = useTranslations("meals");
@@ -86,6 +91,7 @@ export function DayView({
     remove,
     otherOptions,
     retry,
+    currentRevision,
   } = useDay({ initialItems: day.items, initialRevision: day.revision, profile, personal });
 
   // Older versions kept a copy of the day (with the weight) in the browser: no longer needed
@@ -236,6 +242,11 @@ export function DayView({
           </ul>
           <CloseGoalPanel close={close} add={add} />
           <ResetActions isExample={isExample} otherOptions={otherOptions} />
+          <DayLog
+            initialLogs={dayLogs}
+            canLog={status === "saved" && allItems.length > 0}
+            currentRevision={currentRevision}
+          />
         </div>
 
         {/* xl: the open meal, the only white panel on the table */}

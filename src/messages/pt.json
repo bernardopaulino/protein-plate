@@ -185,7 +185,23 @@
     "fromRecipe": "Receita: {title}",
     "kcalToggle": "Calorias",
     "kcalDay": "≈ {kcal} kcal com estes alimentos",
-    "suggestionAction": "Adicionar"
+    "suggestionAction": "Adicionar",
+    "log": {
+      "title": "A tua semana",
+      "lead": "Se quiseres, marca os dias em que comeste o teu dia. Fica só para ti.",
+      "weekLabel": "Últimos 7 dias",
+      "grams": "{grams} g",
+      "dayMarked": "{date}: {grams} g de proteína",
+      "dayEmpty": "{date}: sem marca",
+      "mark": "Comi isto hoje",
+      "todayMarked": "Hoje: {grams} g de proteína.",
+      "update": "Atualizar",
+      "unmark": "Tirar a marca",
+      "marked": "Marcado: {grams} g de proteína hoje.",
+      "unmarked": "Marca tirada.",
+      "stillSaving": "O teu dia ainda está a ser guardado. Tenta daqui a um instante.",
+      "error": "Não conseguimos marcar. Tenta outra vez."
+    }
   },
   "drawer": {
     "title": "Adicionar a {meal}",
@@ -422,7 +438,7 @@
     "privacyTitle": "Política de privacidade",
     "termsTitle": "Termos de utilização",
     "updated": "Última atualização: {date}",
-    "date": "6 de novembro de 2026",
+    "date": "18 de dezembro de 2026",
     "privacy": {
       "who": {
         "title": "Quem somos",
@@ -434,7 +450,7 @@
       },
       "plan": {
         "title": "O teu plano",
-        "body": "Guardamos a tua meta diária, a intensidade do treino, as refeições (incluindo as de antes e depois do treino), o tipo de alimentação, os alimentos de que gostas, o equipamento e o tempo que tens para cozinhar, se queres ver as calorias, o teu dia e as receitas que guardares. Usamos isto para personalizar o dia e as receitas (execução do contrato)."
+        "body": "Guardamos a tua meta diária, a intensidade do treino, as refeições (incluindo as de antes e depois do treino), o tipo de alimentação, os alimentos de que gostas, o equipamento e o tempo que tens para cozinhar, se queres ver as calorias, o teu dia, os dias que marcares com \"Comi isto hoje\" (a data, os alimentos e a proteína desse dia) e as receitas que guardares. Usamos isto para personalizar o dia e as receitas (execução do contrato)."
       },
       "health": {
         "title": "Dados de saúde",

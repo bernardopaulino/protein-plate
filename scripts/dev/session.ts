@@ -53,7 +53,7 @@ const sql = [
   // Favorites, the recipe history and the day's recipes too: an e2e rerun on the same local
   // database must start like the first run (a cached recipe would come back already a favorite)
   ...(fresh
-    ? ["saved_recipes", "user_recipes", "meal_recipes", "recipe_jobs"].map(
+    ? ["saved_recipes", "user_recipes", "meal_recipes", "recipe_jobs", "day_logs"].map(
         (table) => `DELETE FROM ${table} WHERE user_id = ${q(userId)};`,
       )
     : []),
