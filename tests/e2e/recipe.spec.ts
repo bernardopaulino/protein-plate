@@ -152,6 +152,7 @@ test.describe("dia completo e proteína à escolha (conta própria)", () => {
     await completeOnboarding(page);
 
     await page.goto("/receitas/nova");
+    await page.getByRole("button", { name: /^Mais opções/ }).click();
     await page.getByRole("radio", { name: /^Escolho eu/ }).click();
     const grams = page.getByLabel("Gramas de proteína por dose");
     await grams.fill("35");
