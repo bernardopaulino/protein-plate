@@ -64,7 +64,7 @@ O env é validado com Zod (`src/lib/env.ts`): `BETTER_AUTH_SECRET` e `IP_HASH_SE
 
 ## Variáveis públicas (`wrangler.jsonc`)
 
-`APP_ENV`, `BETTER_AUTH_URL`, `AI_MODEL` (`claude-haiku-5-5`), `AI_MODE` (`live` ou `mock`), `AI_DAILY_LIMIT`, `QUOTA_USER` (15), `QUOTA_DEMO` (3, por visitante na conta demo).
+`APP_ENV`, `BETTER_AUTH_URL`, `AI_MODEL` (`claude-haiku-5-5`), `AI_MODE` (`live` ou `mock`), `AI_DAILY_LIMIT`, `QUOTA_USER` (15), `QUOTA_DEMO` (6, por visitante nas contas demo).
 
 - `FOOD_DATA_VERSION` vem de `content/foods/meta.json` (gerado em `src/content/foods.generated.ts`) e `PROMPT_VERSION` do ficheiro do prompt: ficam junto do que versionam, sem risco de desencontro.
 - `BETTER_AUTH_URL` é pública e fica em `vars`.

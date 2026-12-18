@@ -11,17 +11,12 @@ export const recipeResponseSchema = z.union([
 ]);
 export type RecipeResponse = z.infer<typeof recipeResponseSchema>;
 
-/** `POST /api/recipes/day`: each meal brings its recipe or its own error (the rest of the day still counts). */
+/**
+ * `POST /api/recipes/day` (202): the job that generates the day after the response; the browser
+ * follows it at `GET /api/recipes/day/<jobId>`. Refusals for the whole request come right away.
+ */
 export const recipeDayResponseSchema = z.union([
-  z.object({
-    ok: z.literal(true),
-    recipes: z.array(
-      z.union([
-        z.object({ meal: mealSchema, ok: z.literal(true), id: z.string() }),
-        z.object({ meal: mealSchema, ok: z.literal(false), code: z.enum(RECIPE_ERROR_CODES) }),
-      ]),
-    ),
-  }),
+  z.object({ ok: z.literal(true), jobId: z.string() }),
   z.object({
     ok: z.literal(false),
     code: z.enum(RECIPE_ERROR_CODES),
@@ -30,3 +25,24 @@ export const recipeDayResponseSchema = z.union([
   }),
 ]);
 export type RecipeDayResponse = z.infer<typeof recipeDayResponseSchema>;
+
+/** `GET /api/recipes/day/<jobId>`: each meal pending, with its recipe, or with its own error. */
+export const recipeDayJobSchema = z.union([
+  z.object({
+    ok: z.literal(true),
+    done: z.boolean(),
+    meals: z.array(
+      z.union([
+        z.object({ meal: mealSchema, status: z.literal("pending") }),
+        z.object({ meal: mealSchema, status: z.literal("ok"), id: z.string() }),
+        z.object({
+          meal: mealSchema,
+          status: z.literal("failed"),
+          code: z.enum(RECIPE_ERROR_CODES),
+        }),
+      ]),
+    ),
+  }),
+  z.object({ ok: z.literal(false), code: z.enum(["unauthorized", "not_found"]) }),
+]);
+export type RecipeDayJob = z.infer<typeof recipeDayJobSchema>;

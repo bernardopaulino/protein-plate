@@ -383,7 +383,9 @@
       "retry": "Generate just this one",
       "again": "Generate another day",
       "empty": "We couldn't find these recipes. Generate a new day.",
-      "kcalTotal": "≈ {kcal} kcal for the day"
+      "kcalTotal": "≈ {kcal} kcal for the day",
+      "pending": "Making the {meal} recipe…",
+      "progress": "{done} of {total} recipes ready"
     }
   },
   "account": {

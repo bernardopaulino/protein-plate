@@ -27,7 +27,7 @@ export const envSchema = z
     AI_DAILY_LIMIT: positiveInt,
     QUOTA_USER: positiveInt,
     /** New recipes per day for each visitor IP on the shared demo account. */
-    QUOTA_DEMO: positiveInt.default(3),
+    QUOTA_DEMO: positiveInt.default(6),
     ANTHROPIC_API_KEY: optional,
     IP_HASH_SECRET: z.string().min(32, "mínimo 32 caracteres"),
     /** "Ver a app sem conta": signs into the shared demo account (src/server/services/demo.ts). */

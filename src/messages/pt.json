@@ -383,7 +383,9 @@
       "retry": "Gerar só esta",
       "again": "Gerar outro dia",
       "empty": "Não encontrámos estas receitas. Gera um dia novo.",
-      "kcalTotal": "≈ {kcal} kcal no dia"
+      "kcalTotal": "≈ {kcal} kcal no dia",
+      "pending": "A preparar a receita do {meal}…",
+      "progress": "{done} de {total} receitas prontas"
     }
   },
   "account": {

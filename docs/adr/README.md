@@ -8,5 +8,6 @@ Cada ADR regista uma decisão com peso: o contexto, o que se escolheu, o que fic
 | [0002](0002-conta-demo-partilhada.md) | Uma conta demo partilhada, reposta a cada hora, com quota por visitante | Substituído pelo 0004 |
 | [0003](0003-sessao-em-cookie-cifrado.md) | A sessão em cache num cookie cifrado durante 5 minutos | Aceite (18/12/2026) |
 | [0004](0004-uma-conta-demo-por-visita.md) | Uma conta demo por visita, apagada pelo cron ao fim de 2 horas | Aceite (18/12/2026) |
+| [0005](0005-ia-do-dia-completo-depois-da-resposta.md) | A IA do dia completo corre depois da resposta (job + polling) | Aceite (18/12/2026) |
 
 Formato: Contexto · Decisão · Alternativas · Consequências · Rever quando. Um ADR aceite não se reescreve; se a decisão mudar, escreve-se um novo que o substitui.

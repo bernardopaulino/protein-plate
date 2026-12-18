@@ -8,7 +8,7 @@ A conta demo partilhada (0002) tinha dois defeitos de desenho: dois visitantes a
 
 ## Decisão
 
-Cada clique em "Ver a app sem conta" cria uma conta só para essa visita (`demo-<24 hex>`, email `@demo.invalid`, sem dados pessoais nem de saúde), montada pelo mesmo caminho do formulário, com uma sessão de 2 horas. O cron apaga as contas demo com mais de 2 horas e tudo o que fizeram vai em cascata pelas chaves estrangeiras. A quota de receitas continua por IP (3 por dia), e abrir demos tem um teto diário por IP (20) além do rate limiting por minuto. O backoffice exclui as contas demo das contagens e da lista.
+Cada clique em "Ver a app sem conta" cria uma conta só para essa visita (`demo-<24 hex>`, email `@demo.invalid`, sem dados pessoais nem de saúde), montada pelo mesmo caminho do formulário, com uma sessão de 2 horas. O cron apaga as contas demo com mais de 2 horas e tudo o que fizeram vai em cascata pelas chaves estrangeiras. A quota de receitas continua por IP (6 por dia: um dia completo de 4 refeições e mais duas), e abrir demos tem um teto diário por IP (20) além do rate limiting por minuto. O backoffice exclui as contas demo das contagens e da lista.
 
 ## Alternativas
 

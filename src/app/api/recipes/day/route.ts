@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import {
   recipeDayRequestSchema,
   type RecipeDayResponse,
@@ -11,7 +12,8 @@ import { getDb } from "@/server/db/client";
 import { getBindings, getEnv } from "@/server/env";
 import { errorName, withContext, type Log } from "@/server/log";
 import { countRequestOps } from "@/server/services/request-ops";
-import { generateRecipeDay } from "@/server/recipes/generate-day";
+import { createDayJob, settleJobMeal } from "@/server/recipes/day-jobs";
+import { dayResults, planRecipeDay, runPendingMeals } from "@/server/recipes/generate-day";
 import { readRecipeBody } from "@/server/http/read-body";
 import { loadProfile } from "@/server/services/profile";
 import { recordRecipeHistory } from "@/server/services/user-recipes";
@@ -27,7 +29,11 @@ function reject(code: RecipeErrorCode, status: number, remaining?: number) {
   return json({ ok: false, code, ...(remaining !== undefined ? { remaining } : {}) }, status);
 }
 
-/** POST /api/recipes/day: one recipe for each meal of the user's day. */
+/**
+ * POST /api/recipes/day: one recipe for each meal of the user's day. The fast part (cache, library,
+ * quota) runs here, so refusals come right away; the model calls run after the response (`after`)
+ * and the browser follows the job (202 + `jobId`, then GET /api/recipes/day/<jobId>).
+ */
 export async function POST(request: Request) {
   const log = withContext({ route: "/api/recipes/day", requestId: crypto.randomUUID() });
   try {
@@ -54,50 +60,58 @@ async function handle(request: Request, log: Log) {
   if (!profile?.onboardedAt) return reject("onboarding_required", 403);
 
   const bindings = getBindings();
-  const result = await generateRecipeDay(
+  const userId = session.user.id;
+  const deps = {
+    db,
+    env,
+    foods: CATALOG,
+    foodIndex: FOOD_INDEX,
+    foodDataVersion: FOOD_DATA_VERSION,
+    rateLimit: async (key: string) => (await bindings.RECIPE_LIMITER.limit({ key })).success,
+    log,
+    count: countRequestOps,
+  };
+  const plan = await planRecipeDay(
     parsed.data,
-    { userId: session.user.id, profile, ip: request.headers.get("cf-connecting-ip") },
-    {
-      db,
-      env,
-      foods: CATALOG,
-      foodIndex: FOOD_INDEX,
-      foodDataVersion: FOOD_DATA_VERSION,
-      rateLimit: async (key) => (await bindings.RECIPE_LIMITER.limit({ key })).success,
-      log,
-      count: countRequestOps,
-    },
+    { userId, profile, ip: request.headers.get("cf-connecting-ip") },
+    deps,
   );
-
-  log({
-    msg: "day_request",
-    status: result.ok ? 200 : result.status,
-    code: result.ok ? undefined : result.code,
-    meals: result.ok ? result.recipes.length : undefined,
-    failed: result.ok ? result.recipes.filter((r) => !r.ok).length : undefined,
-    ms: Date.now() - started,
-  });
-  if (!result.ok) {
+  if (!plan.ok) {
+    log({ msg: "day_request", status: plan.status, code: plan.code, ms: Date.now() - started });
+    countRequestOps(once(recipeOutcomeMetric(plan)));
     return json(
       {
         ok: false,
-        code: result.code,
-        ...(result.remaining !== undefined ? { remaining: result.remaining } : {}),
+        code: plan.code,
+        ...(plan.remaining !== undefined ? { remaining: plan.remaining } : {}),
       },
-      result.status,
+      plan.status,
     );
   }
-  // Added to the user's history in day order (the last meal ends up the most recent)
-  for (const recipe of result.recipes) {
-    if (recipe.ok) await recordRecipeHistory(db, session.user.id, recipe.id);
-  }
-  return json(
-    {
-      ok: true,
-      recipes: result.recipes.map((r) =>
-        r.ok ? { meal: r.meal, ok: true, id: r.id } : { meal: r.meal, ok: false, code: r.code },
-      ),
-    },
-    200,
-  );
+
+  const jobId = await createDayJob(db, userId, plan.meals, plan.ready);
+  after(async () => {
+    try {
+      const results = await runPendingMeals(plan, deps, (meal, result) =>
+        settleJobMeal(db, jobId, meal, result),
+      );
+      const recipes = dayResults(plan.meals, results, countRequestOps);
+      // Added to the user's history in day order (the last meal ends up the most recent)
+      for (const recipe of recipes) {
+        if (recipe.ok) await recordRecipeHistory(db, userId, recipe.id);
+      }
+      log({
+        msg: "day_job_done",
+        meals: recipes.length,
+        failed: recipes.filter((r) => !r.ok).length,
+        ms: Date.now() - started,
+      });
+    } catch (err) {
+      // The pending meals show as failed once the job is stale (loadDayJob)
+      countRequestOps({ "recipes.5xx": 1 });
+      log({ level: "error", msg: "day_job_failed", name: errorName(err) });
+    }
+  });
+  log({ msg: "day_request", status: 202, pending: plan.pending.length, ms: Date.now() - started });
+  return json({ ok: true, jobId }, 202);
 }
