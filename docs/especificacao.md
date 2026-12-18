@@ -160,7 +160,7 @@ O JSON é a fonte única: gera o seed da D1 e um módulo TypeScript tipado para 
 | `tcaCode` | texto | rastreabilidade: código do item na TCA, `REF` (valores de referência revistos, sem código confirmado) ou `TODO` (por rever; recusado em produção) |
 | `ideas` | `{ pt, en }` | ideias rápidas |
 
-**Ilustrações:** cada alimento tem uma ilustração (Microsoft Fluent Emoji 3D, MIT) em `public/images/foods`, gerada por `scripts/assets/fetch-food-images.ts` (WebP 160 px, ~450 KB no total) com o mapa em `src/content/food-images.generated.ts`.
+**Sem ilustrações** (decidido a 18/12/2026, no redesign "calmo e centrado nos dados"): as listas de alimentos mostram nome, porção e número; refeições, dietas, alergénios, equipamento e grupos usam um só conjunto de ícones de linha (Lucide, `src/components/ui-icon.tsx`). Os modelos 3D (Kenney, `public/models`) ficam só para o prato da página inicial.
 
 **`content:check`** valida: campos obrigatórios, ids únicos, alergénios conhecidos e sem repetidos, proteína 0–90 g/100 g, porções 5–500 g (1–500 g na despensa: uma pitada de sal tem 1 g), uma porção `default`, `ultra` só para exceções.
 

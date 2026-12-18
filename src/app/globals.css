@@ -267,8 +267,8 @@
 }
 
 /*
- * The Wheel (src/components/wheel): CSS 3D tilt, slices that spin with the app's easing curve (the
- * foods stay upright), fading the slices that are not in focus, and the filling rim. With
+ * The Wheel (src/components/wheel): CSS 3D tilt, slices that spin with the app's easing curve,
+ * fading the slices that are not in focus, and the filling rim. With
  * prefers-reduced-motion transitions drop to 0.01 ms (global rule): everything appears in place.
  */
 .wheel-stage {
@@ -295,13 +295,6 @@
 
 .wheel-sectors {
   transform: rotate(var(--wheel-rotation, 0deg));
-  transition: transform 850ms var(--ease-out);
-}
-
-.wheel-food {
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: rotate(calc(var(--wheel-rotation, 0deg) * -1));
   transition: transform 850ms var(--ease-out);
 }
 

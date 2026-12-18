@@ -87,7 +87,6 @@ export function LandingStory({
   const sectors = meals.map((m) => ({
     key: m.key,
     color: mealColor(m.key),
-    foods: m.items.map((i) => i.image),
     label: m.label,
   }));
   const focus = active === null ? null : meals[active]!;

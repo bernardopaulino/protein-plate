@@ -2,7 +2,6 @@ import { ArrowRight, Plus } from "lucide-react";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
-import { foodImage } from "@/content/food-images.generated";
 import { buildExampleDay } from "@/domain/example-day";
 import { defaultPortion } from "@/domain/food";
 import { DEFAULT_COMBINATIONS, sortMeals } from "@/domain/meals";
@@ -10,7 +9,6 @@ import { formatPortions, formatProtein, itemProtein, totalProtein } from "@/doma
 import { CATALOG, FOOD_INDEX, foodName } from "@/content/catalog";
 import { LandingStory, type StoryMeal } from "./landing-story";
 import { SectorGlyph } from "@/components/wheel/sector-glyph";
-import { Wheel } from "@/components/wheel/wheel";
 import { Link } from "@/i18n/navigation";
 import { HTML_LANG, type Locale } from "@/i18n/routing";
 import { absoluteUrl } from "@/lib/seo";
@@ -49,7 +47,6 @@ export async function Landing({ locale }: { locale: Locale }) {
           name: foodName(food, locale),
           portion: formatPortions(i.count, portion.label[locale], lang),
           protein: itemProtein(i, FOOD_INDEX),
-          image: foodImage(food.id),
         };
       }),
     };
@@ -205,29 +202,13 @@ export async function Landing({ locale }: { locale: Locale }) {
           <Button
             asChild
             size="lg"
-            className="mt-8 bg-bg text-text shadow-[0_10px_24px_-12px_rgb(0_0_0/0.5)] hover:bg-surface hover:brightness-100"
+            className="mt-8 bg-bg text-text hover:bg-surface hover:brightness-100"
           >
             <Link href="/comecar" prefetch={false}>
               {t("cta")}
               <ArrowRight aria-hidden />
             </Link>
           </Button>
-        </div>
-        <div
-          aria-hidden
-          className="light pointer-events-none absolute -right-20 -bottom-44 hidden w-[32rem] xl:block"
-        >
-          <Wheel
-            sectors={meals.map((m) => ({
-              key: m.key,
-              color: `var(--meal-${m.key})`,
-              foods: m.items.map((i) => i.image),
-            }))}
-            progress={1}
-            reached
-            rotation={-24}
-            idPrefix="roda-fecho"
-          />
         </div>
       </section>
     </div>
