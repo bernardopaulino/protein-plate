@@ -1,4 +1,4 @@
-import { ArrowRight, Clock, RefreshCw } from "lucide-react";
+import { ArrowRight, Clock, LoaderCircle, RefreshCw } from "lucide-react";
 import { UiIcon } from "@/components/ui-icon";
 import { getTranslations } from "next-intl/server";
 import { ProteinNumber } from "@/components/protein/protein-number";
@@ -8,6 +8,7 @@ import { MEALS, type Meal } from "@/domain/meals";
 import { formatProtein } from "@/domain/protein";
 import { FOOD_INDEX, foodName, recipeFoods } from "@/content/catalog";
 import { ApplyDay } from "./apply-day";
+import { DayJobProgress } from "./day-job-progress";
 import { MealGlyph } from "@/components/wheel/sector-glyph";
 import { Link } from "@/i18n/navigation";
 import { HTML_LANG, type Locale } from "@/i18n/routing";
@@ -19,6 +20,8 @@ export interface DayRecipesViewProps {
   day: { meal: Meal; recipe: StoredRecipe }[];
   /** Meals whose recipe failed (they get "Gerar só esta") */
   failed: Meal[];
+  /** Meals still being generated, with the job to follow (after "Gerar o meu dia") */
+  pending?: { jobId: string; meals: Meal[] };
   dailyTargetG: number;
   showKcal: boolean;
 }
@@ -32,9 +35,11 @@ export async function DayRecipesView({
   locale,
   day,
   failed,
+  pending,
   dailyTargetG,
   showKcal,
 }: DayRecipesViewProps) {
+  const waiting = pending?.meals ?? [];
   const t = await getTranslations("recipes.dayView");
   const td = await getTranslations("recipes.detail");
   const tc = await getTranslations("common");
@@ -45,7 +50,7 @@ export async function DayRecipesView({
     kcalPerServingOf(recipe.ingredients, recipe.servings, FOOD_INDEX);
   const kcalTotal = showKcal ? day.reduce((sum, d) => sum + kcalOf(d.recipe), 0) : null;
 
-  if (day.length === 0) {
+  if (day.length === 0 && waiting.length === 0) {
     return (
       <div className="pb-8">
         <h1 className="text-2xl font-semibold lg:text-3xl">{t("title")}</h1>
@@ -81,6 +86,17 @@ export async function DayRecipesView({
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+        {pending && waiting.length > 0 ? (
+          <DayJobProgress jobId={pending.jobId} settled={day.length + failed.length} />
+        ) : null}
+        <p role="status" className="sr-only">
+          {waiting.length > 0
+            ? t("progress", {
+                done: day.length,
+                total: day.length + waiting.length + failed.length,
+              })
+            : ""}
+        </p>
         <ol className="flex flex-col gap-3">
           {day.map(({ meal, recipe }) => {
             const foods = recipeFoods(recipe.ingredients).map((f) => foodName(f, locale));
@@ -127,6 +143,20 @@ export async function DayRecipesView({
               </li>
             );
           })}
+          {waiting.map((meal) => (
+            <li
+              key={meal}
+              aria-busy="true"
+              className="flex items-center gap-3 border-t-2 border-border pt-4 pb-2 text-muted"
+            >
+              <UiIcon name={`meal:${meal}`} />
+              <span className="flex-1">{t("pending", { meal: tm(meal).toLowerCase() })}</span>
+              <LoaderCircle
+                aria-hidden
+                className="size-5 animate-spin motion-reduce:animate-none"
+              />
+            </li>
+          ))}
           {failed.map((meal) => (
             <li
               key={meal}
@@ -144,7 +174,9 @@ export async function DayRecipesView({
         </ol>
 
         <div className="flex flex-col gap-4 lg:sticky lg:top-24">
-          <ApplyDay recipes={day.map(({ meal, recipe }) => ({ recipeId: recipe.id, meal }))} />
+          {waiting.length === 0 ? (
+            <ApplyDay recipes={day.map(({ meal, recipe }) => ({ recipeId: recipe.id, meal }))} />
+          ) : null}
           <Button asChild variant="ghost" className="self-start">
             <Link href="/receitas/dia">
               <RefreshCw aria-hidden />

@@ -154,3 +154,19 @@ describe("ordem e páginas", () => {
     ]);
   });
 });
+
+describe("contas demo", () => {
+  beforeEach(async () => {
+    await resetDb();
+    await seedUser({ id: "real1", name: "Rita", email: "rita@example.test" });
+    await seedUser({ id: "demo-a1b2c3", name: "Demo", email: "demo-a1b2c3@demo.invalid" });
+    await seedUser({ id: "demo", name: "Demo", email: "demo@protein-plate.app" });
+  });
+
+  it("não aparecem na lista nem na pesquisa: não são pessoas", async () => {
+    expect(names(await html("/utilizadores"))).toEqual(["Rita"]);
+    expect(names(await html("/utilizadores?q=demo"))).toEqual([]);
+    const list = await listUsers(adminDb(env.DB), { q: "", sort: "recentes", page: 1 });
+    expect(list.total).toBe(1);
+  });
+});

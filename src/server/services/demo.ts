@@ -1,67 +1,80 @@
-import { eq } from "drizzle-orm";
+import { and, eq, like, lt, or } from "drizzle-orm";
 import { CATALOG, FOOD_INDEX } from "@/content/catalog";
-import { DEMO_EMAIL, DEMO_SESSION_MS, DEMO_USER_ID, demoPreferences } from "@/domain/demo";
+import {
+  DEMO_SESSION_MS,
+  DEMO_USER_PREFIX,
+  LEGACY_DEMO_USER_ID,
+  demoIdentity,
+  demoPreferences,
+} from "@/domain/demo";
 import type { Db } from "../db/client-core";
 import { session, user } from "../db/auth-schema";
-import { dayPlans, mealRecipes, profiles, savedRecipes, userRecipes } from "../db/schema";
 import { savePreferences } from "./preferences";
-import { loadProfile } from "./profile";
 
 /** The pantry stays out: the "Como de tudo" choice of the welcome form, without the staples. */
 const DEMO_LIKED = CATALOG.filter((f) => f.role !== "pantry").map((f) => f.id);
 
+const randomHex = (bytes: number) =>
+  [...crypto.getRandomValues(new Uint8Array(bytes))]
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+
 /**
- * Puts the demo account back to its starting point: the user row (if missing), then its profile,
- * day and recipe lists from scratch, through the same path as the welcome form. Its sessions stay,
- * so a visitor in the middle of the demo just sees the day reset.
+ * A new demo: its own account, set up through the same path as the welcome form, and a session on
+ * it. Nothing is shared between visitors, so no one sees (or collides with) another one's day.
  */
-export async function resetDemo(db: Db, now = Date.now()): Promise<void> {
-  await db
-    .insert(user)
-    .values({
-      id: DEMO_USER_ID,
-      name: "Demo",
-      email: DEMO_EMAIL,
-      emailVerified: true,
-      createdAt: new Date(now),
-      updatedAt: new Date(now),
-    })
-    .onConflictDoNothing();
-  await db.batch([
-    db.delete(dayPlans).where(eq(dayPlans.userId, DEMO_USER_ID)),
-    db.delete(savedRecipes).where(eq(savedRecipes.userId, DEMO_USER_ID)),
-    db.delete(userRecipes).where(eq(userRecipes.userId, DEMO_USER_ID)),
-    db.delete(mealRecipes).where(eq(mealRecipes.userId, DEMO_USER_ID)),
-    db.delete(profiles).where(eq(profiles.userId, DEMO_USER_ID)),
-  ]);
+export async function createDemoSession(
+  db: Db,
+  now = Date.now(),
+): Promise<{ userId: string; token: string; expiresAt: Date }> {
+  const { id, email } = demoIdentity(randomHex(12));
+  await db.insert(user).values({
+    id,
+    name: "Demo",
+    email,
+    emailVerified: true,
+    createdAt: new Date(now),
+    updatedAt: new Date(now),
+  });
   const saved = await savePreferences(
     db,
-    DEMO_USER_ID,
+    id,
     demoPreferences(DEMO_LIKED),
     CATALOG,
     FOOD_INDEX,
     now,
   );
   if (!saved.ok) throw new Error(`demo preferences rejected: ${saved.code}`);
-}
 
-/** A new session on the demo account (resetting it first if it has never been set up). */
-export async function createDemoSession(
-  db: Db,
-  now = Date.now(),
-): Promise<{ token: string; expiresAt: Date }> {
-  const profile = await loadProfile(db, DEMO_USER_ID);
-  if (!profile?.onboardedAt) await resetDemo(db, now);
-  const token = crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
+  const token = randomHex(32);
   const expiresAt = new Date(now + DEMO_SESSION_MS);
   // Like every session: no IP, no user agent
   await db.insert(session).values({
     id: crypto.randomUUID(),
     token,
-    userId: DEMO_USER_ID,
+    userId: id,
     expiresAt,
     createdAt: new Date(now),
     updatedAt: new Date(now),
   });
-  return { token, expiresAt };
+  return { userId: id, token, expiresAt };
+}
+
+/**
+ * Deletes the demo accounts whose session is over (and the shared one of the first version):
+ * everything they made goes with them (foreign keys cascade). Generated recipes have no owner and
+ * stay, like any account's.
+ */
+export async function deleteExpiredDemos(db: Db, now = Date.now()): Promise<void> {
+  await db
+    .delete(user)
+    .where(
+      or(
+        and(
+          like(user.id, `${DEMO_USER_PREFIX}%`),
+          lt(user.createdAt, new Date(now - DEMO_SESSION_MS)),
+        ),
+        eq(user.id, LEGACY_DEMO_USER_ID),
+      ),
+    );
 }

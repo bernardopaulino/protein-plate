@@ -185,7 +185,23 @@
     "fromRecipe": "Recipe: {title}",
     "kcalToggle": "Calories",
     "kcalDay": "≈ {kcal} kcal with these foods",
-    "suggestionAction": "Add"
+    "suggestionAction": "Add",
+    "log": {
+      "title": "Your week",
+      "lead": "If you like, mark the days you ate your day. It stays just for you.",
+      "weekLabel": "Last 7 days",
+      "grams": "{grams} g",
+      "dayMarked": "{date}: {grams} g of protein",
+      "dayEmpty": "{date}: not marked",
+      "mark": "I ate this today",
+      "todayMarked": "Today: {grams} g of protein.",
+      "update": "Update",
+      "unmark": "Remove the mark",
+      "marked": "Marked: {grams} g of protein today.",
+      "unmarked": "Mark removed.",
+      "stillSaving": "Your day is still saving. Try again in a moment.",
+      "error": "We couldn't mark it. Try again."
+    }
   },
   "drawer": {
     "title": "Add to {meal}",
@@ -383,7 +399,9 @@
       "retry": "Generate just this one",
       "again": "Generate another day",
       "empty": "We couldn't find these recipes. Generate a new day.",
-      "kcalTotal": "≈ {kcal} kcal for the day"
+      "kcalTotal": "≈ {kcal} kcal for the day",
+      "pending": "Making the {meal} recipe…",
+      "progress": "{done} of {total} recipes ready"
     }
   },
   "account": {
@@ -420,7 +438,7 @@
     "privacyTitle": "Privacy policy",
     "termsTitle": "Terms of use",
     "updated": "Last updated: {date}",
-    "date": "November 6, 2026",
+    "date": "December 18, 2026",
     "privacy": {
       "who": {
         "title": "Who we are",
@@ -432,7 +450,7 @@
       },
       "plan": {
         "title": "Your plan",
-        "body": "We store your daily goal, training intensity, meals (including the ones before and after training), type of diet, the foods you like, the equipment and time you have to cook, whether you want to see calories, your day and the recipes you save. We use this to personalize your day and your recipes (performance of the contract)."
+        "body": "We store your daily goal, training intensity, meals (including the ones before and after training), type of diet, the foods you like, the equipment and time you have to cook, whether you want to see calories, your day, the days you mark with \"I ate this today\" (the date, the foods and that day's protein) and the recipes you save. We use this to personalize your day and your recipes (performance of the contract)."
       },
       "health": {
         "title": "Health data",
@@ -703,12 +721,12 @@
   "demo": {
     "start": "See the app without an account",
     "starting": "Opening the demo…",
-    "hint": "A shared demo account, reset every hour. None of your data.",
+    "hint": "A demo account just for you, deleted after 2 hours. None of your data.",
     "error": "Couldn't open the demo right now. Try again in a minute.",
     "homeLink": "Or see the app without an account",
     "bannerLabel": "Demo mode",
     "bannerTitle": "You're in the demo.",
-    "bannerBody": "Change anything: the day goes back to the start every hour. To keep your own, create your account.",
+    "bannerBody": "Change anything: this account is yours alone and is deleted after 2 hours. To keep your day, create your account.",
     "createAccount": "Create my account"
   },
   "seo": {
