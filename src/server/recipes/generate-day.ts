@@ -4,12 +4,14 @@ import { once, recipeOutcomeMetric } from "@/domain/ops-metrics";
 import { allowedFoods } from "@/domain/preferences";
 import { dayRecipeBases } from "@/domain/recipe-day";
 import { restrictionsOf } from "../services/profile";
-import { GLOBAL_KEY, usageCount } from "../services/quota";
+import { errorName } from "../log";
+import { reserveRecipes } from "../services/quota";
 import {
   fromCacheOrLibrary,
   fromModel,
   personQuotaKey,
   prepareRecipe,
+  quotaLimits,
   type Actor,
   type GenerateDeps,
   type GenerateResult,
@@ -95,22 +97,15 @@ export async function generateRecipeDay(
     }
   }
 
-  // The quota must cover the remaining ones (cache and library recipes don't count)
+  // The quota must cover the remaining ones, reserved at once (cache and library recipes don't count)
   if (pending.length > 0) {
-    const [used, usedGlobal] = await Promise.all([
-      usageCount(db, personKey, now()),
-      usageCount(db, GLOBAL_KEY, now()),
-    ]);
+    const reserved = await reserveRecipes(db, personKey, pending.length, quotaLimits(env), now());
     const blocked: { code: RecipeErrorCode; status: number; remaining?: number } | null =
-      usedGlobal + pending.length > env.AI_DAILY_LIMIT
-        ? { code: "service_unavailable", status: 503 }
-        : used + pending.length > env.QUOTA_USER
-          ? {
-              code: "quota_exceeded",
-              status: 429,
-              remaining: Math.max(0, env.QUOTA_USER - used),
-            }
-          : null;
+      reserved === null
+        ? null
+        : reserved.code === "service_unavailable"
+          ? { code: "service_unavailable", status: 503 }
+          : { code: "quota_exceeded", status: 429, remaining: reserved.remaining };
     if (blocked) {
       // Nothing came at no cost: the whole day is left for later (as before the library)
       if (results.size === 0 || [...results.values()].every((r) => !r.ok)) {
@@ -120,11 +115,22 @@ export async function generateRecipeDay(
         results.set(meal, { ok: false, code: blocked.code, status: blocked.status });
       }
     } else {
-      await Promise.all(
-        pending.map(async ({ meal, prepared }) => {
-          results.set(meal, await fromModel(prepared, personKey, deps, count));
-        }),
+      // Settled, not all: one meal failing (even with a thrown D1 error) keeps the others
+      const settled = await Promise.allSettled(
+        pending.map(({ prepared }) => fromModel(prepared, personKey, deps, count)),
       );
+      for (const [i, outcome] of settled.entries()) {
+        const { meal } = pending[i]!;
+        if (outcome.status === "fulfilled") {
+          results.set(meal, outcome.value);
+        } else {
+          (deps.log ?? (() => {}))({
+            msg: "recipe_day_meal_failed",
+            error: errorName(outcome.reason),
+          });
+          results.set(meal, { ok: false, code: "generation_failed", status: 500 });
+        }
+      }
     }
   }
 
