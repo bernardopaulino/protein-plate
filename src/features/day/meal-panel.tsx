@@ -3,12 +3,10 @@
 import { ChefHat, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { Illustration } from "@/components/illustration";
 import { PortionStepper } from "@/components/protein/portion-stepper";
 import { ProteinNumber } from "@/components/protein/protein-number";
 import { Button } from "@/components/ui/button";
 import { FOOD_INDEX, foodName } from "@/content/catalog";
-import { foodImage } from "@/content/food-images.generated";
 import { itemKcal } from "@/domain/calories";
 import { findPortion } from "@/domain/food";
 import type { Meal } from "@/domain/meals";
@@ -39,7 +37,6 @@ function DayItemRow({
   const name = food ? foodName(food, locale) : t("item.unknown");
   return (
     <li className="flex items-center gap-3 py-2.5">
-      {food ? <Illustration src={foodImage(food.id)} size={32} /> : null}
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 leading-snug font-semibold">
           {food ? (

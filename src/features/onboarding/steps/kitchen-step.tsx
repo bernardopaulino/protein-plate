@@ -1,19 +1,19 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { UI_IMAGES } from "@/content/food-images.generated";
 import { EQUIPMENT } from "@/domain/preferences";
 import { MAX_MINUTES_OPTIONS } from "@/domain/recipe-options";
 import { OptionCard } from "@/components/option-card";
+import type { UiIconName } from "@/components/ui-icon";
 import { Section, StepHeader, type StepProps } from "./step-parts";
 
 /* ------------------------------------------------------------------ 5. Kitchen */
 
-const TIME_IMAGES: Record<number, string | undefined> = {
-  10: UI_IMAGES["equipment:microwave"],
-  20: UI_IMAGES["equipment:stove"],
-  30: UI_IMAGES["equipment:oven"],
-  45: UI_IMAGES["misc:sparkles"],
+const TIME_ICONS: Record<number, UiIconName> = {
+  10: "equipment:microwave",
+  20: "equipment:stove",
+  30: "equipment:oven",
+  45: "misc:sparkles",
 };
 
 export function KitchenStep({ draft, update }: StepProps) {
@@ -33,7 +33,7 @@ export function KitchenStep({ draft, update }: StepProps) {
               compact
               selected={draft.cookMinutes === minutes}
               onSelect={() => update({ cookMinutes: minutes })}
-              image={TIME_IMAGES[minutes]}
+              icon={TIME_ICONS[minutes]}
               title={t(`times.${minutes}`)}
               detail={t("minutes", { minutes })}
             />
@@ -61,7 +61,7 @@ export function KitchenStep({ draft, update }: StepProps) {
                       : EQUIPMENT.filter((e) => e === item || draft.equipment.includes(e)),
                   })
                 }
-                image={UI_IMAGES[`equipment:${item}`]}
+                icon={`equipment:${item}`}
                 title={t(`equipmentNames.${item}`)}
               />
             );

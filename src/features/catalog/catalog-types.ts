@@ -1,3 +1,4 @@
+import type { UiIconName } from "@/components/ui-icon";
 import type { Ease } from "@/domain/food";
 import type { FoodSection, FoodSubgroup } from "@/domain/food-groups";
 
@@ -24,19 +25,12 @@ export interface CatalogItem {
   subgroup: FoodSubgroup;
   /** For ties within a subgroup, the most used first */
   rank: number;
-  /** Illustration: the file name in /images/foods, without extension */
-  image: string;
-}
-
-/** The illustration of an index food. */
-export function catalogImage(item: Pick<CatalogItem, "image">): string {
-  return `/images/foods/${item.image}.webp`;
 }
 
 export interface CatalogGroup<Id extends string = string> {
   id: Id;
   title: string;
-  image: string | undefined;
+  icon: UiIconName;
 }
 
 export interface CatalogSection extends CatalogGroup<FoodSection> {

@@ -1,9 +1,9 @@
 "use client";
 
 import { m } from "motion/react";
+import { UiIcon } from "@/components/ui-icon";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { UI_IMAGES } from "@/content/food-images.generated";
 import { summarizeLiked } from "@/domain/food-groups";
 import { mealTargets } from "@/domain/meals";
 import { allowedFoods } from "@/domain/preferences";
@@ -12,7 +12,7 @@ import { CATALOG, FOOD_INDEX, foodNameById } from "@/content/catalog";
 import { HTML_LANG } from "@/i18n/routing";
 import { goalState, likedForDraft, training, type Step } from "./draft";
 import { StepHeader, type StepProps } from "./steps/step-parts";
-import { AnimatedNumber, Illustration } from "./ui";
+import { AnimatedNumber } from "./ui";
 
 function Row({
   title,
@@ -73,7 +73,7 @@ export function SummaryStep({
         transition={{ type: "spring", stiffness: 260, damping: 24 }}
         className="flex items-center gap-4 rounded-card bg-primary p-5 text-on-primary"
       >
-        <Illustration src={UI_IMAGES["misc:target"]} size={64} />
+        <UiIcon name={"misc:target"} />
         <div>
           <p className="text-sm font-semibold opacity-90">{t("target")}</p>
           <p className="font-display text-[3.5rem] leading-none font-semibold">
@@ -94,7 +94,7 @@ export function SummaryStep({
                 transition={{ delay: 0.1 + i * 0.05 }}
                 className="flex items-center gap-3"
               >
-                <Illustration src={UI_IMAGES[`meal:${meal}`]} size={28} />
+                <UiIcon name={`meal:${meal}`} />
                 <span className="flex-1 font-semibold">
                   {tm(meal)}
                   {meal === preWorkoutMeal ? (
@@ -118,7 +118,7 @@ export function SummaryStep({
 
         <Row title={t("diet")} onEdit={() => onEdit("restrictions")} editLabel={t("edit")}>
           <p className="flex items-center gap-2 font-semibold">
-            <Illustration src={UI_IMAGES[`diet:${draft.diet}`]} size={24} />
+            <UiIcon name={`diet:${draft.diet}`} />
             {tr(`diets.${draft.diet}.label`)}
           </p>
           <p className="mt-1 text-sm text-muted">
@@ -135,7 +135,7 @@ export function SummaryStep({
         >
           {likedSummary.everything ? (
             <p className="flex items-center gap-2 font-semibold">
-              <Illustration src={UI_IMAGES["misc:all"]} size={28} />
+              <UiIcon name={"misc:all"} />
               {tf("everything")}
             </p>
           ) : (
@@ -145,7 +145,7 @@ export function SummaryStep({
                   key={g}
                   className="flex items-center gap-1 rounded-full bg-primary-soft py-1 pr-3 pl-1 text-sm font-semibold"
                 >
-                  <Illustration src={UI_IMAGES[`group:${g}`]} size={22} />
+                  <UiIcon name={`group:${g}`} />
                   {tf(`subgroups.${g}`)}
                 </li>
               ))}
@@ -195,7 +195,7 @@ export function DoneOverlay() {
         animate={{ scale: 1, rotate: 0 }}
         transition={{ type: "spring", stiffness: 300, damping: 14 }}
       >
-        <Illustration src={UI_IMAGES["misc:party"]} size={120} />
+        <UiIcon name={"misc:done"} />
       </m.div>
       <m.p
         initial={{ y: 12, opacity: 0 }}

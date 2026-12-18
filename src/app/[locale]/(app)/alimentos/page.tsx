@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ExploreSwitch } from "@/components/layout/explore-switch";
 import { CatalogBrowser } from "@/features/catalog/catalog-browser";
-import { ALL_IMAGE, catalogItems, catalogSections } from "@/features/catalog/catalog-index";
+import { catalogItems, catalogSections } from "@/features/catalog/catalog-index";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { pageMetadata } from "@/lib/seo";
@@ -45,7 +45,6 @@ export default async function FoodsPage({ params }: { params: Promise<{ locale: 
         <CatalogBrowser
           items={items}
           sections={sections}
-          allImage={ALL_IMAGE}
           basePath={getPathname({ locale, href: "/alimentos" })}
         />
       </div>

@@ -31,12 +31,10 @@ import { useSoftNavigation } from "./use-soft-navigation";
 export function CatalogBrowser({
   items,
   sections: sectionList,
-  allImage,
   basePath,
 }: {
   items: CatalogItem[];
   sections: CatalogSection[];
-  allImage: string | undefined;
   basePath: string;
 }) {
   const t = useTranslations("catalog");
@@ -110,8 +108,8 @@ export function CatalogBrowser({
   const sections: SectionFilter[] = ["all", ...sectionList.map((s) => s.id)];
   const sectionInfo = (s: SectionFilter) =>
     s === "all"
-      ? { title: t("all"), image: allImage }
-      : (sectionList.find((x) => x.id === s) ?? { title: s, image: undefined });
+      ? { title: t("all"), icon: "misc:all" as const }
+      : (sectionList.find((x) => x.id === s) ?? { title: s, icon: "misc:all" as const });
 
   return (
     <div className="flex flex-col gap-6">
@@ -228,7 +226,7 @@ export function CatalogBrowser({
               <section key={g.id} aria-labelledby={`grupo-${g.id}`} className="flex flex-col gap-4">
                 <GroupHeading
                   id={`grupo-${g.id}`}
-                  image={g.image}
+                  icon={g.icon}
                   title={g.title}
                   count={t("groupCount", { count: g.items.length })}
                 />

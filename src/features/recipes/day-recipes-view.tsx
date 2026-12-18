@@ -1,9 +1,8 @@
 import { ArrowRight, Clock, RefreshCw } from "lucide-react";
+import { UiIcon } from "@/components/ui-icon";
 import { getTranslations } from "next-intl/server";
-import { Illustration } from "@/components/illustration";
 import { ProteinNumber } from "@/components/protein/protein-number";
 import { Button } from "@/components/ui/button";
-import { UI_IMAGES } from "@/content/food-images.generated";
 import { formatKcal, kcalPerServingOf } from "@/domain/calories";
 import { MEALS, type Meal } from "@/domain/meals";
 import { formatProtein } from "@/domain/protein";
@@ -91,7 +90,7 @@ export async function DayRecipesView({
                   href={`/receitas/${recipe.id}`}
                   className="group flex gap-4 border-t-2 border-text pt-4 pb-2 transition-colors duration-200 hover:border-primary"
                 >
-                  <Illustration src={UI_IMAGES[`meal:${meal}`]} size={44} className="self-start" />
+                  <UiIcon name={`meal:${meal}`} className="self-start" />
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="font-display text-xl font-bold transition-colors duration-200 group-hover:text-primary">
                       {recipe.title}
@@ -133,7 +132,7 @@ export async function DayRecipesView({
               key={meal}
               className="flex flex-wrap items-center gap-3 rounded-card border border-dashed border-border p-4"
             >
-              <Illustration src={UI_IMAGES[`meal:${meal}`]} size={36} />
+              <UiIcon name={`meal:${meal}`} />
               <span className="flex-1">{t("failed", { meal: tm(meal).toLowerCase() })}</span>
               <Button asChild variant="secondary" size="sm">
                 <Link href={{ pathname: "/receitas/nova", query: { refeicao: meal } }}>

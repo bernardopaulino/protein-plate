@@ -1,12 +1,11 @@
 "use client";
 
 import { Search } from "lucide-react";
+import { UiIcon } from "@/components/ui-icon";
 import { m } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, useState, type ReactNode } from "react";
-import { Illustration } from "@/components/illustration";
 import { foodName, matchesSearch } from "@/content/catalog";
-import { UI_IMAGES } from "@/content/food-images.generated";
 import type { Food } from "@/domain/food";
 import { FOOD_SECTIONS, groupFoods, selectionOf, type FoodSection } from "@/domain/food-groups";
 import { cn } from "@/lib/cn";
@@ -81,7 +80,7 @@ export function FoodPicker({
               : "border-dashed border-border bg-surface hover:border-primary/50",
           )}
         >
-          <Illustration src={UI_IMAGES["misc:all"]} size={44} />
+          <UiIcon name={"misc:all"} />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="font-semibold">{t("everything")}</span>
             <span className="text-sm text-muted">

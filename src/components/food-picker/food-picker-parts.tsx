@@ -1,12 +1,11 @@
 "use client";
 
 import { Check, ChevronDown, Minus } from "lucide-react";
+import { UiIcon } from "@/components/ui-icon";
 import { AnimatePresence, m } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
-import { Illustration } from "@/components/illustration";
 import { defaultPortionProtein, foodName } from "@/content/catalog";
-import { UI_IMAGES } from "@/content/food-images.generated";
 import type { Food } from "@/domain/food";
 import { selectionOf, toggleAll, type FoodSubgroup, type Selection } from "@/domain/food-groups";
 import { formatProtein } from "@/domain/protein";
@@ -101,7 +100,7 @@ export function SubgroupCard({
 
   const header = (
     <>
-      <Illustration src={UI_IMAGES[`group:${id}`]} size={44} />
+      <UiIcon name={`group:${id}`} />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="leading-tight font-semibold">{name}</span>
         <span className="text-sm text-muted tabular">

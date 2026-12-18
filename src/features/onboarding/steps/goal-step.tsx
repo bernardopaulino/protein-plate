@@ -1,12 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { UiIcon } from "@/components/ui-icon";
 import { useId } from "react";
-import { UI_IMAGES } from "@/content/food-images.generated";
 import { INTENSITY_KEYS, MANUAL_TARGET_LIMITS } from "@/domain/goal";
 import { goalState } from "../draft";
 import { OptionCard } from "@/components/option-card";
-import { AnimatedNumber, Illustration } from "../ui";
+import { AnimatedNumber } from "../ui";
 import { HealthConsent, Section, StepHeader, input, type StepProps } from "./step-parts";
 
 /* ------------------------------------------------------------------ 1. Goal */
@@ -30,7 +30,7 @@ export function GoalStep({ draft, update }: StepProps) {
 
       {/* The result stays in view: it updates as the person types */}
       <div className="mb-6 flex items-center gap-4 rounded-card bg-primary-soft p-5">
-        <Illustration src={UI_IMAGES["misc:target"]} size={56} />
+        <UiIcon name={"misc:target"} />
         <div aria-live="polite">
           <p className="text-sm font-semibold text-muted">{t("result")}</p>
           <p className="font-display text-[2.75rem] leading-none font-semibold text-primary">
@@ -137,7 +137,7 @@ export function GoalStep({ draft, update }: StepProps) {
                 key={key}
                 selected={draft.intensity === key}
                 onSelect={() => update({ intensity: key })}
-                image={UI_IMAGES[`intensity:${key}`]}
+                icon={`intensity:${key}`}
                 title={ti(`${key}.label`)}
                 detail={ti(`${key}.detail`)}
               />

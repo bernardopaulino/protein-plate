@@ -2,11 +2,9 @@
 
 import { animate, m, useReducedMotion } from "motion/react";
 import { useEffect, useRef, type ReactNode } from "react";
-import { Illustration } from "@/components/illustration";
 import { cn } from "@/lib/cn";
 
 // The illustration lives in components/ (public pages use it without pulling in motion)
-export { Illustration };
 
 /** A number that counts up to the new value (no animation with prefers-reduced-motion). */
 export function AnimatedNumber({

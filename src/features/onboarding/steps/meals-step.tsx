@@ -3,14 +3,14 @@
 import { AnimatePresence, m } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
-import { UI_IMAGES } from "@/content/food-images.generated";
 import { MEALS, mealTargets, sortMeals, type Meal } from "@/domain/meals";
 import { formatProtein } from "@/domain/protein";
 import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { goalState, training } from "../draft";
 import { OptionCard } from "@/components/option-card";
-import { Illustration, Segmented } from "../ui";
+import { UiIcon, type UiIconName } from "@/components/ui-icon";
+import { Segmented } from "../ui";
 import { Section, StepHeader, type StepProps } from "./step-parts";
 
 /* ------------------------------------------------------------------ 2. Meals */
@@ -44,7 +44,7 @@ export function MealsStep({ draft, update }: StepProps) {
                 compact
                 selected={on}
                 onSelect={() => toggleMeal(meal)}
-                image={UI_IMAGES[`meal:${meal}`]}
+                icon={`meal:${meal}`}
                 title={tm(meal)}
                 detail={
                   on && target > 0
@@ -85,7 +85,7 @@ export function MealsStep({ draft, update }: StepProps) {
                 <TrainingPicker
                   title={t("pre")}
                   hint={t("preHint")}
-                  image={UI_IMAGES["intensity:moderada"]}
+                  icon={"intensity:moderada"}
                   meals={draft.meals}
                   value={preWorkoutMeal}
                   disabled={postWorkoutMeal}
@@ -95,7 +95,7 @@ export function MealsStep({ draft, update }: StepProps) {
                 <TrainingPicker
                   title={t("post")}
                   hint={t("postHint")}
-                  image={UI_IMAGES["misc:muscle"]}
+                  icon={"misc:muscle"}
                   meals={draft.meals}
                   value={postWorkoutMeal}
                   disabled={preWorkoutMeal}
@@ -122,7 +122,7 @@ export function MealsStep({ draft, update }: StepProps) {
 function TrainingPicker({
   title,
   hint,
-  image,
+  icon,
   meals,
   value,
   disabled,
@@ -131,7 +131,7 @@ function TrainingPicker({
 }: {
   title: string;
   hint: string;
-  image: string | undefined;
+  icon: UiIconName;
   meals: readonly Meal[];
   value: Meal | null;
   disabled: Meal | null;
@@ -143,7 +143,7 @@ function TrainingPicker({
   return (
     <div className="rounded-card border border-border bg-surface p-4">
       <div className="flex items-center gap-3">
-        <Illustration src={image} size={36} />
+        <UiIcon name={icon} className="size-6" />
         <div>
           <p id={id} className="font-semibold">
             {title}

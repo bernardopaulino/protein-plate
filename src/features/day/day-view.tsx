@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DayRing } from "@/components/protein/day-ring";
 import { ProgressRing } from "@/components/protein/progress-ring";
 import { mealColor } from "@/components/wheel/sector-glyph";
@@ -12,7 +12,6 @@ import { mealTargets, sortMeals, type Meal } from "@/domain/meals";
 import { mealProtein, roundForDisplay, totalProtein, type PlanItem } from "@/domain/protein";
 import { allowedFoods, type Diet } from "@/domain/preferences";
 import { closeTheGoal } from "@/domain/suggestions";
-import { DayPlate } from "@/features/plate-3d/day-plate";
 import { HTML_LANG } from "@/i18n/routing";
 import { clearLegacyStorage } from "@/lib/legacy-storage";
 import { AddFoodDrawer } from "./add-food-drawer";
@@ -125,20 +124,6 @@ export function DayView({
   const segments = meals.map((m) => ({ key: m, value: meal(m).protein, color: mealColor(m) }));
   const dayKcal = kcalOn ? totalKcal(items, FOOD_INDEX) : undefined;
 
-  // The 3D plate recomputes the layout only when the day changes (not on every render)
-  const plateItems = useMemo(
-    () => allItems.filter((i) => personal.foods.some((f) => f.id === i.foodId)),
-    [allItems, personal.foods],
-  );
-  const plateMeals = useMemo(() => sortMeals(profile.meals), [profile.meals]);
-  const plateFoodName = useCallback((id: string) => foodNameById(id, locale), [locale]);
-  const plate = {
-    items: plateItems,
-    meals: plateMeals,
-    total,
-    target,
-    foodName: plateFoodName,
-  };
   const close = closeTheGoal({
     target,
     items,
@@ -201,7 +186,7 @@ export function DayView({
         onKcalChange={(next) => void setKcalOn(next)}
       />
 
-      {/* Mobile and tablet: the day's ring in a sticky bar, with the plate behind "Ver o prato" */}
+      {/* Mobile and tablet: the day's ring in a sticky bar */}
       <div className="sticky top-16 z-30 -mx-4 flex items-center gap-3 border-b border-border bg-bg px-4 py-2 sm:-mx-6 sm:px-6 lg:hidden">
         <DayRing
           layout="compact"
@@ -211,7 +196,6 @@ export function DayView({
           kcal={dayKcal}
           className="min-w-0 flex-1"
         />
-        <DayPlate placement="collapsible" {...plate} className="shrink-0" />
       </div>
 
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)_18rem] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)_20rem]">
@@ -267,7 +251,6 @@ export function DayView({
             segments={segments}
             kcal={dayKcal}
           />
-          <DayPlate placement="sidebar" {...plate} className="w-full" />
         </aside>
       </div>
 
