@@ -23,9 +23,7 @@
   },
   "common": {
     "grams": "{value} g",
-    "gramsProtein": "{value} g of protein",
     "perPortion": "per portion",
-    "per100g": "per 100 g",
     "close": "Close",
     "cancel": "Cancel",
     "back": "Back",
@@ -34,7 +32,6 @@
     "saving": "Saving…",
     "saved": "Saved",
     "add": "Add",
-    "remove": "Remove",
     "source": "Source: TCA (INSA)",
     "sourceReference": "Reference values from food composition tables, such as the Portuguese Food Composition Table (TCA) from INSA.",
     "provisional": "Provisional values, still to be confirmed in the TCA.",
@@ -165,15 +162,12 @@
     "mealsLabel": "Meals of the day",
     "mealEmpty": "Nothing here yet.",
     "addFood": "Add food",
-    "addTo": "Add to {meal}",
     "recipe": "Cook this",
-    "recipeNeeds": "Add two foods to generate a recipe.",
     "closeTitle": "To reach your goal",
     "closeLead": "{grams, number} g to go. Any one of these does it:",
     "closePartial": "{grams, number} g to go. These help a lot:",
     "closeDone": "Goal reached. The rest of the day is up to you.",
     "otherOptions": "Other options",
-    "otherOptionsHint": "Swap the foods in the example day.",
     "resetExample": "Start over with an example day",
     "resetConfirm": "Replace your day with a new example day?",
     "resetYes": "Yes, replace it",
@@ -185,7 +179,6 @@
       "decrease": "Half a portion less of {food}",
       "increase": "Half a portion more of {food}",
       "remove": "Remove {food}",
-      "count": "{count} portions",
       "unknown": "Food no longer in the catalog"
     },
     "saving": "Saving…",
@@ -251,7 +244,6 @@
   "recipes": {
     "title": "Recipes",
     "lead": "Turn what you eat into dishes: generate one recipe or the whole day, save the ones you like and put them in your day.",
-    "new": "Generate a recipe",
     "saved": "Saved",
     "savedEmpty": "You haven't saved any recipes yet. Open a recipe and tap \"Save\".",
     "form": {
@@ -317,7 +309,6 @@
       "steps": "Steps",
       "save": "Save recipe",
       "saved": "Saved",
-      "unsave": "Remove from saved",
       "share": "Share",
       "copied": "Link copied.",
       "another": "Generate another",
@@ -333,7 +324,7 @@
       "favorite": "Favorite",
       "markFavorite": "Mark as favorite",
       "requested": "You asked for {target} g per serving.",
-      "cookWith": "With {list}",
+      "cookWith": "Made for: {list}",
       "noCooking": "No cooking",
       "kcalPerServing": "≈ {kcal} kcal per serving, with every ingredient."
     },
@@ -415,14 +406,11 @@
       "body": "Deletes your account, goal, preferences (including your weight and allergies), day and saved recipes. This can't be undone.",
       "reauth": "For security, sign in again with {provider} before deleting.",
       "reauthButton": "Sign in again with {provider}",
-      "confirm": "Delete my account permanently",
-      "done": "Your account has been deleted."
+      "confirm": "Delete my account permanently"
     },
     "welcome": {
       "title": "Welcome",
       "done": "Everything is saved to your account.",
-      "nothing": "Your account is ready.",
-      "goToday": "Go to my day",
       "loading": "Getting your account ready…"
     },
     "preferences": "My preferences",
@@ -735,14 +723,5 @@
   },
   "lang": {
     "switch": "Português"
-  },
-  "plate3d": {
-    "view": "View in 3D",
-    "hide": "Close 3D",
-    "reset": "Reset view",
-    "viewerLabel": "{food}, in 3D",
-    "hint": "Drag or use the arrow keys to rotate.",
-    "dayToggle": "See the plate",
-    "dayClose": "Close the plate"
   }
 }

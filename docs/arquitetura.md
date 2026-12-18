@@ -50,7 +50,7 @@ src/
   features/     UI por funcionalidade: account, catalog, day, dev, landing, legal,
                 onboarding, plate-3d, recipes
   components/   UI partilhada: ui/ (shadcn), layout/ (inclui o logo.tsx), protein/, wheel/, seo/,
-                food-picker/, illustration.tsx, option-card.tsx
+                food-picker/, ui-icon.tsx (o mapa único de ícones), option-card.tsx
   server/       só no servidor: actions/, ai/, auth/, db/, http/,
                 recipes/, services/, env.ts, log.ts
   content/      o catálogo: foods.generated.ts, food-models.generated.ts, catalog.ts
@@ -89,7 +89,7 @@ Estas regras estão no `eslint.config.mjs` (`no-restricted-imports` por camada):
 
 Regras à parte, também no ESLint:
 
-- Uma feature não importa outra: o que passa a servir duas sobe para `components/` (foi o caso do `FoodPicker` e do `OptionCard`, do formulário de boas-vindas para as receitas). A exceção é o `plate-3d`, que três features usam, e só pelas suas entradas públicas (`lazy-plate`, `food-3d`, `day-plate`, `support`, `view`). Dentro da própria feature importa-se com caminhos relativos.
+- Uma feature não importa outra: o que passa a servir duas sobe para `components/` (foi o caso do `FoodPicker` e do `OptionCard`, do formulário de boas-vindas para as receitas). A exceção é o `plate-3d`, que só a página inicial usa (desde o redesign de 18/12/2026), e só pelas suas entradas públicas (`lazy-plate`, `support`, `view`). Dentro da própria feature importa-se com caminhos relativos.
 - O `three` só se importa em `features/plate-3d/plate-3d.tsx` e `scene/`; o resto usa o `LazyPlate3D`, para o chunk do 3D nunca entrar no JavaScript de outra página.
 - Os módulos de `server/` que dependem do Next ou do pedido (`env.ts`, `db/client.ts`, `auth/guard.ts`, `auth/session.ts`…) importam `server-only`. Os que também correm no cron do Worker ou nos scripts (`db/client-core.ts`, `log.ts`, `services/cleanup.ts`, `recipes/model-call.ts`, `recipes/recipe-rules.ts`…) não o podem importar (o `server-only` rebenta fora do Next); a regra das camadas impede na mesma que o browser lhes chegue.
 
@@ -98,11 +98,11 @@ Regras à parte, também no ESLint:
 | Pasta | O que tem |
 | --- | --- |
 | `actions/` | Server Actions (a única porta do browser para escritas): Zod à entrada, user id só da sessão. Por assunto, como os serviços: `account.ts` (termos, consentimento, preferências, exportação), `day.ts` (o dia), `recipes.ts` (guardadas, favoritas, histórico, usar no dia), `demo.ts` (entrar e sair da conta demo). `shared.ts` (sem `"use server"`) tem o `Result`, as recusas comuns e o `countedAction` |
-| `auth/` | Better Auth (config, allowlist de endpoints, Apple ES256), `guard.ts` e `session.ts` |
+| `auth/` | Better Auth (config, allowlist de endpoints, Apple ES256, sessão em cache num cookie cifrado: ADR 0003), `guard.ts` e `session.ts` |
 | `db/` | Schema Drizzle, cliente por pedido (`client.ts`) e o cliente sem Next (`client-core.ts`, para o cron) |
 | `ai/` | Modelo e prompts versionados (`prompts/recipe.vN.ts`) |
 | `recipes/` | Geração de receitas (uma e o dia completo), biblioteca, regras depois do modelo, leituras (`queries.ts`) |
-| `services/` | A conta, por assunto: `profile.ts` (perfil, consentimento) ← `day.ts` (o dia, receitas nas refeições) ← `preferences.ts` (o formulário muda perfil e dia), `user-recipes.ts` (guardadas, favoritas, histórico), `data-export.ts` (RGPD), `demo.ts` (montar e repor a conta demo, também no cron). E quotas, limpeza e contadores do funcionamento (`ops-counters.ts`, `request-ops.ts`: os dos Route Handlers e das actions) |
+| `services/` | A conta, por assunto: `profile.ts` (perfil, consentimento) ← `day.ts` (o dia, receitas nas refeições) ← `preferences.ts` (o formulário muda perfil e dia), `user-recipes.ts` (guardadas, favoritas, histórico), `data-export.ts` (RGPD), `demo.ts` (montar e repor a conta demo, também no cron). E quotas (`quota.ts`: `recipeQuota` decide a chave e o limite, por conta ou, na demo, por visitante), limpeza e contadores do funcionamento (`ops-counters.ts`, `request-ops.ts`: os dos Route Handlers e das actions) |
 | `http/` | Helpers dos Route Handlers: origem do pedido, leitura do corpo com limites |
 | `log.ts` | Os registos (Workers Logs): uma linha JSON por evento, `withContext` junta a rota e o id do pedido, `errorName` (de um erro só sai o nome). Todo o registo do servidor e do Worker passa por aqui |
 

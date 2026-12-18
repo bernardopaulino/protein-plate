@@ -74,27 +74,41 @@ export function itemsForProfile(
 }
 
 export async function loadDayState(db: Db, userId: string): Promise<DayState> {
-  const [plan] = await db
-    .select({ id: dayPlans.id, revision: dayPlans.revision })
-    .from(dayPlans)
-    .where(and(eq(dayPlans.userId, userId), eq(dayPlans.name, DEFAULT_PLAN_NAME)));
-  if (!plan) return { planId: crypto.randomUUID(), items: [], revision: 0 };
+  // One round trip: the plan with its items (a plan with no items comes back as one row with nulls)
   const rows = await db
-    .select()
-    .from(planItems)
-    .where(eq(planItems.planId, plan.id))
+    .select({ plan: { id: dayPlans.id, revision: dayPlans.revision }, item: planItems })
+    .from(dayPlans)
+    .leftJoin(planItems, eq(planItems.planId, dayPlans.id))
+    .where(and(eq(dayPlans.userId, userId), eq(dayPlans.name, DEFAULT_PLAN_NAME)))
     .orderBy(asc(planItems.position));
+  const plan = rows[0]?.plan;
+  if (!plan) return { planId: crypto.randomUUID(), items: [], revision: 0 };
   return {
     planId: plan.id,
     revision: plan.revision,
-    items: rows.map((i) => ({
-      id: i.id,
-      meal: i.meal,
-      foodId: i.foodId,
-      portionId: i.portionId,
-      count: i.portionCount,
-    })),
+    items: rows.flatMap(({ item }) =>
+      item
+        ? [
+            {
+              id: item.id,
+              meal: item.meal,
+              foodId: item.foodId,
+              portionId: item.portionId,
+              count: item.portionCount,
+            },
+          ]
+        : [],
+    ),
   };
+}
+
+/** Only the plan's id (saving needs no items): undefined before the first save. */
+async function loadPlanId(db: Db, userId: string): Promise<string | undefined> {
+  const [plan] = await db
+    .select({ id: dayPlans.id })
+    .from(dayPlans)
+    .where(and(eq(dayPlans.userId, userId), eq(dayPlans.name, DEFAULT_PLAN_NAME)));
+  return plan?.id;
 }
 
 /** The profile and the day (preferences, tests). Pages that already have the profile use `loadDayState`. */
@@ -191,10 +205,10 @@ export async function saveDayItems(
   foods: FoodIndex,
   { baseRevision, now = Date.now() }: { baseRevision: number; now?: number },
 ): Promise<SaveDayOutcome | { status: "no_profile" }> {
-  const profile = await loadProfile(db, userId);
+  // In parallel: neither read depends on the other
+  const [profile, planId] = await Promise.all([loadProfile(db, userId), loadPlanId(db, userId)]);
   if (!profile?.onboardedAt) return { status: "no_profile" };
-  const { planId } = await loadDayState(db, userId);
-  const base = { planId, revision: baseRevision };
+  const base = { planId: planId ?? crypto.randomUUID(), revision: baseRevision };
   try {
     await db.batch(
       replaceItemsQueries(db, userId, base, itemsForProfile(items, profile, foods), now),

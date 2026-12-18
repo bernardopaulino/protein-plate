@@ -56,7 +56,7 @@ async function handle(request: Request, log: Log) {
   const bindings = getBindings();
   const result = await generateRecipeDay(
     parsed.data,
-    { userId: session.user.id, profile },
+    { userId: session.user.id, profile, ip: request.headers.get("cf-connecting-ip") },
     {
       db,
       env,
