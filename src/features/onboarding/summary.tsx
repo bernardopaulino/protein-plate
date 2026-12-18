@@ -2,7 +2,7 @@
 
 import { m } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { UI_IMAGES } from "@/content/food-images.generated";
 import { summarizeLiked } from "@/domain/food-groups";
 import { mealTargets } from "@/domain/meals";
@@ -10,7 +10,7 @@ import { allowedFoods } from "@/domain/preferences";
 import { formatProtein } from "@/domain/protein";
 import { CATALOG, FOOD_INDEX, foodNameById } from "@/content/catalog";
 import { HTML_LANG } from "@/i18n/routing";
-import { goalState, hasHealthData, likedForDraft, training, type Step } from "./draft";
+import { goalState, likedForDraft, training, type Step } from "./draft";
 import { StepHeader, type StepProps } from "./steps/step-parts";
 import { AnimatedNumber, Illustration } from "./ui";
 
@@ -45,9 +45,8 @@ function Row({
 
 export function SummaryStep({
   draft,
-  update,
   onEdit,
-}: StepProps & { onEdit: (step: Step) => void }) {
+}: Pick<StepProps, "draft"> & { onEdit: (step: Step) => void }) {
   const t = useTranslations("onboarding.summary");
   const tr = useTranslations("onboarding.restrictions");
   const tk = useTranslations("onboarding.kitchen");
@@ -55,7 +54,6 @@ export function SummaryStep({
   const tf = useTranslations("onboarding.foods");
   const locale = useLocale();
   const lang = HTML_LANG[locale];
-  const consentId = useId();
   const target = goalState(draft).target ?? 0;
   const { preWorkoutMeal, postWorkoutMeal } = training(draft);
   const targets = mealTargets(target, draft.meals, postWorkoutMeal);
@@ -64,7 +62,6 @@ export function SummaryStep({
     liked,
     allowedFoods(CATALOG, draft).filter((f) => f.role !== "pantry"),
   );
-  const needsConsent = hasHealthData(draft);
 
   return (
     <div>
@@ -178,24 +175,6 @@ export function SummaryStep({
           </p>
         </Row>
       </div>
-
-      {needsConsent ? (
-        <div className="mt-5 rounded-card border-2 border-border bg-surface p-4">
-          <label htmlFor={consentId} className="flex min-h-11 items-start gap-3">
-            <input
-              id={consentId}
-              type="checkbox"
-              checked={draft.healthConsent}
-              onChange={(e) => update({ healthConsent: e.target.checked })}
-              className="mt-0.5 size-5 shrink-0 accent-[var(--primary)]"
-            />
-            <span>{t("consent")}</span>
-          </label>
-          {!draft.healthConsent ? (
-            <p className="mt-2 text-sm text-muted">{t("consentRequired")}</p>
-          ) : null}
-        </div>
-      ) : null}
     </div>
   );
 }

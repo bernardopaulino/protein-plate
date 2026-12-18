@@ -6,7 +6,7 @@ import { intensitySchema, mealSchema, slugSchema } from "@/domain/contracts/comm
 import { ALLERGENS } from "@/domain/food";
 import { DIETS, EQUIPMENT } from "@/domain/preferences";
 import { MAX_MINUTES_OPTIONS } from "@/domain/recipe-options";
-import { STEPS, type Draft } from "./draft";
+import type { Draft } from "./draft";
 
 const DRAFT_KEY = "protein-plate:onboarding";
 
@@ -80,6 +80,7 @@ export function useSavedDraft({
   index,
   setDraft,
   setIndex,
+  stepCount,
 }: {
   enabled: boolean;
   userId: string;
@@ -87,6 +88,7 @@ export function useSavedDraft({
   index: number;
   setDraft: Dispatch<SetStateAction<Draft>>;
   setIndex: Dispatch<SetStateAction<number>>;
+  stepCount: number;
 }) {
   const restored = useRef(false);
 
@@ -97,9 +99,9 @@ export function useSavedDraft({
     const saved = readSavedDraft(userId);
     if (saved) {
       setDraft(saved.draft);
-      setIndex(Math.min(saved.step, STEPS.length - 1));
+      setIndex(Math.min(saved.step, stepCount - 1));
     }
-  }, [enabled, userId, setDraft, setIndex]);
+  }, [enabled, userId, setDraft, setIndex, stepCount]);
 
   useEffect(() => {
     if (!enabled) return;

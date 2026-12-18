@@ -2,12 +2,12 @@
 
 import { AnimatePresence, LazyMotion, MotionConfig, domMax, m } from "motion/react";
 import { useTranslations } from "next-intl";
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { ClientProfile } from "@/domain/contracts/profile";
-import { FOOD_INDEX } from "@/content/catalog";
+import { CATALOG, FOOD_INDEX } from "@/content/catalog";
 import { useRouter } from "@/i18n/navigation";
 import { savePreferencesAction } from "@/server/actions/account";
-import { STEPS, initialDraft, stepIsValid, toInput, type Draft, type Step } from "./draft";
+import { initialDraft, stepIsValid, stepsFor, toInput, type Draft, type Step } from "./draft";
 import { FoodsStep } from "./steps/foods-step";
 import { GoalStep } from "./steps/goal-step";
 import { KitchenStep } from "./steps/kitchen-step";
@@ -19,9 +19,12 @@ import { ActionBar, ProgressHeader } from "./wizard-chrome";
 
 type Status = "idle" | "saving" | "done" | "error" | "liked";
 
+/** "Como de tudo": every food except the pantry staples (the restrictions filter it later). */
+const EVERYTHING = CATALOG.filter((f) => f.role !== "pantry").map((f) => f.id);
+
 /**
- * Onboarding form: goal, meals, restrictions, foods, kitchen and summary. Also used to edit the
- * preferences from the account (`mode="edit"`).
+ * Welcome form in three steps (goal, meals and training, restrictions); the last one saves. Also
+ * used to edit the preferences from the account (`mode="edit"`), with every step and a summary.
  */
 export function OnboardingWizard({
   profile,
@@ -35,7 +38,8 @@ export function OnboardingWizard({
   const t = useTranslations("onboarding");
   const tc = useTranslations("common");
   const router = useRouter();
-  const [draft, setDraft] = useState<Draft>(() => initialDraft(profile));
+  const steps = stepsFor(mode);
+  const [draft, setDraft] = useState<Draft>(() => initialDraft(profile, EVERYTHING));
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [status, setStatus] = useState<Status>("idle");
@@ -49,14 +53,17 @@ export function OnboardingWizard({
     index,
     setDraft,
     setIndex,
+    stepCount: steps.length,
   });
 
-  const step: Step = STEPS[index]!;
+  const step: Step = steps[Math.min(index, steps.length - 1)] ?? "goal";
+  const last = index >= steps.length - 1;
   const valid = stepIsValid(step, draft, FOOD_INDEX);
-  const update = useCallback((patch: Partial<Draft>) => {
+  // Not memoized: no step keeps it in an effect dependency list
+  const update = (patch: Partial<Draft>) => {
     setDraft((d) => ({ ...d, ...patch }));
     setStatus((s) => (s === "error" || s === "liked" ? "idle" : s));
-  }, []);
+  };
 
   const go = (next: number) => {
     setDirection(next > index ? 1 : -1);
@@ -80,7 +87,8 @@ export function OnboardingWizard({
       if (!result.ok) {
         if (result.code === "liked_foods") {
           setStatus("liked");
-          go(STEPS.indexOf("foods"));
+          // The welcome form has no foods step: the message says what to change
+          if (steps.includes("foods")) go(steps.indexOf("foods"));
           return;
         }
         if (result.code === "unauthorized") {
@@ -100,7 +108,7 @@ export function OnboardingWizard({
 
   const next = () => {
     if (!valid) return;
-    if (step === "summary") void submit();
+    if (last) void submit();
     else go(index + 1);
   };
 
@@ -111,6 +119,7 @@ export function OnboardingWizard({
       <MotionConfig reducedMotion="user">
         <div className="mx-auto max-w-3xl pb-36 xl:max-w-4xl">
           <ProgressHeader
+            steps={steps}
             index={index}
             onBack={index > 0 ? () => go(index - 1) : null}
             title={mode === "edit" ? t("editTitle") : t("title")}
@@ -138,11 +147,13 @@ export function OnboardingWizard({
               >
                 {step === "goal" ? <GoalStep {...stepProps} /> : null}
                 {step === "meals" ? <MealsStep {...stepProps} /> : null}
-                {step === "restrictions" ? <RestrictionsStep {...stepProps} /> : null}
+                {step === "restrictions" ? (
+                  <RestrictionsStep {...stepProps} last={mode === "onboarding"} />
+                ) : null}
                 {step === "foods" ? <FoodsStep {...stepProps} /> : null}
                 {step === "kitchen" ? <KitchenStep {...stepProps} /> : null}
                 {step === "summary" ? (
-                  <SummaryStep {...stepProps} onEdit={(s) => go(STEPS.indexOf(s))} />
+                  <SummaryStep {...stepProps} onEdit={(s) => go(steps.indexOf(s))} />
                 ) : null}
               </m.div>
             </AnimatePresence>
@@ -167,7 +178,7 @@ export function OnboardingWizard({
           onNext={next}
           disabled={!valid || status === "saving" || status === "done"}
           saving={status === "saving"}
-          isSummary={step === "summary"}
+          isLast={last}
           edit={mode === "edit"}
         />
 
