@@ -9,7 +9,7 @@ import { reserveRecipes } from "../services/quota";
 import {
   fromCacheOrLibrary,
   fromModel,
-  personQuotaKey,
+  actorQuota,
   prepareRecipe,
   quotaLimits,
   type Actor,
@@ -58,7 +58,8 @@ export async function generateRecipeDay(
     seed: Math.floor((deps.random ?? Math.random)() * 1_000_000),
   });
 
-  const personKey = await personQuotaKey(actor, env, now());
+  const quota = await actorQuota(actor, env, now());
+  const personKey = quota.key;
   if (!(await deps.rateLimit(personKey))) return { ok: false, code: "rate_limited", status: 429 };
 
   const results = new Map<Meal, GenerateResult>();
@@ -99,7 +100,7 @@ export async function generateRecipeDay(
 
   // The quota must cover the remaining ones, reserved at once (cache and library recipes don't count)
   if (pending.length > 0) {
-    const reserved = await reserveRecipes(db, personKey, pending.length, quotaLimits(env), now());
+    const reserved = await reserveRecipes(db, personKey, pending.length, quotaLimits(env, quota), now());
     const blocked: { code: RecipeErrorCode; status: number; remaining?: number } | null =
       reserved === null
         ? null

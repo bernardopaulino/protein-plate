@@ -14,7 +14,7 @@ import type { Db } from "../db/client-core";
 import type { Log } from "../log";
 import { recipeIngredients, recipes } from "../db/schema";
 import { restrictionsOf, type Profile } from "../services/profile";
-import { quotaKey, releaseUsage, reserveRecipes } from "../services/quota";
+import { recipeQuota, releaseUsage, reserveRecipes } from "../services/quota";
 import { libraryCandidates, seenLibraryIds, storeLibraryCopy } from "./library";
 import { mockRecipe } from "./mock-recipe";
 import { callRecipeModel } from "./model-call";
@@ -23,6 +23,8 @@ import { proteinPerServing, recipeCacheKey, shortId } from "./recipe-rules";
 /** The requester: always an account with the welcome form completed. */
 export interface Actor {
   userId: string;
+  /** The visitor's IP (cf-connecting-ip), only to split the shared demo account's quota. */
+  ip?: string | null;
   profile: Pick<
     Profile,
     | "dailyTargetG"
@@ -110,26 +112,30 @@ async function pipeline(
   const prepared = await prepareRecipe(input, actor, deps);
   if (!prepared.ok) return prepared;
 
-  const personKey = await personQuotaKey(actor, deps.env, now());
+  const quota = await actorQuota(actor, deps.env, now());
+  const personKey = quota.key;
   if (!(await deps.rateLimit(personKey))) return fail("rate_limited", 429);
 
   const ready = await fromCacheOrLibrary(prepared.value, actor, deps);
   if (ready) return ready;
 
   // Quotas: global and per user, reserved atomically (past the global one, only cache and library)
-  const blocked = await reserveRecipes(deps.db, personKey, 1, quotaLimits(deps.env), now());
+  const blocked = await reserveRecipes(deps.db, personKey, 1, quotaLimits(deps.env, quota), now());
   if (blocked?.code === "service_unavailable") return fail("service_unavailable", 503);
   if (blocked) return fail("quota_exceeded", 429);
 
   return fromModel(prepared.value, personKey, deps, count);
 }
 
-export function quotaLimits(env: AppEnv): { global: number; person: number } {
-  return { global: env.AI_DAILY_LIMIT, person: env.QUOTA_USER };
+export function quotaLimits(
+  env: AppEnv,
+  quota: { limit: number },
+): { global: number; person: number } {
+  return { global: env.AI_DAILY_LIMIT, person: quota.limit };
 }
 
-export function personQuotaKey(actor: Actor, env: AppEnv, now: number): Promise<string> {
-  return quotaKey(env.IP_HASH_SECRET, `user:${actor.userId}`, now);
+export function actorQuota(actor: Actor, env: AppEnv, now: number) {
+  return recipeQuota(env, actor.userId, actor.ip ?? null, now);
 }
 
 /**

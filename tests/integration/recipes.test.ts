@@ -6,6 +6,8 @@ import type { OpsCounts } from "@/domain/ops-metrics";
 import { FOOD_INDEX } from "@/content/catalog";
 import { parseEnv, type AppEnv } from "@/lib/env";
 import { mockModel } from "@/server/ai/model";
+import { DEMO_USER_ID } from "@/domain/demo";
+import { user } from "@/server/db/auth-schema";
 import { recipeIngredients, recipes, usageCounters } from "@/server/db/schema";
 import { generateRecipe, type Actor, type GenerateDeps } from "@/server/recipes/generate";
 import { generateRecipeDay } from "@/server/recipes/generate-day";
@@ -155,6 +157,37 @@ describe("POST /api/recipes: pipeline com o modelo simulado", () => {
     });
     const other = await createUser(t.db);
     expect((await generateRecipe(request(), person(other), deps({ env: small }))).ok).toBe(true);
+  });
+
+  it("demo: cada visitante (IP) tem a sua quota, mais pequena, e um não gasta a do outro", async () => {
+    await t.db
+      .insert(user)
+      .values({
+        id: DEMO_USER_ID,
+        name: "Demo",
+        email: "demo@example.test",
+        emailVerified: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .onConflictDoNothing();
+    const small = { ...env, QUOTA_DEMO: 2 };
+    // Foods no other test asks for together: no cache hit, so every call spends quota. A fixed
+    // profile (person() would move the shared target counter the other tests rely on)
+    const me = person(DEMO_USER_ID);
+    targetCounter -= 1;
+    const generate = (ip: string, foodIds: string[]) =>
+      generateRecipe(request({ foodIds }), { ...me, ip }, deps({ env: small }));
+    expect((await generate("192.0.2.1", ["ovo", "espinafres"])).ok).toBe(true);
+    expect((await generate("192.0.2.1", ["ovo", "cogumelos"])).ok).toBe(true);
+    expect(await generate("192.0.2.1", ["ovo", "courgette"])).toMatchObject({
+      ok: false,
+      code: "quota_exceeded",
+    });
+    expect((await generate("192.0.2.2", ["ovo", "courgette"])).ok).toBe(true);
+    // The demo limit is its own: the accounts' one (15) doesn't apply
+    const rows = await t.db.select().from(usageCounters);
+    expect(rows.every((row) => !row.keyHash.includes("192.0.2"))).toBe(true);
   });
 
   it("as chaves de quota não guardam o id da conta", async () => {
