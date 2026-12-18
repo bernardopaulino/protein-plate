@@ -52,7 +52,7 @@ const SERVER_EXCEPT_ACTIONS = { regex: "^@/server/(?!actions/)", message: ARCH }
 // is 3D, through its public entry points: the rest of plate-3d would pull three out of the lazy
 // chunk
 const OTHER_FEATURES = {
-  regex: "^@/features/(?!plate-3d/(lazy-plate|food-3d|day-plate|support|view)$)",
+  regex: "^@/features/(?!plate-3d/(lazy-plate|support|view)$)",
   message:
     "Uma feature não importa outra: o que serve duas sobe para components/ (ver docs/arquitetura.md).",
 };

@@ -1,13 +1,12 @@
 "use client";
 
 import { ChefHat, Loader2 } from "lucide-react";
+import { UiIcon } from "@/components/ui-icon";
 import { LazyMotion, MotionConfig, domMax } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { FilterChips } from "@/components/protein/chips";
-import { Illustration } from "@/components/illustration";
 import { Button } from "@/components/ui/button";
-import { UI_IMAGES } from "@/content/food-images.generated";
 import { recipeDayResponseSchema } from "@/domain/contracts/recipe-response";
 import type { Meal } from "@/domain/meals";
 import type { Equipment } from "@/domain/preferences";
@@ -123,7 +122,7 @@ export function DayRecipeForm({
               <ul className="mt-4 flex flex-col divide-y divide-border">
                 {meals.map((m) => (
                   <li key={m.meal} className="flex items-center gap-3 py-3">
-                    <Illustration src={UI_IMAGES[`meal:${m.meal}`]} size={36} />
+                    <UiIcon name={`meal:${m.meal}`} />
                     <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2 font-semibold">
                       {tm(m.meal)}
                       {m.preWorkout || m.postWorkout ? (

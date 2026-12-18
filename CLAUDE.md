@@ -22,7 +22,7 @@ Quando uma decisão mudar, atualiza `docs/especificacao.md` no mesmo commit; qua
 - **Cloudflare D1** (jurisdição UE) + **Drizzle ORM** + `drizzle-kit`; migrações aplicadas com Wrangler.
 - **Better Auth 1.7**: login só Google e Apple (OAuth web), adaptador Drizzle (SQLite).
 - **AI SDK 6** + `@ai-sdk/anthropic`, modelo em `AI_MODEL` (por defeito `claude-haiku-5-5`). Usar `generateText` com `output: Output.object({ schema })`; `generateObject` está descontinuado.
-- **Tailwind v4** + **shadcn/ui** (Radix), ícones Lucide, fontes com `next/font` (Bricolage Grotesque + Figtree).
+- **Tailwind v4** + **shadcn/ui** (Radix), ícones Lucide, fonte com `next/font` (Geist). Design "calmo e centrado nos dados" em `DESIGN.md`.
 - **next-intl**: português sem prefixo; inglês em `/en` (publicado, mesmos caminhos). Rotas em `src/app/[locale]`; todo o texto novo vai para `pt.json` e `en.json`.
 - **Zod 4**, **Vitest** (+ fast-check), **Playwright**, **axe-core**, Lighthouse CI.
 - Cloudflare: binding de rate limiting, cron horário (custom worker do OpenNext).

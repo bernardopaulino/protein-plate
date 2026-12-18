@@ -116,7 +116,7 @@ export function AddToDay({ foodId, food }: { foodId: string; food: Food }) {
               if (isMeal(e.target.value)) setMeal(e.target.value);
               setAdded(null);
             }}
-            className="h-12 rounded-2xl border border-border bg-bg px-3 text-base font-normal"
+            className="h-12 rounded-card border border-border bg-bg px-3 text-base font-normal"
           >
             {meals.map((m) => (
               <option key={m} value={m}>
@@ -134,7 +134,7 @@ export function AddToDay({ foodId, food }: { foodId: string; food: Food }) {
               setPortion(e.target.value);
               setAdded(null);
             }}
-            className="h-12 rounded-2xl border border-border bg-bg px-3 text-base font-normal"
+            className="h-12 rounded-card border border-border bg-bg px-3 text-base font-normal"
           >
             {food.portions.map((p) => (
               <option key={p.id} value={p.id}>

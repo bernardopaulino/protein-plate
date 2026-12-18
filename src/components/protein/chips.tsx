@@ -52,7 +52,7 @@ export function FilterChips<T extends string>({
                 aria-pressed={on}
                 onClick={() => toggle(o.value)}
                 className={cn(
-                  "min-h-11 rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-150",
+                  "min-h-11 rounded-control border px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-150",
                   on
                     ? "border-primary bg-primary text-on-primary"
                     : "border-border bg-surface text-text hover:border-primary/60",

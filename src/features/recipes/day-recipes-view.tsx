@@ -1,9 +1,8 @@
 import { ArrowRight, Clock, RefreshCw } from "lucide-react";
+import { UiIcon } from "@/components/ui-icon";
 import { getTranslations } from "next-intl/server";
-import { Illustration } from "@/components/illustration";
 import { ProteinNumber } from "@/components/protein/protein-number";
 import { Button } from "@/components/ui/button";
-import { UI_IMAGES } from "@/content/food-images.generated";
 import { formatKcal, kcalPerServingOf } from "@/domain/calories";
 import { MEALS, type Meal } from "@/domain/meals";
 import { formatProtein } from "@/domain/protein";
@@ -49,7 +48,7 @@ export async function DayRecipesView({
   if (day.length === 0) {
     return (
       <div className="pb-8">
-        <h1 className="text-2xl font-extrabold lg:text-3xl">{t("title")}</h1>
+        <h1 className="text-2xl font-semibold lg:text-3xl">{t("title")}</h1>
         <p className="mt-4 text-muted">{t("empty")}</p>
         <Button asChild className="mt-4">
           <Link href="/receitas/dia">{t("again")}</Link>
@@ -62,7 +61,7 @@ export async function DayRecipesView({
     <div className="pb-8">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold lg:text-3xl">{t("title")}</h1>
+          <h1 className="text-2xl font-semibold lg:text-3xl">{t("title")}</h1>
           <p className="mt-2 max-w-2xl text-muted">{t("lead")}</p>
         </div>
         <div className="self-start rounded-card border border-border bg-surface px-5 py-3 lg:self-auto">
@@ -91,7 +90,7 @@ export async function DayRecipesView({
                   href={`/receitas/${recipe.id}`}
                   className="group flex gap-4 border-t-2 border-text pt-4 pb-2 transition-colors duration-200 hover:border-primary"
                 >
-                  <Illustration src={UI_IMAGES[`meal:${meal}`]} size={44} className="self-start" />
+                  <UiIcon name={`meal:${meal}`} className="self-start" />
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="font-display text-xl font-bold transition-colors duration-200 group-hover:text-primary">
                       {recipe.title}
@@ -133,7 +132,7 @@ export async function DayRecipesView({
               key={meal}
               className="flex flex-wrap items-center gap-3 rounded-card border border-dashed border-border p-4"
             >
-              <Illustration src={UI_IMAGES[`meal:${meal}`]} size={36} />
+              <UiIcon name={`meal:${meal}`} />
               <span className="flex-1">{t("failed", { meal: tm(meal).toLowerCase() })}</span>
               <Button asChild variant="secondary" size="sm">
                 <Link href={{ pathname: "/receitas/nova", query: { refeicao: meal } }}>

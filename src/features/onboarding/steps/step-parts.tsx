@@ -13,7 +13,7 @@ export interface StepProps {
 export function StepHeader({ title, lead }: { title: string; lead: string }) {
   return (
     <header className="mb-6">
-      <h1 className="text-2xl font-extrabold sm:text-[2.5rem] sm:leading-tight">{title}</h1>
+      <h1 className="text-2xl font-semibold sm:text-[2.5rem] sm:leading-tight">{title}</h1>
       <p className="mt-2 text-muted">{lead}</p>
     </header>
   );

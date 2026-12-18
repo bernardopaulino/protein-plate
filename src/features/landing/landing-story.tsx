@@ -87,7 +87,6 @@ export function LandingStory({
   const sectors = meals.map((m) => ({
     key: m.key,
     color: mealColor(m.key),
-    foods: m.items.map((i) => i.image),
     label: m.label,
   }));
   const focus = active === null ? null : meals[active]!;
@@ -123,7 +122,7 @@ export function LandingStory({
         <section aria-labelledby="dia-exemplo" className="mt-16 lg:mt-0">
           <h2
             id="dia-exemplo"
-            className="text-[2rem] leading-tight font-extrabold lg:text-[2.75rem]"
+            className="text-[2rem] leading-tight font-semibold lg:text-[2.75rem]"
           >
             {title}
           </h2>
