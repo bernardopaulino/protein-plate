@@ -89,7 +89,7 @@ export async function Landing({ locale }: { locale: Locale }) {
 
   const start = (
     <Button asChild size="lg">
-      <Link href="/comecar">
+      <Link href="/comecar" prefetch={false}>
         {t("cta")}
         <ArrowRight aria-hidden />
       </Link>
@@ -195,7 +195,7 @@ export async function Landing({ locale }: { locale: Locale }) {
             size="lg"
             className="mt-8 bg-bg text-text shadow-[0_10px_24px_-12px_rgb(0_0_0/0.5)] hover:bg-surface hover:brightness-100"
           >
-            <Link href="/comecar">
+            <Link href="/comecar" prefetch={false}>
               {t("cta")}
               <ArrowRight aria-hidden />
             </Link>
