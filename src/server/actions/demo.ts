@@ -1,16 +1,16 @@
 "use server";
 
 import { cookies, headers } from "next/headers";
-import { isDemoUser } from "@/domain/demo";
+import { DEMO_STARTS_PER_DAY, isDemoUser } from "@/domain/demo";
 import { getAuth, getSession } from "../auth/session";
 import { getDb } from "../db/client";
 import { getBindings, getEnv } from "../env";
 import { createDemoSession } from "../services/demo";
-import { quotaKey } from "../services/quota";
+import { quotaKey, reserveUsage } from "../services/quota";
 import { countedAction, type Result } from "./shared";
 
-// "Ver a app sem conta": signs into the shared demo account and out of it. No input from the
-// client at all: the account is fixed and the session is created here.
+// "Ver a app sem conta": opens a demo account of its own for the visitor, and leaves it. No input
+// from the client at all: the account and the session are created here.
 
 const encoder = new TextEncoder();
 
@@ -33,10 +33,14 @@ export const startDemoAction = countedAction(async (): Promise<Result<null>> => 
   // Someone with a real session keeps it: the demo is for visitors
   if (await getSession()) return { ok: false, code: "not_allowed" };
 
-  // Each click creates a session row: the same limiter as the recipes, by a daily hash of the IP
+  // Each click creates an account: the recipes' per-minute limiter and a daily cap, both by a
+  // daily hash of the IP (the cron deletes the accounts two hours later)
   const ip = (await headers()).get("cf-connecting-ip") ?? "local";
   const key = await quotaKey(env.IP_HASH_SECRET, `demo:${ip}`);
   if (!(await getBindings().RECIPE_LIMITER.limit({ key })).success) {
+    return { ok: false, code: "rate_limited" };
+  }
+  if (!(await reserveUsage(getDb(), key, 1, DEMO_STARTS_PER_DAY))) {
     return { ok: false, code: "rate_limited" };
   }
 

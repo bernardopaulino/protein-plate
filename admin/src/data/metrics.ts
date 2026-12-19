@@ -1,4 +1,5 @@
 import type { AdminDb } from "./db";
+import { REAL_USERS } from "./real-users";
 import { DAY_MS, dayOf, weekStartDay } from "../format";
 import { estimatedCost } from "./pricing";
 
@@ -75,20 +76,20 @@ export async function usersMetrics(
       `select count(*) as total,
         sum(case when created_at >= ? then 1 else 0 end) as new7,
         sum(case when created_at >= ? then 1 else 0 end) as new30
-      from "user"`,
+      from ${REAL_USERS}`,
       now - 7 * DAY_MS,
       now - 30 * DAY_MS,
     ),
     db.first<{ n: number }>(
-      `select count(*) as n from profiles p join "user" u on u.id = p.user_id
+      `select count(*) as n from profiles p join ${REAL_USERS} u on u.id = p.user_id
       where p.onboarded_at is not null`,
     ),
     db.first<{ recent: number; previous: number }>(
-      `select ${windowColumns("created_at")} from "user"`,
+      `select ${windowColumns("created_at")} from ${REAL_USERS}`,
       ...windowParams(now),
     ),
     db.all<{ k: number; n: number }>(
-      `select ${weekOf("created_at")} as k, count(*) as n from "user"
+      `select ${weekOf("created_at")} as k, count(*) as n from ${REAL_USERS}
       where created_at >= ? group by 1`,
       since,
     ),

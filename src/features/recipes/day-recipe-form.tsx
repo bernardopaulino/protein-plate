@@ -69,7 +69,7 @@ export function DayRecipeForm({
     setStatus("loading");
     setError(null);
     try {
-      const response = await fetch("/api/recipes/day", {
+      const response = await fetch("/api/v1/recipes/day", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -82,15 +82,8 @@ export function DayRecipeForm({
       // An unexpected body (a proxy error page, an older deploy) ends up in the catch below
       const body = recipeDayResponseSchema.parse(await response.json());
       if (body.ok) {
-        const done = body.recipes.filter((r) => r.ok);
-        const failed = body.recipes.filter((r) => !r.ok).map((r) => r.meal);
-        router.push({
-          pathname: "/receitas/dia/ver",
-          query: {
-            r: done.map((r) => `${r.meal}.${r.ok ? r.id : ""}`).join(","),
-            ...(failed.length > 0 ? { f: failed.join(",") } : {}),
-          },
-        });
+        // The recipes arrive on that page as each meal is ready
+        router.push({ pathname: "/receitas/dia/ver", query: { job: body.jobId } });
         return;
       }
       if (body.code === "unauthorized") {

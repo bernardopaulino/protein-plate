@@ -15,7 +15,9 @@ export type Result<T> =
         | "no_profile"
         | "not_allowed"
         | "not_found"
-        | "rate_limited";
+        | "rate_limited"
+        | "empty"
+        | "stale";
     };
 
 export const unauthorized = { ok: false, code: "unauthorized" } as const;

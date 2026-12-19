@@ -23,9 +23,7 @@
   },
   "common": {
     "grams": "{value} g",
-    "gramsProtein": "{value} g de proteína",
     "perPortion": "por porção",
-    "per100g": "por 100 g",
     "close": "Fechar",
     "cancel": "Cancelar",
     "back": "Voltar",
@@ -34,7 +32,6 @@
     "saving": "A guardar…",
     "saved": "Guardado",
     "add": "Adicionar",
-    "remove": "Tirar",
     "source": "Fonte: TCA, INSA",
     "sourceReference": "Valores de referência de tabelas de composição de alimentos, como a TCA do INSA.",
     "provisional": "Valores provisórios, a confirmar na TCA.",
@@ -165,15 +162,12 @@
     "mealsLabel": "Refeições do dia",
     "mealEmpty": "Ainda nada aqui.",
     "addFood": "Adicionar alimento",
-    "addTo": "Adicionar a {meal}",
     "recipe": "Cozinhar isto",
-    "recipeNeeds": "Junta dois alimentos para gerar uma receita.",
     "closeTitle": "Para fechar a meta",
     "closeLead": "{grams, plural, one {Falta # g} other {Faltam # g}}. Uma destas resolve:",
     "closePartial": "{grams, plural, one {Falta # g} other {Faltam # g}}. Estas ajudam muito:",
     "closeDone": "Meta atingida. O resto do dia é contigo.",
     "otherOptions": "Outras opções",
-    "otherOptionsHint": "Troca os alimentos do dia exemplo.",
     "resetExample": "Recomeçar com um dia exemplo",
     "resetConfirm": "Trocar o teu dia por um dia exemplo novo?",
     "resetYes": "Sim, trocar",
@@ -185,14 +179,29 @@
       "decrease": "Menos meia porção de {food}",
       "increase": "Mais meia porção de {food}",
       "remove": "Tirar {food}",
-      "count": "{count} porções",
       "unknown": "Alimento que já não está no catálogo"
     },
     "saving": "A guardar…",
     "fromRecipe": "Receita: {title}",
     "kcalToggle": "Calorias",
     "kcalDay": "≈ {kcal} kcal com estes alimentos",
-    "suggestionAction": "Adicionar"
+    "suggestionAction": "Adicionar",
+    "log": {
+      "title": "A tua semana",
+      "lead": "Se quiseres, marca os dias em que comeste o teu dia. Fica só para ti.",
+      "weekLabel": "Últimos 7 dias",
+      "grams": "{grams} g",
+      "dayMarked": "{date}: {grams} g de proteína",
+      "dayEmpty": "{date}: sem marca",
+      "mark": "Comi isto hoje",
+      "todayMarked": "Hoje: {grams} g de proteína.",
+      "update": "Atualizar",
+      "unmark": "Tirar a marca",
+      "marked": "Marcado: {grams} g de proteína hoje.",
+      "unmarked": "Marca tirada.",
+      "stillSaving": "O teu dia ainda está a ser guardado. Tenta daqui a um instante.",
+      "error": "Não conseguimos marcar. Tenta outra vez."
+    }
   },
   "drawer": {
     "title": "Adicionar a {meal}",
@@ -251,7 +260,6 @@
   "recipes": {
     "title": "Receitas",
     "lead": "Transforma o que comes em pratos: gera uma receita ou o dia todo, guarda as de que gostas e põe-nas no teu dia.",
-    "new": "Gerar uma receita",
     "saved": "Guardadas",
     "savedEmpty": "Ainda não guardaste receitas. Abre uma receita e carrega em \"Guardar\".",
     "form": {
@@ -317,7 +325,6 @@
       "steps": "Passos",
       "save": "Guardar receita",
       "saved": "Guardada",
-      "unsave": "Tirar das guardadas",
       "share": "Partilhar",
       "copied": "Link copiado.",
       "another": "Gerar outra",
@@ -333,7 +340,7 @@
       "favorite": "Favorita",
       "markFavorite": "Marcar como favorita",
       "requested": "Pediste {target} g por dose.",
-      "cookWith": "Com {list}",
+      "cookWith": "Feita para: {list}",
       "noCooking": "Sem cozinhar",
       "kcalPerServing": "≈ {kcal} kcal por dose, com todos os ingredientes."
     },
@@ -392,7 +399,9 @@
       "retry": "Gerar só esta",
       "again": "Gerar outro dia",
       "empty": "Não encontrámos estas receitas. Gera um dia novo.",
-      "kcalTotal": "≈ {kcal} kcal no dia"
+      "kcalTotal": "≈ {kcal} kcal no dia",
+      "pending": "A preparar a receita do {meal}…",
+      "progress": "{done} de {total} receitas prontas"
     }
   },
   "account": {
@@ -415,14 +424,11 @@
       "body": "Apaga a conta, a meta, as preferências (incluindo o peso e as alergias), o dia e as receitas guardadas. Não dá para desfazer.",
       "reauth": "Por segurança, volta a entrar com {provider} antes de apagar.",
       "reauthButton": "Entrar outra vez com {provider}",
-      "confirm": "Apagar a minha conta para sempre",
-      "done": "A tua conta foi apagada."
+      "confirm": "Apagar a minha conta para sempre"
     },
     "welcome": {
       "title": "Bem-vindo",
       "done": "Está tudo guardado na tua conta.",
-      "nothing": "A tua conta está pronta.",
-      "goToday": "Ir para o meu dia",
       "loading": "A preparar a tua conta…"
     },
     "preferences": "As minhas preferências",
@@ -432,7 +438,7 @@
     "privacyTitle": "Política de privacidade",
     "termsTitle": "Termos de utilização",
     "updated": "Última atualização: {date}",
-    "date": "6 de novembro de 2026",
+    "date": "18 de dezembro de 2026",
     "privacy": {
       "who": {
         "title": "Quem somos",
@@ -444,7 +450,7 @@
       },
       "plan": {
         "title": "O teu plano",
-        "body": "Guardamos a tua meta diária, a intensidade do treino, as refeições (incluindo as de antes e depois do treino), o tipo de alimentação, os alimentos de que gostas, o equipamento e o tempo que tens para cozinhar, se queres ver as calorias, o teu dia e as receitas que guardares. Usamos isto para personalizar o dia e as receitas (execução do contrato)."
+        "body": "Guardamos a tua meta diária, a intensidade do treino, as refeições (incluindo as de antes e depois do treino), o tipo de alimentação, os alimentos de que gostas, o equipamento e o tempo que tens para cozinhar, se queres ver as calorias, o teu dia, os dias que marcares com \"Comi isto hoje\" (a data, os alimentos e a proteína desse dia) e as receitas que guardares. Usamos isto para personalizar o dia e as receitas (execução do contrato)."
       },
       "health": {
         "title": "Dados de saúde",
@@ -715,12 +721,12 @@
   "demo": {
     "start": "Ver a app sem conta",
     "starting": "A abrir a demo…",
-    "hint": "Uma conta de demonstração, partilhada e reposta a cada hora. Sem dados teus.",
+    "hint": "Uma conta de demonstração só tua, que se apaga ao fim de 2 horas. Sem dados teus.",
     "error": "Não deu para abrir a demo agora. Tenta daqui a um minuto.",
     "homeLink": "Ou vê a app sem conta",
     "bannerLabel": "Modo demonstração",
     "bannerTitle": "Estás na demo.",
-    "bannerBody": "Mexe à vontade: o dia volta ao início a cada hora. Para guardares o teu, cria a tua conta.",
+    "bannerBody": "Mexe à vontade: esta conta é só tua e apaga-se ao fim de 2 horas. Para guardares o teu dia, cria a tua conta.",
     "createAccount": "Criar a minha conta"
   },
   "seo": {
@@ -735,14 +741,5 @@
   },
   "lang": {
     "switch": "English"
-  },
-  "plate3d": {
-    "view": "Ver em 3D",
-    "hide": "Fechar o 3D",
-    "reset": "Repor vista",
-    "viewerLabel": "{food}, em 3D",
-    "hint": "Arrasta ou usa as setas para rodar.",
-    "dayToggle": "Ver o prato",
-    "dayClose": "Fechar o prato"
   }
 }

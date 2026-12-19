@@ -1,3 +1,4 @@
+import { expiredJobs } from "../recipes/day-jobs";
 import { lt } from "drizzle-orm";
 import { rateLimit, session, verification } from "../db/auth-schema";
 import type { Db } from "../db/client-core";
@@ -23,5 +24,6 @@ export async function cleanUpExpiredRows(db: Db, now = Date.now()): Promise<void
     db.delete(rateLimit).where(lt(rateLimit.lastRequest, now - HOUR_MS)),
     db.delete(usageCounters).where(lt(usageCounters.day, utcDay(now - 2 * DAY_MS))),
     expiredOpsRows(db, now),
+    expiredJobs(db, now),
   ]);
 }
