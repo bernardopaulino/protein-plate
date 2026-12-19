@@ -50,7 +50,7 @@ export {
 } from "./recipe-response";
 
 /**
- * Full day (`POST /api/recipes/day`): one recipe per meal of the person, each with that meal's
+ * Full day (`POST /api/v1/recipes/day`): one recipe per meal of the person, each with that meal's
  * target. Meals, targets and the workout come from the profile; the request only picks the time,
  * the servings and (optionally) the equipment.
  */

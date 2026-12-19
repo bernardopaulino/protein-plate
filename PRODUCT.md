@@ -34,19 +34,19 @@ Mostrar que atingir a meta diária de proteína é fácil com comida de verdade.
 - Páginas públicas sem a biblioteca `motion` (CSS) e o texto do hero é o LCP; o three (≈253 KB gzip) só chega depois do LCP no desktop, depois de um clique no detalhe, ou ao abrir o bloco no telemóvel. Velocidade primeiro: Lighthouse ≥ 90 nas quatro categorias em mobile mantém-se (decisão de 6/11/2026).
 - CSP restrita (sem WebAssembly, fontes e scripts só do próprio domínio).
 - Português sem prefixo e inglês em `/en`; todo o texto em `src/messages/pt.json` e `en.json`.
-- Modelos 3D: Kenney Food Kit (CC0); ilustrações: Fluent Emoji 3D (MIT).
+- Modelos 3D: Kenney Food Kit (CC0), só no prato da página inicial. Sem ilustrações: ícones Lucide.
 
 ## Brand Commitments
 
 - Nome "Protein Plate" e frase "Proteína sem dieta." / "Protein without the diet." (confirmado a 6/11/2026).
 - Logótipo do anel (anel verde com um quarto amarelo, `public/icon.svg`).
-- Cores atuais (claro / escuro): `--bg` #FBF8F3 / #12110F, `--surface` #FFFFFF / #1C1A17, `--text` #1F1B16 / #F3EEE7, `--text-muted` #6B6258 / #A99F93, `--primary` #2F6B3A / #6FBF7A, `--accent` #F2B33D / #F5C25E (só fundo), `--track` #EAE3D8 / #2A2723, `--danger` só para erros técnicos.
-- Letra atual: Bricolage Grotesque (títulos e números) e Figtree (texto); o número de proteína grande e tabular é a assinatura.
+- Cores atuais (claro / escuro, desde o redesign de 18/12/2026): `--bg` #F7F7F5 / #111211, `--surface` #FFFFFF / #1A1B1A, `--text` #1A1A18 / #EDEDEA, `--text-muted` #5C5C57 / #A3A39D, `--primary` #1F6B45 / #6CC08F, `--accent` #E6DCC3 / #CFC4A6 (só fundo), `--track` #E8E8E4 / #2A2B29, `--danger` só para erros técnicos.
+- Letra atual: Geist para tudo, com números tabulares; o número de proteína grande é a assinatura.
 - Tom: tu, frases curtas, zero culpa, sempre o próximo passo ("Faltam 23 g. Um skyr resolve."). Nunca vermelho nem "falhaste" ligados à nutrição.
 
 ## Evidence on Hand
 
-- O dia exemplo real de 160 g (4 refeições, 171 g) gerado pelo domínio, 168 alimentos com porções e proteína, 56 modelos 3D otimizados (`public/models`), ilustrações Fluent Emoji (`public/images`), imagens Open Graph (`public/og`).
+- O dia exemplo real de 160 g (4 refeições, 171 g) gerado pelo domínio, 168 alimentos com porções e proteína, 56 modelos 3D otimizados (`public/models`), imagens Open Graph (`public/og`).
 - Não há testemunhos, número de utilizadores, imprensa nem avaliações: não inventar nenhum.
 
 ## Product Principles

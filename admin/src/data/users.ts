@@ -1,5 +1,6 @@
 import { isId, jsonStrings, type AdminDb, type SqlValue } from "./db";
 import { ACTIVITY } from "./usage";
+import { REAL_USERS } from "./real-users";
 
 /**
  * Accounts, one by one: the searchable list and each person's detail page. Queries here never
@@ -100,7 +101,7 @@ const ORDER: Record<UserSort, string> = {
 export async function listUsers(db: AdminDb, { q, sort, page }: UserListParams): Promise<UserList> {
   const { where, params } = searchFilter(q);
   const counted = await db.first<{ n: number }>(
-    `select count(*) as n from "user" u where ${where}`,
+    `select count(*) as n from ${REAL_USERS} u where ${where}`,
     ...params,
   );
   const total = Number(counted?.n ?? 0);
@@ -123,7 +124,7 @@ export async function listUsers(db: AdminDb, { q, sort, page }: UserListParams):
       (select count(*) from saved_recipes s where s.user_id = u.id) as saved,
       (select count(*) from user_recipes h where h.user_id = u.id) as requested,
       (select max(a.at) from ${ACTIVITY} a where a.user_id = u.id) as last_active
-    from "user" u
+    from ${REAL_USERS} u
     left join profiles p on p.user_id = u.id
     where ${where}
     order by ${ORDER[sort]}

@@ -8,7 +8,7 @@
 
 **Live:** [protein-plate.app](https://protein-plate.app) · **How it was built:** [README › How I built this](../README.md#how-i-built-this)
 
-![Protein Plate home page on desktop: "Protein without the diet." next to the day as a food wheel](screenshots/home-desktop.png)
+![Protein Plate home page on desktop: "Protein without the diet." next to the example day as a 3D plate](screenshots/home-desktop.png)
 
 ## The problem
 
@@ -74,7 +74,7 @@ Deployment uses `@opennextjs/cloudflare` on top of D1 in the EU jurisdiction. So
 | Accessibility | axe-core on the main pages in light and dark mode; `aria-live` announcements for "X g to go"; `prefers-reduced-motion` |
 | AI | `eval:recipes`: 27 fixed cases against the real model (validity, off-list ingredients, plausible protein, latency) |
 | Performance | Lighthouse CI on mobile (weekly against staging and manually against production; fails below 90) |
-| Security | Strict CSP, Better Auth endpoint allowlist, mandatory login, rate limiting and per-account quotas, health data only with consent |
+| Security | CSP limited to the app's own domain and the login providers, Better Auth endpoint allowlist, mandatory login, rate limiting without storing IPs, atomic per-account and global quotas, health data only with consent |
 
 ## What I learned
 

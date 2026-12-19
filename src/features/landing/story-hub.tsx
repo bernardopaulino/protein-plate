@@ -22,7 +22,7 @@ export function StoryHub({
         <p className="truncate font-display text-[clamp(0.85rem,1.5vw,1.2rem)] font-bold text-muted">
           {label}
         </p>
-        <p className="font-display text-[clamp(2.5rem,6.2vw,5.25rem)] leading-[0.9] font-extrabold tracking-[-0.04em] text-primary">
+        <p className="font-display text-[clamp(2.5rem,6.2vw,5.25rem)] leading-[0.9] font-semibold tracking-[-0.04em] text-primary">
           <CountUp value={value} format={format} />
           <span className="ml-0.5 text-[0.5em] text-muted">g</span>
         </p>

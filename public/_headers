@@ -9,3 +9,8 @@
 # Modelos 3D (scripts/assets/fetch-food-models.ts põe o hash no nome)
 /models/*.glb
   Cache-Control: public, max-age=31536000, immutable
+
+# Os assets estáticos não passam pelo Worker, por isso os cabeçalhos de segurança base vêm daqui
+/*
+  X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=63072000; includeSubDomains

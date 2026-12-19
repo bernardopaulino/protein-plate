@@ -31,7 +31,7 @@ export async function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
   const t = await getTranslations("legal");
   return (
     <article className="mx-auto max-w-2xl pb-8">
-      <h1 className="text-2xl font-extrabold">
+      <h1 className="text-2xl font-semibold">
         {t(kind === "privacy" ? "privacyTitle" : "termsTitle")}
       </h1>
       <p className="mt-2 text-sm text-muted">{t("updated", { date: t("date") })}</p>

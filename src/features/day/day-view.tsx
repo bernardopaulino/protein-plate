@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DayRing } from "@/components/protein/day-ring";
 import { ProgressRing } from "@/components/protein/progress-ring";
 import { mealColor } from "@/components/wheel/sector-glyph";
@@ -12,12 +12,13 @@ import { mealTargets, sortMeals, type Meal } from "@/domain/meals";
 import { mealProtein, roundForDisplay, totalProtein, type PlanItem } from "@/domain/protein";
 import { allowedFoods, type Diet } from "@/domain/preferences";
 import { closeTheGoal } from "@/domain/suggestions";
-import { DayPlate } from "@/features/plate-3d/day-plate";
+import type { DayLogEntry } from "@/domain/day-log";
 import { HTML_LANG } from "@/i18n/routing";
 import { clearLegacyStorage } from "@/lib/legacy-storage";
 import { AddFoodDrawer } from "./add-food-drawer";
 import { CloseGoalPanel } from "./close-goal-panel";
 import { DayHeader } from "./day-header";
+import { DayLog } from "./day-log";
 import { MealPanel } from "./meal-panel";
 import { MealRow } from "./meal-row";
 import { MealSheet } from "./meal-sheet";
@@ -48,6 +49,7 @@ export function DayView({
   preferences,
   mealRecipes = {},
   showKcal = false,
+  dayLogs = {},
 }: {
   day: { profile: DayProfile; items: PlanItem[]; revision: number };
   preferences: DayPreferences;
@@ -55,6 +57,8 @@ export function DayView({
   showKcal?: boolean;
   /** The recipe used in each meal ("Pôr no meu dia" on the recipe page). */
   mealRecipes?: Partial<Record<Meal, { id: string; title: string }>>;
+  /** "Comi isto hoje": the marked dates around this week. */
+  dayLogs?: Record<string, DayLogEntry>;
 }) {
   const t = useTranslations("today");
   const tm = useTranslations("meals");
@@ -87,6 +91,7 @@ export function DayView({
     remove,
     otherOptions,
     retry,
+    currentRevision,
   } = useDay({ initialItems: day.items, initialRevision: day.revision, profile, personal });
 
   // Older versions kept a copy of the day (with the weight) in the browser: no longer needed
@@ -125,20 +130,6 @@ export function DayView({
   const segments = meals.map((m) => ({ key: m, value: meal(m).protein, color: mealColor(m) }));
   const dayKcal = kcalOn ? totalKcal(items, FOOD_INDEX) : undefined;
 
-  // The 3D plate recomputes the layout only when the day changes (not on every render)
-  const plateItems = useMemo(
-    () => allItems.filter((i) => personal.foods.some((f) => f.id === i.foodId)),
-    [allItems, personal.foods],
-  );
-  const plateMeals = useMemo(() => sortMeals(profile.meals), [profile.meals]);
-  const plateFoodName = useCallback((id: string) => foodNameById(id, locale), [locale]);
-  const plate = {
-    items: plateItems,
-    meals: plateMeals,
-    total,
-    target,
-    foodName: plateFoodName,
-  };
   const close = closeTheGoal({
     target,
     items,
@@ -201,7 +192,7 @@ export function DayView({
         onKcalChange={(next) => void setKcalOn(next)}
       />
 
-      {/* Mobile and tablet: the day's ring in a sticky bar, with the plate behind "Ver o prato" */}
+      {/* Mobile and tablet: the day's ring in a sticky bar */}
       <div className="sticky top-16 z-30 -mx-4 flex items-center gap-3 border-b border-border bg-bg px-4 py-2 sm:-mx-6 sm:px-6 lg:hidden">
         <DayRing
           layout="compact"
@@ -211,7 +202,6 @@ export function DayView({
           kcal={dayKcal}
           className="min-w-0 flex-1"
         />
-        <DayPlate placement="collapsible" {...plate} className="shrink-0" />
       </div>
 
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)_18rem] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)_20rem]">
@@ -252,10 +242,15 @@ export function DayView({
           </ul>
           <CloseGoalPanel close={close} add={add} />
           <ResetActions isExample={isExample} otherOptions={otherOptions} />
+          <DayLog
+            initialLogs={dayLogs}
+            canLog={status === "saved" && allItems.length > 0}
+            currentRevision={currentRevision}
+          />
         </div>
 
         {/* xl: the open meal, the only white panel on the table */}
-        <div className="hidden rounded-[1.75rem] border border-border bg-surface p-5 xl:sticky xl:top-24 xl:block xl:max-h-[calc(100dvh-7rem)] xl:overflow-y-auto">
+        <div className="hidden rounded-card border border-border bg-surface p-5 xl:sticky xl:top-24 xl:block xl:max-h-[calc(100dvh-7rem)] xl:overflow-y-auto">
           {panel(PANEL_ID)}
         </div>
 
@@ -267,7 +262,6 @@ export function DayView({
             segments={segments}
             kcal={dayKcal}
           />
-          <DayPlate placement="sidebar" {...plate} className="w-full" />
         </aside>
       </div>
 

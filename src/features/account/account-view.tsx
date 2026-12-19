@@ -23,12 +23,15 @@ export function AccountView({
   providers,
   deleteRequested,
   goal,
+  demo = false,
 }: {
   name: string;
   sessionCreatedAt: number;
   providers: SocialProvider[];
   deleteRequested: boolean;
   goal: { grams: number; meals: number };
+  /** The shared demo account: it can't be deleted (the cron resets it instead). */
+  demo?: boolean;
 }) {
   const t = useTranslations("account");
   const tc = useTranslations("common");
@@ -96,7 +99,7 @@ export function AccountView({
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-2xl font-extrabold lg:text-3xl">
+      <h1 className="text-2xl font-semibold lg:text-3xl">
         {name ? t("hello", { name: name.split(" ")[0] ?? name }) : t("helloAnon")}
       </h1>
 
@@ -132,34 +135,36 @@ export function AccountView({
           </Button>
         </section>
 
-        <section className="border-b border-border py-5">
-          <h2 className="text-xl font-bold">{t("delete.title")}</h2>
-          <p className="mt-1 text-muted">{t("delete.body")}</p>
-          {!deleting ? (
-            <Button variant="secondary" className="mt-3" onClick={() => setDeleting(true)}>
-              <Trash2 aria-hidden />
-              {t("delete.title")}
-            </Button>
-          ) : fresh ? (
-            <Button className="mt-3" onClick={deleteAccount} disabled={busy}>
-              <Trash2 aria-hidden />
-              {t("delete.confirm")}
-            </Button>
-          ) : (
-            <div className="mt-3 flex flex-col gap-3">
-              <p>
-                {t("delete.reauth", {
-                  provider: provider ? PROVIDER_NAMES[provider] : "Google / Apple",
-                })}
-              </p>
-              <ProviderButtons
-                providers={provider ? [provider] : providers}
-                callbackURL={`${getPathname({ href: "/conta", locale })}?apagar=1`}
-                labelKey="delete.reauthButton"
-              />
-            </div>
-          )}
-        </section>
+        {demo ? null : (
+          <section className="border-b border-border py-5">
+            <h2 className="text-xl font-bold">{t("delete.title")}</h2>
+            <p className="mt-1 text-muted">{t("delete.body")}</p>
+            {!deleting ? (
+              <Button variant="secondary" className="mt-3" onClick={() => setDeleting(true)}>
+                <Trash2 aria-hidden />
+                {t("delete.title")}
+              </Button>
+            ) : fresh ? (
+              <Button className="mt-3" onClick={deleteAccount} disabled={busy}>
+                <Trash2 aria-hidden />
+                {t("delete.confirm")}
+              </Button>
+            ) : (
+              <div className="mt-3 flex flex-col gap-3">
+                <p>
+                  {t("delete.reauth", {
+                    provider: provider ? PROVIDER_NAMES[provider] : "Google / Apple",
+                  })}
+                </p>
+                <ProviderButtons
+                  providers={provider ? [provider] : providers}
+                  callbackURL={`${getPathname({ href: "/conta", locale })}?apagar=1`}
+                  labelKey="delete.reauthButton"
+                />
+              </div>
+            )}
+          </section>
+        )}
       </div>
 
       <div>

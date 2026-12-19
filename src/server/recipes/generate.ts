@@ -14,7 +14,7 @@ import type { Db } from "../db/client-core";
 import type { Log } from "../log";
 import { recipeIngredients, recipes } from "../db/schema";
 import { restrictionsOf, type Profile } from "../services/profile";
-import { GLOBAL_KEY, countUsage, quotaKey, usageCount } from "../services/quota";
+import { recipeQuota, releaseUsage, reserveRecipes } from "../services/quota";
 import { libraryCandidates, seenLibraryIds, storeLibraryCopy } from "./library";
 import { mockRecipe } from "./mock-recipe";
 import { callRecipeModel } from "./model-call";
@@ -23,6 +23,8 @@ import { proteinPerServing, recipeCacheKey, shortId } from "./recipe-rules";
 /** The requester: always an account with the welcome form completed. */
 export interface Actor {
   userId: string;
+  /** The visitor's IP (cf-connecting-ip), only to split the shared demo account's quota. */
+  ip?: string | null;
   profile: Pick<
     Profile,
     | "dailyTargetG"
@@ -110,25 +112,30 @@ async function pipeline(
   const prepared = await prepareRecipe(input, actor, deps);
   if (!prepared.ok) return prepared;
 
-  const personKey = await personQuotaKey(actor, deps.env, now());
+  const quota = await actorQuota(actor, deps.env, now());
+  const personKey = quota.key;
   if (!(await deps.rateLimit(personKey))) return fail("rate_limited", 429);
 
   const ready = await fromCacheOrLibrary(prepared.value, actor, deps);
   if (ready) return ready;
 
-  // Quotas: per user and global (past the global one, only cache and library)
-  const [used, usedGlobal] = await Promise.all([
-    usageCount(deps.db, personKey, now()),
-    usageCount(deps.db, GLOBAL_KEY, now()),
-  ]);
-  if (usedGlobal >= deps.env.AI_DAILY_LIMIT) return fail("service_unavailable", 503);
-  if (used >= deps.env.QUOTA_USER) return fail("quota_exceeded", 429);
+  // Quotas: global and per user, reserved atomically (past the global one, only cache and library)
+  const blocked = await reserveRecipes(deps.db, personKey, 1, quotaLimits(deps.env, quota), now());
+  if (blocked?.code === "service_unavailable") return fail("service_unavailable", 503);
+  if (blocked) return fail("quota_exceeded", 429);
 
   return fromModel(prepared.value, personKey, deps, count);
 }
 
-export function personQuotaKey(actor: Actor, env: AppEnv, now: number): Promise<string> {
-  return quotaKey(env.IP_HASH_SECRET, `user:${actor.userId}`, now);
+export function quotaLimits(
+  env: AppEnv,
+  quota: { limit: number },
+): { global: number; person: number } {
+  return { global: env.AI_DAILY_LIMIT, person: quota.limit };
+}
+
+export function actorQuota(actor: Actor, env: AppEnv, now: number) {
+  return recipeQuota(env, actor.userId, actor.ip ?? null, now);
 }
 
 /**
@@ -291,8 +298,25 @@ export async function fromCacheOrLibrary(
   return { ok: true, id, cached: true, source: "library", proteinIds };
 }
 
-/** A new recipe from the model (the caller has already checked the quotas). */
+/**
+ * A new recipe from the model. The caller has already reserved one unit of both quotas; when no new
+ * recipe comes out, the person's unit is given back here (the global one stays: the model ran).
+ */
 export async function fromModel(
+  prepared: PreparedRecipe,
+  personKey: string,
+  deps: GenerateDeps,
+  count: (metrics: OpsCounts) => void,
+): Promise<GenerateResult> {
+  try {
+    return await modelRecipe(prepared, personKey, deps, count);
+  } catch (err) {
+    await releaseUsage(deps.db, personKey, 1, (deps.now ?? Date.now)());
+    throw err;
+  }
+}
+
+async function modelRecipe(
   prepared: PreparedRecipe,
   personKey: string,
   deps: GenerateDeps,
@@ -324,8 +348,11 @@ export async function fromModel(
   if (output && latencyMs > RECIPE_SLOW_MS) modelOps["recipes.slow"] = 1;
   count(modelOps);
 
-  // Failed within the deadline: friendly error, doesn't count toward the quota
+  const refund = () => releaseUsage(db, personKey, 1, now());
+
+  // Failed within the deadline: friendly error, doesn't count toward the person's quota
   if (!output) {
+    await refund();
     log({ msg: "recipe_failed", model: modelId, latencyMs, inputTokens, outputTokens });
     return fail("generation_failed", 422);
   }
@@ -373,10 +400,10 @@ export async function fromModel(
       .select({ id: recipes.id })
       .from(recipes)
       .where(eq(recipes.cacheKey, cacheKey));
-    if (existing) return { ok: true, id: existing.id, cached: true, source: "cache" };
-    throw err;
+    if (!existing) throw err;
+    await refund();
+    return { ok: true, id: existing.id, cached: true, source: "cache" };
   }
-  await countUsage(db, [personKey, GLOBAL_KEY], now());
   log({ msg: "recipe_generated", model: modelId, latencyMs, inputTokens, outputTokens });
   return { ok: true, id, cached: false, source: "model" };
 }

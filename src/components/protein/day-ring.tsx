@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { formatKcal } from "@/domain/calories";
-import { formatProtein, roundForDisplay } from "@/domain/protein";
+import { formatProtein, missingGrams, roundForDisplay } from "@/domain/protein";
 import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { ProgressRing, type RingArc } from "./progress-ring";
@@ -38,7 +38,7 @@ export function DayRing({
   const reached = roundForDisplay(missing) === 0;
   const over = total - target;
   const message = !reached
-    ? t("missing", { grams: formatProtein(missing, lang) })
+    ? t("missing", { grams: missingGrams(missing) })
     : roundForDisplay(over) >= 1
       ? t("over", { grams: formatProtein(over, lang) })
       : t("reached");
@@ -58,7 +58,7 @@ export function DayRing({
           <ProteinNumber
             value={total}
             size="xl"
-            className="text-[3.25rem] font-extrabold tracking-[-0.03em]"
+            className="text-[3.25rem] font-semibold tracking-[-0.03em]"
           />
           <span className="text-sm text-muted tabular">{ofTarget}</span>
         </span>

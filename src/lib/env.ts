@@ -26,8 +26,15 @@ export const envSchema = z
     AI_MODEL: z.string().min(1),
     AI_DAILY_LIMIT: positiveInt,
     QUOTA_USER: positiveInt,
+    /** New recipes per day for each visitor IP on the shared demo account. */
+    QUOTA_DEMO: positiveInt.default(6),
     ANTHROPIC_API_KEY: optional,
     IP_HASH_SECRET: z.string().min(32, "mínimo 32 caracteres"),
+    /** Where the hourly alerts go (a secret) and where they come from (Email Routing, optional). */
+    ALERT_TO: optional,
+    ALERT_FROM: optional,
+    /** "Ver a app sem conta": signs into the shared demo account (src/server/services/demo.ts). */
+    DEMO: z.enum(["on", "off"]).default("off"),
   })
   .superRefine((env, ctx) => {
     const issue = (path: string, message: string) =>

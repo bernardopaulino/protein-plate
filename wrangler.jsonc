@@ -19,6 +19,9 @@
     "AI_MODEL": "claude-haiku-5-5",
     "AI_DAILY_LIMIT": "200",
     "QUOTA_USER": "15",
+    "QUOTA_DEMO": "6",
+    // "Ver a app sem conta": a shared demo account (reset every hour by the cron)
+    "DEMO": "on",
   },
   "d1_databases": [
     {
@@ -49,6 +52,9 @@
         "AI_MODEL": "claude-haiku-5-5",
         "AI_DAILY_LIMIT": "50",
         "QUOTA_USER": "15",
+        "QUOTA_DEMO": "6",
+        // "Ver a app sem conta": a shared demo account (reset every hour by the cron)
+        "DEMO": "on",
       },
       "d1_databases": [
         {
@@ -79,6 +85,9 @@
         "AI_MODEL": "claude-haiku-5-5",
         "AI_DAILY_LIMIT": "400",
         "QUOTA_USER": "15",
+        "QUOTA_DEMO": "6",
+        // "Ver a app sem conta": a shared demo account (reset every hour by the cron)
+        "DEMO": "on",
       },
       "d1_databases": [
         {

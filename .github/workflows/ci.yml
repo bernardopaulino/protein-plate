@@ -30,7 +30,7 @@ jobs:
       # Nothing unused: files, exports or dependencies
       - run: npm run knip
       # The foods are valid (TODO allowed until curation is done; production runs without the flag)
-      - run: npm run content:check -- --allow-todo
+      - run: npm run content:check
       # The typed module is up to date with content/foods
       - run: npm run content:build && git diff --exit-code -- src/content
       # Every test, and the domain (pure functions) stays at 100% coverage

@@ -187,6 +187,18 @@ export function useDay({
   }, [change, example, personal, profile]);
 
   const retry = useCallback(() => void flush(), [flush]);
+  /** The revision the server has for the day on screen ("Comi isto hoje" sends it). */
+  const currentRevision = useCallback(() => revision.current, []);
 
-  return { items, isExample: example.active, status, add, setCount, remove, otherOptions, retry };
+  return {
+    items,
+    isExample: example.active,
+    status,
+    add,
+    setCount,
+    remove,
+    otherOptions,
+    retry,
+    currentRevision,
+  };
 }

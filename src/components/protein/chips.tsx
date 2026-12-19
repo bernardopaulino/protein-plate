@@ -52,7 +52,7 @@ export function FilterChips<T extends string>({
                 aria-pressed={on}
                 onClick={() => toggle(o.value)}
                 className={cn(
-                  "min-h-11 rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-150",
+                  "min-h-11 rounded-control border px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-150",
                   on
                     ? "border-primary bg-primary text-on-primary"
                     : "border-border bg-surface text-text hover:border-primary/60",
@@ -71,7 +71,7 @@ export function FilterChips<T extends string>({
 /**
  * One-tap suggestion ("Para fechar a meta"): +X g and what it is. The accessible name is the
  * visible text itself, with the action prepended for screen readers only ("Adicionar: Skyr natural,
- * 1 × 1 iogurte · Lanche, +17 g"), so voice users can say what they see (WCAG 2.5.3).
+ * 1 iogurte · Lanche, +17 g"), so voice users can say what they see (WCAG 2.5.3).
  */
 export function SuggestionChip({
   protein,

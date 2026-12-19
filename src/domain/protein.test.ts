@@ -6,6 +6,8 @@ import {
   ceilToHalf,
   clamp,
   formatCount,
+  formatPortions,
+  missingGrams,
   formatProtein,
   isValidPortionCount,
   itemProtein,
@@ -103,6 +105,24 @@ describe("apresentação", () => {
     expect(formatProtein(7.5, "en")).toBe("7.5");
     expect(formatCount(1.5)).toBe("1,5");
     expect(formatCount(2)).toBe("2");
+  });
+
+  it("missingGrams: gramas inteiras arredondadas para cima, nunca 0 enquanto falta algo", () => {
+    expect(missingGrams(3.1)).toBe(4);
+    expect(missingGrams(23)).toBe(23);
+    expect(missingGrams(0.2)).toBe(1);
+    expect(missingGrams(0)).toBe(0);
+    expect(missingGrams(-5)).toBe(0);
+  });
+
+  it("formatPortions: uma porção é só o rótulo; mais tira o 1 redundante", () => {
+    expect(formatPortions(1, "1 iogurte")).toBe("1 iogurte");
+    expect(formatPortions(2, "1 iogurte")).toBe("2 × iogurte");
+    expect(formatPortions(1.5, "1 Peito")).toBe("1,5 × peito");
+    expect(formatPortions(2, "3 fatias finas")).toBe("2 × 3 fatias finas");
+    expect(formatPortions(0.5, "Meia lata (escorrida)")).toBe("0,5 × meia lata (escorrida)");
+    expect(formatPortions(2, "1 pot", "en-US")).toBe("2 × pot");
+    expect(formatPortions(1, "100 g")).toBe("100 g");
   });
 });
 

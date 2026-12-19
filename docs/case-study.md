@@ -8,7 +8,7 @@
 
 **No ar:** [protein-plate.app](https://protein-plate.app) · **Como foi feito:** [README › Como o fiz](../README.pt.md#como-o-fiz)
 
-![Página inicial do Protein Plate no desktop: "Protein without the diet." ao lado do dia como uma roda dos alimentos](screenshots/home-desktop.png)
+![Página inicial do Protein Plate no desktop: "Protein without the diet." ao lado do dia exemplo como um prato 3D](screenshots/home-desktop.png)
 
 ## O problema
 
@@ -74,7 +74,7 @@ O deploy é feito com `@opennextjs/cloudflare` sobre D1 na jurisdição UE. Algu
 | Acessibilidade | axe-core nas páginas principais em claro e escuro; anúncios `aria-live` no "Faltam X g"; `prefers-reduced-motion` |
 | IA | `eval:recipes`: 27 casos fixos contra o modelo real (validade, ingredientes fora da lista, proteína plausível, latência) |
 | Performance | Lighthouse CI em mobile (semanal contra o staging e à mão contra a produção; falha abaixo de 90) |
-| Segurança | CSP restrita, allowlist dos endpoints do Better Auth, login obrigatório, rate limiting e quotas por conta, dados de saúde só com consentimento |
+| Segurança | CSP só com o próprio domínio e os providers de login, allowlist dos endpoints do Better Auth, login obrigatório, rate limiting sem guardar IPs, quotas por conta e globais reservadas de forma atómica, dados de saúde só com consentimento |
 
 ## O que aprendi
 

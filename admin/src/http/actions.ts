@@ -13,7 +13,7 @@ export async function endSessions(d1: D1Database, userId: string): Promise<numbe
 /**
  * Deletes the account like the app's "Apagar conta" (Better Auth's deleteUser): the sessions, the
  * Google and Apple links and the account, in a single batch. The rest cascades through the foreign
- * keys (profile, days, day items and saved recipes). Generated recipes stay (they have no owner).
+ * keys (profile, days, day items, saved recipes, full-day jobs and marked days). Generated recipes stay (they have no owner).
  * Left out, with no way to link them to the person: the quota counters (HMAC with IP_HASH_SECRET,
  * which the back office doesn't have; the cron deletes them within 2 days) and revoking the Apple
  * tokens (encrypted with the Better Auth secret; only the app does it).
