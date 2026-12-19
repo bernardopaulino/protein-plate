@@ -9,8 +9,8 @@ export const ONBOARDED_STATE = join(ROOT, "tests", "e2e", ".auth", "onboarded.js
 
 /**
  * Signs in without going through Google: creates the user and a session in the local D1
- * (scripts/dev/session.ts) and sets the signed cookie in the browser. `fresh` deletes the
- * profile, so the form shows up again.
+ * (scripts/dev/session.ts) and sets the signed cookie in the browser. `fresh` starts the account
+ * over (profile, day, favorites, history), so the form shows up again.
  */
 export async function signIn(
   context: BrowserContext,

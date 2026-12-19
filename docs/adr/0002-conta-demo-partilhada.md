@@ -1,6 +1,6 @@
 # 0002. Uma conta demo partilhada
 
-**Estado:** aceite (18/12/2026).
+**Estado:** substituído pelo [0004](0004-uma-conta-demo-por-visita.md) (18/12/2026).
 
 ## Contexto
 

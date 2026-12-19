@@ -128,12 +128,19 @@ test.describe("dia completo e proteína à escolha (conta própria)", () => {
     await page.getByRole("link", { name: /O dia todo/ }).click();
     await expect(page.getByRole("heading", { name: "O dia todo em receitas" })).toBeVisible();
     await page.getByRole("button", { name: "Gerar o meu dia" }).click();
-    await expect(page).toHaveURL(/\/receitas\/dia\/ver\?r=/, { timeout: 30_000 });
+    // The model runs after the response: the page follows the job until every meal settles
+    await expect(page).toHaveURL(/\/receitas\/dia\/ver\?job=[0-9a-f]{24}$/, { timeout: 30_000 });
     await expect(page.getByRole("heading", { name: "O teu dia em receitas" })).toBeVisible();
+    const apply = page.getByRole("button", { name: "Pôr o dia todo no meu dia" });
+    await expect(apply).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(/^A preparar a receita/)).toHaveCount(0);
     const cards = page.getByRole("link", { name: /Ver receita/ });
     expect(await cards.count()).toBeGreaterThanOrEqual(2);
+    // The link survives a reload (the state is in the job, not in the browser)
+    await page.reload();
+    await expect(cards).toHaveCount(await cards.count());
 
-    await page.getByRole("button", { name: "Pôr o dia todo no meu dia" }).click();
+    await apply.click();
     await expect(page.getByText("Feito: o teu dia já tem estas receitas.")).toBeVisible();
     await page.goto("/o-meu-dia");
     // Meals made from a recipe show it in their line of the agenda
@@ -170,9 +177,21 @@ test("sem sessão, gerar receitas pede para entrar", async ({ browser }) => {
   const page = await context.newPage();
   await page.goto("/receitas/nova");
   await expect(page).toHaveURL(/\/entrar\?next=%2Freceitas%2Fnova$/);
-  const response = await page.request.post("/api/recipes", {
-    data: { foodIds: ["ovo", "tomate"], meal: "almoco", maxMinutes: 20, servings: 1, locale: "pt" },
-  });
-  expect(response.status()).toBe(401);
+  const data = {
+    foodIds: ["ovo", "tomate"],
+    meal: "almoco",
+    maxMinutes: 20,
+    servings: 1,
+    locale: "pt",
+  };
+  // The versioned path and the one from before /api/v1 are the same handler
+  for (const path of ["/api/v1/recipes", "/api/recipes"]) {
+    const response = await page.request.post(path, { data });
+    expect([path, response.status()]).toEqual([path, 401]);
+  }
+  for (const path of ["/api/v1/recipes/day/0123456789abcdef01234567", "/api/recipes/day/x"]) {
+    const response = await page.request.get(path);
+    expect([path, response.status()]).toEqual([path, 401]);
+  }
   await context.close();
 });

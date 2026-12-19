@@ -185,7 +185,23 @@
     "fromRecipe": "Receita: {title}",
     "kcalToggle": "Calorias",
     "kcalDay": "≈ {kcal} kcal com estes alimentos",
-    "suggestionAction": "Adicionar"
+    "suggestionAction": "Adicionar",
+    "log": {
+      "title": "A tua semana",
+      "lead": "Se quiseres, marca os dias em que comeste o teu dia. Fica só para ti.",
+      "weekLabel": "Últimos 7 dias",
+      "grams": "{grams} g",
+      "dayMarked": "{date}: {grams} g de proteína",
+      "dayEmpty": "{date}: sem marca",
+      "mark": "Comi isto hoje",
+      "todayMarked": "Hoje: {grams} g de proteína.",
+      "update": "Atualizar",
+      "unmark": "Tirar a marca",
+      "marked": "Marcado: {grams} g de proteína hoje.",
+      "unmarked": "Marca tirada.",
+      "stillSaving": "O teu dia ainda está a ser guardado. Tenta daqui a um instante.",
+      "error": "Não conseguimos marcar. Tenta outra vez."
+    }
   },
   "drawer": {
     "title": "Adicionar a {meal}",
@@ -383,7 +399,9 @@
       "retry": "Gerar só esta",
       "again": "Gerar outro dia",
       "empty": "Não encontrámos estas receitas. Gera um dia novo.",
-      "kcalTotal": "≈ {kcal} kcal no dia"
+      "kcalTotal": "≈ {kcal} kcal no dia",
+      "pending": "A preparar a receita do {meal}…",
+      "progress": "{done} de {total} receitas prontas"
     }
   },
   "account": {
@@ -420,7 +438,7 @@
     "privacyTitle": "Política de privacidade",
     "termsTitle": "Termos de utilização",
     "updated": "Última atualização: {date}",
-    "date": "6 de novembro de 2026",
+    "date": "18 de dezembro de 2026",
     "privacy": {
       "who": {
         "title": "Quem somos",
@@ -432,7 +450,7 @@
       },
       "plan": {
         "title": "O teu plano",
-        "body": "Guardamos a tua meta diária, a intensidade do treino, as refeições (incluindo as de antes e depois do treino), o tipo de alimentação, os alimentos de que gostas, o equipamento e o tempo que tens para cozinhar, se queres ver as calorias, o teu dia e as receitas que guardares. Usamos isto para personalizar o dia e as receitas (execução do contrato)."
+        "body": "Guardamos a tua meta diária, a intensidade do treino, as refeições (incluindo as de antes e depois do treino), o tipo de alimentação, os alimentos de que gostas, o equipamento e o tempo que tens para cozinhar, se queres ver as calorias, o teu dia, os dias que marcares com \"Comi isto hoje\" (a data, os alimentos e a proteína desse dia) e as receitas que guardares. Usamos isto para personalizar o dia e as receitas (execução do contrato)."
       },
       "health": {
         "title": "Dados de saúde",
@@ -703,12 +721,12 @@
   "demo": {
     "start": "Ver a app sem conta",
     "starting": "A abrir a demo…",
-    "hint": "Uma conta de demonstração, partilhada e reposta a cada hora. Sem dados teus.",
+    "hint": "Uma conta de demonstração só tua, que se apaga ao fim de 2 horas. Sem dados teus.",
     "error": "Não deu para abrir a demo agora. Tenta daqui a um minuto.",
     "homeLink": "Ou vê a app sem conta",
     "bannerLabel": "Modo demonstração",
     "bannerTitle": "Estás na demo.",
-    "bannerBody": "Mexe à vontade: o dia volta ao início a cada hora. Para guardares o teu, cria a tua conta.",
+    "bannerBody": "Mexe à vontade: esta conta é só tua e apaga-se ao fim de 2 horas. Para guardares o teu dia, cria a tua conta.",
     "createAccount": "Criar a minha conta"
   },
   "seo": {

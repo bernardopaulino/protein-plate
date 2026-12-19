@@ -1,13 +1,22 @@
-import { eq, inArray } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import { user } from "../db/auth-schema";
 import type { Db } from "../db/client-core";
-import { profiles, recipeIngredients } from "../db/schema";
+import { dayLogs, profiles, recipeIngredients } from "../db/schema";
 import { loadDayState, loadMealRecipes } from "./day";
 import { RECIPE_HISTORY_MAX, listRecentRecipes, listSavedRecipes } from "./user-recipes";
 
 /* ------------------------------------------------------------ Data export */
 
 const iso = (ms: number | null | undefined) => (ms ? new Date(ms).toISOString() : null);
+
+/** A stored snapshot back as data (it was written by the app; unreadable becomes empty). */
+function parseItems(json: string): unknown {
+  try {
+    return JSON.parse(json);
+  } catch {
+    return [];
+  }
+}
 
 /** Everything the app stores about the user (GDPR: right of access and portability). */
 export async function exportUserData(db: Db, userId: string) {
@@ -61,6 +70,15 @@ export async function exportUserData(db: Db, userId: string) {
       id: r.id,
       title: r.title,
       createdAt: new Date(r.createdAt).toISOString(),
+    })),
+    // "Comi isto hoje": each marked date with the day as it was
+    dayLogs: (
+      await db.select().from(dayLogs).where(eq(dayLogs.userId, userId)).orderBy(asc(dayLogs.date))
+    ).map((log) => ({
+      date: log.date,
+      proteinG: log.proteinG,
+      targetG: log.targetG,
+      items: parseItems(log.itemsJson),
     })),
     mealRecipes: Object.entries(await loadMealRecipes(db, userId)).map(([meal, r]) => ({
       meal,
