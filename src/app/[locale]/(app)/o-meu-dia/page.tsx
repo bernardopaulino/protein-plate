@@ -7,6 +7,7 @@ import type { Locale } from "@/i18n/routing";
 import { requireProfile } from "@/server/auth/guard";
 import { getDb } from "@/server/db/client";
 import { loadDayState, loadMealRecipes } from "@/server/services/day";
+import { loadWeekLogs } from "@/server/services/day-log";
 
 export const dynamic = "force-dynamic";
 
@@ -30,9 +31,10 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
   setRequestLocale(locale);
   const { session, profile } = await requireProfile(locale, "/o-meu-dia");
   const db = getDb();
-  const [{ items, revision }, mealRecipes] = await Promise.all([
+  const [{ items, revision }, mealRecipes, dayLogs] = await Promise.all([
     loadDayState(db, session.user.id),
     loadMealRecipes(db, session.user.id),
+    loadWeekLogs(db, session.user.id),
   ]);
   return (
     <>
@@ -49,6 +51,7 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
           revision,
         }}
         mealRecipes={mealRecipes}
+        dayLogs={dayLogs}
         showKcal={profile.showKcal}
         preferences={{
           diet: profile.diet,

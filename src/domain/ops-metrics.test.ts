@@ -40,6 +40,10 @@ describe("OPS_METRICS (contrato com o backoffice)", () => {
       "auth.5xx",
       "actions.error",
       "actions.rejected",
+      "alerts.server_errors",
+      "alerts.recipes_failing",
+      "alerts.recipes_slow",
+      "alerts.global_limit",
     ]);
   });
 

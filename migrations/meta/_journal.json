@@ -64,6 +64,20 @@
       "when": 1796314072606,
       "tag": "0008_day_revision",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1797618430868,
+      "tag": "0009_recipe_jobs",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1797624553158,
+      "tag": "0010_day_logs",
+      "breakpoints": true
     }
   ]
 }

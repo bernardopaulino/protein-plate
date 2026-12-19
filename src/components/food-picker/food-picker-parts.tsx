@@ -1,12 +1,11 @@
 "use client";
 
 import { Check, ChevronDown, Minus } from "lucide-react";
+import { UiIcon } from "@/components/ui-icon";
 import { AnimatePresence, m } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
-import { Illustration } from "@/components/illustration";
 import { defaultPortionProtein, foodName } from "@/content/catalog";
-import { UI_IMAGES } from "@/content/food-images.generated";
 import type { Food } from "@/domain/food";
 import { selectionOf, toggleAll, type FoodSubgroup, type Selection } from "@/domain/food-groups";
 import { formatProtein } from "@/domain/protein";
@@ -55,7 +54,7 @@ export function FoodChip({
       disabled={disabled && !on}
       onClick={onToggle}
       className={cn(
-        "inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 px-3.5 py-1.5 text-left text-sm font-semibold transition-[border-color,background-color] duration-200 disabled:opacity-50",
+        "inline-flex min-h-11 items-center gap-1.5 rounded-control border-2 px-3.5 py-1.5 text-left text-sm font-semibold transition-[border-color,background-color] duration-200 disabled:opacity-50",
         on
           ? "border-primary bg-primary-soft text-text"
           : "border-border bg-surface hover:border-primary/50",
@@ -101,7 +100,7 @@ export function SubgroupCard({
 
   const header = (
     <>
-      <Illustration src={UI_IMAGES[`group:${id}`]} size={44} />
+      <UiIcon name={`group:${id}`} />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="leading-tight font-semibold">{name}</span>
         <span className="text-sm text-muted tabular">
@@ -128,7 +127,7 @@ export function SubgroupCard({
             aria-label={t("toggleGroup", { group: name })}
             onClick={() => onChange(toggleAll(chosen, ids))}
             whileTap={{ scale: 0.98 }}
-            className="flex min-h-14 flex-1 items-center gap-3 rounded-2xl px-2 text-left"
+            className="flex min-h-14 flex-1 items-center gap-3 rounded-card px-2 text-left"
           >
             {header}
             <SelectionMark state={state} />
@@ -139,7 +138,7 @@ export function SubgroupCard({
             aria-expanded={open}
             aria-controls={open ? panelId : undefined}
             onClick={() => setOpen((o) => !o)}
-            className="flex min-h-14 flex-1 items-center gap-3 rounded-2xl px-2 text-left"
+            className="flex min-h-14 flex-1 items-center gap-3 rounded-card px-2 text-left"
           >
             {header}
             <ChevronDown

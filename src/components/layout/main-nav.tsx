@@ -49,7 +49,7 @@ export function TopNav() {
                 prefetch={prefetch}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "group inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 font-semibold text-muted transition-colors duration-200 hover:text-text",
+                  "group inline-flex min-h-11 items-center gap-2 rounded-control px-3.5 font-semibold text-muted transition-colors duration-200 hover:text-text",
                   active && "text-text",
                 )}
               >

@@ -1,12 +1,11 @@
 "use client";
 
 import { Search } from "lucide-react";
+import { UiIcon } from "@/components/ui-icon";
 import { m } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, useState, type ReactNode } from "react";
-import { Illustration } from "@/components/illustration";
 import { foodName, matchesSearch } from "@/content/catalog";
-import { UI_IMAGES } from "@/content/food-images.generated";
 import type { Food } from "@/domain/food";
 import { FOOD_SECTIONS, groupFoods, selectionOf, type FoodSection } from "@/domain/food-groups";
 import { cn } from "@/lib/cn";
@@ -81,7 +80,7 @@ export function FoodPicker({
               : "border-dashed border-border bg-surface hover:border-primary/50",
           )}
         >
-          <Illustration src={UI_IMAGES["misc:all"]} size={44} />
+          <UiIcon name={"misc:all"} />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="font-semibold">{t("everything")}</span>
             <span className="text-sm text-muted">
@@ -109,7 +108,7 @@ export function FoodPicker({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("search")}
-            className="h-12 w-full rounded-full border border-border bg-surface pr-4 pl-11 outline-none focus:border-primary"
+            className="h-12 w-full rounded-control border border-border bg-surface pr-4 pl-11 outline-none focus:border-primary"
           />
         </div>
         {!searching ? (
@@ -129,7 +128,7 @@ export function FoodPicker({
                   aria-checked={on}
                   onClick={() => setSection(s)}
                   className={cn(
-                    "relative inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-200",
+                    "relative inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control border px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-200",
                     on
                       ? "border-primary text-on-primary"
                       : "border-border bg-surface text-muted hover:text-text",
@@ -139,7 +138,7 @@ export function FoodPicker({
                     <m.span
                       layoutId="food-section"
                       aria-hidden
-                      className="absolute inset-0 rounded-full bg-primary"
+                      className="absolute inset-0 rounded-[0.375rem] bg-primary"
                       transition={{ type: "spring", stiffness: 450, damping: 35 }}
                     />
                   ) : null}

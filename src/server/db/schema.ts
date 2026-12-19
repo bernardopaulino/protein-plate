@@ -12,6 +12,7 @@ import {
 } from "drizzle-orm/sqlite-core";
 import type { Allergen, Category, Ease, Processing, Role, WeightBasis } from "@/domain/food";
 import type { Intensity } from "@/domain/goal";
+import type { RecipeErrorCode } from "@/domain/contracts/recipe";
 import type { Meal } from "@/domain/meals";
 import type { Diet, Equipment } from "@/domain/preferences";
 import { user } from "./auth-schema";
@@ -256,6 +257,27 @@ export const userRecipes = sqliteTable(
 );
 
 /** The recipe used for a meal of the day ("Usar no meu almoço"): one per meal. */
+/**
+ * "Comi isto hoje" (optional): one row per person and local date, with a snapshot of the day as it
+ * was (items as JSON) and the protein the app calculated. Never a meal-by-meal diary.
+ */
+export const dayLogs = sqliteTable(
+  "day_logs",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** The person's local date, YYYY-MM-DD. */
+    date: text("date").notNull(),
+    proteinG: real("protein_g").notNull(),
+    /** The daily target on that date (it may change later). */
+    targetG: integer("target_g").notNull(),
+    itemsJson: text("items_json").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.date] })],
+);
+
 export const mealRecipes = sqliteTable(
   "meal_recipes",
   {
@@ -269,6 +291,41 @@ export const mealRecipes = sqliteTable(
     usedAt: integer("used_at").notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.meal] })],
+);
+
+/* ---------------------------------------------------------------- Full-day jobs */
+
+/**
+ * A "Gerar o meu dia" request (migration 0009): the model calls run after the response, and the
+ * browser polls the job. Kept one day (the cron deletes older ones).
+ */
+export const recipeJobs = sqliteTable(
+  "recipe_jobs",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [index("recipe_jobs_created_idx").on(t.createdAt)],
+);
+
+/** One row per meal of a job: each one is written on its own as it settles (no shared JSON). */
+export const recipeJobMeals = sqliteTable(
+  "recipe_job_meals",
+  {
+    jobId: text("job_id")
+      .notNull()
+      .references(() => recipeJobs.id, { onDelete: "cascade" }),
+    meal: text("meal").$type<Meal>().notNull(),
+    position: integer("position").notNull(),
+    status: text("status").$type<"pending" | "ok" | "failed">().notNull(),
+    /** No foreign key: a recipe is never deleted while its job (one day) is alive. */
+    recipeId: text("recipe_id"),
+    code: text("code").$type<RecipeErrorCode>(),
+  },
+  (t) => [primaryKey({ columns: [t.jobId, t.meal] })],
 );
 
 /* ---------------------------------------------------------------- Quotas */

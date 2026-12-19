@@ -98,7 +98,7 @@ export function RecipeLibrary({ recent, saved }: { recent: LibraryRecipe[]; save
         <div
           role="tablist"
           aria-label={t("library.tabs")}
-          className="inline-flex self-start rounded-full border border-border bg-surface p-1"
+          className="inline-flex self-start rounded-control border border-border bg-surface p-1"
         >
           {tabs.map((item) => (
             <button
@@ -113,7 +113,7 @@ export function RecipeLibrary({ recent, saved }: { recent: LibraryRecipe[]; save
                 setMeal(ALL);
               }}
               className={cn(
-                "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors duration-200",
+                "inline-flex min-h-11 items-center gap-2 rounded-control px-4 text-sm font-semibold transition-colors duration-200",
                 tab === item.id ? "bg-primary text-on-primary" : "text-muted hover:text-text",
               )}
             >
@@ -143,7 +143,7 @@ export function RecipeLibrary({ recent, saved }: { recent: LibraryRecipe[]; save
               aria-pressed={onlyFavorites}
               onClick={() => setOnlyFavorites((v) => !v)}
               className={cn(
-                "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors duration-200",
+                "inline-flex min-h-11 items-center gap-2 rounded-control border px-4 text-sm font-semibold transition-colors duration-200",
                 onlyFavorites
                   ? "border-primary bg-primary-soft"
                   : "border-border bg-surface hover:border-primary/50",

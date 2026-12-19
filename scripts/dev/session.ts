@@ -5,7 +5,7 @@
  *
  * Creates (or reuses) the user with that email plus a new session, and prints the cookie name
  * and value as JSON (signed with BETTER_AUTH_SECRET, as Better Auth does). `--fresh` deletes the
- * profile first, so the welcome form shows up again. Only touches the local database
+ * profile, the day, favorites and recipe history first, so the account starts like a new one. Only touches the local database
  * (wrangler d1 execute --local): never staging or production.
  */
 import { execFileSync } from "node:child_process";
@@ -50,6 +50,13 @@ const sql = [
   `INSERT INTO user (id, name, email, email_verified, created_at, updated_at) VALUES (${q(userId)}, 'Pessoa de teste', ${q(email)}, 1, ${now}, ${now}) ON CONFLICT(id) DO NOTHING;`,
   fresh ? `DELETE FROM profiles WHERE user_id = ${q(userId)};` : "",
   fresh ? `DELETE FROM day_plans WHERE user_id = ${q(userId)};` : "",
+  // Favorites, the recipe history and the day's recipes too: an e2e rerun on the same local
+  // database must start like the first run (a cached recipe would come back already a favorite)
+  ...(fresh
+    ? ["saved_recipes", "user_recipes", "meal_recipes", "recipe_jobs", "day_logs"].map(
+        (table) => `DELETE FROM ${table} WHERE user_id = ${q(userId)};`,
+      )
+    : []),
   `INSERT INTO session (id, expires_at, token, created_at, updated_at, user_id) VALUES (${q(crypto.randomUUID())}, ${now + 7 * 24 * 3600 * 1000}, ${q(token)}, ${now}, ${now}, ${q(userId)});`,
 ]
   .filter(Boolean)

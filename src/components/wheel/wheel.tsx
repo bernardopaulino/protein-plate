@@ -6,35 +6,14 @@ export interface WheelSector {
   key: string;
   /** Slice color (a token, e.g. "var(--meal-almoco)"). */
   color: string;
-  /** Illustrations of the slice's foods (up to 3 are drawn). */
-  foods: string[];
   /** The curved label on the rim (the meal name). */
   label?: string;
 }
 
 const RING = { radius: 96, width: 9 } as const;
 const SECTOR = { inner: 25, outer: 85 } as const;
-const FOOD_SIZE = 25;
 /** Radius of the labels' baseline: outside the rim (at the bottom, the letters hang inward). */
 const LABEL = { top: 108, bottom: 116, size: 9.5 } as const;
-
-/** Positions of the illustrations inside a slice: fanned out around the middle angle. */
-function foodSpots(mid: number, span: number, count: number): [number, number][] {
-  const d = Math.min(span * 0.2, 26);
-  const layouts: Record<number, [number, number][]> = {
-    1: [[56, mid]],
-    2: [
-      [49, mid - d],
-      [64, mid + d],
-    ],
-    3: [
-      [66, mid - d],
-      [66, mid + d],
-      [43, mid],
-    ],
-  };
-  return (layouts[Math.min(3, count)] ?? []).map(([r, a]) => polar(r, a));
-}
 
 const f = (n: number) => Number(n.toFixed(3));
 
@@ -53,10 +32,10 @@ function labelArc(mid: number, half: number, finalAngle: number): string {
 
 /**
  * The Wheel: the day as the Roda dos Alimentos (food wheel). Each meal is a slice (in day order,
- * starting at the top), in solid color, with its foods inside and its name curved on the rim; the
+ * starting at the top), in solid color, with its name curved on the rim; the
  * rim is the goal, which fills in --primary (and gets --accent behind it once reached, only as a
  * background). Decorative (aria-hidden): the surrounding text says the same. `rotation` rotates the
- * slices (the foods stay upright), `active` lights one slice and fades the others, `tilt` tilts the
+ * slices, `active` lights one slice and fades the others, `tilt` tilts the
  * wheel in 3D (CSS). `layer` "labels" draws only the labels (on top of the 3D plate). `children` is
  * the hub, in HTML.
  */
@@ -139,23 +118,10 @@ export function Wheel({
                 data-active={active === i || undefined}
               >
                 {full ? (
-                  <>
-                    <path
-                      d={wedgePath(SECTOR.inner, SECTOR.outer, a.start, a.end)}
-                      fill={sector.color}
-                    />
-                    {foodSpots(a.mid, span, sector.foods.length).map(([x, y], j) => (
-                      <image
-                        key={`${sector.key}-${j}`}
-                        href={sector.foods[j]}
-                        x={x - FOOD_SIZE / 2}
-                        y={y - FOOD_SIZE / 2}
-                        width={FOOD_SIZE}
-                        height={FOOD_SIZE}
-                        className="wheel-food"
-                      />
-                    ))}
-                  </>
+                  <path
+                    d={wedgePath(SECTOR.inner, SECTOR.outer, a.start, a.end)}
+                    fill={sector.color}
+                  />
                 ) : null}
                 {sector.label ? (
                   <>

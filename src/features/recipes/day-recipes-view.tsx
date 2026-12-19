@@ -1,14 +1,14 @@
-import { ArrowRight, Clock, RefreshCw } from "lucide-react";
+import { ArrowRight, Clock, LoaderCircle, RefreshCw } from "lucide-react";
+import { UiIcon } from "@/components/ui-icon";
 import { getTranslations } from "next-intl/server";
-import { Illustration } from "@/components/illustration";
 import { ProteinNumber } from "@/components/protein/protein-number";
 import { Button } from "@/components/ui/button";
-import { UI_IMAGES } from "@/content/food-images.generated";
 import { formatKcal, kcalPerServingOf } from "@/domain/calories";
 import { MEALS, type Meal } from "@/domain/meals";
 import { formatProtein } from "@/domain/protein";
 import { FOOD_INDEX, foodName, recipeFoods } from "@/content/catalog";
 import { ApplyDay } from "./apply-day";
+import { DayJobProgress } from "./day-job-progress";
 import { MealGlyph } from "@/components/wheel/sector-glyph";
 import { Link } from "@/i18n/navigation";
 import { HTML_LANG, type Locale } from "@/i18n/routing";
@@ -20,6 +20,8 @@ export interface DayRecipesViewProps {
   day: { meal: Meal; recipe: StoredRecipe }[];
   /** Meals whose recipe failed (they get "Gerar só esta") */
   failed: Meal[];
+  /** Meals still being generated, with the job to follow (after "Gerar o meu dia") */
+  pending?: { jobId: string; meals: Meal[] };
   dailyTargetG: number;
   showKcal: boolean;
 }
@@ -33,9 +35,11 @@ export async function DayRecipesView({
   locale,
   day,
   failed,
+  pending,
   dailyTargetG,
   showKcal,
 }: DayRecipesViewProps) {
+  const waiting = pending?.meals ?? [];
   const t = await getTranslations("recipes.dayView");
   const td = await getTranslations("recipes.detail");
   const tc = await getTranslations("common");
@@ -46,10 +50,10 @@ export async function DayRecipesView({
     kcalPerServingOf(recipe.ingredients, recipe.servings, FOOD_INDEX);
   const kcalTotal = showKcal ? day.reduce((sum, d) => sum + kcalOf(d.recipe), 0) : null;
 
-  if (day.length === 0) {
+  if (day.length === 0 && waiting.length === 0) {
     return (
       <div className="pb-8">
-        <h1 className="text-2xl font-extrabold lg:text-3xl">{t("title")}</h1>
+        <h1 className="text-2xl font-semibold lg:text-3xl">{t("title")}</h1>
         <p className="mt-4 text-muted">{t("empty")}</p>
         <Button asChild className="mt-4">
           <Link href="/receitas/dia">{t("again")}</Link>
@@ -62,7 +66,7 @@ export async function DayRecipesView({
     <div className="pb-8">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold lg:text-3xl">{t("title")}</h1>
+          <h1 className="text-2xl font-semibold lg:text-3xl">{t("title")}</h1>
           <p className="mt-2 max-w-2xl text-muted">{t("lead")}</p>
         </div>
         <div className="self-start rounded-card border border-border bg-surface px-5 py-3 lg:self-auto">
@@ -82,6 +86,17 @@ export async function DayRecipesView({
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+        {pending && waiting.length > 0 ? (
+          <DayJobProgress jobId={pending.jobId} settled={day.length + failed.length} />
+        ) : null}
+        <p role="status" className="sr-only">
+          {waiting.length > 0
+            ? t("progress", {
+                done: day.length,
+                total: day.length + waiting.length + failed.length,
+              })
+            : ""}
+        </p>
         <ol className="flex flex-col gap-3">
           {day.map(({ meal, recipe }) => {
             const foods = recipeFoods(recipe.ingredients).map((f) => foodName(f, locale));
@@ -91,7 +106,7 @@ export async function DayRecipesView({
                   href={`/receitas/${recipe.id}`}
                   className="group flex gap-4 border-t-2 border-text pt-4 pb-2 transition-colors duration-200 hover:border-primary"
                 >
-                  <Illustration src={UI_IMAGES[`meal:${meal}`]} size={44} className="self-start" />
+                  <UiIcon name={`meal:${meal}`} className="self-start" />
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="font-display text-xl font-bold transition-colors duration-200 group-hover:text-primary">
                       {recipe.title}
@@ -128,12 +143,26 @@ export async function DayRecipesView({
               </li>
             );
           })}
+          {waiting.map((meal) => (
+            <li
+              key={meal}
+              aria-busy="true"
+              className="flex items-center gap-3 border-t-2 border-border pt-4 pb-2 text-muted"
+            >
+              <UiIcon name={`meal:${meal}`} />
+              <span className="flex-1">{t("pending", { meal: tm(meal).toLowerCase() })}</span>
+              <LoaderCircle
+                aria-hidden
+                className="size-5 animate-spin motion-reduce:animate-none"
+              />
+            </li>
+          ))}
           {failed.map((meal) => (
             <li
               key={meal}
               className="flex flex-wrap items-center gap-3 rounded-card border border-dashed border-border p-4"
             >
-              <Illustration src={UI_IMAGES[`meal:${meal}`]} size={36} />
+              <UiIcon name={`meal:${meal}`} />
               <span className="flex-1">{t("failed", { meal: tm(meal).toLowerCase() })}</span>
               <Button asChild variant="secondary" size="sm">
                 <Link href={{ pathname: "/receitas/nova", query: { refeicao: meal } }}>
@@ -145,7 +174,9 @@ export async function DayRecipesView({
         </ol>
 
         <div className="flex flex-col gap-4 lg:sticky lg:top-24">
-          <ApplyDay recipes={day.map(({ meal, recipe }) => ({ recipeId: recipe.id, meal }))} />
+          {waiting.length === 0 ? (
+            <ApplyDay recipes={day.map(({ meal, recipe }) => ({ recipeId: recipe.id, meal }))} />
+          ) : null}
           <Button asChild variant="ghost" className="self-start">
             <Link href="/receitas/dia">
               <RefreshCw aria-hidden />

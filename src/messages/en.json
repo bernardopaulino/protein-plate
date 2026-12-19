@@ -23,9 +23,7 @@
   },
   "common": {
     "grams": "{value} g",
-    "gramsProtein": "{value} g of protein",
     "perPortion": "per portion",
-    "per100g": "per 100 g",
     "close": "Close",
     "cancel": "Cancel",
     "back": "Back",
@@ -34,7 +32,6 @@
     "saving": "Saving…",
     "saved": "Saved",
     "add": "Add",
-    "remove": "Remove",
     "source": "Source: TCA (INSA)",
     "sourceReference": "Reference values from food composition tables, such as the Portuguese Food Composition Table (TCA) from INSA.",
     "provisional": "Provisional values, still to be confirmed in the TCA.",
@@ -165,15 +162,12 @@
     "mealsLabel": "Meals of the day",
     "mealEmpty": "Nothing here yet.",
     "addFood": "Add food",
-    "addTo": "Add to {meal}",
     "recipe": "Cook this",
-    "recipeNeeds": "Add two foods to generate a recipe.",
     "closeTitle": "To reach your goal",
     "closeLead": "{grams, number} g to go. Any one of these does it:",
     "closePartial": "{grams, number} g to go. These help a lot:",
     "closeDone": "Goal reached. The rest of the day is up to you.",
     "otherOptions": "Other options",
-    "otherOptionsHint": "Swap the foods in the example day.",
     "resetExample": "Start over with an example day",
     "resetConfirm": "Replace your day with a new example day?",
     "resetYes": "Yes, replace it",
@@ -185,14 +179,29 @@
       "decrease": "Half a portion less of {food}",
       "increase": "Half a portion more of {food}",
       "remove": "Remove {food}",
-      "count": "{count} portions",
       "unknown": "Food no longer in the catalog"
     },
     "saving": "Saving…",
     "fromRecipe": "Recipe: {title}",
     "kcalToggle": "Calories",
     "kcalDay": "≈ {kcal} kcal with these foods",
-    "suggestionAction": "Add"
+    "suggestionAction": "Add",
+    "log": {
+      "title": "Your week",
+      "lead": "If you like, mark the days you ate your day. It stays just for you.",
+      "weekLabel": "Last 7 days",
+      "grams": "{grams} g",
+      "dayMarked": "{date}: {grams} g of protein",
+      "dayEmpty": "{date}: not marked",
+      "mark": "I ate this today",
+      "todayMarked": "Today: {grams} g of protein.",
+      "update": "Update",
+      "unmark": "Remove the mark",
+      "marked": "Marked: {grams} g of protein today.",
+      "unmarked": "Mark removed.",
+      "stillSaving": "Your day is still saving. Try again in a moment.",
+      "error": "We couldn't mark it. Try again."
+    }
   },
   "drawer": {
     "title": "Add to {meal}",
@@ -251,7 +260,6 @@
   "recipes": {
     "title": "Recipes",
     "lead": "Turn what you eat into dishes: generate one recipe or the whole day, save the ones you like and put them in your day.",
-    "new": "Generate a recipe",
     "saved": "Saved",
     "savedEmpty": "You haven't saved any recipes yet. Open a recipe and tap \"Save\".",
     "form": {
@@ -317,7 +325,6 @@
       "steps": "Steps",
       "save": "Save recipe",
       "saved": "Saved",
-      "unsave": "Remove from saved",
       "share": "Share",
       "copied": "Link copied.",
       "another": "Generate another",
@@ -333,7 +340,7 @@
       "favorite": "Favorite",
       "markFavorite": "Mark as favorite",
       "requested": "You asked for {target} g per serving.",
-      "cookWith": "With {list}",
+      "cookWith": "Made for: {list}",
       "noCooking": "No cooking",
       "kcalPerServing": "≈ {kcal} kcal per serving, with every ingredient."
     },
@@ -392,7 +399,9 @@
       "retry": "Generate just this one",
       "again": "Generate another day",
       "empty": "We couldn't find these recipes. Generate a new day.",
-      "kcalTotal": "≈ {kcal} kcal for the day"
+      "kcalTotal": "≈ {kcal} kcal for the day",
+      "pending": "Making the {meal} recipe…",
+      "progress": "{done} of {total} recipes ready"
     }
   },
   "account": {
@@ -415,14 +424,11 @@
       "body": "Deletes your account, goal, preferences (including your weight and allergies), day and saved recipes. This can't be undone.",
       "reauth": "For security, sign in again with {provider} before deleting.",
       "reauthButton": "Sign in again with {provider}",
-      "confirm": "Delete my account permanently",
-      "done": "Your account has been deleted."
+      "confirm": "Delete my account permanently"
     },
     "welcome": {
       "title": "Welcome",
       "done": "Everything is saved to your account.",
-      "nothing": "Your account is ready.",
-      "goToday": "Go to my day",
       "loading": "Getting your account ready…"
     },
     "preferences": "My preferences",
@@ -432,7 +438,7 @@
     "privacyTitle": "Privacy policy",
     "termsTitle": "Terms of use",
     "updated": "Last updated: {date}",
-    "date": "November 6, 2026",
+    "date": "December 18, 2026",
     "privacy": {
       "who": {
         "title": "Who we are",
@@ -444,7 +450,7 @@
       },
       "plan": {
         "title": "Your plan",
-        "body": "We store your daily goal, training intensity, meals (including the ones before and after training), type of diet, the foods you like, the equipment and time you have to cook, whether you want to see calories, your day and the recipes you save. We use this to personalize your day and your recipes (performance of the contract)."
+        "body": "We store your daily goal, training intensity, meals (including the ones before and after training), type of diet, the foods you like, the equipment and time you have to cook, whether you want to see calories, your day, the days you mark with \"I ate this today\" (the date, the foods and that day's protein) and the recipes you save. We use this to personalize your day and your recipes (performance of the contract)."
       },
       "health": {
         "title": "Health data",
@@ -715,12 +721,12 @@
   "demo": {
     "start": "See the app without an account",
     "starting": "Opening the demo…",
-    "hint": "A shared demo account, reset every hour. None of your data.",
+    "hint": "A demo account just for you, deleted after 2 hours. None of your data.",
     "error": "Couldn't open the demo right now. Try again in a minute.",
     "homeLink": "Or see the app without an account",
     "bannerLabel": "Demo mode",
     "bannerTitle": "You're in the demo.",
-    "bannerBody": "Change anything: the day goes back to the start every hour. To keep your own, create your account.",
+    "bannerBody": "Change anything: this account is yours alone and is deleted after 2 hours. To keep your day, create your account.",
     "createAccount": "Create my account"
   },
   "seo": {
@@ -735,14 +741,5 @@
   },
   "lang": {
     "switch": "Português"
-  },
-  "plate3d": {
-    "view": "View in 3D",
-    "hide": "Close 3D",
-    "reset": "Reset view",
-    "viewerLabel": "{food}, in 3D",
-    "hint": "Drag or use the arrow keys to rotate.",
-    "dayToggle": "See the plate",
-    "dayClose": "Close the plate"
   }
 }

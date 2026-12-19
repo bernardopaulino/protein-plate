@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { UI_IMAGES } from "@/content/food-images.generated";
 import { ALLERGENS } from "@/domain/food";
 import { DIETS, allowedFoods } from "@/domain/preferences";
 import { CATALOG } from "@/content/catalog";
@@ -26,7 +25,7 @@ export function RestrictionsStep({ draft, update, last = false }: StepProps & { 
               key={diet}
               selected={draft.diet === diet}
               onSelect={() => update({ diet })}
-              image={UI_IMAGES[`diet:${diet}`]}
+              icon={`diet:${diet}`}
               title={t(`diets.${diet}.label`)}
               detail={t(`diets.${diet}.detail`)}
             />
@@ -55,7 +54,7 @@ export function RestrictionsStep({ draft, update, last = false }: StepProps & { 
                       : ALLERGENS.filter((a) => a === allergen || draft.allergies.includes(a)),
                   })
                 }
-                image={UI_IMAGES[`allergy:${allergen}`]}
+                icon={`allergy:${allergen}`}
                 title={t(`allergyNames.${allergen}`)}
               />
             );

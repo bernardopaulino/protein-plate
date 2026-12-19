@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Illustration } from "@/components/illustration";
 import { ProteinNumber } from "@/components/protein/protein-number";
 import { MealGlyph } from "@/components/wheel/sector-glyph";
 import type { Meal } from "@/domain/meals";
@@ -11,7 +10,6 @@ export interface StoryItem {
   name: string;
   portion: string;
   protein: number;
-  image: string;
 }
 
 export interface StoryMeal {
@@ -52,7 +50,6 @@ export function MealChapter({
               key={item.id}
               className="flex items-center gap-4 border-t border-border py-3 last:border-b"
             >
-              <Illustration src={item.image} size={44} />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="font-semibold">{item.name}</span>
                 <span className="text-sm text-muted">{item.portion}</span>

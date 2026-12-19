@@ -99,7 +99,7 @@ export function AccountView({
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-2xl font-extrabold lg:text-3xl">
+      <h1 className="text-2xl font-semibold lg:text-3xl">
         {name ? t("hello", { name: name.split(" ")[0] ?? name }) : t("helloAnon")}
       </h1>
 

@@ -1,5 +1,5 @@
+import type { UiIconName } from "@/components/ui-icon";
 import "server-only";
-import { UI_IMAGES, foodImage } from "@/content/food-images.generated";
 import { proteinPer100Kcal } from "@/domain/calories";
 import { defaultPortion, type Category } from "@/domain/food";
 import {
@@ -43,35 +43,31 @@ export function catalogItems(
         ),
         subgroup,
         rank: food.exampleRank,
-        image: foodImage(food.id).replace(/^\/images\/foods\/(.+)\.webp$/, "$1"),
       },
     ];
   });
 }
 
-/** The 5 sections and their subgroups, in form order, with name and illustration. */
+/** The 5 sections and their subgroups, in form order, with name and icon. */
 export function catalogSections(
   sectionLabel: (s: FoodSection) => string,
   subgroupLabel: (s: FoodSubgroup) => string,
 ): CatalogSection[] {
-  const sectionImage = {
+  const sectionIcon = {
     protein: "group:aves",
     carb: "group:pao",
     fruit: "group:fruta-dia",
     vegetable: "group:couves",
     nuts: "group:frutos-secos",
-  } as const;
+  } as const satisfies Record<FoodSection, UiIconName>;
   return FOOD_SECTIONS.map((id) => ({
     id,
     title: sectionLabel(id),
-    image: UI_IMAGES[sectionImage[id]],
+    icon: sectionIcon[id],
     subgroups: FOOD_SUBGROUPS.filter((g) => g.section === id).map((g) => ({
       id: g.id,
       title: subgroupLabel(g.id),
-      image: UI_IMAGES[`group:${g.id}`],
+      icon: `group:${g.id}`,
     })),
   }));
 }
-
-/** The illustration for the "Todos" card. */
-export const ALL_IMAGE = UI_IMAGES["misc:all"];

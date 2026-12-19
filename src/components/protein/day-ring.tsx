@@ -58,7 +58,7 @@ export function DayRing({
           <ProteinNumber
             value={total}
             size="xl"
-            className="text-[3.25rem] font-extrabold tracking-[-0.03em]"
+            className="text-[3.25rem] font-semibold tracking-[-0.03em]"
           />
           <span className="text-sm text-muted tabular">{ofTarget}</span>
         </span>

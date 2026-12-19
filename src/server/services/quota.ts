@@ -1,6 +1,8 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "../db/client-core";
 import { usageCounters } from "../db/schema";
+import { isDemoUser } from "@/domain/demo";
+import type { AppEnv } from "@/lib/env";
 import { utcDay } from "./cleanup";
 
 const encoder = new TextEncoder();
@@ -28,6 +30,24 @@ export async function quotaKey(secret: string, subject: string, now = Date.now()
 }
 
 export const GLOBAL_KEY = "global";
+
+/**
+ * Whose recipe quota a request spends, and how much it holds. An account spends its own; the shared
+ * demo account spends one per visitor IP (HMAC, like everything here) with a smaller limit, so one
+ * visitor can't use up the demo for everyone. Without an IP (local), the demo shares one quota.
+ */
+export async function recipeQuota(
+  env: Pick<AppEnv, "IP_HASH_SECRET" | "QUOTA_USER" | "QUOTA_DEMO">,
+  userId: string,
+  ip: string | null,
+  now = Date.now(),
+): Promise<{ key: string; limit: number }> {
+  if (isDemoUser(userId)) {
+    const subject = ip ? `demo-ip:${ip}` : `user:${userId}`;
+    return { key: await quotaKey(env.IP_HASH_SECRET, subject, now), limit: env.QUOTA_DEMO };
+  }
+  return { key: await quotaKey(env.IP_HASH_SECRET, `user:${userId}`, now), limit: env.QUOTA_USER };
+}
 
 export async function usageCount(db: Db, key: string, now = Date.now()): Promise<number> {
   const [row] = await db

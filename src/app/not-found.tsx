@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { Logo } from "@/components/layout/logo";
 import "./globals.css";
-import { bricolage, figtree } from "./fonts";
+import { geist } from "./fonts";
 
 // Paths outside the app routes (no locale): a plain page with its own <html>, in both languages
 // (we don't know which one the user speaks)
 export default function GlobalNotFound() {
   return (
-    <html lang="pt-PT" className={`${bricolage.variable} ${figtree.variable}`}>
+    <html lang="pt-PT" className={geist.variable}>
       <body className="grid min-h-dvh place-items-center p-6 text-center">
         <title>Página não encontrada · Protein Plate</title>
         <div>

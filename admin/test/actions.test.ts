@@ -366,9 +366,11 @@ describe("apagar uma conta", () => {
     expect(tables.map((t) => t.name).sort()).toEqual(
       [
         "account",
+        "day_logs",
         "day_plans",
         "meal_recipes",
         "profiles",
+        "recipe_jobs",
         "saved_recipes",
         "session",
         "user_recipes",

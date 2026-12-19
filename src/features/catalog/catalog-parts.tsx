@@ -3,12 +3,12 @@
 import { ChevronDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, type ReactNode } from "react";
-import { Illustration } from "@/components/illustration";
+import { UiIcon, type UiIconName } from "@/components/ui-icon";
 import { FoodCard } from "@/components/protein/food-card";
 import { formatProtein } from "@/domain/protein";
 import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
-import { catalogImage, type CatalogItem } from "./catalog-types";
+import type { CatalogItem } from "./catalog-types";
 import type { SectionFilter } from "./catalog-filters";
 
 /* Catalog building blocks (catalog-browser.tsx): selects, the card grid and the group headings. */
@@ -41,7 +41,7 @@ export function SelectPill<T extends string>({
           if (option) onChange(option.value);
         }}
         className={cn(
-          "h-11 w-full min-w-0 cursor-pointer appearance-none truncate rounded-full border pr-10 pl-4 text-sm font-semibold transition-colors duration-200",
+          "h-11 w-full min-w-0 cursor-pointer appearance-none truncate rounded-control border pr-10 pl-4 text-sm font-semibold transition-colors duration-200",
           active
             ? "border-primary bg-primary-soft text-text"
             : "border-border bg-surface text-text hover:border-primary/50",
@@ -92,7 +92,6 @@ export function FoodGrid({
           className="min-w-0 [contain-intrinsic-size:auto_5.5rem] [content-visibility:auto]"
         >
           <FoodCard
-            image={catalogImage(item)}
             name={item.name}
             portionLabel={item.portion}
             protein={item.protein}
@@ -118,22 +117,20 @@ export function FoodGrid({
 
 export function GroupHeading({
   id,
-  image,
+  icon,
   title,
   count,
 }: {
   id: string;
-  image: string | undefined;
+  icon: UiIconName;
   title: string;
   count: string;
 }) {
   return (
     <h2 id={id} className="flex items-center gap-3 text-lg font-bold">
-      {image ? (
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft">
-          <Illustration src={image} size={28} />
-        </span>
-      ) : null}
+      <span className="grid size-9 shrink-0 place-items-center rounded-control bg-primary-soft">
+        <UiIcon name={icon} className="text-primary" />
+      </span>
       <span>{title}</span>
       <span className="text-sm font-semibold text-muted tabular">{count}</span>
     </h2>
@@ -153,7 +150,7 @@ export function SectionTiles({
   value: SectionFilter;
   onChange: (section: SectionFilter) => void;
   counts: ReadonlyMap<SectionFilter, number>;
-  info: (section: SectionFilter) => { title: string; image: string | undefined };
+  info: (section: SectionFilter) => { title: string; icon: UiIconName };
   disabled: boolean;
 }) {
   const t = useTranslations("catalog");
@@ -183,15 +180,13 @@ export function SectionTiles({
               tabIndex={disabled ? -1 : undefined}
               onClick={() => onChange(s)}
               className={cn(
-                "relative inline-flex min-h-12 items-center gap-2 rounded-full border py-1.5 pr-4 pl-1.5 text-left transition-[border-color,background-color] duration-200 ease-out",
+                "relative inline-flex min-h-11 items-center gap-2 rounded-control border py-1.5 pr-4 pl-3 text-left transition-[border-color,background-color] duration-200 ease-out",
                 on
                   ? "border-primary bg-primary text-on-primary"
                   : "border-border bg-surface hover:border-primary/60",
               )}
             >
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-bg">
-                <Illustration src={info(s).image} size={26} />
-              </span>
+              <UiIcon name={info(s).icon} className={on ? "text-on-primary" : undefined} />
               <span className="font-semibold">{info(s).title}</span>
               <span className={cn("text-sm tabular", on ? "opacity-85" : "text-muted")}>
                 {counts.get(s) ?? 0}

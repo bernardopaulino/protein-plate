@@ -36,7 +36,7 @@ export function ProgressHeader({
           <button
             type="button"
             onClick={onBack}
-            className="min-h-11 rounded-full px-3 text-sm font-semibold text-primary md:hidden"
+            className="min-h-11 rounded-control px-3 text-sm font-semibold text-primary md:hidden"
           >
             {t("back")}
           </button>

@@ -1,4 +1,5 @@
 import type { AdminDb } from "./db";
+import { REAL_USERS, isRealUserSql } from "./real-users";
 import { DAY_MS, dayOf, weekStartDay } from "../format";
 import { lastDays, lastWeeks } from "./metrics";
 
@@ -26,11 +27,13 @@ export const FUNNEL_MIN_AGE_DAYS = 14;
  * preferences.
  */
 export const ACTIVITY = `(
-  select user_id, created_at as at from session
-  union all select user_id, updated_at from session
-  union all select user_id, created_at from user_recipes
-  union all select user_id, saved_at from saved_recipes
-  union all select user_id, updated_at from day_plans
+  select user_id, at from (
+    select user_id, created_at as at from session
+    union all select user_id, updated_at from session
+    union all select user_id, created_at from user_recipes
+    union all select user_id, saved_at from saved_recipes
+    union all select user_id, updated_at from day_plans
+  ) where ${isRealUserSql("user_id")}
 )`;
 
 export interface ActiveMetrics {
@@ -93,12 +96,12 @@ export async function cohortMetrics(db: AdminDb, now: number): Promise<Cohort[]>
   const since = firstWeek * DAY_MS;
   const [accounts, activity] = await Promise.all([
     db.all<{ id: string; created_at: number }>(
-      `select id, created_at from "user" where created_at >= ?`,
+      `select id, created_at from ${REAL_USERS} where created_at >= ?`,
       since,
     ),
     db.all<{ user_id: string; d: number }>(
       `select a.user_id as user_id, a.at / 86400000 as d
-      from ${ACTIVITY} a join "user" u on u.id = a.user_id
+      from ${ACTIVITY} a join ${REAL_USERS} u on u.id = a.user_id
       where u.created_at >= ? group by 1, 2`,
       since,
     ),
@@ -165,7 +168,7 @@ export async function funnelMetrics(db: AdminDb, now: number): Promise<FunnelMet
           and a.at < u.created_at + 14 * 86400000
       ) then 1 else 0 end), 0) as returned,
       coalesce(sum(case when u.created_at > ? then 1 else 0 end), 0) as recent
-    from "user" u
+    from ${REAL_USERS} u
     left join profiles p on p.user_id = u.id`,
     cutoff,
     cutoff,

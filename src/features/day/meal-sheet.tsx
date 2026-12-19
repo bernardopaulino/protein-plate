@@ -27,7 +27,7 @@ export function MealSheet({
         <Drawer.Overlay className="fixed inset-0 z-50 bg-black/40" />
         <Drawer.Content
           aria-describedby={undefined}
-          className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] max-w-2xl flex-col rounded-t-[1.75rem] border border-border bg-surface outline-none"
+          className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] max-w-2xl flex-col rounded-t-card border border-border bg-surface outline-none"
         >
           <div aria-hidden className="mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-track" />
           <Drawer.Title className="sr-only">{title}</Drawer.Title>
