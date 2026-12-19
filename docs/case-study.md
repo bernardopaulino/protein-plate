@@ -8,7 +8,7 @@
 
 **No ar:** [protein-plate.app](https://protein-plate.app) · **Como foi feito:** [README › Como o fiz](../README.pt.md#como-o-fiz)
 
-![Página inicial do Protein Plate no desktop: "Protein without the diet." ao lado do dia como uma roda dos alimentos](screenshots/home-desktop.png)
+![Página inicial do Protein Plate no desktop: "Protein without the diet." ao lado do dia exemplo como um prato 3D](screenshots/home-desktop.png)
 
 ## O problema
 

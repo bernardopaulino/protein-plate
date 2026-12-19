@@ -8,7 +8,7 @@
 
 **Live:** [protein-plate.app](https://protein-plate.app) · **How it was built:** [README › How I built this](../README.md#how-i-built-this)
 
-![Protein Plate home page on desktop: "Protein without the diet." next to the day as a food wheel](screenshots/home-desktop.png)
+![Protein Plate home page on desktop: "Protein without the diet." next to the example day as a 3D plate](screenshots/home-desktop.png)
 
 ## The problem
 

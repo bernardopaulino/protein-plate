@@ -61,7 +61,7 @@ export async function RecipeDetail({ recipe, locale }: { recipe: StoredRecipe; l
 
   return (
     <article className="mx-auto max-w-5xl pb-8">
-      <h1 className="text-[2.25rem] leading-[1.02] font-extrabold tracking-[-0.03em] sm:text-[3.25rem]">
+      <h1 className="text-[2.25rem] leading-[1.02] font-semibold tracking-[-0.03em] sm:text-[3.25rem]">
         {recipe.title}
       </h1>
       <p className="mt-3 flex flex-wrap items-center gap-2 font-semibold text-muted">
@@ -171,7 +171,7 @@ export async function RecipeDetail({ recipe, locale }: { recipe: StoredRecipe; l
         </section>
       </div>
 
-      <p className="mt-8 rounded-2xl bg-primary-soft p-4 text-sm">{td("recipe")}</p>
+      <p className="mt-8 rounded-card bg-primary-soft p-4 text-sm">{td("recipe")}</p>
     </article>
   );
 }

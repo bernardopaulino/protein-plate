@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { UI_IMAGES } from "@/content/food-images.generated";
 import { EQUIPMENT, type Equipment } from "@/domain/preferences";
 import { OptionCard } from "@/components/option-card";
 
@@ -52,7 +51,7 @@ export function EquipmentPicker({
             compact
             selected={value.includes(item)}
             onSelect={() => toggle(item)}
-            image={UI_IMAGES[`equipment:${item}`]}
+            icon={`equipment:${item}`}
             title={tk(`equipmentNames.${item}`)}
           />
         ))}
@@ -61,7 +60,7 @@ export function EquipmentPicker({
           compact
           selected={noCooking}
           onSelect={() => onChange(noCooking ? [...profileEquipment] : [])}
-          image={UI_IMAGES["group:salada"]}
+          icon={"group:salada"}
           title={t("noCooking")}
         />
       </div>

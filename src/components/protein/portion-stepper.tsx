@@ -34,7 +34,7 @@ export function PortionStepper({
     <div
       role="group"
       className={cn(
-        "inline-flex items-center rounded-full border border-border bg-surface",
+        "inline-flex items-center rounded-control border border-border bg-surface",
         className,
       )}
     >

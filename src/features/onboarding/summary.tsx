@@ -1,18 +1,18 @@
 "use client";
 
 import { m } from "motion/react";
+import { UiIcon } from "@/components/ui-icon";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, type ReactNode } from "react";
-import { UI_IMAGES } from "@/content/food-images.generated";
+import type { ReactNode } from "react";
 import { summarizeLiked } from "@/domain/food-groups";
 import { mealTargets } from "@/domain/meals";
 import { allowedFoods } from "@/domain/preferences";
 import { formatProtein } from "@/domain/protein";
 import { CATALOG, FOOD_INDEX, foodNameById } from "@/content/catalog";
 import { HTML_LANG } from "@/i18n/routing";
-import { goalState, hasHealthData, likedForDraft, training, type Step } from "./draft";
+import { goalState, likedForDraft, training, type Step } from "./draft";
 import { StepHeader, type StepProps } from "./steps/step-parts";
-import { AnimatedNumber, Illustration } from "./ui";
+import { AnimatedNumber } from "./ui";
 
 function Row({
   title,
@@ -45,9 +45,8 @@ function Row({
 
 export function SummaryStep({
   draft,
-  update,
   onEdit,
-}: StepProps & { onEdit: (step: Step) => void }) {
+}: Pick<StepProps, "draft"> & { onEdit: (step: Step) => void }) {
   const t = useTranslations("onboarding.summary");
   const tr = useTranslations("onboarding.restrictions");
   const tk = useTranslations("onboarding.kitchen");
@@ -55,7 +54,6 @@ export function SummaryStep({
   const tf = useTranslations("onboarding.foods");
   const locale = useLocale();
   const lang = HTML_LANG[locale];
-  const consentId = useId();
   const target = goalState(draft).target ?? 0;
   const { preWorkoutMeal, postWorkoutMeal } = training(draft);
   const targets = mealTargets(target, draft.meals, postWorkoutMeal);
@@ -64,7 +62,6 @@ export function SummaryStep({
     liked,
     allowedFoods(CATALOG, draft).filter((f) => f.role !== "pantry"),
   );
-  const needsConsent = hasHealthData(draft);
 
   return (
     <div>
@@ -76,10 +73,10 @@ export function SummaryStep({
         transition={{ type: "spring", stiffness: 260, damping: 24 }}
         className="flex items-center gap-4 rounded-card bg-primary p-5 text-on-primary"
       >
-        <Illustration src={UI_IMAGES["misc:target"]} size={64} />
+        <UiIcon name={"misc:target"} />
         <div>
           <p className="text-sm font-semibold opacity-90">{t("target")}</p>
-          <p className="font-display text-[3.5rem] leading-none font-extrabold">
+          <p className="font-display text-[3.5rem] leading-none font-semibold">
             <AnimatedNumber value={target} />
             <span className="ml-1 text-2xl">g</span>
           </p>
@@ -97,7 +94,7 @@ export function SummaryStep({
                 transition={{ delay: 0.1 + i * 0.05 }}
                 className="flex items-center gap-3"
               >
-                <Illustration src={UI_IMAGES[`meal:${meal}`]} size={28} />
+                <UiIcon name={`meal:${meal}`} />
                 <span className="flex-1 font-semibold">
                   {tm(meal)}
                   {meal === preWorkoutMeal ? (
@@ -121,7 +118,7 @@ export function SummaryStep({
 
         <Row title={t("diet")} onEdit={() => onEdit("restrictions")} editLabel={t("edit")}>
           <p className="flex items-center gap-2 font-semibold">
-            <Illustration src={UI_IMAGES[`diet:${draft.diet}`]} size={24} />
+            <UiIcon name={`diet:${draft.diet}`} />
             {tr(`diets.${draft.diet}.label`)}
           </p>
           <p className="mt-1 text-sm text-muted">
@@ -138,7 +135,7 @@ export function SummaryStep({
         >
           {likedSummary.everything ? (
             <p className="flex items-center gap-2 font-semibold">
-              <Illustration src={UI_IMAGES["misc:all"]} size={28} />
+              <UiIcon name={"misc:all"} />
               {tf("everything")}
             </p>
           ) : (
@@ -148,7 +145,7 @@ export function SummaryStep({
                   key={g}
                   className="flex items-center gap-1 rounded-full bg-primary-soft py-1 pr-3 pl-1 text-sm font-semibold"
                 >
-                  <Illustration src={UI_IMAGES[`group:${g}`]} size={22} />
+                  <UiIcon name={`group:${g}`} />
                   {tf(`subgroups.${g}`)}
                 </li>
               ))}
@@ -178,24 +175,6 @@ export function SummaryStep({
           </p>
         </Row>
       </div>
-
-      {needsConsent ? (
-        <div className="mt-5 rounded-card border-2 border-border bg-surface p-4">
-          <label htmlFor={consentId} className="flex min-h-11 items-start gap-3">
-            <input
-              id={consentId}
-              type="checkbox"
-              checked={draft.healthConsent}
-              onChange={(e) => update({ healthConsent: e.target.checked })}
-              className="mt-0.5 size-5 shrink-0 accent-[var(--primary)]"
-            />
-            <span>{t("consent")}</span>
-          </label>
-          {!draft.healthConsent ? (
-            <p className="mt-2 text-sm text-muted">{t("consentRequired")}</p>
-          ) : null}
-        </div>
-      ) : null}
     </div>
   );
 }
@@ -216,13 +195,13 @@ export function DoneOverlay() {
         animate={{ scale: 1, rotate: 0 }}
         transition={{ type: "spring", stiffness: 300, damping: 14 }}
       >
-        <Illustration src={UI_IMAGES["misc:party"]} size={120} />
+        <UiIcon name={"misc:done"} />
       </m.div>
       <m.p
         initial={{ y: 12, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.15 }}
-        className="font-display text-2xl font-extrabold"
+        className="font-display text-2xl font-semibold"
       >
         {t("done")}
       </m.p>

@@ -4,6 +4,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { symmetricDecrypt } from "better-auth/crypto";
 import { nextCookies } from "better-auth/next-js";
 import { and, eq } from "drizzle-orm";
+import { isDemoUser } from "@/domain/demo";
 import type { AppEnv } from "@/lib/env";
 import type { Db } from "../db/client-core";
 import * as authSchema from "../db/auth-schema";
@@ -70,6 +71,10 @@ export async function createAuth(
       updateAge: 24 * 60 * 60,
       // Deleting the account (no password) requires a session created less than 5 minutes ago
       freshAge: FRESH_SESSION_SECONDS,
+      // The session in a cookie for 5 minutes: most requests skip the D1 read. Encrypted (JWE), so
+      // the name and email in it can't be read from the cookie. The cost: a session deleted
+      // elsewhere (another device) stays valid here for up to 5 minutes
+      cookieCache: { enabled: true, maxAge: 5 * 60, strategy: "jwe" },
     },
     socialProviders: {
       ...(google
@@ -105,6 +110,10 @@ export async function createAuth(
         // Apple requires revoking the tokens; everything else is deleted by cascade (profile,
         // days, items, saved recipes, sessions and accounts)
         beforeDelete: async (user) => {
+          // The shared demo account is never deleted (the cron resets it instead)
+          if (isDemoUser(user.id)) {
+            throw new APIError("FORBIDDEN", { message: "Demo account", code: "DEMO_ACCOUNT" });
+          }
           if (!apple) return;
           const rows = await db
             .select({ refreshToken: authSchema.account.refreshToken })

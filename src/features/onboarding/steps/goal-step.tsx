@@ -1,13 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { UiIcon } from "@/components/ui-icon";
 import { useId } from "react";
-import { UI_IMAGES } from "@/content/food-images.generated";
 import { INTENSITY_KEYS, MANUAL_TARGET_LIMITS } from "@/domain/goal";
 import { goalState } from "../draft";
 import { OptionCard } from "@/components/option-card";
-import { AnimatedNumber, Illustration } from "../ui";
-import { Section, StepHeader, input, type StepProps } from "./step-parts";
+import { AnimatedNumber } from "../ui";
+import { HealthConsent, Section, StepHeader, input, type StepProps } from "./step-parts";
 
 /* ------------------------------------------------------------------ 1. Goal */
 
@@ -15,6 +15,7 @@ export function GoalStep({ draft, update }: StepProps) {
   const t = useTranslations("onboarding.goal");
   const ti = useTranslations("intensity");
   const td = useTranslations("disclaimer");
+  const tc = useTranslations("onboarding.consent");
   const ids = { weight: useId(), manual: useId(), hint: useId() };
   const goal = goalState(draft);
   const showWeightError = draft.weightText.trim() !== "" && !goal.weightOk;
@@ -29,10 +30,10 @@ export function GoalStep({ draft, update }: StepProps) {
 
       {/* The result stays in view: it updates as the person types */}
       <div className="mb-6 flex items-center gap-4 rounded-card bg-primary-soft p-5">
-        <Illustration src={UI_IMAGES["misc:target"]} size={56} />
+        <UiIcon name={"misc:target"} />
         <div aria-live="polite">
           <p className="text-sm font-semibold text-muted">{t("result")}</p>
-          <p className="font-display text-[2.75rem] leading-none font-extrabold text-primary">
+          <p className="font-display text-[2.75rem] leading-none font-semibold text-primary">
             {goal.target !== null ? <AnimatedNumber value={goal.target} /> : "—"}
             <span className="ml-1 text-xl font-bold">g</span>
           </p>
@@ -106,6 +107,14 @@ export function GoalStep({ draft, update }: StepProps) {
               </label>
             ) : null}
           </div>
+          {goal.weightOk ? (
+            <HealthConsent
+              checked={draft.healthConsent}
+              onChange={(healthConsent) => update({ healthConsent })}
+              label={tc("weight")}
+              note={draft.healthConsent ? tc("weightOn") : tc("weightOff")}
+            />
+          ) : null}
         </div>
       )}
       <button
@@ -128,7 +137,7 @@ export function GoalStep({ draft, update }: StepProps) {
                 key={key}
                 selected={draft.intensity === key}
                 onSelect={() => update({ intensity: key })}
-                image={UI_IMAGES[`intensity:${key}`]}
+                icon={`intensity:${key}`}
                 title={ti(`${key}.label`)}
                 detail={ti(`${key}.detail`)}
               />

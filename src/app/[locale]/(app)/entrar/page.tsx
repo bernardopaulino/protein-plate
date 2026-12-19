@@ -7,6 +7,7 @@ import { alternatesFor } from "@/lib/seo";
 import { safeNext } from "@/server/auth/guard";
 import { availableProviders } from "@/server/auth/providers";
 import { getSession } from "@/server/auth/session";
+import { getEnv } from "@/server/env";
 
 export const dynamic = "force-dynamic";
 
@@ -38,5 +39,12 @@ export default async function SignInPage({
   const query = await searchParams;
   const next = safeNext(query.next);
   if (await getSession()) redirect({ href: next, locale });
-  return <SignIn providers={availableProviders()} next={next} failed={query.erro === "1"} />;
+  return (
+    <SignIn
+      providers={availableProviders()}
+      next={next}
+      failed={query.erro === "1"}
+      demo={getEnv().DEMO === "on"}
+    />
+  );
 }

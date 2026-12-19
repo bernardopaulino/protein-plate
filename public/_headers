@@ -10,11 +10,6 @@
 /models/*.glb
   Cache-Control: public, max-age=31536000, immutable
 
-# Ilustrações: sem hash no nome, por isso cache de um dia e revalidação em segundo plano (antes
-# eram revalidadas em cada visita, ~150 pedidos no catálogo)
-/images/*
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
-
 # Os assets estáticos não passam pelo Worker, por isso os cabeçalhos de segurança base vêm daqui
 /*
   X-Content-Type-Options: nosniff

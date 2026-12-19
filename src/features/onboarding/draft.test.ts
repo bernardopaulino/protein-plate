@@ -9,10 +9,11 @@ import {
 } from "@/domain/goal";
 import {
   goalState,
-  hasHealthData,
+  allergiesNeedConsent,
   initialDraft,
   parseNumber,
   stepIsValid,
+  stepsFor,
   toInput,
   training,
   type Draft,
@@ -76,14 +77,18 @@ describe("passos", () => {
     expect(stepIsValid("foods", draft({ diet: "vegetarian" }), FOOD_INDEX)).toBe(false);
   });
 
-  it("dados de saúde (peso ou alergias) só com consentimento", () => {
-    const withWeight = draft();
-    expect(hasHealthData(withWeight)).toBe(true);
-    expect(stepIsValid("summary", withWeight, FOOD_INDEX)).toBe(false);
-    expect(stepIsValid("summary", { ...withWeight, healthConsent: true }, FOOD_INDEX)).toBe(true);
-    const manual = draft({ manual: true, manualText: "120", weightText: "" });
-    expect(hasHealthData(manual)).toBe(false);
-    expect(stepIsValid("summary", manual, FOOD_INDEX)).toBe(true);
+  it("o peso sem consentimento não trava o formulário", () => {
+    expect(stepIsValid("restrictions", draft(), FOOD_INDEX)).toBe(true);
+    expect(stepIsValid("summary", draft(), FOOD_INDEX)).toBe(true);
+  });
+
+  it("as alergias pedem consentimento no próprio passo", () => {
+    const withAllergy = draft({ allergies: ["gluten"] });
+    expect(allergiesNeedConsent(withAllergy)).toBe(true);
+    expect(stepIsValid("restrictions", withAllergy, FOOD_INDEX)).toBe(false);
+    expect(stepIsValid("restrictions", { ...withAllergy, healthConsent: true }, FOOD_INDEX)).toBe(
+      true,
+    );
   });
 });
 
@@ -107,14 +112,32 @@ describe("pedido para o servidor", () => {
     expect(preferencesInputSchema.safeParse(input).success).toBe(true);
   });
 
-  it("com peso, manda o peso e as refeições ordenadas", () => {
+  it("com peso e sem consentimento, guarda só a meta calculada", () => {
+    const input = toInput(draft({ weightText: "70", intensity: "alta" }), FOOD_INDEX);
+    expect(input.weightKg).toBeNull();
+    expect(input.manualTargetG).toBe(dailyTarget(70, "alta"));
+    expect(preferencesInputSchema.safeParse(input).success).toBe(true);
+  });
+
+  it("com peso e consentimento, manda o peso e as refeições ordenadas", () => {
     const input = toInput(
       draft({ meals: ["jantar", "pequeno-almoco", "almoco"], healthConsent: true }),
       FOOD_INDEX,
     );
     expect(input.weightKg).toBe(70);
+    expect(input.manualTargetG).toBeNull();
     expect(input.meals).toEqual(["pequeno-almoco", "almoco", "jantar"]);
     expect(preferencesInputSchema.safeParse(input).success).toBe(true);
+  });
+});
+
+describe("formulário inicial", () => {
+  it("são 3 passos e a pessoa começa a comer de tudo", () => {
+    expect(stepsFor("onboarding")).toEqual(["goal", "meals", "restrictions"]);
+    expect(stepsFor("edit")).toContain("foods");
+    const fresh = initialDraft(null, PROTEINS);
+    expect(fresh.likedFoods).toEqual(PROTEINS);
+    expect(stepIsValid("foods", { ...fresh, weightText: "70" }, FOOD_INDEX)).toBe(true);
   });
 });
 

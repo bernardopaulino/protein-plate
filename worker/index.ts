@@ -1,6 +1,6 @@
 /**
  * Our own Worker (OpenNext custom worker): validates the variables before serving any dynamic
- * request and runs the hourly cleanup (cron in wrangler.jsonc).
+ * request and runs the hourly cleanup and the demo reset (cron in wrangler.jsonc).
  */
 // The file only exists after the OpenNext build (@ts-expect-error would fail after the build)
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -10,6 +10,9 @@ import { InvalidEnvError, parseEnv } from "../src/lib/env";
 import { createDb } from "../src/server/db/client-core";
 import { errorName, log } from "../src/server/log";
 import { cleanUpExpiredRows } from "../src/server/services/cleanup";
+import { EmailMessage } from "cloudflare:email";
+import { deleteExpiredDemos } from "../src/server/services/demo";
+import { alertEmail, markAlertsSent, newOpsAlerts } from "../src/server/services/ops-alerts";
 
 const app = openNext as Required<Pick<ExportedHandler<CloudflareEnv>, "fetch">>;
 
@@ -67,6 +70,34 @@ function withNoIndex(env: CloudflareEnv, response: Response): Response {
   return hidden;
 }
 
+/** The optional send_email binding (Email Routing), if this environment has one. */
+function alertSender(env: CloudflareEnv): ((message: EmailMessage) => Promise<void>) | null {
+  const binding: unknown = Reflect.get(env, "ALERTS");
+  if (typeof binding !== "object" || binding === null) return null;
+  const send: unknown = Reflect.get(binding, "send");
+  if (typeof send !== "function") return null;
+  return async (message) => {
+    await Reflect.apply(send, binding, [message]);
+  };
+}
+
+/**
+ * Hourly: what needs attention since yesterday (the backoffice's rules), at most once a day per
+ * alert. Always to the Worker logs; by email too when the environment has the ALERTS binding and
+ * ALERT_TO / ALERT_FROM.
+ */
+async function sendOpsAlerts(env: CloudflareEnv, db: ReturnType<typeof createDb>): Promise<void> {
+  const alerts = await newOpsAlerts(db);
+  if (alerts.length === 0) return;
+  log({ level: "error", msg: "ops_alert", alerts });
+  const { ALERT_TO: to, ALERT_FROM: from, BETTER_AUTH_URL: appUrl } = parseEnv(env);
+  const sender = alertSender(env);
+  if (sender && to && from) {
+    await sender(new EmailMessage(from, to, alertEmail({ from, to, alerts, appUrl })));
+  }
+  await markAlertsSent(db, alerts);
+}
+
 const handler: ExportedHandler<CloudflareEnv> = {
   async fetch(request, env, ctx) {
     try {
@@ -84,9 +115,21 @@ const handler: ExportedHandler<CloudflareEnv> = {
   },
 
   async scheduled(_event, env, ctx) {
+    const db = createDb(env.DB);
     ctx.waitUntil(
-      cleanUpExpiredRows(createDb(env.DB)).catch((err: unknown) => {
+      cleanUpExpiredRows(db).catch((err: unknown) => {
         log({ level: "error", msg: "cleanup_failed", name: errorName(err) });
+      }),
+    );
+    ctx.waitUntil(
+      sendOpsAlerts(env, db).catch((err: unknown) => {
+        log({ level: "error", msg: "ops_alert_failed", name: errorName(err) });
+      }),
+    );
+    // Demo accounts last as long as their session (even with the demo turned off: none is left)
+    ctx.waitUntil(
+      deleteExpiredDemos(db).catch((err: unknown) => {
+        log({ level: "error", msg: "demo_cleanup_failed", name: errorName(err) });
       }),
     );
   },

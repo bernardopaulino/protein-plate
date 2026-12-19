@@ -3,7 +3,7 @@
 import { Check } from "lucide-react";
 import { m } from "motion/react";
 import type { ReactNode } from "react";
-import { Illustration } from "@/components/illustration";
+import { UiIcon, type UiIconName } from "@/components/ui-icon";
 import { cn } from "@/lib/cn";
 
 /** The "selected" mark, which appears with a small spring. */
@@ -31,7 +31,7 @@ export function CheckBadge({ on, className }: { on: boolean; className?: string 
 export function OptionCard({
   selected,
   onSelect,
-  image,
+  icon,
   title,
   detail,
   role = "radio",
@@ -40,7 +40,7 @@ export function OptionCard({
 }: {
   selected: boolean;
   onSelect: () => void;
-  image?: string;
+  icon?: UiIconName;
   title: string;
   detail?: ReactNode;
   role?: "radio" | "checkbox";
@@ -53,23 +53,20 @@ export function OptionCard({
       role={role}
       aria-checked={selected}
       onClick={onSelect}
-      whileTap={{ scale: 0.97 }}
       className={cn(
-        "relative flex w-full items-center gap-3 rounded-card border-2 bg-surface text-left transition-[border-color,background-color,box-shadow] duration-200 ease-out",
+        "relative flex w-full items-center gap-3 rounded-card border bg-surface text-left transition-[border-color,background-color,box-shadow] duration-200 ease-out",
         compact ? "min-h-14 px-3 py-2" : "min-h-20 px-3 py-3 sm:px-4",
-        selected
-          ? "border-primary bg-primary-soft shadow-[0_6px_20px_-12px_var(--primary)]"
-          : "border-border hover:border-primary/50",
+        selected ? "border-primary bg-primary-soft" : "border-border hover:border-primary/50",
       )}
     >
       {/* On mobile, the check moves to the illustration's corner: in two columns, the text needs
           the full width ("Breakfast", "Micro-ondas") */}
       <span className="relative shrink-0">
-        <Illustration
-          src={image}
-          size={compact ? 36 : 48}
-          className={compact ? undefined : "max-sm:size-10"}
-        />
+        {icon ? (
+          <span className="grid size-10 place-items-center rounded-control bg-bg">
+            <UiIcon name={icon} className={selected ? "text-primary" : undefined} />
+          </span>
+        ) : null}
         <CheckBadge on={selected} className="absolute -right-1.5 -bottom-1 size-5 sm:hidden" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">

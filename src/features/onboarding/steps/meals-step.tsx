@@ -3,22 +3,14 @@
 import { AnimatePresence, m } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
-import { UI_IMAGES } from "@/content/food-images.generated";
-import {
-  DEFAULT_COMBINATIONS,
-  MEALS,
-  MEAL_COUNTS,
-  isMealCount,
-  mealTargets,
-  sortMeals,
-  type Meal,
-} from "@/domain/meals";
+import { MEALS, mealTargets, sortMeals, type Meal } from "@/domain/meals";
 import { formatProtein } from "@/domain/protein";
 import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { goalState, training } from "../draft";
 import { OptionCard } from "@/components/option-card";
-import { Illustration, Segmented } from "../ui";
+import { UiIcon, type UiIconName } from "@/components/ui-icon";
+import { Segmented } from "../ui";
 import { Section, StepHeader, type StepProps } from "./step-parts";
 
 /* ------------------------------------------------------------------ 2. Meals */
@@ -30,7 +22,6 @@ export function MealsStep({ draft, update }: StepProps) {
   const target = goalState(draft).target ?? 0;
   const { preWorkoutMeal, postWorkoutMeal } = training(draft);
   const targets = mealTargets(target, draft.meals, postWorkoutMeal);
-  const count = draft.meals.length;
 
   const toggleMeal = (meal: Meal) => {
     const meals = draft.meals.includes(meal)
@@ -42,16 +33,6 @@ export function MealsStep({ draft, update }: StepProps) {
   return (
     <div>
       <StepHeader title={t("title")} lead={t("lead")} />
-      <Section title={t("count")}>
-        <Segmented
-          label={t("count")}
-          layoutId="meal-count"
-          options={MEAL_COUNTS}
-          value={isMealCount(count) ? count : null}
-          onChange={(n) => update({ meals: [...DEFAULT_COMBINATIONS[n]] })}
-        />
-      </Section>
-
       <Section title={t("which")}>
         <div role="group" aria-label={t("which")} className="grid grid-cols-2 gap-3 lg:grid-cols-3">
           {MEALS.map((meal) => {
@@ -63,7 +44,7 @@ export function MealsStep({ draft, update }: StepProps) {
                 compact
                 selected={on}
                 onSelect={() => toggleMeal(meal)}
-                image={UI_IMAGES[`meal:${meal}`]}
+                icon={`meal:${meal}`}
                 title={tm(meal)}
                 detail={
                   on && target > 0
@@ -104,7 +85,7 @@ export function MealsStep({ draft, update }: StepProps) {
                 <TrainingPicker
                   title={t("pre")}
                   hint={t("preHint")}
-                  image={UI_IMAGES["intensity:moderada"]}
+                  icon={"intensity:moderada"}
                   meals={draft.meals}
                   value={preWorkoutMeal}
                   disabled={postWorkoutMeal}
@@ -114,7 +95,7 @@ export function MealsStep({ draft, update }: StepProps) {
                 <TrainingPicker
                   title={t("post")}
                   hint={t("postHint")}
-                  image={UI_IMAGES["misc:muscle"]}
+                  icon={"misc:muscle"}
                   meals={draft.meals}
                   value={postWorkoutMeal}
                   disabled={preWorkoutMeal}
@@ -141,7 +122,7 @@ export function MealsStep({ draft, update }: StepProps) {
 function TrainingPicker({
   title,
   hint,
-  image,
+  icon,
   meals,
   value,
   disabled,
@@ -150,7 +131,7 @@ function TrainingPicker({
 }: {
   title: string;
   hint: string;
-  image: string | undefined;
+  icon: UiIconName;
   meals: readonly Meal[];
   value: Meal | null;
   disabled: Meal | null;
@@ -162,7 +143,7 @@ function TrainingPicker({
   return (
     <div className="rounded-card border border-border bg-surface p-4">
       <div className="flex items-center gap-3">
-        <Illustration src={image} size={36} />
+        <UiIcon name={icon} className="size-6" />
         <div>
           <p id={id} className="font-semibold">
             {title}
@@ -183,7 +164,7 @@ function TrainingPicker({
               disabled={blocked}
               onClick={() => onChange(meal)}
               className={cn(
-                "min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors duration-150 disabled:opacity-40",
+                "min-h-11 rounded-control border px-4 text-sm font-semibold transition-colors duration-150 disabled:opacity-40",
                 on
                   ? "border-primary bg-primary text-on-primary"
                   : "border-border bg-bg hover:border-primary/60",

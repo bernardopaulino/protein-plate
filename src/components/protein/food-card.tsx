@@ -1,5 +1,4 @@
 import { ChevronRight, Plus } from "lucide-react";
-import { Illustration } from "@/components/illustration";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { ProteinNumber } from "./protein-number";
@@ -10,7 +9,6 @@ import { ProteinNumber } from "./protein-number";
  */
 export function FoodCard({
   name,
-  image,
   portionLabel,
   protein,
   meta,
@@ -22,8 +20,6 @@ export function FoodCard({
   className,
 }: {
   name: string;
-  /** Food illustration (decorative) */
-  image?: string;
   portionLabel: string;
   protein: number;
   /** Secondary line (e.g. category · ease) */
@@ -38,11 +34,6 @@ export function FoodCard({
 }) {
   const body = (
     <>
-      {image ? (
-        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-bg">
-          <Illustration src={image} size={32} />
-        </span>
-      ) : null}
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold">{name}</p>
         <p className="truncate text-sm text-muted">{portionLabel}</p>

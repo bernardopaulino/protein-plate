@@ -5,6 +5,7 @@ import { DayRecipesView } from "@/features/recipes/day-recipes-view";
 import type { Locale } from "@/i18n/routing";
 import { requireProfile } from "@/server/auth/guard";
 import { getDb } from "@/server/db/client";
+import { loadDayJob } from "@/server/recipes/day-jobs";
 import { getRecipes } from "@/server/recipes/queries";
 
 export const dynamic = "force-dynamic";
@@ -36,8 +37,8 @@ function parsePairs(value: unknown): { meal: Meal; id: string }[] {
 }
 
 /**
- * The day as recipes (after "Gerar o meu dia"): reads the recipes from the URL (`r=refeição.id`),
- * only those for the user's meals, plus the ones that failed (`f=`).
+ * The day as recipes (after "Gerar o meu dia"): follows the job in the URL (`job=`), showing each
+ * meal as it is ready. Older links carry the recipes themselves (`r=refeição.id`, `f=` failed).
  */
 export default async function DayRecipesViewPage({
   params,
@@ -49,10 +50,16 @@ export default async function DayRecipesViewPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const query = await searchParams;
-  const { profile } = await requireProfile(locale, "/receitas/dia");
-  const pairs = parsePairs(query.r).filter((p) => profile.meals.includes(p.meal));
+  const { session, profile } = await requireProfile(locale, "/receitas/dia");
+  const db = getDb();
+  const job =
+    typeof query.job === "string" ? await loadDayJob(db, session.user.id, query.job) : null;
+  // A job (after "Gerar o meu dia") or, for links from before jobs, the pairs in the URL
+  const pairs = job
+    ? job.meals.flatMap((m) => (m.status === "ok" ? [{ meal: m.meal, id: m.id }] : []))
+    : parsePairs(query.r).filter((p) => profile.meals.includes(p.meal));
   const loaded = await getRecipes(
-    getDb(),
+    db,
     pairs.map((p) => p.id),
   );
   const byId = new Map(loaded.map((r) => [r.id, r]));
@@ -60,18 +67,23 @@ export default async function DayRecipesViewPage({
     .map((p) => ({ meal: p.meal, recipe: byId.get(p.id) }))
     .filter((d): d is { meal: Meal; recipe: NonNullable<typeof d.recipe> } => Boolean(d.recipe))
     .sort((a, b) => MEALS.indexOf(a.meal) - MEALS.indexOf(b.meal));
-  const failed =
-    typeof query.f === "string"
+  const failed = job
+    ? job.meals.flatMap((m) => (m.status === "failed" ? [m.meal] : []))
+    : typeof query.f === "string"
       ? query.f
           .split(",")
           .filter(isMeal)
           .filter((m) => profile.meals.includes(m) && !day.some((d) => d.meal === m))
       : [];
+  const waiting = job ? job.meals.flatMap((m) => (m.status === "pending" ? [m.meal] : [])) : [];
   return (
     <DayRecipesView
       locale={locale}
       day={day}
       failed={failed}
+      pending={
+        job && typeof query.job === "string" ? { jobId: query.job, meals: waiting } : undefined
+      }
       dailyTargetG={profile.dailyTargetG}
       showKcal={profile.showKcal}
     />

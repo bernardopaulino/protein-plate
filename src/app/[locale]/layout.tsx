@@ -7,7 +7,7 @@ import { BottomNav, SiteFooter, SiteHeader } from "@/components/layout/site-chro
 import { ENABLED_LOCALES, HTML_LANG, routing, type Locale } from "@/i18n/routing";
 import { ogImage } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
-import { bricolage, figtree } from "../fonts";
+import { geist } from "../fonts";
 
 export function generateStaticParams() {
   return ENABLED_LOCALES.map((locale) => ({ locale }));
@@ -67,7 +67,7 @@ export default async function LocaleLayout({
   const t = await getTranslations({ locale, namespace: "nav" });
 
   return (
-    <html lang={HTML_LANG[locale]} className={`${bricolage.variable} ${figtree.variable}`}>
+    <html lang={HTML_LANG[locale]} className={geist.variable}>
       <body className="min-h-dvh">
         <a
           href="#conteudo"

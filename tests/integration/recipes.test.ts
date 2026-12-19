@@ -6,9 +6,17 @@ import type { OpsCounts } from "@/domain/ops-metrics";
 import { FOOD_INDEX } from "@/content/catalog";
 import { parseEnv, type AppEnv } from "@/lib/env";
 import { mockModel } from "@/server/ai/model";
+import { demoIdentity } from "@/domain/demo";
+import { user } from "@/server/db/auth-schema";
 import { recipeIngredients, recipes, usageCounters } from "@/server/db/schema";
 import { generateRecipe, type Actor, type GenerateDeps } from "@/server/recipes/generate";
-import { generateRecipeDay } from "@/server/recipes/generate-day";
+import { createDayJob, loadDayJob, settleJobMeal, JOB_STALE_MS } from "@/server/recipes/day-jobs";
+import {
+  dayResults,
+  generateRecipeDay,
+  planRecipeDay,
+  runPendingMeals,
+} from "@/server/recipes/generate-day";
 import { mockRecipe } from "@/server/recipes/mock-recipe";
 import { proteinPerServing } from "@/server/recipes/recipe-rules";
 import { getRecipe } from "@/server/recipes/queries";
@@ -96,7 +104,7 @@ function person(userId: string, profile: Partial<Actor["profile"]> = {}): Actor 
   };
 }
 
-describe("POST /api/recipes: pipeline com o modelo simulado", () => {
+describe("POST /api/v1/recipes: pipeline com o modelo simulado", () => {
   it("gera, calcula a proteína pela app e guarda receita + ingredientes", async () => {
     const userId = await createUser(t.db);
     const req = request();
@@ -155,6 +163,36 @@ describe("POST /api/recipes: pipeline com o modelo simulado", () => {
     });
     const other = await createUser(t.db);
     expect((await generateRecipe(request(), person(other), deps({ env: small }))).ok).toBe(true);
+  });
+
+  it("demo: cada visitante (IP) tem a sua quota, mais pequena, e um não gasta a do outro", async () => {
+    await t.db
+      .insert(user)
+      .values({
+        ...demoIdentity("quota-test"),
+        name: "Demo",
+        emailVerified: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .onConflictDoNothing();
+    const small = { ...env, QUOTA_DEMO: 2 };
+    // Foods no other test asks for together: no cache hit, so every call spends quota. A fixed
+    // profile (person() would move the shared target counter the other tests rely on)
+    const me = person(demoIdentity("quota-test").id);
+    targetCounter -= 1;
+    const generate = (ip: string, foodIds: string[]) =>
+      generateRecipe(request({ foodIds }), { ...me, ip }, deps({ env: small }));
+    expect((await generate("192.0.2.1", ["ovo", "espinafres"])).ok).toBe(true);
+    expect((await generate("192.0.2.1", ["ovo", "cogumelos"])).ok).toBe(true);
+    expect(await generate("192.0.2.1", ["ovo", "courgette"])).toMatchObject({
+      ok: false,
+      code: "quota_exceeded",
+    });
+    expect((await generate("192.0.2.2", ["ovo", "courgette"])).ok).toBe(true);
+    // The demo limit is its own: the accounts' one (15) doesn't apply
+    const rows = await t.db.select().from(usageCounters);
+    expect(rows.every((row) => !row.keyHash.includes("192.0.2"))).toBe(true);
   });
 
   it("as chaves de quota não guardam o id da conta", async () => {
@@ -641,8 +679,66 @@ describe("proteína à escolha, equipamento e sem cozinhar", () => {
   });
 });
 
-describe("POST /api/recipes/day: dia completo", () => {
+describe("POST /api/v1/recipes/day: dia completo", () => {
   const dayRequest = { maxMinutes: 20 as const, servings: 1, locale: "pt" as const };
+
+  it("como job: a parte rápida deixa as refeições pendentes e cada uma aparece no job quando acaba", async () => {
+    const userId = await createUser(t.db);
+    const me = person(userId, { likedFoods: [] });
+    const plan = await planRecipeDay(dayRequest, me, deps({ random: () => 0.17 }));
+    expect(plan.ok).toBe(true);
+    if (!plan.ok) return;
+    expect(plan.pending.length).toBeGreaterThan(0);
+
+    const now = Date.now();
+    const jobId = await createDayJob(t.db, userId, plan.meals, plan.ready, now);
+    const before = await loadDayJob(t.db, userId, jobId, now);
+    expect(before?.done).toBe(false);
+    expect(before?.meals.map((m) => m.meal)).toEqual(me.profile.meals);
+
+    const heard: string[] = [];
+    const results = await runPendingMeals(plan, deps(), async (meal, result) => {
+      heard.push(meal);
+      await settleJobMeal(t.db, jobId, meal, result);
+    });
+    expect(heard.sort()).toEqual(plan.pending.map((p) => p.meal).sort());
+    const after = await loadDayJob(t.db, userId, jobId, now);
+    expect(after?.done).toBe(true);
+    // The job says exactly what each meal got
+    const day = dayResults(plan.meals, results);
+    expect(after?.meals).toEqual(
+      day.map((r) =>
+        r.ok
+          ? { meal: r.meal, status: "ok", id: r.id }
+          : { meal: r.meal, status: "failed", code: r.code },
+      ),
+    );
+    expect(day.some((r) => r.ok)).toBe(true);
+  });
+
+  it("um job só se vê pela conta que o criou; refeições paradas passam a falhadas", async () => {
+    const owner = await createUser(t.db);
+    const other = await createUser(t.db);
+    const now = 1_800_000_000_000;
+    const jobId = await createDayJob(t.db, owner, ["almoco", "jantar"], new Map(), now);
+    expect(await loadDayJob(t.db, other, jobId, now)).toBeNull();
+    expect(await loadDayJob(t.db, owner, "nao-e-um-id", now)).toBeNull();
+    expect(await loadDayJob(t.db, owner, jobId, now)).toEqual({
+      done: false,
+      meals: [
+        { meal: "almoco", status: "pending" },
+        { meal: "jantar", status: "pending" },
+      ],
+    });
+    // The isolate died before the meals settled: after a minute they count as failed
+    expect(await loadDayJob(t.db, owner, jobId, now + JOB_STALE_MS + 1)).toEqual({
+      done: true,
+      meals: [
+        { meal: "almoco", status: "failed", code: "generation_failed" },
+        { meal: "jantar", status: "failed", code: "generation_failed" },
+      ],
+    });
+  });
 
   it("uma receita por refeição, com a meta de cada uma e sem repetir a proteína", async () => {
     const userId = await createUser(t.db);

@@ -64,10 +64,20 @@ O env é validado com Zod (`src/lib/env.ts`): `BETTER_AUTH_SECRET` e `IP_HASH_SE
 
 ## Variáveis públicas (`wrangler.jsonc`)
 
-`APP_ENV`, `BETTER_AUTH_URL`, `AI_MODEL` (`claude-haiku-5-5`), `AI_MODE` (`live` ou `mock`), `AI_DAILY_LIMIT`, `QUOTA_USER` (15).
+`APP_ENV`, `BETTER_AUTH_URL`, `AI_MODEL` (`claude-haiku-5-5`), `AI_MODE` (`live` ou `mock`), `AI_DAILY_LIMIT`, `QUOTA_USER` (15), `QUOTA_DEMO` (6, por visitante nas contas demo).
 
 - `FOOD_DATA_VERSION` vem de `content/foods/meta.json` (gerado em `src/content/foods.generated.ts`) e `PROMPT_VERSION` do ficheiro do prompt: ficam junto do que versionam, sem risco de desencontro.
 - `BETTER_AUTH_URL` é pública e fica em `vars`.
+
+## Alertas por email (opcional)
+
+O cron de hora a hora escreve sempre os alertas nos registos do Worker (`ops_alert`). Para também os receberes por email, pelo Email Routing do Cloudflare:
+
+1. No painel do Cloudflare, em `protein-plate.app` → Email → Email Routing: ativar e verificar o endereço que vai receber os alertas.
+2. Em `wrangler.jsonc`, no ambiente (por exemplo `env.production`): `"send_email": [{ "name": "ALERTS" }]` e, em `vars`, `"ALERT_FROM": "alertas@protein-plate.app"`. Sem `destination_address` no binding, o destino vem do segredo, e o email do dono nunca fica no repositório.
+3. `wrangler secret put ALERT_TO --env production` com o endereço verificado.
+
+Sem estes três, os alertas continuam nos registos. O deploy não precisa deles.
 
 ## Recursos criados
 

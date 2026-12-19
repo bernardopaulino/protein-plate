@@ -1,17 +1,12 @@
-import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { Geist } from "next/font/google";
 
-/** Headings and numbers (the protein number is the visual signature). */
-export const bricolage = Bricolage_Grotesque({
-  // Latin only: covers Portuguese and English (ã, ç, é…); latin-ext would add 2 preloaded fonts
+/**
+ * One typeface for everything (headings, body and the protein numbers, always tabular): a calm,
+ * neutral grotesque, so the data leads.
+ */
+export const geist = Geist({
+  // Latin only: covers Portuguese and English (ã, ç, é…); latin-ext would add preloaded fonts
   subsets: ["latin"],
-  variable: "--font-bricolage",
-  display: "optional",
-});
-
-/** Body text. */
-export const figtree = Figtree({
-  // Latin only: covers Portuguese and English (ã, ç, é…); latin-ext would add 2 preloaded fonts
-  subsets: ["latin"],
-  variable: "--font-figtree",
+  variable: "--font-geist",
   display: "optional",
 });
