@@ -520,6 +520,21 @@ describe("livro de receitas: favoritas, recentes e pôr no dia (dois utilizadore
     expect(await recipeStateFor(t.db, ana, "rcpFav0002")).toEqual({ saved: true, favorite: false });
   });
 
+  it("guardadas: a lista e a exportação levam todas, também acima de 100", async () => {
+    const ana = await createUser(t.db);
+    const total = 103;
+    for (let i = 0; i < total; i++) {
+      const id = `rcpAll${String(i).padStart(4, "0")}`;
+      if (i === 0) await recipeWithIngredients(id);
+      else await insertRecipe(id);
+      await setRecipeSaved(t.db, ana, id, true, 1000 + i);
+    }
+    expect(await listSavedRecipes(t.db, ana)).toHaveLength(total);
+    const { savedRecipes: exported } = await exportUserData(t.db, ana);
+    expect(exported).toHaveLength(total);
+    expect(exported.find((r) => r.id === "rcpAll0000")?.ingredients).toHaveLength(3);
+  });
+
   it("recentes: mais recentes primeiro, sem repetidos, no máximo 50 e só da própria pessoa", async () => {
     const ana = await createUser(t.db);
     const rui = await createUser(t.db);

@@ -2,6 +2,7 @@
 
 import { cookies, headers } from "next/headers";
 import { DEMO_STARTS_PER_DAY, isDemoUser } from "@/domain/demo";
+import { ipNetwork } from "@/domain/ip-network";
 import { getAuth, getSession } from "../auth/session";
 import { getDb } from "../db/client";
 import { getBindings, getEnv } from "../env";
@@ -36,7 +37,7 @@ export const startDemoAction = countedAction(async (): Promise<Result<null>> => 
   // Each click creates an account: the recipes' per-minute limiter and a daily cap, both by a
   // daily hash of the IP (the cron deletes the accounts two hours later)
   const ip = (await headers()).get("cf-connecting-ip") ?? "local";
-  const key = await quotaKey(env.IP_HASH_SECRET, `demo:${ip}`);
+  const key = await quotaKey(env.IP_HASH_SECRET, `demo:${ipNetwork(ip)}`);
   if (!(await getBindings().RECIPE_LIMITER.limit({ key })).success) {
     return { ok: false, code: "rate_limited" };
   }

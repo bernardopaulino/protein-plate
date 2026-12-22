@@ -10,15 +10,21 @@ import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { logDayAction, unlogDayAction } from "@/server/actions/day-log";
 
-const noSubscribe = () => () => {};
+/** The day also changes with the app open or in the background. */
+function subscribeToDay(onChange: () => void) {
+  const timer = setInterval(onChange, 60_000);
+  document.addEventListener("visibilitychange", onChange);
+  return () => {
+    clearInterval(timer);
+    document.removeEventListener("visibilitychange", onChange);
+  };
+}
+
+const localToday = () => localDate(new Date());
 
 /** The person's local date; null on the server (it doesn't know the time zone). */
 function useLocalToday(): string | null {
-  return useSyncExternalStore(
-    noSubscribe,
-    () => localDate(new Date()),
-    () => null,
-  );
+  return useSyncExternalStore(subscribeToDay, localToday, () => null);
 }
 
 /** A date read in UTC, so its weekday doesn't move with the time zone. */
@@ -59,11 +65,11 @@ export function DayLog({
 
   const mark = () =>
     startTransition(async () => {
-      const result = await logDayAction({ date: today, revision: currentRevision() }).catch(
-        () => null,
-      );
+      // The date of the tap, not of the last render
+      const date = localToday();
+      const result = await logDayAction({ date, revision: currentRevision() }).catch(() => null);
       if (result?.ok) {
-        setLogs((prev) => ({ ...prev, [today]: result.data }));
+        setLogs((prev) => ({ ...prev, [date]: result.data }));
         setMessage({
           text: t("marked", { grams: formatProtein(result.data.proteinG, lang) }),
           error: false,

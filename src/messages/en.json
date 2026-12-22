@@ -314,7 +314,8 @@
       "restricted_food": "One of the foods doesn't fit your restrictions.",
       "unauthorized": "Your session has ended. Sign in again to generate recipes.",
       "onboarding_required": "Finish your plan before generating recipes.",
-      "needs_cooking": "\"No cooking\" only works with foods you can eat without any preparation. Remove the ones that need heat or pick an appliance."
+      "needs_cooking": "\"No cooking\" only works with foods you can eat without any preparation. Remove the ones that need heat or pick an appliance.",
+      "target_unreachable": "These foods can't reach the protein you asked for. Add another protein source or ask for fewer grams."
     },
     "detail": {
       "perServing": "per serving",
@@ -336,6 +337,7 @@
       "useButton": "Put in my day",
       "useDone": "Done: {meal} updated in your day.",
       "useError": "We couldn't change your day. Try again.",
+      "saveError": "We couldn't save that. Try again.",
       "seeDay": "See my day",
       "favorite": "Favorite",
       "markFavorite": "Mark as favorite",

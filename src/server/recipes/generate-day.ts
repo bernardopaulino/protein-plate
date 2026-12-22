@@ -3,15 +3,15 @@ import { mealTargets, type Meal } from "@/domain/meals";
 import { once, recipeOutcomeMetric, type OpsCounts } from "@/domain/ops-metrics";
 import { allowedFoods } from "@/domain/preferences";
 import { dayRecipeBases } from "@/domain/recipe-day";
+import { recipeTarget } from "@/domain/recipe-options";
 import { restrictionsOf } from "../services/profile";
 import { errorName } from "../log";
-import { reserveRecipes } from "../services/quota";
+import { recipeLimits, reserveRecipes } from "../services/quota";
 import {
   fromCacheOrLibrary,
   fromModel,
   actorQuota,
   prepareRecipe,
-  quotaLimits,
   type Actor,
   type GenerateDeps,
   type GenerateResult,
@@ -68,7 +68,12 @@ export async function planRecipeDay(
     preWorkoutMeal: profile.preWorkoutMeal,
     noCooking: equipment.length === 0,
     canBoil: equipment.includes("stove") || equipment.includes("microwave"),
-    targets: mealTargets(profile.dailyTargetG, meals, profile.postWorkoutMeal),
+    targets: new Map(
+      [...mealTargets(profile.dailyTargetG, meals, profile.postWorkoutMeal)].map(([meal, g]) => [
+        meal,
+        recipeTarget(g),
+      ]),
+    ),
     seed: Math.floor((deps.random ?? Math.random)() * 1_000_000),
   });
 
@@ -118,7 +123,7 @@ export async function planRecipeDay(
       db,
       personKey,
       pending.length,
-      quotaLimits(env, quota),
+      recipeLimits(env, quota),
       now(),
     );
     if (reserved) {

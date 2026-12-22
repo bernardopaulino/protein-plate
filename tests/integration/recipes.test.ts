@@ -20,6 +20,15 @@ import {
 import { mockRecipe } from "@/server/recipes/mock-recipe";
 import { proteinPerServing } from "@/server/recipes/recipe-rules";
 import { getRecipe } from "@/server/recipes/queries";
+import {
+  DEMO_GLOBAL_KEY,
+  FREE_FAILURES_PER_DAY,
+  GLOBAL_KEY,
+  recipeLimits,
+  recipeQuota,
+  reserveRecipes,
+  usageCount,
+} from "@/server/services/quota";
 import { createTestD1, createUser, type TestD1 } from "./d1";
 
 let t: TestD1;
@@ -190,6 +199,10 @@ describe("POST /api/v1/recipes: pipeline com o modelo simulado", () => {
       code: "quota_exceeded",
     });
     expect((await generate("192.0.2.2", ["ovo", "courgette"])).ok).toBe(true);
+    // IPv6: another address of the same /64 is the same visitor
+    const key = async (ip: string) => (await recipeQuota(small, me.userId, ip)).key;
+    expect(await key("2001:db8::1")).toBe(await key("2001:db8::2"));
+    expect(await key("2001:db8::1")).not.toBe(await key("2001:db8:0:1::1"));
     // The demo limit is its own: the accounts' one (15) doesn't apply
     const rows = await t.db.select().from(usageCounters);
     expect(rows.every((row) => !row.keyHash.includes("192.0.2"))).toBe(true);
@@ -453,7 +466,9 @@ describe("POST /api/v1/recipes: pipeline com o modelo simulado", () => {
     const rows = await t.db.select().from(usageCounters);
     // The model ran, so the global cap (what the model can cost per day) counts it
     expect(rows.find((r) => r.keyHash === "global")?.count).toBe(1);
-    expect(rows.filter((r) => r.keyHash !== "global").every((r) => r.count === 0)).toBe(true);
+    expect(rows.filter((r) => /^[0-9a-f]{64}$/.test(r.keyHash)).every((r) => r.count === 0)).toBe(
+      true,
+    );
   });
 
   it("pedidos em paralelo nunca passam a quota (reserva atómica)", async () => {
@@ -467,6 +482,74 @@ describe("POST /api/v1/recipes: pipeline com o modelo simulado", () => {
     );
     expect(results.filter((r) => r.ok)).toHaveLength(2);
     expect(results.filter((r) => !r.ok && r.code === "quota_exceeded")).toHaveLength(2);
+  });
+
+  it("falhas: devolve só as primeiras do dia, para um pedido que falha sempre não gastar o total de todos", async () => {
+    const userId = await createUser(t.db);
+    const small = { ...env, QUOTA_USER: 2 };
+    const broken = deps({ env: small, model: () => mockModel(() => "{}") });
+    const codes: string[] = [];
+    for (let i = 0; i < FREE_FAILURES_PER_DAY + 3; i++) {
+      const result = await generateRecipe(request(), person(userId), broken);
+      codes.push(result.ok ? "ok" : result.code);
+    }
+    expect(codes).toEqual([
+      ...Array.from({ length: FREE_FAILURES_PER_DAY + 2 }, () => "generation_failed"),
+      "quota_exceeded",
+    ]);
+    expect(await usageCount(t.db, GLOBAL_KEY)).toBe(FREE_FAILURES_PER_DAY + 2);
+  });
+
+  it("proteína escolhida que os alimentos nunca dão: recusa sem gastar quota nem chamar o modelo", async () => {
+    const userId = await createUser(t.db);
+    const model = vi.fn(() => mockModel(() => "{}"));
+    const result = await generateRecipe(
+      request({ foodIds: ["ovo", "tomate"], targetProteinG: 100 }),
+      person(userId),
+      deps({ model }),
+    );
+    expect(result).toEqual({ ok: false, code: "target_unreachable", status: 400 });
+    expect(model).not.toHaveBeenCalled();
+    expect(await t.db.select().from(usageCounters)).toEqual([]);
+  });
+
+  it("meta da refeição muito alta: a receita aponta ao máximo de uma dose e guarda a meta inteira", async () => {
+    const userId = await createUser(t.db);
+    // Two meals of 150 g each
+    const me = person(userId, { dailyTargetG: 300, meals: ["almoco", "jantar"] });
+    const result = await generateRecipe(request({ foodIds: ["peito-frango"] }), me, deps());
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const saved = await getRecipe(t.db, result.id);
+    expect(saved!.mealTargetG).toBe(150);
+    expect(saved!.proteinPerServingG).toBeGreaterThan(80);
+    expect(saved!.proteinPerServingG).toBeLessThanOrEqual(120);
+  });
+
+  it("as demos juntas só gastam a parte delas do total global", async () => {
+    const limits = recipeLimits({ AI_DAILY_LIMIT: 8 }, { limit: 6, demo: true });
+    expect(limits).toEqual({ global: 8, person: 6, demo: 2 });
+    expect(await reserveRecipes(t.db, "demo-a", 1, limits)).toBeNull();
+    expect(await reserveRecipes(t.db, "demo-b", 1, limits)).toBeNull();
+    expect(await reserveRecipes(t.db, "demo-c", 1, limits)).toEqual({
+      code: "service_unavailable",
+    });
+    const account = recipeLimits({ AI_DAILY_LIMIT: 8 }, { limit: 15, demo: false });
+    expect(await reserveRecipes(t.db, "conta", 6, account)).toBeNull();
+    expect(await usageCount(t.db, GLOBAL_KEY)).toBe(8);
+  });
+
+  it("uma demo recusada devolve o que tinha reservado", async () => {
+    const limits = { global: 8, person: 1, demo: 4 };
+    expect(await reserveRecipes(t.db, "demo-a", 1, limits)).toBeNull();
+    expect(await reserveRecipes(t.db, "demo-a", 1, limits)).toMatchObject({
+      code: "quota_exceeded",
+    });
+    expect(await reserveRecipes(t.db, "demo-b", 1, { ...limits, global: 1 })).toEqual({
+      code: "service_unavailable",
+    });
+    expect(await usageCount(t.db, DEMO_GLOBAL_KEY)).toBe(1);
+    expect(await usageCount(t.db, GLOBAL_KEY)).toBe(1);
   });
 
   it("o total global também trava pedidos em paralelo", async () => {

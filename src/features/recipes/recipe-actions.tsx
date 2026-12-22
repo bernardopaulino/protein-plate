@@ -97,6 +97,8 @@ function UseInDay({
   );
 }
 
+type SignedIn = Extract<RecipeState, { signedIn: true }>;
+
 /**
  * Save, favorite, use in the day, share and generate another. The recipe page is the same for
  * everyone (public cache); the person's state comes afterwards, from the browser.
@@ -130,21 +132,35 @@ export function RecipeActions({
 
   const me = state?.signedIn === true ? state : null;
 
-  const toggleSaved = async () => {
+  /** Shows the change at once; if it can't be saved, goes back and says so. */
+  const change = async (
+    next: Pick<SignedIn, "saved" | "favorite">,
+    save: () => Promise<Partial<Pick<SignedIn, "saved" | "favorite">> | null>,
+  ) => {
     if (!me) return;
-    const next = !me.saved;
-    setState({ ...me, saved: next, favorite: next ? me.favorite : false });
-    const result = await setRecipeSavedAction({ recipeId, saved: next });
-    if (result.ok)
-      setState({ ...me, saved: result.data, favorite: result.data ? me.favorite : false });
+    setMessage(null);
+    setState({ ...me, ...next });
+    const stored = await save().catch(() => null);
+    setState(stored ? { ...me, ...next, ...stored } : me);
+    if (!stored) setMessage(t("saveError"));
   };
 
-  const toggleFavorite = async () => {
+  const toggleSaved = () => {
     if (!me) return;
-    const next = !me.favorite;
-    setState({ ...me, saved: me.saved || next, favorite: next });
-    const result = await setRecipeFavoriteAction({ recipeId, favorite: next });
-    if (result.ok) setState({ ...me, ...result.data });
+    const saved = !me.saved;
+    return change({ saved, favorite: saved && me.favorite }, async () => {
+      const result = await setRecipeSavedAction({ recipeId, saved });
+      return result.ok ? { saved: result.data, favorite: result.data && me.favorite } : null;
+    });
+  };
+
+  const toggleFavorite = () => {
+    if (!me) return;
+    const favorite = !me.favorite;
+    return change({ saved: me.saved || favorite, favorite }, async () => {
+      const result = await setRecipeFavoriteAction({ recipeId, favorite });
+      return result.ok ? result.data : null;
+    });
   };
 
   const share = async () => {

@@ -5,8 +5,9 @@ import type { Food, FoodIndex } from "@/domain/food";
 import { mealTarget } from "@/domain/meals";
 import { RECIPE_SLOW_MS, once, recipeOutcomeMetric, type OpsCounts } from "@/domain/ops-metrics";
 import { allowedFoods, isAllowed, type Equipment, type Restrictions } from "@/domain/preferences";
-import { recipeBase } from "@/domain/recipe-base";
+import { proteinReachOf, recipeBase } from "@/domain/recipe-base";
 import { pickLibraryRecipe } from "@/domain/recipe-library";
+import { RECIPE_TARGET_ACCEPT, recipeTarget } from "@/domain/recipe-options";
 import type { AppEnv } from "@/lib/env";
 import { languageModel, mockModel } from "../ai/model";
 import { PROMPT_VERSION, type RecipePromptInput } from "../ai/prompts/recipe.v5";
@@ -14,7 +15,13 @@ import type { Db } from "../db/client-core";
 import type { Log } from "../log";
 import { recipeIngredients, recipes } from "../db/schema";
 import { restrictionsOf, type Profile } from "../services/profile";
-import { recipeQuota, releaseUsage, reserveRecipes } from "../services/quota";
+import {
+  recipeLimits,
+  recipeQuota,
+  refundFailure,
+  releaseUsage,
+  reserveRecipes,
+} from "../services/quota";
 import { libraryCandidates, seenLibraryIds, storeLibraryCopy } from "./library";
 import { mockRecipe } from "./mock-recipe";
 import { callRecipeModel } from "./model-call";
@@ -69,7 +76,10 @@ export interface GenerateDeps {
 export interface PreparedRecipe {
   /** The request with the full base (what goes to the model and the cache). */
   request: RecipeRequest;
+  /** `mealTargetG` here is what the recipe aims for (`recipeTarget`). */
   context: RecipePromptInput["context"];
+  /** The meal's whole target, stored with the recipe (its page shows how much of it is covered). */
+  mealTargetG: number;
   chosen: Food[];
   pantry: Food[];
   /** Only what the user picked (a library recipe must include all of it). */
@@ -119,19 +129,20 @@ async function pipeline(
   const ready = await fromCacheOrLibrary(prepared.value, actor, deps);
   if (ready) return ready;
 
+  // The model could never get there: say so before spending anything
+  const { chosen, context } = prepared.value;
+  if (
+    context.customTarget &&
+    proteinReachOf(chosen) < context.mealTargetG * (1 - RECIPE_TARGET_ACCEPT)
+  )
+    return fail("target_unreachable", 400);
+
   // Quotas: global and per user, reserved atomically (past the global one, only cache and library)
-  const blocked = await reserveRecipes(deps.db, personKey, 1, quotaLimits(deps.env, quota), now());
+  const blocked = await reserveRecipes(deps.db, personKey, 1, recipeLimits(deps.env, quota), now());
   if (blocked?.code === "service_unavailable") return fail("service_unavailable", 503);
   if (blocked) return fail("quota_exceeded", 429);
 
   return fromModel(prepared.value, personKey, deps, count);
-}
-
-export function quotaLimits(
-  env: AppEnv,
-  quota: { limit: number },
-): { global: number; person: number } {
-  return { global: env.AI_DAILY_LIMIT, person: quota.limit };
 }
 
 export function actorQuota(actor: Actor, env: AppEnv, now: number) {
@@ -164,9 +175,11 @@ export async function prepareRecipe(
   if (noCooking && picked.some((f) => f.ease === 3)) return fail("needs_cooking", 400);
   // Protein per serving: the user's choice or the meal target (from the profile)
   const customTarget = input.targetProteinG !== undefined;
-  const targetG =
+  const mealTargetG =
     input.targetProteinG ??
     mealTarget(profile.dailyTargetG, profile.meals, input.meal, profile.postWorkoutMeal);
+  // What one serving can realistically give; a higher meal target is only covered in part
+  const targetG = recipeTarget(mealTargetG);
   const chosen =
     base && base.length > 0
       ? [...base]
@@ -203,6 +216,7 @@ export async function prepareRecipe(
   const cacheKey = await recipeCacheKey({
     ...request,
     ...context,
+    mealTargetG,
     pantryIds: pantry.map((f) => f.id),
     promptVersion: PROMPT_VERSION,
     model: modelIdOf(deps.env),
@@ -213,6 +227,7 @@ export async function prepareRecipe(
     value: {
       request,
       context,
+      mealTargetG,
       chosen,
       pantry,
       pickedIds: input.foodIds,
@@ -286,7 +301,7 @@ export async function fromCacheOrLibrary(
     pick,
     servings: request.servings,
     variant: request.variant,
-    mealTargetG: context.mealTargetG,
+    mealTargetG: prepared.mealTargetG,
     customTarget: context.customTarget ?? false,
     createdAt: (deps.now ?? Date.now)(),
   });
@@ -300,7 +315,8 @@ export async function fromCacheOrLibrary(
 
 /**
  * A new recipe from the model. The caller has already reserved one unit of both quotas; when no new
- * recipe comes out, the person's unit is given back here (the global one stays: the model ran).
+ * recipe comes out, the person's unit is given back here, up to a daily cap (the global one stays:
+ * the model ran).
  */
 export async function fromModel(
   prepared: PreparedRecipe,
@@ -311,7 +327,7 @@ export async function fromModel(
   try {
     return await modelRecipe(prepared, personKey, deps, count);
   } catch (err) {
-    await releaseUsage(deps.db, personKey, 1, (deps.now ?? Date.now)());
+    await refundFailure(deps.db, personKey, (deps.now ?? Date.now)());
     throw err;
   }
 }
@@ -350,9 +366,9 @@ async function modelRecipe(
 
   const refund = () => releaseUsage(db, personKey, 1, now());
 
-  // Failed within the deadline: friendly error, doesn't count toward the person's quota
+  // Failed within the deadline: friendly error, the person's unit comes back (`refundFailure`)
   if (!output) {
-    await refund();
+    await refundFailure(db, personKey, now());
     log({ msg: "recipe_failed", model: modelId, latencyMs, inputTokens, outputTokens });
     return fail("generation_failed", 422);
   }
@@ -375,7 +391,7 @@ async function modelRecipe(
         prepMinutes: output.prepMinutes,
         steps: output.steps.map((s) => s.trim()),
         proteinPerServingG: perServing,
-        mealTargetG: context.mealTargetG,
+        mealTargetG: prepared.mealTargetG,
         customTarget: context.customTarget ?? false,
         equipment: [...context.equipment],
         model: modelId,

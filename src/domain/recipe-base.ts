@@ -19,6 +19,10 @@ const isLightProtein = (f: Food) => f.role === "protein" && f.ease <= 2 && f.fat
 /** The most protein a food gives in one serving (3 usual portions, the recipe limit). */
 export const proteinReach = (f: Food) => (3 * defaultPortion(f).grams * f.proteinPer100g) / 100;
 
+/** The most protein these foods give together in one serving. */
+export const proteinReachOf = (foods: readonly Food[]) =>
+  foods.reduce((sum, f) => sum + proteinReach(f), 0);
+
 /**
  * Boiled in water (rice, pasta, quinoa, dried legumes): without a stove or microwave, the app
  * doesn't pick them to complete the base (an "airfryer only" recipe with pot-boiled rice won't do).
@@ -108,8 +112,7 @@ export function recipeBase(input: RecipeBaseInput): Food[] {
   const has = (test: (f: Food) => boolean) => base.some(test);
 
   const target = input.targetG ?? 0;
-  const reach = () =>
-    base.filter((f) => f.role === "protein").reduce((sum, f) => sum + proteinReach(f), 0);
+  const reach = () => proteinReachOf(base.filter((f) => f.role === "protein"));
   const protein = (f: Food) => f.role === "protein";
   const reaches = (needed: number) => (f: Food) => protein(f) && proteinReach(f) >= needed;
   const room = () => base.length < RECIPE_MAX_CHOSEN;

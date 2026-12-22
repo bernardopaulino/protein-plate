@@ -17,6 +17,9 @@ export const isMaxMinutes = (value: unknown): value is MaxMinutes =>
  */
 export const RECIPE_TARGET = { min: 10, max: 100, step: 5 } as const;
 
+/** What a recipe aims for: the meal target, up to what one serving can realistically give. */
+export const recipeTarget = (mealTargetG: number) => Math.min(mealTargetG, RECIPE_TARGET.max);
+
 /**
  * The app adjusts the recipe amounts so protein per serving lands within this margin of the
  * request (the AI doesn't get numbers right; protein is always computed by the app).
@@ -35,6 +38,8 @@ export const RECIPE_ERROR_CODES = [
   "restricted_food",
   /** "Sem cozinhar" with foods that need heat (ease 3). */
   "needs_cooking",
+  /** The chosen foods can't give the protein the person asked for. */
+  "target_unreachable",
   "unauthorized",
   "onboarding_required",
   "rate_limited",

@@ -51,8 +51,7 @@ export async function listSavedRecipes(db: Db, userId: string) {
     .from(savedRecipes)
     .innerJoin(recipes, eq(recipes.id, savedRecipes.recipeId))
     .where(eq(savedRecipes.userId, userId))
-    .orderBy(desc(savedRecipes.favorite), desc(savedRecipes.savedAt))
-    .limit(100);
+    .orderBy(desc(savedRecipes.favorite), desc(savedRecipes.savedAt));
 }
 
 /** Favorite (the user's best-liked saved recipes). Marking as favorite also saves it. */
