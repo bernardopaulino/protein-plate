@@ -63,9 +63,10 @@ export function AccountView({
 
   const exportData = async () => {
     setBusy(true);
-    const result = await exportDataAction();
+    setError(false);
+    const result = await exportDataAction().catch(() => null);
     setBusy(false);
-    if (!result.ok) return setError(true);
+    if (!result?.ok) return setError(true);
     const blob = new Blob([JSON.stringify(result.data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -77,7 +78,13 @@ export function AccountView({
 
   const signOut = async () => {
     setBusy(true);
-    await authClient.signOut();
+    setError(false);
+    const { error: failed } = await authClient.signOut();
+    if (failed) {
+      setBusy(false);
+      setError(true);
+      return;
+    }
     clearLegacyStorage();
     router.push("/");
     router.refresh();

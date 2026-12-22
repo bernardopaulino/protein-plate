@@ -314,7 +314,8 @@
       "restricted_food": "Um dos alimentos não cabe nas tuas restrições.",
       "unauthorized": "A tua sessão terminou. Entra outra vez para gerar receitas.",
       "onboarding_required": "Completa o teu plano antes de gerar receitas.",
-      "needs_cooking": "Sem cozinhar só dá com alimentos que se comem sem preparação. Tira os que precisam de lume ou escolhe um eletrodoméstico."
+      "needs_cooking": "Sem cozinhar só dá com alimentos que se comem sem preparação. Tira os que precisam de lume ou escolhe um eletrodoméstico.",
+      "target_unreachable": "Estes alimentos não chegam à proteína que pediste. Junta outra fonte de proteína ou pede menos gramas."
     },
     "detail": {
       "perServing": "por dose",
@@ -336,6 +337,7 @@
       "useButton": "Pôr no meu dia",
       "useDone": "Feito: {meal} atualizado no teu dia.",
       "useError": "Não conseguimos mudar o teu dia. Tenta outra vez.",
+      "saveError": "Não conseguimos guardar. Tenta outra vez.",
       "seeDay": "Ver o meu dia",
       "favorite": "Favorita",
       "markFavorite": "Marcar como favorita",

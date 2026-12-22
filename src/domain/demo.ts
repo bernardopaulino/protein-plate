@@ -16,6 +16,8 @@ export const DEMO_SESSION_MS = 2 * 60 * 60 * 1000;
 export const DEMO_DAILY_TARGET_G = 150;
 /** How many demos one visitor (IP) can open per day. */
 export const DEMO_STARTS_PER_DAY = 20;
+/** How much of the model's daily total all the demos together may use. */
+export const DEMO_GLOBAL_SHARE = 0.25;
 
 export function isDemoUser(userId: string): boolean {
   return userId.startsWith(DEMO_USER_PREFIX) || userId === LEGACY_DEMO_USER_ID;
