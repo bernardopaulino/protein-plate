@@ -3,7 +3,7 @@
 import { useId, type ReactNode } from "react";
 import { type Draft } from "../draft";
 
-/** What the form steps share: the props, the header, the sections and the number field. */
+/** What the form steps share: the props, the header, the sections and the consent. */
 
 export interface StepProps {
   draft: Draft;
@@ -76,6 +76,3 @@ export function HealthConsent({
     </div>
   );
 }
-
-export const input =
-  "h-14 w-full rounded-card border-2 border-border bg-surface px-4 text-2xl font-bold tabular outline-none transition-colors focus:border-primary";

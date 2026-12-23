@@ -4,6 +4,7 @@ import { Search, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { MEALS, type Meal } from "@/domain/meals";
 import {
   STATE_KEY,
@@ -121,14 +122,14 @@ export function CatalogBrowser({
           aria-hidden
           className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted"
         />
-        <input
+        <Input
           id={searchId}
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("searchPlaceholder")}
           autoComplete="off"
-          className="h-13 w-full rounded-control border border-border bg-surface pr-12 pl-12 text-base focus:border-primary"
+          className="h-13 pr-12 pl-12"
         />
         {query ? (
           <button

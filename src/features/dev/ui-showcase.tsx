@@ -1,5 +1,6 @@
 "use client";
 
+import { RadioGroup } from "@base-ui/react/radio-group";
 import { useState } from "react";
 import { FilterChips, SuggestionChip } from "@/components/protein/chips";
 import { FoodCard } from "@/components/protein/food-card";
@@ -8,7 +9,13 @@ import { PortionStepper } from "@/components/protein/portion-stepper";
 import { ProgressRing } from "@/components/protein/progress-ring";
 import { ProteinNumber } from "@/components/protein/protein-number";
 import { RecipeCard } from "@/components/protein/recipe-card";
-import { Button } from "@/components/ui/button";
+import { OptionCard } from "@/components/option-card";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Link } from "@/i18n/navigation";
 
 const SEGMENTS = [
   { key: "pequeno-almoco", value: 18, color: "var(--meal-pequeno-almoco)" },
@@ -21,6 +28,9 @@ const LATE_SNACK = { key: "ceia", value: 26, color: "var(--meal-ceia)" };
 export function UiShowcase() {
   const [count, setCount] = useState(1.5);
   const [chips, setChips] = useState<string[]>(["lanche"]);
+  const [diet, setDiet] = useState("Como de tudo");
+  const [oven, setOven] = useState(true);
+  const [sheet, setSheet] = useState(false);
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline gap-4">
@@ -96,8 +106,59 @@ export function UiShowcase() {
         <Button variant="secondary">Secundário</Button>
         <Button variant="soft">Suave</Button>
         <Button variant="ghost">Fantasma</Button>
+        <Button variant="danger">Apagar</Button>
         <Button disabled>Desligado</Button>
+        <Link href="/dev/ui" className={buttonVariants({ variant: "secondary" })}>
+          Ligação
+        </Link>
       </div>
+      <RadioGroup
+        aria-label="Dieta"
+        value={diet}
+        onValueChange={setDiet}
+        className="grid gap-3 sm:grid-cols-2"
+      >
+        {["Como de tudo", "Vegetariana"].map((option) => (
+          <OptionCard
+            key={option}
+            role="radio"
+            value={option}
+            selected={diet === option}
+            title={option}
+          />
+        ))}
+      </RadioGroup>
+      <OptionCard
+        role="checkbox"
+        selected={oven}
+        onSelect={() => setOven(!oven)}
+        title="Forno"
+        detail="Escolha múltipla"
+      />
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Input aria-label="Procurar" placeholder="Procurar alimento" />
+        <Input aria-label="Peso" scale="lg" defaultValue="70" />
+        <Select aria-label="Ordenar">
+          <option>Mais proteína</option>
+          <option>Nome</option>
+        </Select>
+      </div>
+      <label className="flex min-h-11 items-center gap-2">
+        <Switch checked={oven} onCheckedChange={setOven} />
+        Interruptor
+      </label>
+      <Button variant="secondary" className="self-start" onClick={() => setSheet(true)}>
+        Abrir a folha
+      </Button>
+      <BottomSheet
+        open={sheet}
+        onOpenChange={setSheet}
+        title="Folha inferior"
+        showTitle
+        closeLabel="Fechar"
+      >
+        <p className="px-4 pb-8">Fecha com o botão, com Escape ou a arrastar para baixo.</p>
+      </BottomSheet>
     </div>
   );
 }

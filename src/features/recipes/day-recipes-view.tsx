@@ -2,7 +2,8 @@ import { ArrowRight, Clock, LoaderCircle, RefreshCw } from "lucide-react";
 import { UiIcon } from "@/components/ui-icon";
 import { getTranslations } from "next-intl/server";
 import { ProteinNumber } from "@/components/protein/protein-number";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { formatKcal, kcalPerServingOf } from "@/domain/calories";
 import { MEALS, type Meal } from "@/domain/meals";
 import { formatProtein } from "@/domain/protein";
@@ -55,9 +56,9 @@ export async function DayRecipesView({
       <div className="pb-8">
         <h1 className="text-2xl font-semibold lg:text-3xl">{t("title")}</h1>
         <p className="mt-4 text-muted">{t("empty")}</p>
-        <Button asChild className="mt-4">
-          <Link href="/receitas/dia">{t("again")}</Link>
-        </Button>
+        <Link className={cn(buttonVariants(), "mt-4")} href="/receitas/dia">
+          {t("again")}
+        </Link>
       </div>
     );
   }
@@ -164,11 +165,12 @@ export async function DayRecipesView({
             >
               <UiIcon name={`meal:${meal}`} />
               <span className="flex-1">{t("failed", { meal: tm(meal).toLowerCase() })}</span>
-              <Button asChild variant="secondary" size="sm">
-                <Link href={{ pathname: "/receitas/nova", query: { refeicao: meal } }}>
-                  {t("retry")}
-                </Link>
-              </Button>
+              <Link
+                className={buttonVariants({ variant: "secondary", size: "sm" })}
+                href={{ pathname: "/receitas/nova", query: { refeicao: meal } }}
+              >
+                {t("retry")}
+              </Link>
             </li>
           ))}
         </ol>
@@ -177,12 +179,13 @@ export async function DayRecipesView({
           {waiting.length === 0 ? (
             <ApplyDay recipes={day.map(({ meal, recipe }) => ({ recipeId: recipe.id, meal }))} />
           ) : null}
-          <Button asChild variant="ghost" className="self-start">
-            <Link href="/receitas/dia">
-              <RefreshCw aria-hidden />
-              {t("again")}
-            </Link>
-          </Button>
+          <Link
+            className={cn(buttonVariants({ variant: "ghost" }), "self-start")}
+            href="/receitas/dia"
+          >
+            <RefreshCw aria-hidden />
+            {t("again")}
+          </Link>
         </div>
       </div>
     </div>

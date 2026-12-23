@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { errorDigest } from "@/lib/error-digest";
 
@@ -19,9 +19,9 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
       <p className="mt-3 text-muted">{t("body")}</p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Button onClick={() => retry()}>{t("retry")}</Button>
-        <Button asChild variant="secondary">
-          <Link href="/">{t("home")}</Link>
-        </Button>
+        <Link className={buttonVariants({ variant: "secondary" })} href="/">
+          {t("home")}
+        </Link>
       </div>
       {digest ? (
         <p className="mt-6 text-xs text-muted tabular">{t("reference", { digest })}</p>

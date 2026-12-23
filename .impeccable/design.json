@@ -540,7 +540,7 @@
     },
     "overlay": {
       "value": "rgb(0 0 0 / 0.4)",
-      "purpose": "Véu por trás da folha inferior (vaul)."
+      "purpose": "Véu por trás da folha inferior e do diálogo de apagar a conta."
     },
     "dayLayout": {
       "lg": "grid-template-columns: minmax(0,1fr) 18rem",

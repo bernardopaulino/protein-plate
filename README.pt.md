@@ -24,7 +24,7 @@
 - **Next.js 16** (App Router, TypeScript strict) em **Cloudflare Workers** com `@opennextjs/cloudflare`
 - **Cloudflare D1** (UE) + **Drizzle ORM**, rate limiting da Cloudflare
 - **Better Auth 1.7**, **AI SDK 6** + Anthropic (`claude-haiku-5-5`)
-- **Tailwind v4**, Radix, vaul, Lucide, **motion**, Geist, `next-intl`
+- **Tailwind v4**, Base UI, Lucide, **motion**, Geist, `next-intl`
 - **three** + **@react-three/fiber** (sem drei), modelos Kenney Food Kit (CC0) otimizados com `@gltf-transform/cli`
 - **Zod 4**, **Vitest** + fast-check, **Playwright** + axe-core, Lighthouse CI
 

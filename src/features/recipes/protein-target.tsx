@@ -1,9 +1,12 @@
 "use client";
 
+import { Radio } from "@base-ui/react/radio";
+import { RadioGroup } from "@base-ui/react/radio-group";
 import { Minus, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { formatProtein } from "@/domain/protein";
 import { RECIPE_TARGET } from "@/domain/recipe-options";
 import { HTML_LANG } from "@/i18n/routing";
@@ -71,27 +74,29 @@ export function ProteinTargetField({
   return (
     <fieldset className="min-w-0 border-t-2 border-text pt-4 [&>legend]:float-left [&>legend]:mb-3 [&>legend]:w-full [&>legend]:px-0 [&>legend~*]:clear-both">
       <legend className="px-1 font-display text-lg font-bold">{t("protein")}</legend>
-      <div role="radiogroup" aria-label={t("protein")} className="mt-2 grid gap-2 sm:grid-cols-2">
+      <RadioGroup
+        aria-label={t("protein")}
+        value={value.custom}
+        onValueChange={(custom) => value.choose(custom)}
+        className="mt-2 grid gap-2 sm:grid-cols-2"
+      >
         {options.map((option) => {
           const on = value.custom === option.custom;
           return (
-            <button
+            <Radio.Root
               key={String(option.custom)}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              onClick={() => value.choose(option.custom)}
+              value={option.custom}
               className={cn(
-                "flex min-h-14 flex-col justify-center rounded-card border-2 px-4 py-2 text-left transition-colors duration-200",
+                "flex min-h-14 cursor-default flex-col justify-center rounded-card border-2 px-4 py-2 text-left transition-colors duration-200 select-none",
                 on ? "border-primary bg-primary-soft" : "border-border hover:border-primary/50",
               )}
             >
               <span className="font-semibold">{option.title}</span>
               <span className="text-sm text-muted">{option.hint}</span>
-            </button>
+            </Radio.Root>
           );
         })}
-      </div>
+      </RadioGroup>
       {value.custom ? (
         <div className="mt-4">
           <div className="flex items-center gap-3">
@@ -107,7 +112,8 @@ export function ProteinTargetField({
             </Button>
             <label className="relative">
               <span className="sr-only">{t("proteinValue")}</span>
-              <input
+              <Input
+                scale="lg"
                 type="number"
                 inputMode="numeric"
                 min={RECIPE_TARGET.min}
@@ -116,7 +122,7 @@ export function ProteinTargetField({
                 value={value.text}
                 onChange={(e) => value.type(e.target.value)}
                 onBlur={() => value.commit()}
-                className="h-14 w-28 rounded-card border-2 border-border bg-surface pr-9 pl-4 font-display text-2xl font-bold tabular outline-none focus:border-primary"
+                className="w-28 pr-9 font-display"
               />
               <span
                 aria-hidden

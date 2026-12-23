@@ -1,5 +1,7 @@
 "use client";
 
+import { Checkbox } from "@base-ui/react/checkbox";
+import { Radio } from "@base-ui/react/radio";
 import { Check } from "lucide-react";
 import { m } from "motion/react";
 import type { ReactNode } from "react";
@@ -24,41 +26,38 @@ export function CheckBadge({ on, className }: { on: boolean; className?: string 
   );
 }
 
-/**
- * Large choice card (diet, intensity, meals, equipment). `role`: radio (single choice) or checkbox
- * (multiple); the surrounding group provides the name.
- */
-export function OptionCard({
-  selected,
-  onSelect,
-  icon,
-  title,
-  detail,
-  role = "radio",
-  compact = false,
-  children,
-}: {
+type OptionCardProps = {
   selected: boolean;
-  onSelect: () => void;
   icon?: UiIconName;
   title: string;
   detail?: ReactNode;
-  role?: "radio" | "checkbox";
   compact?: boolean;
-  children?: ReactNode;
-}) {
-  return (
-    <m.button
-      type="button"
-      role={role}
-      aria-checked={selected}
-      onClick={onSelect}
-      className={cn(
-        "relative flex w-full items-center gap-3 rounded-card border bg-surface text-left transition-[border-color,background-color,box-shadow] duration-200 ease-out",
-        compact ? "min-h-14 px-3 py-2" : "min-h-20 px-3 py-3 sm:px-4",
-        selected ? "border-primary bg-primary-soft" : "border-border hover:border-primary/50",
-      )}
-    >
+} & (
+  | {
+      /** Single choice: goes inside a Base UI `RadioGroup`, which holds the value. */
+      role: "radio";
+      value: string | number;
+    }
+  | {
+      /** Multiple choice: each card turns on and off by itself. */
+      role: "checkbox";
+      onSelect: () => void;
+    }
+);
+
+/**
+ * Large choice card (diet, intensity, meals, equipment), a radio or a checkbox from Base UI; the
+ * surrounding group provides the name.
+ */
+export function OptionCard(props: OptionCardProps) {
+  const { selected, icon, title, detail, compact = false } = props;
+  const className = cn(
+    "relative flex w-full cursor-default items-center gap-3 rounded-card border bg-surface text-left transition-[border-color,background-color,box-shadow] duration-200 ease-out select-none",
+    compact ? "min-h-14 px-3 py-2" : "min-h-20 px-3 py-3 sm:px-4",
+    selected ? "border-primary bg-primary-soft" : "border-border hover:border-primary/50",
+  );
+  const content = (
+    <>
       {/* On mobile, the check moves to the illustration's corner: in two columns, the text needs
           the full width ("Breakfast", "Micro-ondas") */}
       <span className="relative shrink-0">
@@ -74,9 +73,17 @@ export function OptionCard({
           {title}
         </span>
         {detail ? <span className="text-sm text-muted">{detail}</span> : null}
-        {children}
       </span>
       <CheckBadge on={selected} className="shrink-0 max-sm:hidden" />
-    </m.button>
+    </>
+  );
+  return props.role === "radio" ? (
+    <Radio.Root value={props.value} className={className}>
+      {content}
+    </Radio.Root>
+  ) : (
+    <Checkbox.Root checked={selected} onCheckedChange={props.onSelect} className={className}>
+      {content}
+    </Checkbox.Root>
   );
 }

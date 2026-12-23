@@ -1,13 +1,15 @@
 "use client";
 
+import { RadioGroup } from "@base-ui/react/radio-group";
 import { useTranslations } from "next-intl";
 import { UiIcon } from "@/components/ui-icon";
 import { useId } from "react";
 import { INTENSITY_KEYS, MANUAL_TARGET_LIMITS } from "@/domain/goal";
 import { goalState } from "../draft";
 import { OptionCard } from "@/components/option-card";
+import { Input } from "@/components/ui/input";
 import { AnimatedNumber } from "../ui";
-import { HealthConsent, Section, StepHeader, input, type StepProps } from "./step-parts";
+import { HealthConsent, Section, StepHeader, type StepProps } from "./step-parts";
 
 /* ------------------------------------------------------------------ 1. Goal */
 
@@ -47,7 +49,8 @@ export function GoalStep({ draft, update }: StepProps) {
             {t("manualLabel")}
           </label>
           <div className="relative mt-2">
-            <input
+            <Input
+              scale="lg"
               id={ids.manual}
               inputMode="numeric"
               autoComplete="off"
@@ -56,7 +59,6 @@ export function GoalStep({ draft, update }: StepProps) {
               aria-invalid={showManualError}
               aria-describedby={ids.hint}
               placeholder={`${MANUAL_TARGET_LIMITS.min}–${MANUAL_TARGET_LIMITS.max}`}
-              className={input}
             />
             <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-lg font-semibold text-muted">
               g
@@ -76,7 +78,8 @@ export function GoalStep({ draft, update }: StepProps) {
             {t("weightLabel")}
           </label>
           <div className="relative mt-2">
-            <input
+            <Input
+              scale="lg"
               id={ids.weight}
               inputMode="decimal"
               autoComplete="off"
@@ -85,7 +88,6 @@ export function GoalStep({ draft, update }: StepProps) {
               aria-invalid={showWeightError}
               aria-describedby={ids.hint}
               placeholder="70"
-              className={input}
             />
             <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-lg font-semibold text-muted">
               {t("unit")}
@@ -127,22 +129,24 @@ export function GoalStep({ draft, update }: StepProps) {
 
       {!draft.manual ? (
         <Section title={t("intensityTitle")}>
-          <div
-            role="radiogroup"
+          <RadioGroup
             aria-label={t("intensityTitle")}
+            value={draft.intensity}
+            onValueChange={(intensity) => update({ intensity })}
             className="grid gap-3 sm:grid-cols-2"
           >
             {INTENSITY_KEYS.map((key) => (
               <OptionCard
                 key={key}
                 selected={draft.intensity === key}
-                onSelect={() => update({ intensity: key })}
+                role="radio"
+                value={key}
                 icon={`intensity:${key}`}
                 title={ti(`${key}.label`)}
                 detail={ti(`${key}.detail`)}
               />
             ))}
-          </div>
+          </RadioGroup>
         </Section>
       ) : null}
       <p className="mt-6 text-sm text-muted">{td("health")}</p>

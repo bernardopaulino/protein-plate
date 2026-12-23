@@ -49,7 +49,7 @@ src/
   app/          rotas: páginas, layouts, Route Handlers, sitemap, robots, manifest
   features/     UI por funcionalidade: account, catalog, day, dev, landing, legal,
                 onboarding, plate-3d, recipes
-  components/   UI partilhada: ui/ (shadcn), layout/ (inclui o logo.tsx), protein/, wheel/, seo/,
+  components/   UI partilhada: ui/ (Base UI), layout/ (inclui o logo.tsx), protein/, wheel/, seo/,
                 food-picker/, ui-icon.tsx (o mapa único de ícones), option-card.tsx
   server/       só no servidor: actions/, ai/, auth/, db/, http/,
                 recipes/, services/, env.ts, log.ts

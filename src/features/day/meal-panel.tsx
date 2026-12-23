@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { PortionStepper } from "@/components/protein/portion-stepper";
 import { ProteinNumber } from "@/components/protein/protein-number";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { FOOD_INDEX, foodName } from "@/content/catalog";
 import { itemKcal } from "@/domain/calories";
 import { findPortion } from "@/domain/food";
@@ -170,22 +170,19 @@ export function MealPanel({
           {t("addFood")}
         </Button>
         {recipeFoods.length >= 2 ? (
-          <Button
-            asChild
-            variant="ghost"
-            size="sm"
-            className="h-auto min-h-11 max-w-full py-2 text-left whitespace-normal"
+          <Link
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "sm" }),
+              "h-auto min-h-11 max-w-full py-2 text-left whitespace-normal",
+            )}
+            href={{
+              pathname: "/receitas/nova",
+              query: { refeicao: meal, alimentos: recipeFoods.slice(0, 6).join(",") },
+            }}
           >
-            <Link
-              href={{
-                pathname: "/receitas/nova",
-                query: { refeicao: meal, alimentos: recipeFoods.slice(0, 6).join(",") },
-              }}
-            >
-              <ChefHat aria-hidden />
-              {t("recipe")}
-            </Link>
-          </Button>
+            <ChefHat aria-hidden />
+            {t("recipe")}
+          </Link>
         ) : null}
       </div>
     </section>
