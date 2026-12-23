@@ -3,7 +3,8 @@
 import { Bookmark, BookmarkCheck, Check, RefreshCw, Share2, Star, Utensils } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { isMeal, type Meal } from "@/domain/meals";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
@@ -58,21 +59,20 @@ function UseInDay({
         <label htmlFor={selectId} className="sr-only">
           {t("useMeal")}
         </label>
-        <select
+        <Select
           id={selectId}
           value={meal}
           onChange={(e) => {
             if (isMeal(e.target.value)) setMeal(e.target.value);
             setStatus("idle");
           }}
-          className="h-11 min-w-0 rounded-control border border-border bg-surface px-4 text-sm font-semibold"
         >
           {meals.map((m) => (
             <option key={m} value={m}>
               {tm(m)}
             </option>
           ))}
-        </select>
+        </Select>
         <Button onClick={apply} disabled={status === "saving"}>
           {t("useButton")}
         </Button>
@@ -207,24 +207,20 @@ export function RecipeActions({
             </Button>
           </>
         ) : state ? (
-          <Button asChild variant="secondary">
-            <Link href="/entrar">
-              <Bookmark aria-hidden />
-              {t("loginToSave")}
-            </Link>
-          </Button>
+          <Link className={buttonVariants({ variant: "secondary" })} href="/entrar">
+            <Bookmark aria-hidden />
+            {t("loginToSave")}
+          </Link>
         ) : null}
         <Button variant="secondary" onClick={share}>
           <Share2 aria-hidden />
           {t("share")}
         </Button>
         {anotherHref ? (
-          <Button asChild variant="ghost">
-            <Link href={anotherHref}>
-              <RefreshCw aria-hidden />
-              {t("another")}
-            </Link>
-          </Button>
+          <Link className={buttonVariants({ variant: "ghost" })} href={anotherHref}>
+            <RefreshCw aria-hidden />
+            {t("another")}
+          </Link>
         ) : null}
         <p aria-live="polite" className="w-full text-sm text-muted">
           {message}

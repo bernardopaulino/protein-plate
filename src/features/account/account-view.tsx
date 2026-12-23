@@ -2,16 +2,21 @@
 
 import { ChevronRight, Download, LogOut, SlidersHorizontal, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { formatProtein } from "@/domain/protein";
-import { Link, getPathname, useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { HTML_LANG } from "@/i18n/routing";
 import { authClient } from "@/lib/auth-client";
-import { PROVIDER_NAMES, type SocialProvider } from "@/lib/auth-providers";
+import type { SocialProvider } from "@/lib/auth-providers";
 import { clearLegacyStorage } from "@/lib/legacy-storage";
 import { exportDataAction } from "@/server/actions/account";
-import { ProviderButtons } from "./provider-buttons";
+
+/** Almost nobody opens it: its code only loads when asked for. */
+const DeleteAccountDialog = dynamic(() =>
+  import("./delete-account-dialog").then((module) => module.DeleteAccountDialog),
+);
 
 /** Deleting the account requires a session younger than this (matches Better Auth's freshAge). */
 const FRESH_MS = 5 * 60 * 1000;
@@ -39,6 +44,8 @@ export function AccountView({
   const lang = HTML_LANG[locale];
   const router = useRouter();
   const [deleting, setDeleting] = useState(deleteRequested);
+  // Stays mounted after the first time, so closing can animate
+  const [dialogUsed, setDialogUsed] = useState(deleteRequested);
   const [provider, setProvider] = useState<SocialProvider | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -146,30 +153,32 @@ export function AccountView({
           <section className="border-b border-border py-5">
             <h2 className="text-xl font-bold">{t("delete.title")}</h2>
             <p className="mt-1 text-muted">{t("delete.body")}</p>
-            {!deleting ? (
-              <Button variant="secondary" className="mt-3" onClick={() => setDeleting(true)}>
-                <Trash2 aria-hidden />
-                {t("delete.title")}
-              </Button>
-            ) : fresh ? (
-              <Button className="mt-3" onClick={deleteAccount} disabled={busy}>
-                <Trash2 aria-hidden />
-                {t("delete.confirm")}
-              </Button>
-            ) : (
-              <div className="mt-3 flex flex-col gap-3">
-                <p>
-                  {t("delete.reauth", {
-                    provider: provider ? PROVIDER_NAMES[provider] : "Google / Apple",
-                  })}
-                </p>
-                <ProviderButtons
-                  providers={provider ? [provider] : providers}
-                  callbackURL={`${getPathname({ href: "/conta", locale })}?apagar=1`}
-                  labelKey="delete.reauthButton"
-                />
-              </div>
-            )}
+            <Button
+              variant="secondary"
+              className="mt-3"
+              onClick={() => {
+                setDialogUsed(true);
+                setDeleting(true);
+              }}
+            >
+              <Trash2 aria-hidden />
+              {t("delete.title")}
+            </Button>
+            {dialogUsed ? (
+              <DeleteAccountDialog
+                open={deleting}
+                onOpenChange={(next) => {
+                  setDeleting(next);
+                  setError(false);
+                }}
+                fresh={fresh}
+                provider={provider}
+                providers={providers}
+                busy={busy}
+                error={error}
+                onConfirm={deleteAccount}
+              />
+            ) : null}
           </section>
         )}
       </div>
@@ -181,7 +190,7 @@ export function AccountView({
         </Button>
       </div>
 
-      {error ? (
+      {error && !deleting ? (
         <p role="alert" className="font-semibold">
           {tc("technicalError")}
         </p>

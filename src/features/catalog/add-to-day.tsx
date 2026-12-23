@@ -3,7 +3,9 @@
 import { Check } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
+import { cn } from "@/lib/cn";
 import { defaultPortion, type Food } from "@/domain/food";
 import { isMeal, type Meal } from "@/domain/meals";
 import { formatProtein, portionProtein } from "@/domain/protein";
@@ -58,11 +60,12 @@ export function AddToDay({ foodId, food }: { foodId: string; food: Food }) {
     return box(
       <>
         <p className="mt-2 text-muted">{t("signInToAdd")}</p>
-        <Button asChild className="mt-4">
-          <Link href={`/entrar?next=${encodeURIComponent(`/alimentos/${foodId}`)}`}>
-            {t("signInCta")}
-          </Link>
-        </Button>
+        <Link
+          className={cn(buttonVariants(), "mt-4")}
+          href={`/entrar?next=${encodeURIComponent(`/alimentos/${foodId}`)}`}
+        >
+          {t("signInCta")}
+        </Link>
       </>,
     );
   }
@@ -71,9 +74,9 @@ export function AddToDay({ foodId, food }: { foodId: string; food: Food }) {
     return box(
       <>
         <p className="mt-2 text-muted">{t("noGoal")}</p>
-        <Button asChild className="mt-4">
-          <Link href="/comecar">{t("noGoalCta")}</Link>
-        </Button>
+        <Link className={cn(buttonVariants(), "mt-4")} href="/comecar">
+          {t("noGoalCta")}
+        </Link>
       </>,
     );
   }
@@ -109,39 +112,39 @@ export function AddToDay({ foodId, food }: { foodId: string; food: Food }) {
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <label htmlFor={mealId} className="flex flex-col gap-1 text-sm font-semibold">
           {t("chooseMeal")}
-          <select
+          <Select
             id={mealId}
             value={chosenMeal}
             onChange={(e) => {
               if (isMeal(e.target.value)) setMeal(e.target.value);
               setAdded(null);
             }}
-            className="h-12 rounded-card border border-border bg-bg px-3 text-base font-normal"
+            className="h-12 text-base font-normal"
           >
             {meals.map((m) => (
               <option key={m} value={m}>
                 {tm(m)}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label htmlFor={portionId} className="flex flex-col gap-1 text-sm font-semibold">
           {t("choosePortion")}
-          <select
+          <Select
             id={portionId}
             value={portion}
             onChange={(e) => {
               setPortion(e.target.value);
               setAdded(null);
             }}
-            className="h-12 rounded-card border border-border bg-bg px-3 text-base font-normal"
+            className="h-12 text-base font-normal"
           >
             {food.portions.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.label[locale]} · {formatProtein(portionProtein(food, p.id), lang)} g
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-3">

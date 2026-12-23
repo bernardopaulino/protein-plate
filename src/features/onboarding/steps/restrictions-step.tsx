@@ -1,5 +1,6 @@
 "use client";
 
+import { RadioGroup } from "@base-ui/react/radio-group";
 import { useTranslations } from "next-intl";
 import { ALLERGENS } from "@/domain/food";
 import { DIETS, allowedFoods } from "@/domain/preferences";
@@ -19,18 +20,24 @@ export function RestrictionsStep({ draft, update, last = false }: StepProps & { 
     <div>
       <StepHeader title={t("title")} lead={t("lead")} />
       <Section title={t("diet")}>
-        <div role="radiogroup" aria-label={t("diet")} className="grid gap-3 sm:grid-cols-2">
+        <RadioGroup
+          aria-label={t("diet")}
+          value={draft.diet}
+          onValueChange={(diet) => update({ diet })}
+          className="grid gap-3 sm:grid-cols-2"
+        >
           {DIETS.map((diet) => (
             <OptionCard
               key={diet}
               selected={draft.diet === diet}
-              onSelect={() => update({ diet })}
+              role="radio"
+              value={diet}
               icon={`diet:${diet}`}
               title={t(`diets.${diet}.label`)}
               detail={t(`diets.${diet}.detail`)}
             />
           ))}
-        </div>
+        </RadioGroup>
       </Section>
 
       <Section title={t("allergies")} hint={t("allergiesHint")}>

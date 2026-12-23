@@ -1,8 +1,10 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { Radio } from "@base-ui/react/radio";
+import { RadioGroup } from "@base-ui/react/radio-group";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, type ReactNode } from "react";
+import { Select } from "@/components/ui/select";
 import { UiIcon, type UiIconName } from "@/components/ui-icon";
 import { FoodCard } from "@/components/protein/food-card";
 import { formatProtein } from "@/domain/protein";
@@ -13,7 +15,7 @@ import type { SectionFilter } from "./catalog-filters";
 
 /* Catalog building blocks (catalog-browser.tsx): selects, the card grid and the group headings. */
 
-/** A native select styled as a button (accessible, never overflows the screen). */
+/** A filter: the native select, tinted while it narrows the list. */
 export function SelectPill<T extends string>({
   label,
   value,
@@ -29,34 +31,25 @@ export function SelectPill<T extends string>({
 }) {
   const id = useId();
   return (
-    <div className="relative min-w-0">
+    <div className="min-w-0">
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
-      <select
+      <Select
         id={id}
         value={value}
         onChange={(e) => {
           const option = options.find((o) => o.value === e.target.value);
           if (option) onChange(option.value);
         }}
-        className={cn(
-          "h-11 w-full min-w-0 cursor-pointer appearance-none truncate rounded-control border pr-10 pl-4 text-sm font-semibold transition-colors duration-200",
-          active
-            ? "border-primary bg-primary-soft text-text"
-            : "border-border bg-surface text-text hover:border-primary/50",
-        )}
+        className={active ? "border-primary bg-primary-soft hover:border-primary" : undefined}
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
           </option>
         ))}
-      </select>
-      <ChevronDown
-        aria-hidden
-        className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted"
-      />
+      </Select>
     </div>
   );
 }
@@ -156,10 +149,14 @@ export function SectionTiles({
   const t = useTranslations("catalog");
   const labelId = useId();
   return (
-    <div
-      role="radiogroup"
+    <RadioGroup
       aria-labelledby={labelId}
-      aria-disabled={disabled || undefined}
+      // Searching looks through every section: none is chosen
+      value={disabled ? null : value}
+      onValueChange={(next) => {
+        if (next !== null) onChange(next);
+      }}
+      disabled={disabled}
       className={cn(
         "transition-opacity duration-200",
         disabled && "pointer-events-none opacity-50",
@@ -172,15 +169,11 @@ export function SectionTiles({
         {sections.map((s) => {
           const on = value === s && !disabled;
           return (
-            <button
+            <Radio.Root
               key={s}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              tabIndex={disabled ? -1 : undefined}
-              onClick={() => onChange(s)}
+              value={s}
               className={cn(
-                "relative inline-flex min-h-11 items-center gap-2 rounded-control border py-1.5 pr-4 pl-3 text-left transition-[border-color,background-color] duration-200 ease-out",
+                "relative inline-flex min-h-11 cursor-default items-center gap-2 rounded-control border py-1.5 pr-4 pl-3 text-left transition-[border-color,background-color] duration-200 ease-out select-none",
                 on
                   ? "border-primary bg-primary text-on-primary"
                   : "border-border bg-surface hover:border-primary/60",
@@ -191,10 +184,10 @@ export function SectionTiles({
               <span className={cn("text-sm tabular", on ? "opacity-85" : "text-muted")}>
                 {counts.get(s) ?? 0}
               </span>
-            </button>
+            </Radio.Root>
           );
         })}
       </div>
-    </div>
+    </RadioGroup>
   );
 }

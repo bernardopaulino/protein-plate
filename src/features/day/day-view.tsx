@@ -68,7 +68,9 @@ export function DayView({
   const wide = useMediaQuery(WIDE);
   const [selected, setSelected] = useState<Meal | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  // The meal stays set after closing: the drawer keeps its content while it slides away
   const [drawerMeal, setDrawerMeal] = useState<Meal | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   // Adding a food from the sheet swaps the sheet for the food drawer; closing it brings it back
   const [backToSheet, setBackToSheet] = useState(false);
   const [kcalOn, setKcalOn] = useShowKcal(showKcal);
@@ -149,6 +151,7 @@ export function DayView({
       setBackToSheet(true);
     }
     setDrawerMeal(m);
+    setDrawerOpen(true);
   };
 
   const panel = (id: string, className?: string) => {
@@ -266,15 +269,15 @@ export function DayView({
       </div>
 
       <MealSheet open={sheetShown} onOpenChange={setSheetOpen} title={open ? meal(open).title : ""}>
-        {sheetShown ? panel(SHEET_ID, "[&>header]:pr-12") : null}
+        {panel(SHEET_ID, "[&>header]:pr-12")}
       </MealSheet>
 
       <AddFoodDrawer
         meal={drawerMeal}
-        open={drawerMeal !== null}
+        open={drawerOpen}
         onOpenChange={(next) => {
           if (next) return;
-          setDrawerMeal(null);
+          setDrawerOpen(false);
           if (backToSheet && !window.matchMedia(WIDE).matches) setSheetOpen(true);
           setBackToSheet(false);
         }}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Tabs } from "@base-ui/react/tabs";
 import { Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
@@ -89,29 +90,29 @@ export function RecipeLibrary({ recent, saved }: { recent: LibraryRecipe[]; save
   ];
 
   return (
-    <section aria-labelledby={`${ids}-title`} className="mt-12 flex flex-col gap-5">
+    <Tabs.Root
+      render={<section aria-labelledby={`${ids}-title`} />}
+      value={tab}
+      onValueChange={(next: Tab) => {
+        setTab(next);
+        setMeal(ALL);
+      }}
+      className="mt-12 flex flex-col gap-5"
+    >
       <h2 id={`${ids}-title`} className="text-xl font-bold">
         {t("library.title")}
       </h2>
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div
-          role="tablist"
+        <Tabs.List
+          activateOnFocus
           aria-label={t("library.tabs")}
           className="inline-flex self-start rounded-control border border-border bg-surface p-1"
         >
           {tabs.map((item) => (
-            <button
+            <Tabs.Tab
               key={item.id}
-              type="button"
-              role="tab"
-              id={`${ids}-tab-${item.id}`}
-              aria-selected={tab === item.id}
-              aria-controls={`${ids}-panel`}
-              onClick={() => {
-                setTab(item.id);
-                setMeal(ALL);
-              }}
+              value={item.id}
               className={cn(
                 "inline-flex min-h-11 items-center gap-2 rounded-control px-4 text-sm font-semibold transition-colors duration-200",
                 tab === item.id ? "bg-primary text-on-primary" : "text-muted hover:text-text",
@@ -121,9 +122,9 @@ export function RecipeLibrary({ recent, saved }: { recent: LibraryRecipe[]; save
               <span className={cn("tabular", tab === item.id ? "opacity-80" : "text-muted")}>
                 {item.count}
               </span>
-            </button>
+            </Tabs.Tab>
           ))}
-        </div>
+        </Tabs.List>
 
         <div className="flex min-w-0 flex-wrap items-center gap-3">
           {meals.length > 1 ? (
@@ -157,7 +158,7 @@ export function RecipeLibrary({ recent, saved }: { recent: LibraryRecipe[]; save
         </div>
       </div>
 
-      <div role="tabpanel" id={`${ids}-panel`} aria-labelledby={`${ids}-tab-${tab}`}>
+      <Tabs.Panel key={tab} value={tab}>
         {tab === "saved" ? (
           list.length === 0 ? (
             <p className="text-muted">{t("savedEmpty")}</p>
@@ -199,7 +200,7 @@ export function RecipeLibrary({ recent, saved }: { recent: LibraryRecipe[]; save
             ))}
           </ul>
         )}
-      </div>
-    </section>
+      </Tabs.Panel>
+    </Tabs.Root>
   );
 }

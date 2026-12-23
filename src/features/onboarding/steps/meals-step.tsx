@@ -1,5 +1,7 @@
 "use client";
 
+import { Radio } from "@base-ui/react/radio";
+import { RadioGroup } from "@base-ui/react/radio-group";
 import { AnimatePresence, m } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
@@ -119,6 +121,9 @@ export function MealsStep({ draft, update }: StepProps) {
   );
 }
 
+/** The "none" option: a radio group reads null as "nothing chosen yet". */
+const NO_MEAL = "none";
+
 function TrainingPicker({
   title,
   hint,
@@ -151,30 +156,32 @@ function TrainingPicker({
           <p className="text-sm text-muted">{hint}</p>
         </div>
       </div>
-      <div role="radiogroup" aria-labelledby={id} className="mt-3 flex flex-wrap gap-2">
+      <RadioGroup<Meal | typeof NO_MEAL>
+        aria-labelledby={id}
+        value={value ?? NO_MEAL}
+        onValueChange={(next) => onChange(next === NO_MEAL ? null : next)}
+        className="mt-3 flex flex-wrap gap-2"
+      >
         {[null, ...sortMeals(meals)].map((meal) => {
           const on = value === meal;
           const blocked = meal !== null && meal === disabled;
           return (
-            <button
-              key={meal ?? "none"}
-              type="button"
-              role="radio"
-              aria-checked={on}
+            <Radio.Root
+              key={meal ?? NO_MEAL}
+              value={meal ?? NO_MEAL}
               disabled={blocked}
-              onClick={() => onChange(meal)}
               className={cn(
-                "min-h-11 rounded-control border px-4 text-sm font-semibold transition-colors duration-150 disabled:opacity-40",
+                "inline-flex min-h-11 cursor-default items-center rounded-control border px-4 text-sm font-semibold transition-colors duration-150 select-none data-disabled:opacity-40",
                 on
                   ? "border-primary bg-primary text-on-primary"
                   : "border-border bg-bg hover:border-primary/60",
               )}
             >
               {meal ? tm(meal) : noneLabel}
-            </button>
+            </Radio.Root>
           );
         })}
-      </div>
+      </RadioGroup>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { RadioGroup } from "@base-ui/react/radio-group";
 import { useTranslations } from "next-intl";
 import { EQUIPMENT } from "@/domain/preferences";
 import { MAX_MINUTES_OPTIONS } from "@/domain/recipe-options";
@@ -22,9 +23,10 @@ export function KitchenStep({ draft, update }: StepProps) {
     <div>
       <StepHeader title={t("title")} lead={t("lead")} />
       <Section title={t("time")}>
-        <div
-          role="radiogroup"
+        <RadioGroup
           aria-label={t("time")}
+          value={draft.cookMinutes}
+          onValueChange={(cookMinutes) => update({ cookMinutes })}
           className="grid grid-cols-2 gap-3 lg:grid-cols-4"
         >
           {MAX_MINUTES_OPTIONS.map((minutes) => (
@@ -32,13 +34,14 @@ export function KitchenStep({ draft, update }: StepProps) {
               key={minutes}
               compact
               selected={draft.cookMinutes === minutes}
-              onSelect={() => update({ cookMinutes: minutes })}
+              role="radio"
+              value={minutes}
               icon={TIME_ICONS[minutes]}
               title={t(`times.${minutes}`)}
               detail={t("minutes", { minutes })}
             />
           ))}
-        </div>
+        </RadioGroup>
       </Section>
       <Section title={t("equipment")}>
         <div

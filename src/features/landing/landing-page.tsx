@@ -1,7 +1,8 @@
 import { ArrowRight, Plus } from "lucide-react";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getTranslations } from "next-intl/server";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { buildExampleDay } from "@/domain/example-day";
 import { defaultPortion } from "@/domain/food";
 import { DEFAULT_COMBINATIONS, sortMeals } from "@/domain/meals";
@@ -85,12 +86,10 @@ export async function Landing({ locale }: { locale: Locale }) {
   ];
 
   const start = (
-    <Button asChild size="lg">
-      <Link href="/comecar" prefetch={false}>
-        {t("cta")}
-        <ArrowRight aria-hidden />
-      </Link>
-    </Button>
+    <Link className={buttonVariants({ size: "lg" })} href="/comecar" prefetch={false}>
+      {t("cta")}
+      <ArrowRight aria-hidden />
+    </Link>
   );
 
   return (
@@ -106,9 +105,12 @@ export async function Landing({ locale }: { locale: Locale }) {
             <p className="mt-6 max-w-xl text-lg text-muted sm:text-xl">{t("lead")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               {start}
-              <Button asChild size="lg" variant="secondary">
-                <Link href="/alimentos">{t("secondary")}</Link>
-              </Button>
+              <Link
+                className={buttonVariants({ size: "lg", variant: "secondary" })}
+                href="/alimentos"
+              >
+                {t("secondary")}
+              </Link>
             </div>
             {/* The demo button itself lives on /entrar (it needs the environment's DEMO flag) */}
             <p className="mt-4">
@@ -199,16 +201,17 @@ export async function Landing({ locale }: { locale: Locale }) {
             {t("closeTitle")}
           </h2>
           <p className="mt-5 max-w-xl text-lg">{t("closeBody")}</p>
-          <Button
-            asChild
-            size="lg"
-            className="mt-8 bg-bg text-text hover:bg-surface hover:brightness-100"
+          <Link
+            className={cn(
+              buttonVariants({ size: "lg" }),
+              "mt-8 bg-bg text-text hover:bg-surface hover:brightness-100",
+            )}
+            href="/comecar"
+            prefetch={false}
           >
-            <Link href="/comecar" prefetch={false}>
-              {t("cta")}
-              <ArrowRight aria-hidden />
-            </Link>
-          </Button>
+            {t("cta")}
+            <ArrowRight aria-hidden />
+          </Link>
         </div>
       </section>
     </div>

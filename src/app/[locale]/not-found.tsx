@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { Link } from "@/i18n/navigation";
 
 export default function NotFound() {
@@ -8,9 +9,9 @@ export default function NotFound() {
     <div className="mx-auto max-w-lg py-16 text-center">
       <h1 className="text-2xl font-bold">{t("title")}</h1>
       <p className="mt-3 text-muted">{t("body")}</p>
-      <Button asChild className="mt-6">
-        <Link href="/">{t("cta")}</Link>
-      </Button>
+      <Link className={cn(buttonVariants(), "mt-6")} href="/">
+        {t("cta")}
+      </Link>
     </div>
   );
 }
