@@ -171,7 +171,7 @@ Plano. A profundidade vem de `surface` sobre `bg` e do filete. Sem sombras em bo
 - **UiIcon** (`src/components/ui-icon.tsx`): o mapa único de ícones (refeições, intensidade, dietas, alergénios, equipamento, grupos), tipado pelas chaves.
 - **ProgressRing / DayRing:** o anel como medidor, um arco por refeição na cor da sua fatia; a pista passa a `accent` na meta. 44 px nas linhas, 208 px na coluna do dia.
 - **Painel da refeição / folha inferior:** o único painel `surface` da mesa, 12 px.
-- **A Roda** (SVG): só na página inicial, fatias de cor lisa com o nome no aro; no desktop dá lugar ao prato 3D.
+- **A Roda** (SVG): só na página inicial, fatias de cor lisa com o nome no aro; no desktop dá lugar ao prato 3D. Os alimentos do prato têm a paleta do Kenney recolorida nos tons da marca (`scripts/assets/brand-food-texture.ts`): quentes puxados ao acento, verdes ao verde da marca, e azuis, roxos e rosas trocados pela escala creme-verde das refeições.
 - **Movimento:** curto e funcional (150–250 ms com `--ease-out`); na página inicial o scroll gira a roda. `prefers-reduced-motion` desliga tudo.
 
 ## Do's and Don'ts
