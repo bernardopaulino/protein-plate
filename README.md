@@ -6,9 +6,9 @@
 
 ![Protein Plate home page on desktop: "Protein without the diet." next to the example day as a 3D plate](docs/screenshots/home-desktop.png)
 
-| My day                                                                                                                     | AI recipe                                                                                                     | Dark mode                                                                             |
-| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| ![My day on a phone (demo): the day ring at 153 of 150 g and each meal with its own ring](docs/screenshots/day-mobile.png) | ![A generated recipe on a phone: protein per serving computed by the app](docs/screenshots/recipe-mobile.png) | ![The food catalog on a phone in dark mode](docs/screenshots/catalog-mobile-dark.png) |
+| Today                                                                                                              | Recipes                                                                                                          | Foods, dark mode                                                                      |
+| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| ![Today on a phone (demo): 155 of 150 g in one big number, and one line per meal](docs/screenshots/day-mobile.png) | ![Recipes on a phone: pick a meal or the whole day and tap Generate recipe](docs/screenshots/recipes-mobile.png) | ![The food catalog on a phone in dark mode](docs/screenshots/catalog-mobile-dark.png) |
 
 ## What it does
 
