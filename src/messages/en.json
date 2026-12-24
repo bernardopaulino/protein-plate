@@ -403,7 +403,7 @@
       },
       "rights": {
         "title": "Your rights",
-        "body": "In Account you can export all your data (JSON), change your preferences and delete your account at any time. We also keep the last 50 recipes you generated (so you can find them in Recipes), the ones you marked as favorites and the recipe you put in each meal of your day. Deleting your account deletes your profile, preferences, day, saved recipes, history and sessions. Generated recipes have no owner and stay public through their link."
+        "body": "In Profile you can export all your data (JSON), change your preferences and delete your account at any time. We also keep the last 50 recipes you generated (so you can find them in Recipes), the ones you marked as favorites and the recipe you put in each meal of your day. Deleting your account deletes your profile, preferences, day, saved recipes, history and sessions. Generated recipes have no owner and stay public through their link."
       },
       "age": {
         "title": "Age",

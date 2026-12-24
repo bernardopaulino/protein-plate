@@ -11,7 +11,7 @@ related_targets: ["src/features/day/day-view.tsx","src/components/protein/day-to
 
 "Hoje" (`/o-meu-dia`). Tarefa: ver num relance quanto falta, abrir uma refeição, ajustar meias porções, juntar um alimento ou aceitar uma sugestão. Usa-se várias vezes por dia, sobretudo no telemóvel, e é o ecrã de partida da app mobile. Substitui a "Mesa de trabalho" de 3/12/2026.
 
-Decisões do Bernardo (24/12/2026): simplificar ao máximo; um só número principal, menos caixas, sem rodapé do site dentro da app. O estilo deste ecrã espera a aprovação dele antes de passar aos outros.
+Decisões do Bernardo (24/12/2026): simplificar ao máximo; um só número principal, menos caixas, sem rodapé do site dentro da app. Estilo aprovado e levado às Receitas, à página da receita e ao Perfil (`ScreenHero` em cima, linhas por baixo).
 
 ## Direction contract
 
@@ -25,6 +25,6 @@ FIRST VIEWPORT: Telemóvel: o bloco verde de borda a borda (título, opções, n
 
 FORM: Interação assinatura: a linha da refeição abre no próprio sítio. Nada aparece por cima do que se está a tocar.
 
-## Unresolved
+## Notes
 
 - Os separadores são Hoje, Receitas e Perfil; os alimentos escolhem-se aqui, na folha de cada refeição.

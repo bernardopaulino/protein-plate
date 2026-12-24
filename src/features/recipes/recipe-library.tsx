@@ -41,6 +41,7 @@ export function RecipeLibrary({
     { id: "saved", label: t("saved"), list: saved, empty: t("savedEmpty") },
     { id: "recent", label: t("recent"), list: recent, empty: t("recentEmpty") },
   ] as const;
+  const current = tabs[tab === "saved" ? 0 : 1];
 
   return (
     <Tabs.Root value={tab} onValueChange={(next: Tab) => setTab(next)}>
@@ -64,26 +65,25 @@ export function RecipeLibrary({
           </Tabs.Tab>
         ))}
       </Tabs.List>
-      {tabs.map((item) => (
-        <Tabs.Panel key={item.id} value={item.id}>
-          {item.list.length === 0 ? (
-            <p className="py-5 text-muted">{item.empty}</p>
-          ) : (
-            <ul className="divide-y divide-border">
-              {item.list.map((r) => (
-                <li key={r.id}>
-                  <RecipeRow
-                    href={`/receitas/${r.id}`}
-                    title={r.title}
-                    detail={`${tm(r.meal)} · ${td("time", { minutes: r.prepMinutes })}`}
-                    protein={r.proteinPerServingG}
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
-        </Tabs.Panel>
-      ))}
+      {/* One panel for both: two would share the screen for a moment when switching */}
+      <Tabs.Panel key={tab} value={tab}>
+        {current.list.length === 0 ? (
+          <p className="py-5 text-muted">{current.empty}</p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {current.list.map((r) => (
+              <li key={r.id}>
+                <RecipeRow
+                  href={`/receitas/${r.id}`}
+                  title={r.title}
+                  detail={`${tm(r.meal)} · ${td("time", { minutes: r.prepMinutes })}`}
+                  protein={r.proteinPerServingG}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </Tabs.Panel>
     </Tabs.Root>
   );
 }

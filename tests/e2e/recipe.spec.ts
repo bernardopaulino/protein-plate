@@ -17,7 +17,7 @@ test("gerar uma receita (modelo simulado) a partir de uma refeição do dia", as
   await expect(page).toHaveURL(/\/receitas\?/);
   await expect(page.getByRole("heading", { name: "Receitas", exact: true })).toBeVisible();
   // The meal and its foods come along
-  await expect(page.getByRole("radio", { name: "Almoço" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Almoço", exact: true })).toBeChecked();
   await expect(page.getByText(/^Com /)).toBeVisible();
 
   const submit = page.getByRole("button", { name: "Gerar receita" });
@@ -90,7 +90,12 @@ test.describe("conta própria (o limite é de 5 receitas por minuto por conta)",
     const link = panel.locator(`a[href$="/receitas/${recipeId}"]`);
     await expect(link).toBeVisible();
     await expect(link).toContainText(title);
-    await page.getByRole("tab", { name: /^Recentes/ }).click();
+    // The tabs also move with the arrows
+    await page.getByRole("tab", { name: "Guardadas" }).focus();
+    await page.keyboard.press("ArrowRight");
+    const recent = page.getByRole("tab", { name: "Recentes" });
+    await expect(recent).toBeFocused();
+    await expect(recent).toHaveAttribute("aria-selected", "true");
     await expect(panel.locator(`a[href$="/receitas/${recipeId}"]`)).toBeVisible();
 
     // With a food chosen through the groups

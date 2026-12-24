@@ -21,18 +21,6 @@ test("catálogo: as setas mudam de secção", async ({ page }) => {
 test.describe("com sessão", () => {
   test.use({ storageState: ONBOARDED_STATE });
 
-  test("receitas: as setas mudam de separador", async ({ page }) => {
-    await page.goto("/receitas");
-    const saved = page.getByRole("tab", { name: /^Guardadas/ });
-    const recent = page.getByRole("tab", { name: /^Recentes/ });
-    await saved.click();
-    await page.keyboard.press("ArrowRight");
-    await expect(recent).toBeFocused();
-    await expect(recent).toHaveAttribute("aria-selected", "true");
-    await page.keyboard.press("ArrowLeft");
-    await expect(saved).toHaveAttribute("aria-selected", "true");
-  });
-
   test("preferências: opções únicas com setas, múltiplas com espaço", async ({ page }) => {
     await page.goto("/conta/preferencias");
     await page.getByRole("button", { name: "Continuar" }).click();
