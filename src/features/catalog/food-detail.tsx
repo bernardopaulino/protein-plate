@@ -64,7 +64,7 @@ export async function FoodDetail({ food, locale }: { food: Food; locale: Locale 
         {t("back")}
       </Link>
 
-      <header className="mt-2 flex flex-wrap items-end justify-between gap-4">
+      <header className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-[2.5rem] leading-[0.95] font-semibold tracking-[-0.03em] sm:text-[4rem]">
             {foodName(food, locale)}
@@ -81,7 +81,7 @@ export async function FoodDetail({ food, locale }: { food: Food; locale: Locale 
             </p>
           ) : null}
         </div>
-        <p className="text-right">
+        <p className="shrink-0 sm:text-right">
           <ProteinNumber value={defaultPortionProtein(food)} size="hero" className="text-primary" />
           <span className="block text-sm text-muted">
             {defaultPortion(food).label[locale]} · {common("perPortion")}

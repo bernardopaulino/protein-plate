@@ -130,10 +130,7 @@ test.describe("com o plano feito", () => {
     // A one-tap suggestion closes the gap to the target
     await close.getByRole("button").first().click();
     await expect(
-      page
-        .getByText(/Meta atingida/)
-        .filter({ visible: true })
-        .first(),
+      page.getByText("O teu plano chega à meta.").filter({ visible: true }).first(),
     ).toBeVisible();
   });
 

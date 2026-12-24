@@ -12,10 +12,7 @@ test("ver a app sem conta: a demo abre o dia, não se apaga e leva a criar conta
   await expect(page).toHaveURL(/\/o-meu-dia$/, { timeout: 20_000 });
   await expect(page.getByText("Estás na demo.")).toBeVisible();
   await expect(
-    page
-      .getByText(/Meta atingida/)
-      .filter({ visible: true })
-      .first(),
+    page.getByText("O teu plano chega à meta.").filter({ visible: true }).first(),
   ).toBeVisible();
 
   // A session cookie like any other: HTTP only, and it ends within two hours

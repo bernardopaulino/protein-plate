@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatKcal } from "@/domain/calories";
 import { formatProtein, missingGrams, roundForDisplay } from "@/domain/protein";
@@ -13,18 +14,23 @@ export interface DaySegment {
 }
 
 /**
- * The day in one number: the protein so far, what is missing in words (never red, in an aria-live
- * region) and a bar with one stretch per meal. Goes on the --hero block (`ScreenHero`).
+ * The day in one number: the protein of the plan, what is missing in words (never red, in an
+ * aria-live region) and a bar with one stretch per meal. The plan reaching the target isn't the
+ * goal reached: that is only said once the person marks the day as eaten. Goes on the --hero block
+ * (`ScreenHero`).
  */
 export function DayTotal({
   total,
   target,
   segments,
+  eaten,
   kcal,
 }: {
   total: number;
   target: number;
   segments: readonly DaySegment[];
+  /** The day was marked as eaten ("Comi isto hoje") with enough protein for the target. */
+  eaten: boolean;
   /** Calories of the day's foods (only with "Calorias" on; information, never a goal). */
   kcal?: number;
 }) {
@@ -32,6 +38,7 @@ export function DayTotal({
   const lang = HTML_LANG[useLocale()];
   const missing = Math.max(0, target - total);
   const ofTarget = t("ofTarget", { target: formatProtein(target, lang) });
+  const reached = roundForDisplay(missing) === 0;
   // Past the target the stretches shrink to fit the bar
   const full = Math.max(total, target, 1);
 
@@ -62,9 +69,14 @@ export function DayTotal({
           />
         ))}
       </div>
-      <p aria-live="polite" aria-atomic="true" className="mt-3 text-lg font-semibold">
-        {roundForDisplay(missing) === 0
-          ? t("reached")
+      <p
+        aria-live="polite"
+        aria-atomic="true"
+        className="mt-3 flex items-center gap-2 text-lg font-semibold"
+      >
+        {reached && eaten ? <Check aria-hidden className="size-5 shrink-0 text-accent" /> : null}
+        {reached
+          ? t(eaten ? "reached" : "planReached")
           : t("missing", { grams: missingGrams(missing) })}
       </p>
       {kcal !== undefined ? (

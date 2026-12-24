@@ -40,13 +40,14 @@ export function UiShowcase() {
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-card bg-hero p-6 text-on-hero">
-          <DayTotal total={137} target={160} segments={SEGMENTS} />
+          <DayTotal total={137} target={160} segments={SEGMENTS} eaten={false} />
         </div>
         <div className="rounded-card bg-hero p-6 text-on-hero">
           <DayTotal
             total={163}
             target={160}
             segments={[...SEGMENTS, { key: "ceia", value: 26 }]}
+            eaten
             kcal={1850}
           />
         </div>

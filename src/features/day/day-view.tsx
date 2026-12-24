@@ -8,7 +8,6 @@ import { DayTotal } from "@/components/protein/day-total";
 import { Button } from "@/components/ui/button";
 import { CATALOG, FOOD_INDEX, foodNameById } from "@/content/catalog";
 import { formatKcal, mealKcal, totalKcal } from "@/domain/calories";
-import type { DayLogEntry } from "@/domain/day-log";
 import type { Allergen } from "@/domain/food";
 import { mealTargets, sortMeals, type Meal } from "@/domain/meals";
 import { allowedFoods, type Diet } from "@/domain/preferences";
@@ -24,7 +23,7 @@ import { HTML_LANG } from "@/i18n/routing";
 import { clearLegacyStorage } from "@/lib/legacy-storage";
 import { AddFoodDrawer } from "./add-food-drawer";
 import { CloseGoal } from "./close-goal";
-import { DayLog } from "./day-log";
+import { DayLog, useLocalToday, type DayLogs } from "./day-log";
 import { DayOptions } from "./day-options";
 import { MealSection } from "./meal-section";
 import { SaveStatus } from "./save-status";
@@ -57,7 +56,7 @@ export function DayView({
   /** The recipe used in each meal ("Pôr no meu dia" on the recipe page). */
   mealRecipes?: Partial<Record<Meal, { id: string; title: string }>>;
   /** "Comi isto hoje": the marked dates around this week. */
-  dayLogs?: Record<string, DayLogEntry>;
+  dayLogs?: DayLogs;
   /** Shown below the day's number (the demo account's banner). */
   notice?: ReactNode;
 }) {
@@ -72,6 +71,8 @@ export function DayView({
   const [drawerMeal, setDrawerMeal] = useState<Meal | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [kcalOn, setKcalOn] = useShowKcal(showKcal);
+  const today = useLocalToday();
+  const [logs, setLogs] = useState(dayLogs);
   const kcalText = (kcal: number) => tCommon("kcal", { kcal: formatKcal(kcal, lang) });
 
   const personal = useMemo(
@@ -103,7 +104,9 @@ export function DayView({
   const meals = sortMeals(profile.meals);
   const targets = mealTargets(target, meals, profile.postWorkoutMeal);
   const total = totalProtein(items, FOOD_INDEX);
-  const reached = roundForDisplay(Math.max(0, target - total)) === 0;
+  const reaches = (grams: number) => roundForDisplay(Math.max(0, target - grams)) === 0;
+  const reached = reaches(total);
+  const todayLog = today ? logs[today] : undefined;
   const close = closeTheGoal({
     target,
     items,
@@ -180,6 +183,7 @@ export function DayView({
             total={total}
             target={target}
             segments={meals.map((m) => ({ key: m, value: mealProtein(items, m, FOOD_INDEX) }))}
+            eaten={todayLog !== undefined && reaches(todayLog.proteinG)}
             kcal={kcalOn ? totalKcal(items, FOOD_INDEX) : undefined}
           />
         </ScreenHero>
@@ -203,7 +207,9 @@ export function DayView({
       {reached ? null : <CloseGoal suggestions={close.suggestions} add={add} />}
 
       <DayLog
-        initialLogs={dayLogs}
+        today={today}
+        logs={logs}
+        setLogs={setLogs}
         canLog={status === "saved" && allItems.length > 0}
         total={total}
         currentRevision={currentRevision}

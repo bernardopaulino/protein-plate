@@ -49,9 +49,6 @@ export async function completeOnboarding(page: Page) {
   await page.getByRole("button", { name: "Criar o meu plano" }).click();
   await expect(page).toHaveURL(/\/o-meu-dia$/, { timeout: 20_000 });
   await expect(
-    page
-      .getByText(/Meta atingida/)
-      .filter({ visible: true })
-      .first(),
+    page.getByText("O teu plano chega à meta.").filter({ visible: true }).first(),
   ).toBeVisible();
 }

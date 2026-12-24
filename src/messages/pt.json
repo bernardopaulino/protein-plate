@@ -156,6 +156,7 @@
     "ofTarget": "de {target} g",
     "missing": "{grams, plural, one {Falta # g.} other {Faltam # g.}}",
     "reached": "Meta atingida.",
+    "planReached": "O teu plano chega à meta.",
     "mealsLabel": "Refeições do dia",
     "mealEmpty": "Ainda nada aqui.",
     "addFood": "Adicionar alimento",

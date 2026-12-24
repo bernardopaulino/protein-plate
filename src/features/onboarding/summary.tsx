@@ -73,7 +73,7 @@ export function SummaryStep({
         transition={{ type: "spring", stiffness: 260, damping: 24 }}
         className="flex items-center gap-4 rounded-card bg-primary p-5 text-on-primary"
       >
-        <UiIcon name={"misc:target"} />
+        <UiIcon name="misc:target" className="text-on-primary" />
         <div>
           <p className="text-sm font-semibold opacity-90">{t("target")}</p>
           <p className="font-display text-[3.5rem] leading-none font-semibold">

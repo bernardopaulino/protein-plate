@@ -138,7 +138,7 @@ Os valores do frontmatter são os do modo claro; o escuro está em `src/app/glob
 ### Named Rules
 **The Um Verde Rule.** Há uma cor de marca. Fatias e acento são fundo ou traço, nunca texto.
 
-**The Zero Culpa Rule.** Abaixo da meta é "Faltam X g" em tinta normal; ao chegar, "Meta atingida.". Nada nutricional fica vermelho.
+**The Zero Culpa Rule.** Abaixo da meta é "Faltam X g" em tinta normal; quando o plano chega lá, "O teu plano chega à meta."; "Meta atingida." só depois de "Comi isto hoje". Nada nutricional fica vermelho.
 
 ## Typography
 

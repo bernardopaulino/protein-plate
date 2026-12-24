@@ -156,6 +156,7 @@
     "ofTarget": "of {target} g",
     "missing": "{grams, number} g to go.",
     "reached": "Goal reached.",
+    "planReached": "Your plan reaches your goal.",
     "mealsLabel": "Meals of the day",
     "mealEmpty": "Nothing here yet.",
     "addFood": "Add food",

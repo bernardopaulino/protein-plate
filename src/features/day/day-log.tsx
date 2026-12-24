@@ -2,13 +2,22 @@
 
 import { Check } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState, useSyncExternalStore, useTransition } from "react";
+import {
+  useState,
+  useSyncExternalStore,
+  useTransition,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import { Button } from "@/components/ui/button";
 import { localDate, weekDates, type DayLogEntry } from "@/domain/day-log";
 import { formatProtein } from "@/domain/protein";
 import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { logDayAction, unlogDayAction } from "@/server/actions/day-log";
+
+/** The marked dates, by local date. */
+export type DayLogs = Record<string, DayLogEntry>;
 
 /** The day also changes with the app open or in the background. */
 function subscribeToDay(onChange: () => void) {
@@ -23,7 +32,7 @@ function subscribeToDay(onChange: () => void) {
 const localToday = () => localDate(new Date());
 
 /** The person's local date; null on the server (it doesn't know the time zone). */
-function useLocalToday(): string | null {
+export function useLocalToday(): string | null {
   return useSyncExternalStore(subscribeToDay, localToday, () => null);
 }
 
@@ -35,12 +44,17 @@ const atNoon = (date: string) => new Date(`${date}T12:00:00Z`);
  * protein of the marked days. Days without a mark are just empty: no color, no "falhaste".
  */
 export function DayLog({
-  initialLogs,
+  today,
+  logs,
+  setLogs,
   canLog,
   total,
   currentRevision,
 }: {
-  initialLogs: Record<string, DayLogEntry>;
+  /** The person's local date (`useLocalToday`). */
+  today: string | null;
+  logs: DayLogs;
+  setLogs: Dispatch<SetStateAction<DayLogs>>;
   /** The day has foods and everything is saved (the server marks the stored day). */
   canLog: boolean;
   /** The protein of the day on screen. */
@@ -49,8 +63,6 @@ export function DayLog({
 }) {
   const t = useTranslations("today.log");
   const lang = HTML_LANG[useLocale()];
-  const today = useLocalToday();
-  const [logs, setLogs] = useState(initialLogs);
   // Successes are only announced (the week already shows them); errors are also shown
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
   const [pending, startTransition] = useTransition();
