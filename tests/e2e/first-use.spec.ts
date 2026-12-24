@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator } from "@playwright/test";
 import { ONBOARDED_STATE, completeOnboarding, signIn } from "./support/auth";
-import { closeMeal, mealRow, openMeal } from "./support/day";
+import { mealRow, openMeal, toggleKcal } from "./support/day";
 
 test("sem sessão, a app pede para entrar e volta depois", async ({ page }) => {
   await page.goto("/o-meu-dia");
@@ -58,7 +58,10 @@ test("o dia vive na conta: as mudanças ficam depois de recarregar e noutro brow
     .click();
   await expect(firstRow(breakfast)).not.toHaveText(before);
   const after = await firstRow(breakfast).innerText();
-  await expect(page.getByText("Guardado na tua conta.")).toBeVisible();
+  // Saving is silent: it is only announced
+  await expect(page.getByRole("status").filter({ hasText: "Guardado na tua conta." })).toHaveCount(
+    1,
+  );
 
   await page.reload();
   await expect(firstRow(await openMeal(page, "Pequeno-almoço"))).toHaveText(after);
@@ -96,7 +99,7 @@ test.describe("com o plano feito", () => {
     page,
   }) => {
     await page.goto("/o-meu-dia");
-    await expect(page.getByRole("heading", { name: "O meu dia" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Hoje" })).toBeVisible();
     const close = page.getByRole("region", { name: "Para fechar a meta" });
 
     // Remove foods from lunch until protein falls short
@@ -125,7 +128,6 @@ test.describe("com o plano feito", () => {
     ).toBeLessThanOrEqual(0);
 
     // A one-tap suggestion closes the gap to the target
-    await closeMeal(page);
     await close.getByRole("button").first().click();
     await expect(
       page
@@ -137,39 +139,26 @@ test.describe("com o plano feito", () => {
 
   test("calorias: desligadas por defeito, ligam-se no dia e ficam na conta", async ({ page }) => {
     await page.goto("/o-meu-dia");
-    const toggle = page.getByRole("switch", { name: "Calorias" });
     const dayKcal = page.getByText(/^≈ [\d\s.,]+ kcal com estes alimentos$/);
-    await expect(toggle).toHaveAttribute("aria-checked", "false");
     await expect(dayKcal).toHaveCount(0);
 
-    const savedOn = page.waitForResponse(
-      (r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/o-meu-dia",
-    );
-    await toggle.click();
-    await expect(toggle).toHaveAttribute("aria-checked", "true");
-    await savedOn;
-    // The compact header (mobile) and the side column (desktop) each have one; only one shows
-    await expect(dayKcal.filter({ visible: true })).toBeVisible();
+    await toggleKcal(page, true);
+    await expect(dayKcal).toBeVisible();
     const lunch = await openMeal(page, "Almoço");
     await expect(lunch.getByText(/^≈ [\d\s.,]+ kcal$/).first()).toBeVisible();
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
-    await closeMeal(page);
 
     // It is saved to the account: after reloading it stays on; turned off again for the other tests
     await page.reload();
-    await expect(toggle).toHaveAttribute("aria-checked", "true");
-    // The switch flips on screen right away; wait for the Server Action to save before reloading
-    const saved = page.waitForResponse(
-      (r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/o-meu-dia",
-    );
-    await toggle.click();
+    await expect(dayKcal).toBeVisible();
+    await toggleKcal(page, false);
     await expect(dayKcal).toHaveCount(0);
-    await saved;
     await page.reload();
-    await expect(toggle).toHaveAttribute("aria-checked", "false");
+    await expect(mealRow(page, "Almoço")).toBeVisible();
+    await expect(dayKcal).toHaveCount(0);
   });
 
   test("as preferências abrem o mesmo formulário com o que está guardado", async ({ page }) => {

@@ -6,7 +6,7 @@ test.use({ storageState: ONBOARDED_STATE });
 
 test("gerar uma receita (modelo simulado) a partir de uma refeição do dia", async ({ page }) => {
   await page.goto("/o-meu-dia");
-  await expect(page.getByRole("heading", { name: "O meu dia" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hoje" })).toBeVisible();
 
   // Lunch in the example day has at least two foods, so it can become a recipe
   const meal = await openMeal(page, "Almoço");

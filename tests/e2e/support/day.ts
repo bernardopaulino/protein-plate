@@ -1,27 +1,33 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
-/** A meal's line in the agenda of "O meu dia" (its name starts the button's name). */
+/** A meal's line in "Hoje" (its name starts the button's name). */
 export function mealRow(page: Page, meal: string): Locator {
   const name = new RegExp(`^${meal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} `);
   return page.getByRole("list", { name: "Refeições do dia" }).getByRole("button", { name });
 }
 
-/**
- * Opens a meal of "O meu dia" and returns it: the panel beside the agenda on wide screens, the
- * bottom sheet on narrow ones (only the visible one is found).
- */
+/** Opens a meal of "Hoje" in place (if it isn't open yet) and returns its content. */
 export async function openMeal(page: Page, meal: string): Promise<Locator> {
-  await mealRow(page, meal).click();
+  const row = mealRow(page, meal);
+  if ((await row.getAttribute("aria-expanded")) !== "true") await row.click();
   const open = page.getByRole("region", { name: meal, exact: true });
   await expect(open).toBeVisible();
   return open;
 }
 
-/** Closes the bottom sheet, if there is one (on wide screens the panel stays). */
-export async function closeMeal(page: Page) {
-  const sheet = page.getByRole("dialog");
-  if (await sheet.isVisible()) {
-    await page.keyboard.press("Escape");
-    await expect(sheet).toBeHidden();
-  }
+/** Switches "Calorias" in the day's options and closes them. */
+export async function toggleKcal(page: Page, on: boolean) {
+  await page.getByRole("button", { name: "Opções do dia" }).click();
+  const options = page.getByRole("dialog", { name: "Opções do dia" });
+  const toggle = options.getByRole("switch", { name: "Calorias" });
+  await expect(toggle).toHaveAttribute("aria-checked", String(!on));
+  // The switch flips on screen right away; wait for the Server Action to save
+  const saved = page.waitForResponse(
+    (r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/o-meu-dia",
+  );
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", String(on));
+  await saved;
+  await options.getByRole("button", { name: "Fechar" }).click();
+  await expect(options).toBeHidden();
 }

@@ -19,6 +19,8 @@
   --danger: #b3261e; /* technical errors only, never tied to nutrition */
   --border: #e2e2dd;
   --primary-soft: #e7f0ea;
+  /* The day's number: a dark green block in both modes */
+  --hero: #14402b;
   /* One tone per meal: a sober scale of the green and neutral greys (background and strokes only) */
   --meal-pequeno-almoco: #9fc3ad;
   --meal-meio-da-manha: #cfe0d5;
@@ -44,6 +46,7 @@
     --danger: #f2b8b5;
     --border: #2f302e;
     --primary-soft: #18281f;
+    --hero: #17382a;
     --meal-pequeno-almoco: #4f7d62;
     --meal-meio-da-manha: #2f4a3a;
     --meal-almoco: #6cc08f;
@@ -68,6 +71,7 @@
   --danger: #f2b8b5;
   --border: #2f302e;
   --primary-soft: #18281f;
+  --hero: #17382a;
   --meal-pequeno-almoco: #4f7d62;
   --meal-meio-da-manha: #2f4a3a;
   --meal-almoco: #6cc08f;
@@ -92,6 +96,8 @@
   --danger: #b3261e; /* technical errors only, never tied to nutrition */
   --border: #e2e2dd;
   --primary-soft: #e7f0ea;
+  /* The day's number: a dark green block in both modes */
+  --hero: #14402b;
   /* One tone per meal: a sober scale of the green and neutral greys (background and strokes only) */
   --meal-pequeno-almoco: #9fc3ad;
   --meal-meio-da-manha: #cfe0d5;
@@ -100,6 +106,13 @@
   --meal-jantar: #123f29;
   --meal-ceia: #bdbdb6;
   color-scheme: light;
+}
+
+/* On --hero, the same in both modes */
+:root {
+  --on-hero: #f7f7f5;
+  --hero-muted: #bcd2c4;
+  --hero-track: rgb(255 255 255 / 0.16);
 }
 
 /* Food groups (the catalog sections): the same slices, in a different order */
@@ -120,6 +133,10 @@
   --color-on-primary: var(--on-primary);
   --color-primary-soft: var(--primary-soft);
   --color-accent: var(--accent);
+  --color-hero: var(--hero);
+  --color-on-hero: var(--on-hero);
+  --color-hero-muted: var(--hero-muted);
+  --color-hero-track: var(--hero-track);
   --color-track: var(--track);
   --color-danger: var(--danger);
   --color-border: var(--border);

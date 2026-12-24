@@ -9,7 +9,7 @@ const RING_MS = 250;
 const RING_SEGMENTS = 160;
 
 /**
- * The day's ring (DayRing) in 3D: the rim band is the track (--track; --accent once the goal is
+ * The day's progress (DayTotal) in 3D: the rim band is the track (--track; --accent once the goal is
  * reached, only as background, as in 2D) and the ring fills in --primary, clockwise from the top.
  * Unlit materials: the colors match the tokens exactly.
  */

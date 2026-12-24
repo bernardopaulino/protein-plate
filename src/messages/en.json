@@ -152,23 +152,18 @@
     "closeBody": "Tell us your goal and what you like: the app builds a full day that gets there, with your foods and in portions you recognize."
   },
   "today": {
-    "title": "My day",
+    "title": "Today",
     "progressLabel": "Protein for the day",
     "ofTarget": "of {target} g",
     "missing": "{grams, number} g to go.",
     "reached": "Goal reached.",
-    "over": "Goal reached, with {grams} g to spare.",
-    "mealOfTarget": "of {target} g in this meal",
     "mealsLabel": "Meals of the day",
     "mealEmpty": "Nothing here yet.",
     "addFood": "Add food",
     "recipe": "Cook this",
     "closeTitle": "To reach your goal",
-    "closeLead": "{grams, number} g to go. Any one of these does it:",
-    "closePartial": "{grams, number} g to go. These help a lot:",
-    "closeDone": "Goal reached. The rest of the day is up to you.",
-    "otherOptions": "Other options",
-    "resetExample": "Start over with an example day",
+    "otherOptions": "Other ideas",
+    "resetExample": "Start with another example day",
     "resetConfirm": "Replace your day with a new example day?",
     "resetYes": "Yes, replace it",
     "editGoal": "Change preferences",
@@ -188,7 +183,6 @@
     "suggestionAction": "Add",
     "log": {
       "title": "Your week",
-      "lead": "If you like, mark the days you ate your day. It stays just for you.",
       "weekLabel": "Last 7 days",
       "grams": "{grams} g",
       "dayMarked": "{date}: {grams} g of protein",
@@ -201,7 +195,9 @@
       "unmarked": "Mark removed.",
       "stillSaving": "Your day is still saving. Try again in a moment.",
       "error": "We couldn't mark it. Try again."
-    }
+    },
+    "options": "Day options",
+    "mealMissing": "{grams, number} g to go"
   },
   "drawer": {
     "title": "Add to {meal}",

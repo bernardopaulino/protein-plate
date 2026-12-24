@@ -14,6 +14,9 @@ colors:
   track: "#e8e8e4"
   border: "#e2e2dd"
   danger: "#b3261e"
+  hero: "#14402b"
+  on-hero: "#f7f7f5"
+  hero-muted: "#bcd2c4"
   meal-pequeno-almoco: "#9fc3ad"
   meal-meio-da-manha: "#cfe0d5"
   meal-almoco: "#1f6b45"
@@ -96,13 +99,11 @@ components:
     rounded: "{rounded.card}"
   option-card-selected:
     backgroundColor: "{colors.primary-soft}"
-  meal-panel:
-    backgroundColor: "{colors.surface}"
+  day-total:
+    backgroundColor: "{colors.hero}"
+    textColor: "{colors.on-hero}"
     rounded: "{rounded.card}"
-    padding: "20px"
-  day-ring:
-    backgroundColor: "{colors.track}"
-    size: "208px"
+    padding: "28px"
 ---
 
 # Design System: Protein Plate
@@ -111,7 +112,7 @@ components:
 
 **Creative North Star: "Calmo e centrado nos dados"** (redesign de 18/12/2026, que substitui a "Roda dos Alimentos" de 6/11/2026).
 
-O produto é uma ferramenta: a pessoa vem ver quanto lhe falta e o que comer. Por isso, os números mandam e o resto recua. Base neutra quase branca, um só verde sóbrio para ação e progresso, uma só família tipográfica (Geist) com números tabulares, cantos discretos, nada de ilustrações. A ideia da roda continua, mas só onde mede alguma coisa: o anel do dia e o anel de cada refeição. O único momento ilustrado é o prato 3D da página inicial no desktop.
+O produto é uma ferramenta: a pessoa vem ver quanto lhe falta e o que comer. Por isso, os números mandam e o resto recua. Base neutra quase branca, um só verde sóbrio para ação e progresso, uma só família tipográfica (Geist) com números tabulares, cantos discretos, nada de ilustrações. No "Hoje" (24/12/2026), um só bloco verde-escuro leva o número do dia; o resto são linhas. A roda fica no logótipo e na página inicial. O único momento ilustrado é o prato 3D da página inicial no desktop.
 
 O que saiu e porquê: os emoji 3D (Fluent), o creme e o amarelo-gema, a Bricolage Grotesque, as pílulas com sombra e os saltos ao toque liam-se como um produto infantil. A roda decorativa em "Entrar", na faixa final e com alimentos dentro das fatias, e o prato 3D no dia e no detalhe, competiam com os números.
 
@@ -128,28 +129,29 @@ Os valores do frontmatter são os do modo claro; o escuro está em `src/app/glob
 
 - **Primary** (`#1f6b45`): ações principais, progresso, "Meta atingida", foco do teclado, `accent-color`. O único verde de texto.
 - **Primary soft**: fundo da linha aberta, do separador ativo e dos ícones de secção; hover de botões secundários.
-- **Accent** (`#e6dcc3`, claro nos dois modos): só fundo, com a tinta fixa por cima. A etiqueta pré/pós-treino e a pista do anel quando a meta chega.
-- **Fatias de refeição** (`--meal-*`): uma por refeição, escala sóbria do verde e de cinzentos; pintam os arcos dos anéis, os `MealGlyph` e as fatias do prato 3D. **Fatias de grupo** (`--group-*`): as mesmas, por outra ordem.
+- **Hero** (`#14402b`): o bloco do número do dia, um por ecrã, verde-escuro nos dois modos, com `on-hero` e `hero-muted` por cima.
+- **Accent** (`#e6dcc3`, claro nos dois modos): só fundo, com a tinta fixa por cima. A etiqueta pré/pós-treino e a barra do dia sobre o `hero`.
+- **Fatias de refeição** (`--meal-*`): uma por refeição, escala sóbria do verde e de cinzentos; pintam os `MealGlyph` e as fatias do prato 3D. **Fatias de grupo** (`--group-*`): as mesmas, por outra ordem.
 - **Neutros:** `bg` (fundo), `surface` (painéis e controlos), `text`, `text-muted` (porções, unidades, legendas), `track` (pistas por encher), `border` (o único filete).
 - **Danger:** só erros técnicos.
 
 ### Named Rules
 **The Um Verde Rule.** Há uma cor de marca. Fatias e acento são fundo ou traço, nunca texto.
 
-**The Zero Culpa Rule.** Abaixo da meta é "Faltam X g" em tinta normal; ao chegar, a mensagem passa a verde. Nada nutricional fica vermelho.
+**The Zero Culpa Rule.** Abaixo da meta é "Faltam X g" em tinta normal; ao chegar, "Meta atingida.". Nada nutricional fica vermelho.
 
 ## Typography
 
 **Geist** para tudo (títulos, texto e números), com `tabular-nums` nos números e nos campos. Títulos em 600 com tracking −0,025em e `text-wrap: balance`; parágrafos `pretty`.
 
 - **Display** (600, até 6rem): só o título da página inicial.
-- **Headline** (600, 2–2,75rem): títulos de secção públicos. **Title** (600): títulos de página da app ("O meu dia"), refeições, painéis.
-- **Number** (`ProteinNumber`, 700, tabular): de 1rem nas listas a 3,25rem no anel do dia; o "g" a 0,55em em muted.
+- **Headline** (600, 2–2,75rem): títulos de secção públicos. **Title** (600): títulos de página da app, refeições, painéis.
+- **Number** (`ProteinNumber`, 700, tabular): de 1rem nas listas a 5,5rem no bloco do dia (600); o "g" a 0,55em em muted.
 - **Body** 1rem/1,5; **Label** 600 a 0,875rem (botões pequenos, chips, navegação). Sem maiúsculas nem eyebrows.
 
 ## Layout
 
-Igual ao anterior (é a parte que funcionava): contentor até 80rem (90rem desde 1536 px), margens 16/24/32 px; o "Hoje" é uma mesa de trabalho em três colunas a partir de 1280 px (agenda, refeição aberta, anel do dia), duas a partir de 1024 px e uma no telemóvel com a barra fixa do anel; formulário de boas-vindas e textos legais numa coluna centrada, em modo de foco (sem navegação nem rodapé no formulário). Alvo mínimo 44 px; sem scroll horizontal de 320 a 2560 px.
+Igual ao anterior (é a parte que funcionava): contentor até 80rem (90rem desde 1536 px), margens 16/24/32 px; o "Hoje" tem uma coluna no telemóvel, com o bloco do número de borda a borda no lugar do cabeçalho, e duas a partir de 1024 px (o número e a semana; as refeições); formulário de boas-vindas e textos legais numa coluna centrada, em modo de foco (sem navegação nem rodapé no formulário). Alvo mínimo 44 px; sem scroll horizontal de 320 a 2560 px.
 
 ## Elevation & Depth
 
@@ -159,7 +161,7 @@ Plano. A profundidade vem de `surface` sobre `bg` e do filete. Sem sombras em bo
 
 - **Controlos** (botões, chips, campos, seletores, alternadores, stepper): 8 px (`rounded-control`).
 - **Contentores** (painéis, cartões de opção, avisos, folhas inferiores): 12 px (`rounded-card`).
-- **Círculos** só para o que é redondo por natureza: anéis, pontos, marcas de seleção.
+- **Círculos** só para o que é redondo por natureza: pontos, dias da semana, marcas de seleção.
 - Foco: contorno de 3 px `primary` com 2 px de afastamento.
 
 ## Components
@@ -169,8 +171,9 @@ Plano. A profundidade vem de `surface` sobre `bg` e do filete. Sem sombras em bo
 - **OptionCard** (formulário, cozinha): `surface` com filete fino, ícone de linha num quadrado `bg` de 40 px; selecionado com borda e fundo `primary-soft` e o ícone em verde. Sem molas nem brilho.
 - **Listas:** linhas com filetes; nome 600, porção em muted e o `ProteinNumber` à direita. Sem imagens.
 - **UiIcon** (`src/components/ui-icon.tsx`): o mapa único de ícones (refeições, intensidade, dietas, alergénios, equipamento, grupos), tipado pelas chaves.
-- **ProgressRing / DayRing:** o anel como medidor, um arco por refeição na cor da sua fatia; a pista passa a `accent` na meta. 44 px nas linhas, 208 px na coluna do dia.
-- **Painel da refeição / folha inferior:** o único painel `surface` da mesa, 12 px.
+- **DayTotal:** o número do dia no bloco `hero`, com uma barra de 10 px, um troço por refeição.
+- **Refeição** (`MealSection`): uma linha que abre no próprio sítio, sem caixa.
+- **Folha inferior** (`BottomSheet`): `surface`, 12 px; adicionar alimento e opções.
 - **A Roda** (SVG): só na página inicial, fatias de cor lisa com o nome no aro; no desktop dá lugar ao prato 3D. Os alimentos do prato têm a paleta do Kenney recolorida nos tons da marca (`scripts/assets/brand-food-texture.ts`): quentes puxados ao acento, verdes ao verde da marca, e azuis, roxos e rosas trocados pela escala creme-verde das refeições.
 - **Movimento:** curto e funcional (150–250 ms com `--ease-out`); na página inicial o scroll gira a roda. `prefers-reduced-motion` desliga tudo.
 
@@ -178,9 +181,9 @@ Plano. A profundidade vem de `surface` sobre `bg` e do filete. Sem sombras em bo
 
 ### Do:
 - **Do** deixar o número liderar: `ProteinNumber`, tabular, com a unidade apagada.
-- **Do** usar o verde só para ação e progresso, e as fatias só em anéis e glyphs.
+- **Do** usar o verde só para ação e progresso, e as fatias só em glyphs.
 - **Do** usar `UiIcon` (linha, muted) quando um ícone ajuda a ler uma opção; nada quando não ajuda.
-- **Do** separar com filetes e manter um só painel `surface` por ecrã de trabalho.
+- **Do** separar com filetes e dar cor a um só bloco por ecrã, o do número.
 - **Do** manter 8 px nos controlos e 12 px nos contentores.
 
 ### Don't:

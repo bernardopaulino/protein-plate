@@ -152,23 +152,18 @@
     "closeBody": "Diz-nos a tua meta e do que gostas: a app monta um dia inteiro que chega lá, com os teus alimentos e em porções que reconheces."
   },
   "today": {
-    "title": "O meu dia",
+    "title": "Hoje",
     "progressLabel": "Proteína do dia",
     "ofTarget": "de {target} g",
     "missing": "{grams, plural, one {Falta # g.} other {Faltam # g.}}",
     "reached": "Meta atingida.",
-    "over": "Meta atingida, com {grams} g a mais.",
-    "mealOfTarget": "de {target} g nesta refeição",
     "mealsLabel": "Refeições do dia",
     "mealEmpty": "Ainda nada aqui.",
     "addFood": "Adicionar alimento",
     "recipe": "Cozinhar isto",
     "closeTitle": "Para fechar a meta",
-    "closeLead": "{grams, plural, one {Falta # g} other {Faltam # g}}. Uma destas resolve:",
-    "closePartial": "{grams, plural, one {Falta # g} other {Faltam # g}}. Estas ajudam muito:",
-    "closeDone": "Meta atingida. O resto do dia é contigo.",
-    "otherOptions": "Outras opções",
-    "resetExample": "Recomeçar com um dia exemplo",
+    "otherOptions": "Outras ideias",
+    "resetExample": "Começar com outro dia exemplo",
     "resetConfirm": "Trocar o teu dia por um dia exemplo novo?",
     "resetYes": "Sim, trocar",
     "editGoal": "Mudar preferências",
@@ -188,7 +183,6 @@
     "suggestionAction": "Adicionar",
     "log": {
       "title": "A tua semana",
-      "lead": "Se quiseres, marca os dias em que comeste o teu dia. Fica só para ti.",
       "weekLabel": "Últimos 7 dias",
       "grams": "{grams} g",
       "dayMarked": "{date}: {grams} g de proteína",
@@ -201,7 +195,9 @@
       "unmarked": "Marca tirada.",
       "stillSaving": "O teu dia ainda está a ser guardado. Tenta daqui a um instante.",
       "error": "Não conseguimos marcar. Tenta outra vez."
-    }
+    },
+    "options": "Opções do dia",
+    "mealMissing": "{grams, plural, one {falta # g} other {faltam # g}}"
   },
   "drawer": {
     "title": "Adicionar a {meal}",

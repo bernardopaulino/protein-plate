@@ -37,28 +37,26 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
     loadWeekLogs(db, session.user.id),
   ]);
   return (
-    <>
-      {isDemoUser(session.user.id) ? <DemoBanner /> : null}
-      <DayView
-        day={{
-          profile: {
-            dailyTargetG: profile.dailyTargetG,
-            meals: profile.meals,
-            preWorkoutMeal: profile.preWorkoutMeal,
-            postWorkoutMeal: profile.postWorkoutMeal,
-          },
-          items,
-          revision,
-        }}
-        mealRecipes={mealRecipes}
-        dayLogs={dayLogs}
-        showKcal={profile.showKcal}
-        preferences={{
-          diet: profile.diet,
-          allergies: profile.allergies,
-          likedFoods: profile.likedFoods,
-        }}
-      />
-    </>
+    <DayView
+      notice={isDemoUser(session.user.id) ? <DemoBanner /> : undefined}
+      day={{
+        profile: {
+          dailyTargetG: profile.dailyTargetG,
+          meals: profile.meals,
+          preWorkoutMeal: profile.preWorkoutMeal,
+          postWorkoutMeal: profile.postWorkoutMeal,
+        },
+        items,
+        revision,
+      }}
+      mealRecipes={mealRecipes}
+      dayLogs={dayLogs}
+      showKcal={profile.showKcal}
+      preferences={{
+        diet: profile.diet,
+        allergies: profile.allergies,
+        likedFoods: profile.likedFoods,
+      }}
+    />
   );
 }

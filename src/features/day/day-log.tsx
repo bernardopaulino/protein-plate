@@ -37,11 +37,14 @@ const atNoon = (date: string) => new Date(`${date}T12:00:00Z`);
 export function DayLog({
   initialLogs,
   canLog,
+  total,
   currentRevision,
 }: {
   initialLogs: Record<string, DayLogEntry>;
   /** The day has foods and everything is saved (the server marks the stored day). */
   canLog: boolean;
+  /** The protein of the day on screen. */
+  total: number;
   currentRevision: () => number;
 }) {
   const t = useTranslations("today.log");
@@ -55,7 +58,6 @@ export function DayLog({
 
   const todayLog = logs[today];
   const weekday = new Intl.DateTimeFormat(lang, { weekday: "narrow", timeZone: "UTC" });
-  const dayNumber = new Intl.DateTimeFormat(lang, { day: "numeric", timeZone: "UTC" });
   const fullDate = new Intl.DateTimeFormat(lang, {
     weekday: "long",
     day: "numeric",
@@ -89,38 +91,34 @@ export function DayLog({
       }
     });
 
+  // The day changed after it was marked: only then is there something to update
+  const outdated = todayLog !== undefined && Math.round(todayLog.proteinG) !== Math.round(total);
+
   return (
-    <section
-      aria-labelledby="day-log-title"
-      className="flex flex-col gap-3 border-t border-border pt-4"
-    >
-      <div className="flex flex-col gap-1">
-        <h2 id="day-log-title" className="font-semibold">
-          {t("title")}
-        </h2>
-        <p className="text-sm text-muted">{t("lead")}</p>
-      </div>
-      <ol aria-label={t("weekLabel")} className="grid grid-cols-7 gap-1">
+    <section aria-labelledby="day-log-title" className="flex flex-col gap-3">
+      <h2 id="day-log-title" className="text-sm font-semibold text-muted">
+        {t("title")}
+      </h2>
+      <ol aria-label={t("weekLabel")} className="grid grid-cols-7">
         {weekDates(today).map((date) => {
           const log = logs[date];
-          const isToday = date === today;
           return (
-            <li
-              key={date}
-              className={cn(
-                "flex min-h-18 flex-col items-center justify-center gap-0.5 rounded-card border py-1.5 text-xs",
-                log ? "border-border bg-surface text-text" : "border-transparent text-muted",
-                isToday && "border-text",
-              )}
-            >
-              <span aria-hidden className="uppercase">
+            <li key={date} className="flex flex-col items-center gap-1 text-xs">
+              <span
+                aria-hidden
+                className={cn(
+                  "grid size-9 place-items-center rounded-full border font-semibold uppercase",
+                  log
+                    ? "border-primary bg-primary text-on-primary"
+                    : date === today
+                      ? "border-text text-text"
+                      : "border-border text-muted",
+                )}
+              >
                 {weekday.format(atNoon(date))}
               </span>
-              <span aria-hidden className="tabular-nums">
-                {dayNumber.format(atNoon(date))}
-              </span>
-              <span aria-hidden className="font-semibold tabular-nums">
-                {log ? t("grams", { grams: formatProtein(log.proteinG, lang) }) : "·"}
+              <span aria-hidden className="min-h-4 text-muted tabular">
+                {log ? t("grams", { grams: formatProtein(log.proteinG, lang) }) : null}
               </span>
               <span className="sr-only">
                 {log
@@ -135,27 +133,24 @@ export function DayLog({
         })}
       </ol>
       {todayLog ? (
-        <div className="flex flex-col gap-2">
-          <p className="inline-flex items-center gap-1.5 text-sm">
-            <Check aria-hidden className="size-4" />
+        <div className="flex flex-wrap items-center gap-x-2">
+          <p className="mr-auto text-sm">
             {t("todayMarked", { grams: formatProtein(todayLog.proteinG, lang) })}
           </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" variant="secondary" onClick={mark} disabled={!canLog || pending}>
+          {outdated ? (
+            <Button size="sm" variant="soft" onClick={mark} disabled={!canLog || pending}>
               {t("update")}
             </Button>
-            <Button size="sm" variant="ghost" onClick={unmark} disabled={pending}>
-              {t("unmark")}
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="secondary" onClick={mark} disabled={!canLog || pending}>
-            <Check aria-hidden />
-            {t("mark")}
+          ) : null}
+          <Button size="sm" variant="ghost" onClick={unmark} disabled={pending}>
+            {t("unmark")}
           </Button>
         </div>
+      ) : (
+        <Button variant="secondary" onClick={mark} disabled={!canLog || pending}>
+          <Check aria-hidden />
+          {t("mark")}
+        </Button>
       )}
       <p role="status" className={message?.error ? "text-sm text-muted" : "sr-only"}>
         {message?.text}

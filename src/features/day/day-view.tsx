@@ -1,30 +1,33 @@
 "use client";
 
+import { Shuffle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
-import { DayRing } from "@/components/protein/day-ring";
-import { ProgressRing } from "@/components/protein/progress-ring";
-import { mealColor } from "@/components/wheel/sector-glyph";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { DayTotal } from "@/components/protein/day-total";
+import { Button } from "@/components/ui/button";
 import { CATALOG, FOOD_INDEX, foodNameById } from "@/content/catalog";
 import { formatKcal, mealKcal, totalKcal } from "@/domain/calories";
+import type { DayLogEntry } from "@/domain/day-log";
 import type { Allergen } from "@/domain/food";
 import { mealTargets, sortMeals, type Meal } from "@/domain/meals";
-import { mealProtein, roundForDisplay, totalProtein, type PlanItem } from "@/domain/protein";
 import { allowedFoods, type Diet } from "@/domain/preferences";
+import {
+  mealProtein,
+  missingGrams,
+  roundForDisplay,
+  totalProtein,
+  type PlanItem,
+} from "@/domain/protein";
 import { closeTheGoal } from "@/domain/suggestions";
-import type { DayLogEntry } from "@/domain/day-log";
 import { HTML_LANG } from "@/i18n/routing";
 import { clearLegacyStorage } from "@/lib/legacy-storage";
 import { AddFoodDrawer } from "./add-food-drawer";
-import { CloseGoalPanel } from "./close-goal-panel";
-import { DayHeader } from "./day-header";
+import { CloseGoal } from "./close-goal";
 import { DayLog } from "./day-log";
-import { MealPanel } from "./meal-panel";
-import { MealRow } from "./meal-row";
-import { MealSheet } from "./meal-sheet";
-import { ResetActions } from "./reset-actions";
+import { DayOptions } from "./day-options";
+import { MealSection } from "./meal-section";
+import { SaveStatus } from "./save-status";
 import { useDay, type DayProfile } from "./use-day";
-import { useMediaQuery } from "./use-media-query";
 import { useShowKcal } from "./use-show-kcal";
 
 export interface DayPreferences {
@@ -33,16 +36,10 @@ export interface DayPreferences {
   likedFoods: string[];
 }
 
-/** From xl the open meal sits in its own column; below, it opens in a bottom sheet. */
-const WIDE = "(min-width: 80rem)";
-const PANEL_ID = "refeicao";
-const SHEET_ID = "folha-refeicao";
-
 /**
- * "Hoje" as a work table: the agenda (one line per meal, with its ring), the open meal and the
- * day's ring with the 3D plate, side by side on desktop. On mobile, a sticky bar with the ring and
- * "Ver o prato", and the meal opens in a bottom sheet. Changes show at once and are saved right
- * after; only foods the person can eat appear.
+ * "Hoje": one number (the day's protein), the meals, which open in place, and what closes the goal
+ * while something is missing. Everything else is behind the options button. Changes show at once
+ * and are saved right after; only foods the person can eat appear.
  */
 export function DayView({
   day,
@@ -50,6 +47,7 @@ export function DayView({
   mealRecipes = {},
   showKcal = false,
   dayLogs = {},
+  notice,
 }: {
   day: { profile: DayProfile; items: PlanItem[]; revision: number };
   preferences: DayPreferences;
@@ -59,20 +57,19 @@ export function DayView({
   mealRecipes?: Partial<Record<Meal, { id: string; title: string }>>;
   /** "Comi isto hoje": the marked dates around this week. */
   dayLogs?: Record<string, DayLogEntry>;
+  /** Shown below the day's number (the demo account's banner). */
+  notice?: ReactNode;
 }) {
   const t = useTranslations("today");
   const tm = useTranslations("meals");
   const tCommon = useTranslations("common");
   const locale = useLocale();
   const lang = HTML_LANG[locale];
-  const wide = useMediaQuery(WIDE);
-  const [selected, setSelected] = useState<Meal | null>(null);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  // Each meal opens and closes on its own: closing one never moves the one just tapped
+  const [openMeals, setOpenMeals] = useState<ReadonlySet<Meal>>(new Set());
   // The meal stays set after closing: the drawer keeps its content while it slides away
   const [drawerMeal, setDrawerMeal] = useState<Meal | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  // Adding a food from the sheet swaps the sheet for the food drawer; closing it brings it back
-  const [backToSheet, setBackToSheet] = useState(false);
   const [kcalOn, setKcalOn] = useShowKcal(showKcal);
   const kcalText = (kcal: number) => tCommon("kcal", { kcal: formatKcal(kcal, lang) });
 
@@ -98,189 +95,124 @@ export function DayView({
 
   // Older versions kept a copy of the day (with the weight) in the browser: no longer needed
   useEffect(() => clearLegacyStorage(), []);
-  // Growing into the wide layout puts the open meal in its column: the sheet stays shut
-  const sheetShown = sheetOpen && !wide;
 
   const target = profile.dailyTargetG;
   const allowedIds = new Set(personal.foods.map((f) => f.id));
   const items = allItems.filter((i) => allowedIds.has(i.foodId));
   const meals = sortMeals(profile.meals);
-  const post = profile.postWorkoutMeal;
-  const pre = profile.preWorkoutMeal;
-  const targets = mealTargets(target, meals, post);
+  const targets = mealTargets(target, meals, profile.postWorkoutMeal);
   const total = totalProtein(items, FOOD_INDEX);
-  const meal = (m: Meal) => {
-    const mealItems = items.filter((i) => i.meal === m);
-    const protein = mealProtein(items, m, FOOD_INDEX);
-    const mealTarget = targets.get(m) ?? 0;
-    return {
-      items: mealItems,
-      protein,
-      target: mealTarget,
-      short: roundForDisplay(mealTarget - protein) > 0,
-      title: tm(m),
-      badge: m === post ? tm("postWorkout") : m === pre ? tm("preWorkout") : undefined,
-      kcalLabel:
-        kcalOn && mealItems.length > 0 ? kcalText(mealKcal(items, m, FOOD_INDEX)) : undefined,
-    };
-  };
-  // The open meal: the chosen one or, on desktop, the first one still short of its target
-  const open =
-    selected && meals.includes(selected)
-      ? selected
-      : (meals.find((m) => meal(m).short) ?? meals[0]);
-  const segments = meals.map((m) => ({ key: m, value: meal(m).protein, color: mealColor(m) }));
-  const dayKcal = kcalOn ? totalKcal(items, FOOD_INDEX) : undefined;
-
+  const reached = roundForDisplay(Math.max(0, target - total)) === 0;
   const close = closeTheGoal({
     target,
     items,
     meals,
-    postWorkoutMeal: post,
+    postWorkoutMeal: profile.postWorkoutMeal,
     foods: personal.foods,
     foodIndex: FOOD_INDEX,
   });
 
-  const openMeal = (m: Meal) => {
-    setSelected(m);
-    if (!window.matchMedia(WIDE).matches) setSheetOpen(true);
-  };
-  const addFood = (m: Meal) => {
-    if (sheetShown) {
-      setSheetOpen(false);
-      setBackToSheet(true);
-    }
-    setDrawerMeal(m);
-    setDrawerOpen(true);
-  };
+  const toggle = (meal: Meal) =>
+    setOpenMeals((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(meal)) next.add(meal);
+      return next;
+    });
 
-  const panel = (id: string, className?: string) => {
-    const m = open;
-    if (!m) return null;
-    const info = meal(m);
+  const mealSection = (meal: Meal) => {
+    const mealItems = items.filter((i) => i.meal === meal);
+    const protein = mealProtein(items, meal, FOOD_INDEX);
+    const missing = Math.max(0, (targets.get(meal) ?? 0) - protein);
+    // A meal made from a recipe reads best by the recipe; otherwise, by its foods
+    const recipe = mealItems.length > 0 ? mealRecipes[meal] : undefined;
+    const summary = recipe
+      ? t("fromRecipe", { title: recipe.title })
+      : mealItems.map((i) => foodNameById(i.foodId, locale)).join(", ");
     return (
-      <MealPanel
-        id={`${id}-${m}`}
-        meal={m}
-        items={info.items}
-        title={info.title}
-        glyph={
-          <ProgressRing
-            arcs={[{ key: m, value: info.protein, color: mealColor(m) }]}
-            target={info.target}
-            thickness={16}
-            className="size-10"
-          />
+      <MealSection
+        key={meal}
+        meal={meal}
+        title={tm(meal)}
+        summary={summary || t("mealEmpty")}
+        badge={
+          meal === profile.postWorkoutMeal
+            ? tm("postWorkout")
+            : meal === profile.preWorkoutMeal
+              ? tm("preWorkout")
+              : undefined
         }
-        badge={info.badge}
-        total={info.protein}
-        target={info.target}
-        kcalLabel={info.kcalLabel}
+        total={protein}
+        // Once the day gets there, how it is split no longer matters
+        missing={!reached && roundForDisplay(missing) > 0 ? missingGrams(missing) : undefined}
+        items={mealItems}
+        kcalLabel={
+          kcalOn && mealItems.length > 0 ? kcalText(mealKcal(items, meal, FOOD_INDEX)) : undefined
+        }
         kcalText={kcalOn ? kcalText : undefined}
-        recipe={mealRecipes[m]}
-        onAddFood={() => addFood(m)}
+        recipe={recipe}
+        open={openMeals.has(meal)}
+        onToggle={() => toggle(meal)}
+        onAddFood={() => {
+          setDrawerMeal(meal);
+          setDrawerOpen(true);
+        }}
         setCount={setCount}
         remove={remove}
-        className={className}
       />
     );
   };
 
   return (
-    <div className="flex flex-col gap-4 pb-8">
-      <DayHeader
-        status={status}
-        onRetry={retry}
-        kcalOn={kcalOn}
-        onKcalChange={(next) => void setKcalOn(next)}
-      />
-
-      {/* Mobile and tablet: the day's ring in a sticky bar */}
-      <div className="sticky top-16 z-30 -mx-4 flex items-center gap-3 border-b border-border bg-bg px-4 py-2 sm:-mx-6 sm:px-6 lg:hidden">
-        <DayRing
-          layout="compact"
+    <div className="grid gap-x-12 gap-y-6 pb-24 md:pb-12 lg:grid-cols-[minmax(20rem,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start xl:gap-x-20">
+      <div className="flex min-w-0 flex-col gap-6">
+        {/* Phones: from edge to edge and up to the top of the screen, in place of the site header */}
+        <DayTotal
           total={total}
           target={target}
-          segments={segments}
-          kcal={dayKcal}
-          className="min-w-0 flex-1"
-        />
+          segments={meals.map((m) => ({ key: m, value: mealProtein(items, m, FOOD_INDEX) }))}
+          kcal={kcalOn ? totalKcal(items, FOOD_INDEX) : undefined}
+          className="-mx-4 -mt-6 px-5 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-7 sm:-mx-6 sm:px-6 md:mx-0 md:mt-0 md:rounded-card md:px-7 md:pt-4"
+        >
+          <div className="mb-5 flex items-center justify-between">
+            <h1 className="text-lg font-semibold">{t("title")}</h1>
+            <DayOptions
+              isExample={isExample}
+              otherOptions={otherOptions}
+              kcalOn={kcalOn}
+              onKcalChange={(next) => void setKcalOn(next)}
+            />
+          </div>
+        </DayTotal>
+        <SaveStatus status={status} onRetry={retry} />
+        {notice}
       </div>
 
-      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)_18rem] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)_20rem]">
-        <div className="flex min-w-0 flex-col gap-5">
-          <ul
-            aria-label={t("mealsLabel")}
-            className="flex flex-col gap-1 lg:border-t-2 lg:border-text lg:pt-2"
-          >
-            {meals.map((m) => {
-              const info = meal(m);
-              // A meal made from a recipe reads best by the recipe; otherwise, by its foods
-              const recipe = info.items.length > 0 ? mealRecipes[m] : undefined;
-              const summary = recipe
-                ? t("fromRecipe", { title: recipe.title })
-                : info.items.map((i) => foodNameById(i.foodId, locale)).join(" · ");
-              const isOpen = m === open;
-              // Only the open meal has a panel (beside the agenda, or in the sheet once shown)
-              const shown = isOpen && (wide || sheetShown);
-              return (
-                <li key={m}>
-                  <MealRow
-                    meal={m}
-                    title={info.title}
-                    summary={summary || t("mealEmpty")}
-                    badge={info.badge}
-                    total={info.protein}
-                    target={info.target}
-                    color={mealColor(m)}
-                    kcalLabel={info.kcalLabel}
-                    selected={isOpen}
-                    expanded={shown}
-                    controls={shown ? `${wide ? PANEL_ID : SHEET_ID}-${m}` : undefined}
-                    onOpen={() => openMeal(m)}
-                  />
-                </li>
-              );
-            })}
-          </ul>
-          <CloseGoalPanel close={close} add={add} />
-          <ResetActions isExample={isExample} otherOptions={otherOptions} />
-          <DayLog
-            initialLogs={dayLogs}
-            canLog={status === "saved" && allItems.length > 0}
-            currentRevision={currentRevision}
-          />
-        </div>
-
-        {/* xl: the open meal, the only white panel on the table */}
-        <div className="hidden rounded-card border border-border bg-surface p-5 xl:sticky xl:top-24 xl:block xl:max-h-[calc(100dvh-7rem)] xl:overflow-y-auto">
-          {panel(PANEL_ID)}
-        </div>
-
-        <aside className="hidden flex-col items-center gap-4 lg:sticky lg:top-24 lg:flex">
-          <DayRing
-            layout="large"
-            total={total}
-            target={target}
-            segments={segments}
-            kcal={dayKcal}
-          />
-        </aside>
+      <div className="min-w-0 lg:col-start-2 lg:row-span-3 lg:row-start-1">
+        <ul aria-label={t("mealsLabel")} className="-mt-2 divide-y divide-border">
+          {meals.map(mealSection)}
+        </ul>
+        {isExample ? (
+          <Button variant="ghost" size="sm" onClick={otherOptions} className="mt-1 -ml-4">
+            <Shuffle aria-hidden />
+            {t("otherOptions")}
+          </Button>
+        ) : null}
       </div>
 
-      <MealSheet open={sheetShown} onOpenChange={setSheetOpen} title={open ? meal(open).title : ""}>
-        {panel(SHEET_ID, "[&>header]:pr-12")}
-      </MealSheet>
+      {/* Below the meals on phones: appearing above them, it would push the stepper being tapped */}
+      {reached ? null : <CloseGoal suggestions={close.suggestions} add={add} />}
+
+      <DayLog
+        initialLogs={dayLogs}
+        canLog={status === "saved" && allItems.length > 0}
+        total={total}
+        currentRevision={currentRevision}
+      />
 
       <AddFoodDrawer
         meal={drawerMeal}
         open={drawerOpen}
-        onOpenChange={(next) => {
-          if (next) return;
-          setDrawerOpen(false);
-          if (backToSheet && !window.matchMedia(WIDE).matches) setSheetOpen(true);
-          setBackToSheet(false);
-        }}
+        onOpenChange={setDrawerOpen}
         onAdd={(foodId, portionId) => {
           if (drawerMeal) add({ meal: drawerMeal, foodId, portionId, count: 1 });
         }}

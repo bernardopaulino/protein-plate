@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { HiddenInFocusMode } from "./focus-mode";
+import { FooterFrame, HeaderFrame, HiddenInFocusMode } from "./focus-mode";
 import { LanguageSwitch } from "./language-switch";
 import { Logo } from "./logo";
 import { BottomNav, TopNav } from "./main-nav";
@@ -8,7 +8,7 @@ import { BottomNav, TopNav } from "./main-nav";
 export function SiteHeader() {
   const t = useTranslations("nav");
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-bg">
+    <HeaderFrame>
       <div className="app-container flex h-16 items-center justify-between">
         <Link href="/" aria-label={t("home")} className="rounded-lg">
           <Logo />
@@ -20,7 +20,7 @@ export function SiteHeader() {
           <LanguageSwitch />
         </div>
       </div>
-    </header>
+    </HeaderFrame>
   );
 }
 
@@ -28,7 +28,7 @@ export function SiteFooter() {
   const t = useTranslations("footer");
   const locale = useLocale();
   return (
-    <HiddenInFocusMode>
+    <FooterFrame>
       <footer className="app-container pt-16 pb-28 text-sm text-muted md:pb-12">
         <div className="flex flex-col gap-6 border-t border-border pt-8 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-3">
@@ -59,7 +59,7 @@ export function SiteFooter() {
           </ul>
         </div>
       </footer>
-    </HiddenInFocusMode>
+    </FooterFrame>
   );
 }
 
