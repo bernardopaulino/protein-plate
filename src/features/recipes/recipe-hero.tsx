@@ -19,7 +19,7 @@ import {
 } from "@/server/actions/recipes";
 
 /** Main action: green on the phone's bottom bar, light on the hero block from md up. */
-const ACTION = "md:bg-on-hero md:text-(color:--hero)";
+const ACTION = "md:bg-on-hero md:text-hero";
 
 /** "Pôr no meu dia": one serving takes the place of that meal's foods. */
 function UseInDay({

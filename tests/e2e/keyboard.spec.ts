@@ -13,8 +13,9 @@ test("catálogo: as setas mudam de secção", async ({ page }) => {
   await expect(protein).toBeFocused();
   await expect(protein).toBeChecked();
   await expect(all).not.toBeChecked();
+  // One Tab stop for the whole group: the next one is already the first food
   await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Refeição")).toBeFocused();
+  await expect(page.getByRole("region").first().getByRole("link").first()).toBeFocused();
 });
 
 test.describe("com sessão", () => {
@@ -63,9 +64,13 @@ test.describe("com sessão", () => {
     const foods = page.getByRole("dialog", { name: /^Adicionar a/ });
     await foods.getByLabel("Procurar").fill("skyr");
     await expect(foods.getByText("1 alimento", { exact: true })).toBeVisible();
+    // One tap adds it, and the sheet stays open for the next one
+    await foods.getByRole("button", { name: /^Adicionar: / }).click();
+    await expect(foods.getByText(/ adicionado\.$/)).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(foods).toBeHidden();
     await expect(add).toBeFocused();
+    await expect(meal.getByRole("link", { name: /skyr/i })).toBeVisible();
 
     await row.focus();
     await page.keyboard.press("Enter");

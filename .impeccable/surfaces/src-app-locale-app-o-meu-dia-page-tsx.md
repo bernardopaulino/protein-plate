@@ -27,4 +27,4 @@ FORM: Interação assinatura: a linha da refeição abre no próprio sítio. Nad
 
 ## Unresolved
 
-- Os separadores ainda são Hoje, Explorar e Perfil: mudam no passo da navegação.
+- Os separadores são Hoje, Receitas e Perfil; os alimentos escolhem-se aqui, na folha de cada refeição.

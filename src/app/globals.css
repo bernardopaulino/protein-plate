@@ -157,8 +157,8 @@
   --text-xl--line-height: 2rem;
   --text-2xl: 2rem;
   --text-2xl--line-height: 2.375rem;
-  --text-hero: 3.5rem;
-  --text-hero--line-height: 1;
+  --text-figure: 3.5rem;
+  --text-figure--line-height: 1;
   /* Redesign display size: grows with the screen up to 6rem (the home page title, the totals) */
   --text-display: clamp(3.25rem, 1.6rem + 5.2vw, 6rem);
   --text-display--line-height: 0.92;

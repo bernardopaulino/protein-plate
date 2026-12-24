@@ -27,10 +27,9 @@ export default async function FoodsPage({ params }: { params: Promise<{ locale: 
   setRequestLocale(locale);
   const t = await getTranslations("catalog");
   const common = await getTranslations("common");
-  const tc = await getTranslations("categories");
   const tf = await getTranslations("onboarding.foods");
-  // The browser only gets the catalog index (names, portion, protein, filters), already translated
-  const items = catalogItems(locale, (c) => tc(c));
+  // The browser only gets the catalog index (names, portion, protein, groups), already translated
+  const items = catalogItems(locale);
   const sections = catalogSections(
     (s) => tf(`sections.${s}`),
     (s) => tf(`subgroups.${s}`),

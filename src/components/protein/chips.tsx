@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { ProteinNumber } from "./protein-number";
 
@@ -79,6 +79,7 @@ export function SuggestionChip({
   detail,
   onSelect,
   actionLabel,
+  done = false,
 }: {
   protein: number;
   title: string;
@@ -86,6 +87,8 @@ export function SuggestionChip({
   onSelect: () => void;
   /** "Adicionar" (screen readers only, before the visible text). */
   actionLabel: string;
+  /** Already added: the mark fills in (a new tap adds another portion). */
+  done?: boolean;
 }) {
   return (
     <button
@@ -93,8 +96,13 @@ export function SuggestionChip({
       onClick={onSelect}
       className="group flex min-h-16 w-full items-center gap-3 py-3 text-left transition-transform duration-200 ease-out active:scale-[0.99]"
     >
-      <span className="grid size-9 shrink-0 place-items-center rounded-full border border-primary/40 text-primary transition-colors duration-200 group-hover:border-primary group-hover:bg-primary group-hover:text-on-primary">
-        <Plus aria-hidden className="size-5" />
+      <span
+        className={cn(
+          "grid size-9 shrink-0 place-items-center rounded-full border border-primary/40 text-primary transition-colors duration-200 group-hover:border-primary group-hover:bg-primary group-hover:text-on-primary",
+          done && "border-primary bg-primary text-on-primary",
+        )}
+      >
+        {done ? <Check aria-hidden className="size-5" /> : <Plus aria-hidden className="size-5" />}
       </span>
       <span className="min-w-0 flex-1">
         <span className="sr-only">{actionLabel}: </span>

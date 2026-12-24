@@ -172,10 +172,8 @@ test.describe("com o plano feito", () => {
   });
 });
 
-test("catálogo: grupos, snack sem preparação com mais proteína e pesquisa", async ({ page }) => {
+test("catálogo: grupos e pesquisa", async ({ page }) => {
   await page.goto("/alimentos");
-  await page.getByLabel("Refeição").selectOption({ label: "Lanche" });
-  await page.getByLabel("Preparação").selectOption({ label: "Sem preparação" });
   await page.getByRole("radio", { name: /^Proteína/ }).click();
   // Grouped by subgroup, highest protein first
   const first = page.getByRole("region").first().getByRole("link").first();

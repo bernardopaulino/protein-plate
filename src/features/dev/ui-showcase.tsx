@@ -64,11 +64,9 @@ export function UiShowcase() {
       </div>
       <FoodCard
         name="Atum em lata ao natural"
-        portionLabel="1 lata (escorrida)"
+        portion="1 lata (escorrida)"
         protein={15}
-        meta="Conservas · Sem preparação"
-        onAdd={() => {}}
-        addLabel="Adicionar atum"
+        href="/dev/ui"
       />
       <SuggestionChip
         protein={16.5}

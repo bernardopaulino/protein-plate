@@ -211,6 +211,7 @@ export function DayView({
 
       <AddFoodDrawer
         meal={drawerMeal}
+        inMeal={new Set(items.filter((i) => i.meal === drawerMeal).map((i) => i.foodId))}
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
         onAdd={(foodId, portionId) => {

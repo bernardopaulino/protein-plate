@@ -3,156 +3,118 @@
 import { Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
-import { FilterChips } from "@/components/protein/chips";
+import { SuggestionChip } from "@/components/protein/chips";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Input } from "@/components/ui/input";
-import { FoodCard } from "@/components/protein/food-card";
-import { CATEGORIES, defaultPortion, type Category, type Food } from "@/domain/food";
+import { defaultPortionProtein, foodName, portionLabel } from "@/content/catalog";
+import { defaultPortion, type Food } from "@/domain/food";
 import type { Meal } from "@/domain/meals";
-import {
-  LISTED_FOODS,
-  defaultPortionProtein,
-  foodName,
-  matchesSearch,
-  portionLabel,
-} from "@/content/catalog";
+import { mealFoods } from "./meal-foods";
 
-const VISIBLE = 30;
-
-/**
- * "Adicionar a <refeição>" bottom sheet: search, filters, and the easiest foods for the meal first
- * (suited to that meal, no preparation, more protein).
- */
-export function AddFoodDrawer({
-  meal,
-  open,
-  onOpenChange,
-  onAdd,
-  foods = LISTED_FOODS,
-  preferred,
-}: {
-  meal: Meal | null;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+interface AddFoodProps {
+  meal: Meal;
+  /** What the meal already has. */
+  inMeal: ReadonlySet<string>;
   onAdd: (foodId: string, portionId: string) => void;
   /** Only the foods the person can eat (restrictions already applied). */
-  foods?: readonly Food[];
+  foods: readonly Food[];
   /** The ones they like come first. */
-  preferred?: ReadonlySet<string>;
-}) {
+  preferred: ReadonlySet<string>;
+}
+
+/** The sheet's content: mounted each time it opens, so it always starts from the suggestions. */
+function AddFood({ meal, inMeal, onAdd, foods, preferred }: AddFoodProps) {
   const t = useTranslations("drawer");
-  const tCommon = useTranslations("common");
-  const tm = useTranslations("meals");
-  const tc = useTranslations("categories");
-  const te = useTranslations("ease");
-  const tCatalog = useTranslations("catalog");
   const locale = useLocale();
   const searchId = useId();
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<Category[]>([]);
-  const [lastAdded, setLastAdded] = useState<string | null>(null);
-
-  const results = useMemo(() => {
-    if (!meal) return [];
-    return foods
-      .filter(
-        (f) =>
-          f.role !== "pantry" &&
-          matchesSearch(f, query) &&
-          (category.length === 0 || category.includes(f.category)),
-      )
-      .sort((a, b) => {
-        const fitA = a.moments.includes(meal) ? 0 : 1;
-        const fitB = b.moments.includes(meal) ? 0 : 1;
-        const mineA = preferred?.has(a.id) ? 0 : 1;
-        const mineB = preferred?.has(b.id) ? 0 : 1;
-        const proteinA = a.role === "protein" ? 0 : 1;
-        const proteinB = b.role === "protein" ? 0 : 1;
-        return (
-          fitA - fitB ||
-          mineA - mineB ||
-          proteinA - proteinB ||
-          a.ease - b.ease ||
-          defaultPortionProtein(b) - defaultPortionProtein(a)
-        );
-      });
-  }, [meal, query, category, foods, preferred]);
-
-  const categories = CATEGORIES.filter((c) =>
-    foods.some((f) => f.role !== "pantry" && f.category === c),
+  const [added, setAdded] = useState<string[]>([]);
+  // As it was on opening: a food added now keeps its line, or the list would move under the finger
+  const [had] = useState(inMeal);
+  const results = useMemo(
+    () => mealFoods({ foods, meal, query, preferred, inMeal: had }),
+    [foods, meal, query, preferred, had],
   );
+  const last = results.find((f) => f.id === added.at(-1));
 
   return (
-    <BottomSheet
-      open={open}
-      onOpenChange={(next) => {
-        onOpenChange(next);
-        if (!next) {
-          setQuery("");
-          setCategory([]);
-          setLastAdded(null);
-        }
-      }}
-      title={meal ? t("title", { meal: tm(meal) }) : ""}
-      showTitle
-      closeLabel={tCommon("close")}
-      className="bg-bg"
-    >
-      <div className="flex flex-col gap-3 px-4">
-        <div className="relative">
-          <label htmlFor={searchId} className="sr-only">
-            {t("search")}
-          </label>
-          <Search
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted"
-          />
-          <Input
-            id={searchId}
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("searchPlaceholder")}
-            autoComplete="off"
-            className="pl-12"
-          />
-        </div>
-        <FilterChips
-          label={tCatalog("category")}
-          options={categories.map((c) => ({ value: c, label: tc(c) }))}
-          selected={category}
-          onChange={setCategory}
+    <>
+      <div className="relative mx-4">
+        <label htmlFor={searchId} className="sr-only">
+          {t("search")}
+        </label>
+        <Search
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted"
         />
-        <p aria-live="polite" className="text-sm text-muted">
-          {lastAdded
-            ? t("added", { food: lastAdded })
-            : query || category.length
-              ? t("results", { count: results.length })
-              : t("easiest")}
-        </p>
+        <Input
+          id={searchId}
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t("searchPlaceholder")}
+          autoComplete="off"
+          className="pl-12"
+        />
       </div>
-
-      <ul className="mt-2 flex flex-col gap-2 overflow-y-auto overscroll-contain px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-        {results.slice(0, VISIBLE).map((food) => {
+      <p aria-live="polite" className="mx-4 mt-4 text-sm font-semibold text-muted">
+        {last
+          ? t("added", { food: foodName(last, locale) })
+          : query.trim()
+            ? t("results", { count: results.length })
+            : t("suggestions")}
+      </p>
+      <ul className="mt-1 divide-y divide-border overflow-y-auto overscroll-contain px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+        {results.map((food) => {
           const portion = defaultPortion(food);
-          const name = foodName(food, locale);
           return (
             <li key={food.id}>
-              <FoodCard
-                name={name}
-                portionLabel={portionLabel(portion, locale)}
+              <SuggestionChip
                 protein={defaultPortionProtein(food)}
-                meta={`${tc(food.category)} · ${te(String(food.ease) as "1" | "2" | "3")}`}
-                onAdd={() => {
+                title={foodName(food, locale)}
+                detail={portionLabel(portion, locale)}
+                onSelect={() => {
                   onAdd(food.id, portion.id);
-                  setLastAdded(name);
+                  setAdded((ids) => [...ids, food.id]);
                 }}
-                addLabel={t("add", { food: name })}
+                actionLabel={t("add")}
+                done={added.includes(food.id)}
               />
             </li>
           );
         })}
       </ul>
+    </>
+  );
+}
+
+/**
+ * "Adicionar a <refeição>": a search and a few suggestions for the meal; one tap adds a portion.
+ * The sheet stays open, to add more than one food.
+ */
+export function AddFoodDrawer({
+  open,
+  onOpenChange,
+  meal,
+  ...props
+}: Omit<AddFoodProps, "meal"> & {
+  meal: Meal | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const t = useTranslations("drawer");
+  const tc = useTranslations("common");
+  const tm = useTranslations("meals");
+  return (
+    <BottomSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={meal ? t("title", { meal: tm(meal) }) : ""}
+      showTitle
+      closeLabel={tc("close")}
+      className="bg-bg"
+    >
+      {meal ? <AddFood meal={meal} {...props} /> : null}
     </BottomSheet>
   );
 }
