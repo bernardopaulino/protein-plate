@@ -3,11 +3,15 @@
 import { z } from "zod";
 import { mealSchema } from "@/domain/contracts/common";
 import type { Meal } from "@/domain/meals";
-import { FOOD_INDEX } from "@/content/catalog";
+import { CATALOG, FOOD_INDEX } from "@/content/catalog";
+import { findPortion, type Localized } from "@/domain/food";
+import { allowedFoods } from "@/domain/preferences";
+import { recipeTopUp } from "@/domain/suggestions";
 import { getSession } from "../auth/session";
 import { getDb } from "../db/client";
 import { applyRecipeToDay, applyRecipesToDay } from "../services/day";
-import { loadProfile } from "../services/profile";
+import { getRecipe } from "../recipes/queries";
+import { loadProfile, restrictionsOf, type Profile } from "../services/profile";
 import { recipeStateFor, setRecipeFavorite, setRecipeSaved } from "../services/user-recipes";
 import { countedAction, invalid, unauthorized, type Result } from "./shared";
 
@@ -45,7 +49,33 @@ export type RecipeState =
       favorite: boolean;
       /** The user's meals (empty until the form is completed) for "Usar no meu dia". */
       meals: Meal[];
+      /** What to eat with the recipe when it stays below the meal's target. */
+      topUp: RecipeTopUp | null;
     };
+
+export interface RecipeTopUp {
+  name: Localized;
+  portion: Localized;
+  count: number;
+}
+
+function topUpFor(
+  recipe: Awaited<ReturnType<typeof getRecipe>>,
+  profile: Profile,
+): RecipeTopUp | null {
+  if (!recipe || recipe.customTarget) return null;
+  const pick = recipeTopUp({
+    proteinG: recipe.proteinPerServingG,
+    targetG: recipe.mealTargetG,
+    meal: recipe.meal,
+    recipeFoodIds: recipe.ingredients.map((i) => i.foodId),
+    foods: allowedFoods(CATALOG, restrictionsOf(profile)),
+    foodIndex: FOOD_INDEX,
+  });
+  const food = pick && FOOD_INDEX.get(pick.foodId);
+  const portion = food && findPortion(food, pick.portionId);
+  return portion ? { name: food.name, portion: portion.label, count: pick.count } : null;
+}
 
 /** A recipe's state for whoever is viewing it (the page is public and the same for everyone). */
 export const recipeStateAction = countedAction(
@@ -55,13 +85,20 @@ export const recipeStateAction = countedAction(
     const session = await getSession();
     if (!session) return { ok: true, data: { signedIn: false } };
     const db = getDb();
-    const [state, profile] = await Promise.all([
+    const [state, profile, recipe] = await Promise.all([
       recipeStateFor(db, session.user.id, parsed.data.recipeId),
       loadProfile(db, session.user.id),
+      getRecipe(db, parsed.data.recipeId),
     ]);
+    const ready = profile?.onboardedAt ? profile : null;
     return {
       ok: true,
-      data: { signedIn: true, ...state, meals: profile?.onboardedAt ? profile.meals : [] },
+      data: {
+        signedIn: true,
+        ...state,
+        meals: ready?.meals ?? [],
+        topUp: ready ? topUpFor(recipe, ready) : null,
+      },
     };
   },
 );

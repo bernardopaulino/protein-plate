@@ -2,15 +2,17 @@ import { defaultPortion, type Food } from "@/domain/food";
 import type { Meal } from "@/domain/meals";
 import type { Diet, Equipment } from "@/domain/preferences";
 import type { RecipeRequest } from "@/domain/contracts/recipe";
+import { MEAT_FISH_MAX_G, servingMaxGrams } from "@/domain/serving-limits";
 
 /**
  * Bumped on every prompt change (part of the cache key and the evals). v2 adds the user's
  * pre-workout, equipment and diet; v3, a chosen protein target, the equipment chosen for the
  * recipe (or "no cooking") and steps without quantities (the app can adjust the grams later); v4,
  * without a stove, no pots or boiling water (anything boiled comes in already cooked); v5, the
- * whole prompt in English for English recipes (the Portuguese one is unchanged).
+ * whole prompt in English for English recipes (the Portuguese one is unchanged); v6, realistic
+ * amounts: a limit per food and one for all the meat and fish in a serving.
  */
-export const PROMPT_VERSION = 5;
+export const PROMPT_VERSION = 6;
 
 type Lang = "pt" | "en";
 
@@ -44,7 +46,7 @@ const COPY = {
       vegan: "A pessoa é vegana (nada de origem animal).",
     } satisfies Record<Diet, string | null>,
     line: (f: Food, basis: string) =>
-      `- id "${f.id}": ${f.name.pt} (${basis}; porção habitual ${defaultPortion(f).grams} g; ${f.proteinPer100g} g de proteína por 100 g)`,
+      `- id "${f.id}": ${f.name.pt} (${basis}; porção habitual ${defaultPortion(f).grams} g, máximo ${servingMaxGrams(f)} g por dose; ${f.proteinPer100g} g de proteína por 100 g)`,
     postWorkout: " (refeição pós-treino: rápida, fácil e prática)",
     preWorkout: " (refeição pré-treino: leve, fácil de digerir, com hidratos e pouca gordura)",
     noCooking:
@@ -71,9 +73,10 @@ const COPY = {
     grams:
       "- As gramas de cada ingrediente são para a receita completa (todas as doses), na base de peso indicada.",
     customTarget: (g: number) =>
-      `- A pessoa quer ${g} g de proteína por dose: escolhe as quantidades das fontes de proteína para lá chegar; quantidades realistas (no máximo 3 porções habituais por dose).`,
+      `- A pessoa quer ${g} g de proteína por dose: escolhe as quantidades das fontes de proteína para lá chegar, sem passar o máximo de cada uma.`,
     target: (g: number) =>
-      `- Aponta para cerca de ${g} g de proteína por dose; quantidades realistas (no máximo 3 porções habituais por dose).`,
+      `- Aponta para cerca de ${g} g de proteína por dose, sem passar o máximo de cada alimento. Se não der para lá chegar, fica abaixo.`,
+    realistic: `- Quantidades de um prato normal: carne, peixe e marisco somados, no máximo ${MEAT_FISH_MAX_G} g por dose.`,
     noQuantities: "- Nos passos não escrevas gramas nem quantidades (estão nos ingredientes).",
     limits:
       "- Título até 60 caracteres, resumo até 140, 2 a 8 passos curtos (até 240 caracteres cada).",
@@ -110,7 +113,7 @@ const COPY = {
       vegan: "The person is vegan (nothing of animal origin).",
     } satisfies Record<Diet, string | null>,
     line: (f: Food, basis: string) =>
-      `- id "${f.id}": ${f.name.en} (${basis}; usual portion ${defaultPortion(f).grams} g; ${f.proteinPer100g} g of protein per 100 g)`,
+      `- id "${f.id}": ${f.name.en} (${basis}; usual portion ${defaultPortion(f).grams} g, at most ${servingMaxGrams(f)} g per serving; ${f.proteinPer100g} g of protein per 100 g)`,
     postWorkout: " (post-workout meal: quick, easy and practical)",
     preWorkout: " (pre-workout meal: light, easy to digest, with carbs and little fat)",
     noCooking:
@@ -137,9 +140,10 @@ const COPY = {
     grams:
       "- The grams of each ingredient are for the whole recipe (all servings), on the weight basis shown.",
     customTarget: (g: number) =>
-      `- The person wants ${g} g of protein per serving: choose the amounts of the protein sources to get there; realistic amounts (at most 3 usual portions per serving).`,
+      `- The person wants ${g} g of protein per serving: choose the amounts of the protein sources to get there, without going over each one's maximum.`,
     target: (g: number) =>
-      `- Aim for about ${g} g of protein per serving; realistic amounts (at most 3 usual portions per serving).`,
+      `- Aim for about ${g} g of protein per serving, without going over each food's maximum. If that can't be reached, stay below.`,
+    realistic: `- Amounts of a normal plate: meat, fish and seafood together, at most ${MEAT_FISH_MAX_G} g per serving.`,
     noQuantities: "- Don't write grams or amounts in the steps (they are in the ingredients).",
     limits:
       "- Title up to 60 characters, summary up to 140, 2 to 8 short steps (up to 240 characters each).",
@@ -216,6 +220,7 @@ export function buildRecipePrompt(input: RecipePromptInput): { system: string; p
     c.mustUse(proteins.join(", ") || c.none),
     c.grams,
     context.customTarget ? c.customTarget(target) : c.target(target),
+    c.realistic,
     c.noQuantities,
     c.limits,
     c.prepMinutes(request.maxMinutes),

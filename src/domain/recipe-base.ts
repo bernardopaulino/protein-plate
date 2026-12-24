@@ -1,5 +1,12 @@
-import { defaultPortion, type Food } from "./food";
+import type { Food } from "./food";
 import { MAIN_MEALS, isLightMeal, type Meal } from "./meals";
+import {
+  REACH_MIN,
+  isMeatOrFish,
+  mainSourceMin,
+  proteinReach,
+  proteinReachOf,
+} from "./serving-limits";
 
 /** Max foods the person picks for a recipe (the app fills in the rest). */
 export const RECIPE_MAX_CHOSEN = 6;
@@ -16,13 +23,6 @@ const isStarch = (f: Food) => f.role === "carb" && f.category !== "fruta";
 /** Before a workout: easily digested protein (low fat, not much preparation). */
 const isLightProtein = (f: Food) => f.role === "protein" && f.ease <= 2 && f.fatPer100g <= 10;
 
-/** The most protein a food gives in one serving (3 usual portions, the recipe limit). */
-export const proteinReach = (f: Food) => (3 * defaultPortion(f).grams * f.proteinPer100g) / 100;
-
-/** The most protein these foods give together in one serving. */
-export const proteinReachOf = (foods: readonly Food[]) =>
-  foods.reduce((sum, f) => sum + proteinReach(f), 0);
-
 /**
  * Boiled in water (rice, pasta, quinoa, dried legumes): without a stove or microwave, the app
  * doesn't pick them to complete the base (an "airfryer only" recipe with pot-boiled rice won't do).
@@ -31,8 +31,8 @@ export const needsBoiling = (f: Food) =>
   f.ease > 1 &&
   ((f.category === "cereais" && f.weightBasis === "raw") || f.category === "leguminosas");
 
-/** Below this share of the target, the base adds another protein source (if there is room). */
-const REACH_MIN = 0.85;
+/** Protein sources in one recipe when the app picks them: a main one and up to two complements. */
+const MAX_SOURCES = 3;
 
 export interface RecipeBaseInput {
   meal: Meal;
@@ -52,8 +52,8 @@ export interface RecipeBaseInput {
   /** Protein sources to avoid if there are others (full day: a different protein per meal). */
   avoid?: ReadonlySet<string>;
   /**
-   * Protein per serving to reach: when the app picks the protein, it prefers sources that get there
-   * in realistic amounts and, if none gets there alone, adds another.
+   * Protein per serving to reach: when the app picks the protein, it starts with a main source and,
+   * if realistic amounts of it don't get there, adds up to two complements.
    */
   targetG?: number;
 }
@@ -66,8 +66,9 @@ export interface RecipeBaseInput {
  * What the app adds always suits the meal: first that meal's foods (`moments`) with any of the
  * filters, only then those of another light meal (snacks before breakfast) and, only at lunch and
  * dinner, any food. At a light meal the app never adds a plate-only food (chicken at breakfast):
- * if none reaches the target alone, it adds two from the meal. What the person chose always stays,
- * even if it isn't from the meal (decided on 2026-11-08).
+ * if none reaches the target alone, it adds another from the meal. What the person chose always
+ * stays, even if it isn't from the meal (decided on 2026-11-08). Ultra-processed foods (whey) only
+ * come in when the person picks them for the recipe.
  */
 export function recipeBase(input: RecipeBaseInput): Food[] {
   const base = [...input.chosen];
@@ -88,6 +89,7 @@ export function recipeBase(input: RecipeBaseInput): Food[] {
         const all = input.foods.filter(
           (f) =>
             !taken.has(f.id) &&
+            f.processing !== "ultra" &&
             tier(f) &&
             filter(f) &&
             (!input.noCooking || f.ease === 1) &&
@@ -103,10 +105,11 @@ export function recipeBase(input: RecipeBaseInput): Food[] {
           const food = options[(input.seed + turn * 7) % options.length]!;
           turn += 1;
           base.push(food);
-          return;
+          return true;
         }
       }
     }
+    return false;
   };
 
   const has = (test: (f: Food) => boolean) => base.some(test);
@@ -115,18 +118,23 @@ export function recipeBase(input: RecipeBaseInput): Food[] {
   const reach = () => proteinReachOf(base.filter((f) => f.role === "protein"));
   const protein = (f: Food) => f.role === "protein";
   const reaches = (needed: number) => (f: Food) => protein(f) && proteinReach(f) >= needed;
+  const complement = (f: Food) => protein(f) && !isMeatOrFish(f);
   const room = () => base.length < RECIPE_MAX_CHOSEN;
 
   // If the person chose the proteins, the app respects that (it only adjusts the amounts later)
   const appPicksProtein = !has(protein);
   if (appPicksProtein) {
-    const light = (f: Food) => isLightProtein(f) && proteinReach(f) >= target;
-    if (input.preWorkout) pick(light, isLightProtein, reaches(target), protein);
-    else pick(reaches(target), protein);
-  }
-  // The protein the app picked doesn't reach the target (no cooking, vegan): add another
-  if (appPicksProtein && target > 0 && reach() < target * REACH_MIN && room()) {
-    pick(reaches(target - reach()), protein);
+    const enough = reaches(mainSourceMin(target));
+    if (input.preWorkout)
+      pick((f) => isLightProtein(f) && enough(f), isLightProtein, enough, protein);
+    else pick(enough, protein);
+    // Realistic amounts don't reach the target: complements, not more meat or fish
+    while (
+      base.filter(protein).length < MAX_SOURCES &&
+      reach() < target * REACH_MIN &&
+      room() &&
+      pick((f) => complement(f) && proteinReach(f) >= target * REACH_MIN - reach(), complement)
+    );
   }
   // Protein always goes in; sides only if there is room
   if (main) {

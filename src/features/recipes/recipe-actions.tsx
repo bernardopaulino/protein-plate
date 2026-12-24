@@ -1,12 +1,14 @@
 "use client";
 
 import { Bookmark, BookmarkCheck, Check, RefreshCw, Share2, Star, Utensils } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { isMeal, type Meal } from "@/domain/meals";
+import { formatPortions } from "@/domain/protein";
 import { Link } from "@/i18n/navigation";
+import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import {
   applyRecipeToDayAction,
@@ -115,6 +117,7 @@ export function RecipeActions({
   anotherHref: { pathname: string; query: Record<string, string> } | null;
 }) {
   const t = useTranslations("recipes.detail");
+  const locale = useLocale();
   const [state, setState] = useState<RecipeState | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -183,6 +186,14 @@ export function RecipeActions({
 
   return (
     <div className="flex flex-col gap-4">
+      {me?.topUp ? (
+        <p className="font-semibold">
+          {t("topUp", {
+            food: me.topUp.name[locale].toLowerCase(),
+            portion: formatPortions(me.topUp.count, me.topUp.portion[locale], HTML_LANG[locale]),
+          })}
+        </p>
+      ) : null}
       {me && me.meals.length > 0 ? (
         <UseInDay recipeId={recipeId} recipeMeal={recipeMeal} meals={me.meals} />
       ) : null}

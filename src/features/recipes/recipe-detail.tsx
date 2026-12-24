@@ -6,6 +6,7 @@ import { formatKcal, kcalPerServingOf } from "@/domain/calories";
 import { EQUIPMENT } from "@/domain/preferences";
 import { formatProtein } from "@/domain/protein";
 import { FOOD_INDEX, foodName, recipeFoods } from "@/content/catalog";
+import { reachesTarget } from "@/domain/suggestions";
 import { MAX_MINUTES_OPTIONS } from "@/domain/recipe-options";
 import { RecipeActions } from "./recipe-actions";
 import { MealGlyph } from "@/components/wheel/sector-glyph";
@@ -22,8 +23,6 @@ export async function RecipeDetail({ recipe, locale }: { recipe: StoredRecipe; l
   const tc = await getTranslations("common");
   const tk = await getTranslations("onboarding.kitchen");
   const lang = HTML_LANG[locale];
-  const covers =
-    recipe.mealTargetG > 0 ? Math.round((recipe.proteinPerServingG / recipe.mealTargetG) * 100) : 0;
 
   const chosen = recipeFoods(recipe.ingredients).map((f) => f.id);
   const maxMinutes =
@@ -85,11 +84,16 @@ export async function RecipeDetail({ recipe, locale }: { recipe: StoredRecipe; l
           <p className="font-semibold">
             {recipe.customTarget
               ? t("requested", { target: formatProtein(recipe.mealTargetG, lang) })
-              : t("covers", {
-                  percent: covers,
-                  meal: tm(recipe.meal).toLowerCase(),
-                  target: formatProtein(recipe.mealTargetG, lang),
-                })}
+              : t(
+                  reachesTarget(recipe.proteinPerServingG, recipe.mealTargetG)
+                    ? "reaches"
+                    : "short",
+                  {
+                    grams: formatProtein(recipe.proteinPerServingG, lang),
+                    meal: tm(recipe.meal).toLowerCase(),
+                    target: formatProtein(recipe.mealTargetG, lang),
+                  },
+                )}
           </p>
           <p className="flex flex-wrap gap-4 text-muted">
             <span className="inline-flex items-center gap-1">

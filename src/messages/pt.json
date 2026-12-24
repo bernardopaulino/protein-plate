@@ -319,7 +319,9 @@
     },
     "detail": {
       "perServing": "por dose",
-      "covers": "Cobre {percent}% da meta de {meal} (≈ {target} g).",
+      "reaches": "Chega à meta de {meal} (≈ {target} g).",
+      "short": "Dá {grams} de {target} g da meta de {meal}, em quantidades normais.",
+      "topUp": "Para lá chegar, junta {food} ({portion}).",
       "time": "{minutes} min",
       "servings": "{count, plural, one {# dose} other {# doses}}",
       "ingredients": "Ingredientes",

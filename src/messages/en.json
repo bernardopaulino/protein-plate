@@ -319,7 +319,9 @@
     },
     "detail": {
       "perServing": "per serving",
-      "covers": "Covers {percent}% of your {meal} goal (≈ {target} g).",
+      "reaches": "Reaches your {meal} goal (≈ {target} g).",
+      "short": "Gives {grams} of your {target} g {meal} goal, in normal amounts.",
+      "topUp": "To get there, add {food} ({portion}).",
       "time": "{minutes} min",
       "servings": "{count, plural, one {# serving} other {# servings}}",
       "ingredients": "Ingredients",

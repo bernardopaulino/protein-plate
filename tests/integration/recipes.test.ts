@@ -513,7 +513,7 @@ describe("POST /api/v1/recipes: pipeline com o modelo simulado", () => {
     expect(await t.db.select().from(usageCounters)).toEqual([]);
   });
 
-  it("meta da refeição muito alta: a receita aponta ao máximo de uma dose e guarda a meta inteira", async () => {
+  it("meta da refeição muito alta: a receita fica realista e guarda a meta inteira", async () => {
     const userId = await createUser(t.db);
     // Two meals of 150 g each
     const me = person(userId, { dailyTargetG: 300, meals: ["almoco", "jantar"] });
@@ -522,8 +522,10 @@ describe("POST /api/v1/recipes: pipeline com o modelo simulado", () => {
     if (!result.ok) return;
     const saved = await getRecipe(t.db, result.id);
     expect(saved!.mealTargetG).toBe(150);
-    expect(saved!.proteinPerServingG).toBeGreaterThan(80);
-    expect(saved!.proteinPerServingG).toBeLessThanOrEqual(120);
+    expect(saved!.proteinPerServingG).toBeGreaterThan(45);
+    expect(saved!.ingredients.find((i) => i.foodId === "peito-frango")!.grams).toBeLessThanOrEqual(
+      200 * saved!.servings,
+    );
   });
 
   it("as demos juntas só gastam a parte delas do total global", async () => {
@@ -634,7 +636,7 @@ describe("POST /api/v1/recipes: pipeline com o modelo simulado", () => {
     expect(slow.totals).toEqual({ "recipes.slow": 1, "recipes.ok.new": 1 });
   });
 
-  it("recusa quantidades irreais (mais de 3 porções por dose) e proteína fora de 1–120 g", async () => {
+  it("recusa quantidades irreais (acima do limite por dose) e proteína fora de 1–120 g", async () => {
     const userId = await createUser(t.db);
     const req = request({ servings: 1 });
     const chosen = req.foodIds.map((id) => FOOD_INDEX.get(id)!);
@@ -679,7 +681,7 @@ describe("proteína à escolha, equipamento e sem cozinhar", () => {
     const atum = (await getRecipe(t.db, result.id))!.ingredients.find(
       (i) => i.foodId === "atum-lata-natural",
     )!;
-    expect(atum.grams).toBeLessThanOrEqual(3 * 60);
+    expect(atum.grams).toBeLessThanOrEqual(2 * 60);
   });
 
   it("proteína à escolha: a app ajusta as quantidades e guarda o pedido", async () => {

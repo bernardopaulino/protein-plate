@@ -6,6 +6,7 @@ import { ALLERGENS, type Food } from "./food";
 import { MEALS, isLightMeal, type Meal } from "./meals";
 import { allowedFoods, DIETS } from "./preferences";
 import { RECIPE_MAX_CHOSEN, recipeBase, servesLightMeal } from "./recipe-base";
+import { isMeatOrFish, proteinReachOf } from "./serving-limits";
 
 const ALLOWED = allowedFoods(FOODS, { diet: "omnivore", allergies: [] }).filter(
   (f) => f.role !== "pantry",
@@ -88,6 +89,49 @@ describe("base da receita", () => {
     expect(base(["skyr-natural", "aveia-flocos"])).toEqual(["skyr-natural", "aveia-flocos"]);
     const six = ["skyr-natural", "cenoura", "amendoa", "noz", "caju", "avela"];
     expect(base(six)).toEqual(six);
+  });
+
+  it("nunca junta whey, mesmo a quem gosta de tudo; escolhida pela pessoa, fica", () => {
+    const everything = new Set(ids(ALLOWED));
+    for (const meal of MEALS) {
+      for (let seed = 0; seed < 40; seed++) {
+        const base = recipeBase({
+          meal,
+          chosen: [],
+          foods: ALLOWED,
+          preferred: everything,
+          preWorkout: false,
+          seed,
+          targetG: 45,
+        });
+        expect(ids(base)).not.toContain("whey-sem-sabor");
+      }
+    }
+    const picked = recipeBase({
+      meal: "lanche",
+      chosen: [food("whey-sem-sabor")],
+      foods: ALLOWED,
+      preferred: new Set(),
+      preWorkout: false,
+      seed: 0,
+    });
+    expect(ids(picked)[0]).toBe("whey-sem-sabor");
+  });
+
+  it("com uma meta alta, junta complementos em vez de mais carne ou peixe", () => {
+    for (let seed = 0; seed < 100; seed++) {
+      const base = recipeBase({
+        meal: "jantar",
+        chosen: [],
+        foods: ALLOWED,
+        preferred: new Set(),
+        preWorkout: false,
+        seed,
+        targetG: 70,
+      });
+      expect(base.filter(isMeatOrFish).length).toBeLessThanOrEqual(1);
+      expect(proteinReachOf(base)).toBeGreaterThanOrEqual(70 * 0.8);
+    }
   });
 
   it("antes do treino prefere uma proteína leve; sem nenhuma leve, serve outra", () => {

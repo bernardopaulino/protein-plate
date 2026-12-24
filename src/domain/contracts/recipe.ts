@@ -4,7 +4,7 @@ import { localeSchema, mealSchema, slugSchema } from "./common";
 import type { Meal } from "../meals";
 import { EQUIPMENT, type Equipment } from "../preferences";
 import { RECIPE_MAX_CHOSEN } from "../recipe-base";
-import { MAX_MINUTES_OPTIONS, RECIPE_TARGET } from "../recipe-options";
+import { MAX_MINUTES_OPTIONS, RECIPE_TARGET, RECIPE_TARGET_REQUEST_MAX } from "../recipe-options";
 
 export { MAX_MINUTES_OPTIONS, type MaxMinutes, type RecipeErrorCode } from "../recipe-options";
 
@@ -35,7 +35,12 @@ export const recipeRequestSchema = z
     /** "Gerar outra": 1 to 3 (each variant has its own cache entry). */
     variant: z.number().int().min(1).max(3).default(1),
     /** Optional: a chosen protein per serving (otherwise, the profile's meal target). */
-    targetProteinG: z.number().int().min(RECIPE_TARGET.min).max(RECIPE_TARGET.max).optional(),
+    targetProteinG: z
+      .number()
+      .int()
+      .min(RECIPE_TARGET.min)
+      .max(RECIPE_TARGET_REQUEST_MAX)
+      .optional(),
     /** Optional: equipment for this recipe (otherwise, the profile's). */
     equipment: equipmentSchema.optional(),
   })
@@ -97,7 +102,5 @@ export const RECIPE_LIMITS = {
   stepsMin: 2,
   stepsMax: 8,
   step: 240,
-  /** Grams per serving of each ingredient: at most 3 × the default portion. */
-  portionMultiplier: 3,
   proteinPerServing: { min: 1, max: 120 },
 } as const;
