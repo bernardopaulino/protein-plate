@@ -229,7 +229,7 @@ export const savedRecipes = sqliteTable(
       .notNull()
       .references(() => recipes.id, { onDelete: "cascade" }),
     savedAt: integer("saved_at").notNull(),
-    /** Favorite: the user's best-liked saved recipes come first (migration 0003). */
+    /** No longer used (only "Guardar" is left); stays for the previous version and the export. */
     favorite: integer("favorite", { mode: "boolean" }).notNull().default(false),
   },
   (t) => [

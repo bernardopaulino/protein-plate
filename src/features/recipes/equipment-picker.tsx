@@ -18,12 +18,10 @@ export function EquipmentPicker({
   value,
   onChange,
   profileEquipment,
-  className,
 }: {
   value: readonly Equipment[];
   onChange: (next: Equipment[]) => void;
   profileEquipment: readonly Equipment[];
-  className?: string;
 }) {
   const t = useTranslations("recipes.form");
   const tk = useTranslations("onboarding.kitchen");
@@ -38,7 +36,7 @@ export function EquipmentPicker({
   };
 
   return (
-    <div className={className}>
+    <div>
       <div
         role="group"
         aria-label={t("equipment")}
@@ -75,19 +73,5 @@ export function EquipmentPicker({
         </button>
       ) : null}
     </div>
-  );
-}
-
-/** "Fogão, Micro-ondas" or "Sem cozinhar" (summaries). */
-export function EquipmentSummary({ value }: { value: readonly Equipment[] }) {
-  const t = useTranslations("recipes.form");
-  const tk = useTranslations("onboarding.kitchen");
-  if (value.length === 0) return <>{t("noCooking")}</>;
-  return (
-    <>
-      {EQUIPMENT.filter((e) => value.includes(e))
-        .map((e) => tk(`equipmentNames.${e}`))
-        .join(", ")}
-    </>
   );
 }

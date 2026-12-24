@@ -17,12 +17,11 @@ const PUBLIC_PAGES = [
 const APP_PAGES = [
   "/o-meu-dia",
   "/receitas",
-  "/receitas/nova",
-  "/receitas/dia",
+  "/receitas?refeicao=dia",
   "/conta",
   "/conta/preferencias",
   "/en/o-meu-dia",
-  "/en/receitas/nova",
+  "/en/receitas",
 ];
 
 async function expectNoViolations(page: Page) {
@@ -112,7 +111,7 @@ test.describe("responsive", () => {
         "/alimentos/lombo-porco",
         "/o-meu-dia",
         "/receitas",
-        "/receitas/nova",
+        "/conta",
       ]) {
         await page.goto(path);
         await page.waitForLoadState("load");

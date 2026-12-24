@@ -9,6 +9,7 @@ import { FOOD_INDEX, foodName, recipeFoods } from "@/content/catalog";
 import { reachesTarget } from "@/domain/suggestions";
 import { MAX_MINUTES_OPTIONS } from "@/domain/recipe-options";
 import { RecipeActions } from "./recipe-actions";
+import { NO_EQUIPMENT } from "./recipe-start";
 import { MealGlyph } from "@/components/wheel/sector-glyph";
 import { MEALS } from "@/domain/meals";
 import { Link } from "@/i18n/navigation";
@@ -30,7 +31,7 @@ export async function RecipeDetail({ recipe, locale }: { recipe: StoredRecipe; l
   const anotherHref =
     chosen.length >= 2
       ? {
-          pathname: "/receitas/nova",
+          pathname: "/receitas",
           query: {
             refeicao: recipe.meal,
             alimentos: chosen.slice(0, 6).join(","),
@@ -39,7 +40,10 @@ export async function RecipeDetail({ recipe, locale }: { recipe: StoredRecipe; l
             variante: String((recipe.variant % 3) + 1),
             ...(recipe.customTarget ? { proteina: String(Math.round(recipe.mealTargetG)) } : {}),
             ...(recipe.equipment
-              ? { equipamento: recipe.equipment.length > 0 ? recipe.equipment.join(",") : "nenhum" }
+              ? {
+                  equipamento:
+                    recipe.equipment.length > 0 ? recipe.equipment.join(",") : NO_EQUIPMENT,
+                }
               : {}),
           },
         }

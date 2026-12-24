@@ -44,6 +44,19 @@ const nextConfig: NextConfig = {
       { source: "/pt/:path*", destination: "/:path*", permanent: true },
       // Since login became mandatory, signing up and signing in are the same page
       { source: "/conta/criar", destination: "/entrar", permanent: true },
+      // Generating a recipe and the whole day are on /receitas itself (the query comes along)
+      ...["", "/en"].flatMap((prefix) => [
+        {
+          source: `${prefix}/receitas/nova`,
+          destination: `${prefix}/receitas`,
+          permanent: true,
+        },
+        {
+          source: `${prefix}/receitas/dia`,
+          destination: `${prefix}/receitas?refeicao=dia`,
+          permanent: true,
+        },
+      ]),
     ];
   },
   async rewrites() {

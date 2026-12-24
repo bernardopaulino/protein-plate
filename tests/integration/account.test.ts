@@ -21,9 +21,7 @@ import {
 import {
   RECIPE_HISTORY_MAX,
   listRecentRecipes,
-  recipeStateFor,
   recordRecipeHistory,
-  setRecipeFavorite,
   isRecipeSaved,
   listSavedRecipes,
   setRecipeSaved,
@@ -481,7 +479,7 @@ describe("receitas guardadas (dois utilizadores)", () => {
   });
 });
 
-describe("livro de receitas: favoritas, recentes e pôr no dia (dois utilizadores)", () => {
+describe("livro de receitas: guardadas, recentes e pôr no dia (dois utilizadores)", () => {
   async function recipeWithIngredients(id: string, servings = 2) {
     await insertRecipe(id);
     await t.db.update(recipes).set({ servings }).where(eq(recipes.id, id));
@@ -492,32 +490,19 @@ describe("livro de receitas: favoritas, recentes e pôr no dia (dois utilizadore
     ]);
   }
 
-  it("favorita: marcar também guarda; as favoritas vêm primeiro; cada pessoa tem as suas", async () => {
+  it("guardadas: a mais recente primeiro; cada pessoa tem as suas", async () => {
     const ana = await createUser(t.db);
     const rui = await createUser(t.db);
-    await insertRecipe("rcpFav0001");
-    await insertRecipe("rcpFav0002");
-    await setRecipeSaved(t.db, ana, "rcpFav0001", true, 1000);
-    expect(await setRecipeFavorite(t.db, ana, "rcpFav0002", true, 500)).toEqual({
-      saved: true,
-      favorite: true,
-    });
-    expect((await listSavedRecipes(t.db, ana)).map((r) => [r.id, r.favorite])).toEqual([
-      ["rcpFav0002", true],
-      ["rcpFav0001", false],
+    await insertRecipe("rcpSave001");
+    await insertRecipe("rcpSave002");
+    await setRecipeSaved(t.db, ana, "rcpSave001", true, 1000);
+    await setRecipeSaved(t.db, ana, "rcpSave002", true, 2000);
+    await setRecipeSaved(t.db, rui, "rcpSave001", true, 3000);
+    expect((await listSavedRecipes(t.db, ana)).map((r) => r.id)).toEqual([
+      "rcpSave002",
+      "rcpSave001",
     ]);
-    expect(await recipeStateFor(t.db, ana, "rcpFav0002")).toEqual({ saved: true, favorite: true });
-    expect(await recipeStateFor(t.db, rui, "rcpFav0002")).toEqual({
-      saved: false,
-      favorite: false,
-    });
-    expect(await setRecipeFavorite(t.db, ana, "nao-existe", true)).toEqual({
-      saved: false,
-      favorite: false,
-    });
-    // Removing it from favorites keeps it saved
-    await setRecipeFavorite(t.db, ana, "rcpFav0002", false);
-    expect(await recipeStateFor(t.db, ana, "rcpFav0002")).toEqual({ saved: true, favorite: false });
+    expect((await listSavedRecipes(t.db, rui)).map((r) => r.id)).toEqual(["rcpSave001"]);
   });
 
   it("guardadas: a lista e a exportação levam todas, também acima de 100", async () => {
@@ -667,17 +652,17 @@ describe("livro de receitas: favoritas, recentes e pôr no dia (dois utilizadore
     expect((await loadDay(t.db, ana)).items).toEqual(before);
   });
 
-  it("exportar inclui as recentes, as favoritas e as receitas do dia; apagar a conta leva tudo", async () => {
+  it("exportar inclui as recentes, as guardadas e as receitas do dia; apagar a conta leva tudo", async () => {
     const id = await createUser(t.db);
     await onboard(id);
     await recipeWithIngredients("rcpExp0002");
     await recordRecipeHistory(t.db, id, "rcpExp0002");
-    await setRecipeFavorite(t.db, id, "rcpExp0002", true);
+    await setRecipeSaved(t.db, id, "rcpExp0002", true);
     await applyRecipeToDay(t.db, id, "rcpExp0002", "jantar", FOOD_INDEX);
     const exported = await exportUserData(t.db, id);
     expect(exported.recentRecipes.map((r) => r.id)).toEqual(["rcpExp0002"]);
     expect(exported.mealRecipes).toEqual([{ meal: "jantar", recipeId: "rcpExp0002" }]);
-    expect(exported.savedRecipes[0]?.favorite).toBe(true);
+    expect(exported.savedRecipes.map((r) => r.id)).toEqual(["rcpExp0002"]);
 
     await t.db.delete(user).where(eq(user.id, id));
     for (const [table, col] of [

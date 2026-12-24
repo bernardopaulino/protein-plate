@@ -12,13 +12,13 @@ import { getDb } from "../db/client";
 import { applyRecipeToDay, applyRecipesToDay } from "../services/day";
 import { getRecipe } from "../recipes/queries";
 import { loadProfile, restrictionsOf, type Profile } from "../services/profile";
-import { recipeStateFor, setRecipeFavorite, setRecipeSaved } from "../services/user-recipes";
+import { isRecipeSaved, setRecipeSaved } from "../services/user-recipes";
 import { countedAction, invalid, unauthorized, type Result } from "./shared";
 
 // Server Actions: the user ID always comes from the session; everything from the client goes
 // through Zod. All of them go through `countedAction` (ops counters: rejections and exceptions).
 
-// The user's recipes: saving, favorites, history and using them in the day.
+// The user's recipes: saving, history and using them in the day.
 
 const recipeIdSchema = z.string().regex(/^[0-9a-zA-Z]{6,20}$/);
 
@@ -46,7 +46,6 @@ export type RecipeState =
   | {
       signedIn: true;
       saved: boolean;
-      favorite: boolean;
       /** The user's meals (empty until the form is completed) for "Usar no meu dia". */
       meals: Meal[];
       /** What to eat with the recipe when it stays below the meal's target. */
@@ -85,8 +84,8 @@ export const recipeStateAction = countedAction(
     const session = await getSession();
     if (!session) return { ok: true, data: { signedIn: false } };
     const db = getDb();
-    const [state, profile, recipe] = await Promise.all([
-      recipeStateFor(db, session.user.id, parsed.data.recipeId),
+    const [saved, profile, recipe] = await Promise.all([
+      isRecipeSaved(db, session.user.id, parsed.data.recipeId),
       loadProfile(db, session.user.id),
       getRecipe(db, parsed.data.recipeId),
     ]);
@@ -95,31 +94,10 @@ export const recipeStateAction = countedAction(
       ok: true,
       data: {
         signedIn: true,
-        ...state,
+        saved,
         meals: ready?.meals ?? [],
         topUp: ready ? topUpFor(recipe, ready) : null,
       },
-    };
-  },
-);
-
-export const setRecipeFavoriteAction = countedAction(
-  async (input: unknown): Promise<Result<{ saved: boolean; favorite: boolean }>> => {
-    const session = await getSession();
-    if (!session) return unauthorized;
-    const parsed = z
-      .object({ recipeId: recipeIdSchema, favorite: z.boolean() })
-      .strict()
-      .safeParse(input);
-    if (!parsed.success) return invalid;
-    return {
-      ok: true,
-      data: await setRecipeFavorite(
-        getDb(),
-        session.user.id,
-        parsed.data.recipeId,
-        parsed.data.favorite,
-      ),
     };
   },
 );

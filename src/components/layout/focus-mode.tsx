@@ -18,13 +18,15 @@ export function useFocusMode(): boolean {
  * App screens: on phones they fill the screen from the top (`ScreenHero`), without the site header;
  * nowhere do they have the site footer (the language and the legal pages are in "Perfil").
  */
-const APP_SCREENS = ["/o-meu-dia", "/conta"];
+const isAppScreen = (pathname: string) =>
+  ["/o-meu-dia", "/receitas", "/conta"].includes(pathname) || pathname.startsWith("/receitas/");
+
 /** Forms with their own fixed action bar: the site header stays, the footer goes. */
-const WITHOUT_FOOTER = [...FOCUS_PATHS, ...APP_SCREENS, "/conta/preferencias"];
+const FORMS = [...FOCUS_PATHS, "/conta/preferencias"];
 
 /** Hides the site header on phones in the app screens (from md up it holds the navigation). */
 export function HeaderFrame({ children }: { children: ReactNode }) {
-  const inApp = APP_SCREENS.includes(usePathname());
+  const inApp = isAppScreen(usePathname());
   return (
     <header
       className={cn("sticky top-0 z-40 border-b border-border/80 bg-bg", inApp && "max-md:hidden")}
@@ -36,7 +38,8 @@ export function HeaderFrame({ children }: { children: ReactNode }) {
 
 /** The site footer: only on the public pages. */
 export function FooterFrame({ children }: { children: ReactNode }) {
-  return WITHOUT_FOOTER.includes(usePathname()) ? null : children;
+  const pathname = usePathname();
+  return isAppScreen(pathname) || FORMS.includes(pathname) ? null : children;
 }
 
 /** Renders its children except in focus mode. */

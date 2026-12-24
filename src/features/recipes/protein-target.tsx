@@ -11,7 +11,7 @@ import { formatProtein } from "@/domain/protein";
 import { RECIPE_TARGET } from "@/domain/recipe-options";
 import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
-import { clampTarget, roundedMealTarget, typedTarget } from "./recipe-form-state";
+import { clampTarget, roundedMealTarget, typedTarget } from "./recipe-request";
 
 /**
  * Protein per serving: the meal's goal (by default) or a custom value. The field text can be
@@ -72,13 +72,12 @@ export function ProteinTargetField({
   ];
 
   return (
-    <fieldset className="min-w-0 border-t-2 border-text pt-4 [&>legend]:float-left [&>legend]:mb-3 [&>legend]:w-full [&>legend]:px-0 [&>legend~*]:clear-both">
-      <legend className="px-1 font-display text-lg font-bold">{t("protein")}</legend>
+    <div>
       <RadioGroup
         aria-label={t("protein")}
         value={value.custom}
         onValueChange={(custom) => value.choose(custom)}
-        className="mt-2 grid gap-2 sm:grid-cols-2"
+        className="grid gap-2 sm:grid-cols-2"
       >
         {options.map((option) => {
           const on = value.custom === option.custom;
@@ -147,6 +146,6 @@ export function ProteinTargetField({
           </p>
         </div>
       ) : null}
-    </fieldset>
+    </div>
   );
 }

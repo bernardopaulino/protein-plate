@@ -254,35 +254,22 @@
   },
   "recipes": {
     "title": "Recipes",
-    "lead": "Turn what you eat into dishes: generate one recipe or the whole day, save the ones you like and put them in your day.",
     "saved": "Saved",
     "savedEmpty": "You haven't saved any recipes yet. Open a recipe and tap \"Save\".",
     "form": {
-      "title": "New recipe",
-      "foods": "Foods",
+      "foods": "Foods you have",
       "foodsCount": "{count} of {max}",
-      "meal": "Meal",
       "time": "Maximum time",
       "minutes": "{minutes} min",
       "servings": "Servings",
       "submit": "Generate recipe",
       "generating": "Cooking up your recipe…",
       "generatingHint": "It takes a few seconds.",
-      "mealTarget": "Goal for this meal: ≈ {grams} g per serving.",
-      "preWorkout": "Pre-workout",
-      "autoFoods": "From the foods you like, we pick a base that reaches this meal's goal. Each new recipe brings a different combination.",
-      "pickFoods": "I want to use foods I have",
+      "pickFoods": "Choose foods",
       "pickHint": "Pick up to {max}. We fill in whatever's missing (a protein source, a side) with foods you like.",
       "pickHintLight": "Since it's a light meal, we only show foods that fit it.",
       "chosen": "Chosen foods",
       "removeFood": "Remove {food}",
-      "autoInstead": "I'd rather you pick for me",
-      "more": "More options",
-      "moreSummary": "Up to {minutes} min · {servings, plural, one {# serving} other {# servings}}",
-      "summary": "Your recipe",
-      "summaryTarget": "Protein per serving",
-      "summaryAuto": "We pick",
-      "summaryChosen": "{count, plural, one {# chosen} other {# chosen}}",
       "protein": "Protein per serving",
       "proteinMeal": "The meal's goal",
       "proteinMealHint": "≈ {grams} g, from your plan",
@@ -293,11 +280,18 @@
       "proteinMore": "5 g more",
       "proteinNote": "Between {min} and {max} g. The app adjusts the amounts to get there.",
       "equipment": "How do you want to cook?",
-      "equipmentHint": "We start with what you have at home. Pick only what you want to use for this recipe.",
       "noCooking": "No cooking",
       "noCookingHint": "Just put it together, with foods you can eat without any preparation.",
       "equipmentReset": "Use what I have at home",
-      "summaryEquipment": "Kitchen"
+      "question": "What do you want to cook?",
+      "wholeDay": "The whole day",
+      "summary": "≈ {grams} g of protein · up to {minutes} min{servings, plural, one {} other { · # servings}}",
+      "with": "With {foods}",
+      "adjust": "Adjust",
+      "adjustDone": "Done",
+      "submitDay": "Generate my day",
+      "generatingDay": "Cooking {count} recipes…",
+      "quotaShort": "You have {remaining, plural, =0 {no new recipes} one {# new recipe} other {# new recipes}} left today, and the whole day needs {count}. There are more tomorrow, or generate one recipe at a time."
     },
     "errors": {
       "invalid_request": "Something in the request didn't make sense to us. Check your choices and try again.",
@@ -336,8 +330,6 @@
       "useError": "We couldn't change your day. Try again.",
       "saveError": "We couldn't save that. Try again.",
       "seeDay": "See my day",
-      "favorite": "Favorite",
-      "markFavorite": "Mark as favorite",
       "requested": "You asked for {target} g per serving.",
       "cookWith": "Made for: {list}",
       "noCooking": "No cooking",
@@ -345,50 +337,10 @@
     },
     "recent": "Recent",
     "recentEmpty": "The recipes you generate show up here.",
-    "favoritesOnly": "Favorites only",
-    "favorite": "Favorite",
-    "markFavorite": "Mark {title} as favorite",
-    "unmarkFavorite": "Remove {title} from favorites",
-    "start": {
-      "single": {
-        "title": "One recipe",
-        "body": "For one meal, with the protein and the appliances you want.",
-        "cta": "Generate a recipe"
-      },
-      "day": {
-        "title": "The whole day",
-        "body": "One recipe for each meal of your day, already matched to each meal's goal.",
-        "cta": "Generate my day"
-      }
-    },
-    "library": {
-      "title": "Your recipe book",
-      "tabs": "Saved and recent recipes",
-      "allMeals": "All",
-      "mealFilter": "Filter by meal",
-      "noneForMeal": "You don't have any recipes for this meal here yet.",
-      "savedCount": "Saved",
-      "recentCount": "Recent"
-    },
-    "day": {
-      "title": "The whole day in recipes",
-      "lead": "One recipe for each meal of your day, each with that meal's goal and different foods.",
-      "meals": "Your meals",
-      "mealsHint": "They come from your plan. Change them in Account → My preferences.",
-      "options": "Options",
-      "total": "Day total",
-      "quota": "This uses {count} of today's new recipes. You still have {remaining}.",
-      "quotaShort": "You have {remaining, plural, =0 {no new recipes} one {# new recipe} other {# new recipes}} left today, and the whole day needs {count}. There are more tomorrow, or generate one recipe at a time.",
-      "submit": "Generate my day",
-      "generating": "Cooking {count} recipes…",
-      "generatingHint": "We make them all at the same time. It takes a few seconds."
-    },
     "dayView": {
       "title": "Your day in recipes",
-      "lead": "One recipe for each meal. Open each one to see the steps.",
       "total": "Protein for the day",
       "ofTarget": "of {target} g",
-      "open": "See recipe",
       "apply": "Put the whole day in my day",
       "applyHint": "Each meal of your day gets one serving of its recipe.",
       "applied": "Done: your day now has these recipes.",
@@ -400,8 +352,10 @@
       "empty": "We couldn't find these recipes. Generate a new day.",
       "kcalTotal": "≈ {kcal} kcal for the day",
       "pending": "Making the {meal} recipe…",
-      "progress": "{done} of {total} recipes ready"
-    }
+      "progress": "{done} of {total} recipes ready",
+      "recipes": "The day's recipes"
+    },
+    "tabs": "Saved and recent recipes"
   },
   "account": {
     "title": "Profile",

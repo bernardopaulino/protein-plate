@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarCheck, Check, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import type { Meal } from "@/domain/meals";
 import { Link } from "@/i18n/navigation";
 import { applyRecipeDayAction } from "@/server/actions/recipes";
 
-/** "Pôr o dia todo no meu dia": each meal becomes one serving of its recipe. */
+/** "Pôr o dia todo no meu dia": each meal becomes one serving of its recipe. On the hero block. */
 export function ApplyDay({ recipes }: { recipes: { recipeId: string; meal: Meal }[] }) {
   const t = useTranslations("recipes.dayView");
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
@@ -20,29 +20,12 @@ export function ApplyDay({ recipes }: { recipes: { recipeId: string; meal: Meal 
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-card border border-primary/40 bg-primary-soft p-5">
-      <p className="flex items-center gap-2 font-display text-lg font-bold">
-        <CalendarCheck aria-hidden className="size-5 text-primary" />
-        {t("apply")}
-      </p>
-      <p className="text-sm">{t("applyHint")}</p>
-      <div aria-live="polite">
-        {status === "done" ? (
-          <p className="flex flex-wrap items-center gap-2 font-semibold">
-            <Check aria-hidden className="size-5 text-primary" />
-            {t("applied")}
-            <Link href="/o-meu-dia" className="text-primary underline underline-offset-4">
-              {t("seeDay")}
-            </Link>
-          </p>
-        ) : status === "error" ? (
-          <p className="font-semibold">{t("applyError")}</p>
-        ) : null}
-      </div>
+    <div className="mt-5">
       {status !== "done" ? (
         <Button
-          type="button"
-          className="self-start"
+          variant="hero"
+          size="lg"
+          className="w-full"
           onClick={() => void apply()}
           disabled={status === "loading"}
         >
@@ -50,6 +33,21 @@ export function ApplyDay({ recipes }: { recipes: { recipeId: string; meal: Meal 
           {t("apply")}
         </Button>
       ) : null}
+      <div aria-live="polite">
+        {status === "done" ? (
+          <p className="flex flex-wrap items-center gap-2 font-semibold">
+            <Check aria-hidden className="size-5" />
+            {t("applied")}
+            <Link href="/o-meu-dia" className="underline underline-offset-4">
+              {t("seeDay")}
+            </Link>
+          </p>
+        ) : (
+          <p className="mt-3 text-hero-muted">
+            {t(status === "error" ? "applyError" : "applyHint")}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { FoodCard } from "@/components/protein/food-card";
 import { DayTotal } from "@/components/protein/day-total";
 import { PortionStepper } from "@/components/protein/portion-stepper";
 import { ProteinNumber } from "@/components/protein/protein-number";
-import { RecipeCard } from "@/components/protein/recipe-card";
+import { RecipeRow } from "@/components/protein/recipe-row";
 import { OptionCard } from "@/components/option-card";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -88,18 +88,11 @@ export function UiShowcase() {
         onChange={setChips}
         multiple
       />
-      <RecipeCard
+      <RecipeRow
         title="Salada de grão com atum"
-        summary="Rápida, fresca e com 35 g de proteína por dose."
-        proteinPerServing={35}
-        perServingLabel="por dose"
-        minutesLabel="10 min"
-        href="#"
-        renderLink={({ href, className, children }) => (
-          <a href={href} className={className}>
-            {children}
-          </a>
-        )}
+        detail="Almoço · 10 min"
+        protein={35}
+        href="/dev/ui"
       />
       <div className="flex flex-wrap gap-2">
         <Button>Principal</Button>

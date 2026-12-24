@@ -1,19 +1,19 @@
-import { ArrowRight, Clock, LoaderCircle, RefreshCw } from "lucide-react";
-import { UiIcon } from "@/components/ui-icon";
+import { LoaderCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { HeroBar, ScreenHero } from "@/components/layout/screen-hero";
 import { ProteinNumber } from "@/components/protein/protein-number";
+import { RecipeRow } from "@/components/protein/recipe-row";
 import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/cn";
+import { FOOD_INDEX } from "@/content/catalog";
 import { formatKcal, kcalPerServingOf } from "@/domain/calories";
-import { MEALS, type Meal } from "@/domain/meals";
+import type { StoredRecipe } from "@/domain/contracts/recipe";
+import type { Meal } from "@/domain/meals";
 import { formatProtein } from "@/domain/protein";
-import { FOOD_INDEX, foodName, recipeFoods } from "@/content/catalog";
-import { ApplyDay } from "./apply-day";
-import { DayJobProgress } from "./day-job-progress";
-import { MealGlyph } from "@/components/wheel/sector-glyph";
 import { Link } from "@/i18n/navigation";
 import { HTML_LANG, type Locale } from "@/i18n/routing";
-import type { StoredRecipe } from "@/domain/contracts/recipe";
+import { ApplyDay } from "./apply-day";
+import { DayJobProgress } from "./day-job-progress";
+import { WHOLE_DAY } from "./recipe-request";
 
 export interface DayRecipesViewProps {
   locale: Locale;
@@ -28,9 +28,9 @@ export interface DayRecipesViewProps {
 }
 
 /**
- * The day as recipes: each one's protein and the total against the goal,
- * "Pôr o dia todo no meu dia" and, with "Calorias" on, calories per serving and for the day
- * (computed by the app).
+ * The day as recipes: the total against the goal and "Pôr o dia todo no meu dia" in the block, one
+ * line per recipe below. With "Calorias" on, calories per serving and for the day (computed by the
+ * app).
  */
 export async function DayRecipesView({
   locale,
@@ -42,6 +42,7 @@ export async function DayRecipesView({
 }: DayRecipesViewProps) {
   const waiting = pending?.meals ?? [];
   const t = await getTranslations("recipes.dayView");
+  const tr = await getTranslations("recipes");
   const td = await getTranslations("recipes.detail");
   const tc = await getTranslations("common");
   const tm = await getTranslations("meals");
@@ -49,145 +50,117 @@ export async function DayRecipesView({
   const total = day.reduce((sum, d) => sum + d.recipe.proteinPerServingG, 0);
   const kcalOf = (recipe: StoredRecipe) =>
     kcalPerServingOf(recipe.ingredients, recipe.servings, FOOD_INDEX);
-  const kcalTotal = showKcal ? day.reduce((sum, d) => sum + kcalOf(d.recipe), 0) : null;
-
-  if (day.length === 0 && waiting.length === 0) {
-    return (
-      <div className="pb-8">
-        <h1 className="text-2xl font-semibold lg:text-3xl">{t("title")}</h1>
-        <p className="mt-4 text-muted">{t("empty")}</p>
-        <Link className={cn(buttonVariants(), "mt-4")} href="/receitas/dia">
-          {t("again")}
-        </Link>
-      </div>
-    );
-  }
+  const again = { pathname: "/receitas", query: { refeicao: WHOLE_DAY } };
+  const nothing = day.length === 0 && waiting.length === 0;
 
   return (
-    <div className="pb-8">
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold lg:text-3xl">{t("title")}</h1>
-          <p className="mt-2 max-w-2xl text-muted">{t("lead")}</p>
-        </div>
-        <div className="self-start rounded-card border border-border bg-surface px-5 py-3 lg:self-auto">
-          <p className="flex items-baseline gap-2">
-            <span className="sr-only">{t("total")}:</span>
-            <ProteinNumber value={total} size="xl" className="text-primary" />
-            <span className="whitespace-nowrap text-muted tabular">
-              {t("ofTarget", { target: formatProtein(dailyTargetG, lang) })}
-            </span>
-          </p>
-          {kcalTotal !== null ? (
-            <p className="mt-1 text-sm text-muted tabular">
-              {t("kcalTotal", { kcal: formatKcal(kcalTotal, lang) })}
+    <div className="grid gap-x-12 gap-y-6 pb-24 md:pb-12 lg:grid-cols-[minmax(20rem,5fr)_minmax(0,7fr)] lg:items-start xl:gap-x-20">
+      <ScreenHero className="lg:sticky lg:top-24">
+        <HeroBar back={{ href: "/receitas", label: tr("title") }} />
+        <h1 className="text-2xl font-semibold tracking-[-0.03em]">{t("title")}</h1>
+        {nothing ? (
+          <>
+            <p className="mt-2 text-hero-muted">{t("empty")}</p>
+            <Link
+              className={buttonVariants({ variant: "hero", size: "lg", className: "mt-5 w-full" })}
+              href={again}
+            >
+              {t("again")}
+            </Link>
+          </>
+        ) : (
+          <>
+            <p className="mt-4 flex flex-wrap items-baseline gap-x-3">
+              <span className="sr-only">{t("total")}:</span>
+              <ProteinNumber
+                value={total}
+                className="text-[4.5rem] leading-none font-semibold tracking-[-0.05em]"
+                unitClassName="ml-1.5 text-[0.36em] tracking-normal text-hero-muted"
+              />
+              <span className="text-lg text-hero-muted tabular">
+                {t("ofTarget", { target: formatProtein(dailyTargetG, lang) })}
+              </span>
             </p>
-          ) : null}
-        </div>
-      </div>
+            {showKcal ? (
+              <p className="mt-1 text-hero-muted tabular">
+                {t("kcalTotal", {
+                  kcal: formatKcal(
+                    day.reduce((sum, d) => sum + kcalOf(d.recipe), 0),
+                    lang,
+                  ),
+                })}
+              </p>
+            ) : null}
+            <p role="status" className="mt-5 text-hero-muted empty:hidden">
+              {waiting.length > 0
+                ? t("progress", {
+                    done: day.length,
+                    total: day.length + waiting.length + failed.length,
+                  })
+                : null}
+            </p>
+            {waiting.length === 0 ? (
+              <ApplyDay recipes={day.map(({ meal, recipe }) => ({ recipeId: recipe.id, meal }))} />
+            ) : null}
+          </>
+        )}
+      </ScreenHero>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-        {pending && waiting.length > 0 ? (
-          <DayJobProgress jobId={pending.jobId} settled={day.length + failed.length} />
-        ) : null}
-        <p role="status" className="sr-only">
-          {waiting.length > 0
-            ? t("progress", {
-                done: day.length,
-                total: day.length + waiting.length + failed.length,
-              })
-            : ""}
-        </p>
-        <ol className="flex flex-col gap-3">
-          {day.map(({ meal, recipe }) => {
-            const foods = recipeFoods(recipe.ingredients).map((f) => foodName(f, locale));
-            return (
+      {pending && waiting.length > 0 ? (
+        <DayJobProgress jobId={pending.jobId} settled={day.length + failed.length} />
+      ) : null}
+      {nothing ? null : (
+        <div>
+          <ol aria-label={t("recipes")} className="divide-y divide-border border-b border-border">
+            {day.map(({ meal, recipe }) => (
               <li key={meal}>
-                <Link
+                <RecipeRow
                   href={`/receitas/${recipe.id}`}
-                  className="group flex gap-4 border-t-2 border-text pt-4 pb-2 transition-colors duration-200 hover:border-primary"
+                  title={recipe.title}
+                  detail={[
+                    tm(meal),
+                    td("time", { minutes: recipe.prepMinutes }),
+                    ...(showKcal ? [tc("kcal", { kcal: formatKcal(kcalOf(recipe), lang) })] : []),
+                  ].join(" · ")}
+                  protein={recipe.proteinPerServingG}
+                />
+              </li>
+            ))}
+            {waiting.map((meal) => (
+              <li
+                key={meal}
+                aria-busy="true"
+                className="flex min-h-20 items-center gap-4 py-4 text-muted"
+              >
+                <span className="flex-1">{t("pending", { meal: tm(meal).toLowerCase() })}</span>
+                <LoaderCircle
+                  aria-hidden
+                  className="size-5 animate-spin motion-reduce:animate-none"
+                />
+              </li>
+            ))}
+            {failed.map((meal) => (
+              <li key={meal} className="flex min-h-20 flex-wrap items-center gap-3 py-4">
+                <span className="flex-1">{t("failed", { meal: tm(meal).toLowerCase() })}</span>
+                <Link
+                  className={buttonVariants({ variant: "secondary", size: "sm" })}
+                  href={{ pathname: "/receitas", query: { refeicao: meal } }}
                 >
-                  <UiIcon name={`meal:${meal}`} className="self-start" />
-                  <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="font-display text-xl font-bold transition-colors duration-200 group-hover:text-primary">
-                      {recipe.title}
-                    </span>
-                    <span className="flex items-center gap-2 text-sm font-semibold text-muted">
-                      <MealGlyph meals={MEALS} meal={meal} className="size-5" />
-                      {tm(meal)}
-                    </span>
-                    <span className="line-clamp-2 text-sm text-muted">{foods.join(" · ")}</span>
-                    <span className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                      <span className="flex items-baseline gap-1.5">
-                        <ProteinNumber value={recipe.proteinPerServingG} size="lg" />
-                        <span className="text-muted">{td("perServing")}</span>
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-muted">
-                        <Clock aria-hidden className="size-4" />
-                        {td("time", { minutes: recipe.prepMinutes })}
-                      </span>
-                      {showKcal ? (
-                        <span className="text-muted tabular">
-                          {tc("kcal", { kcal: formatKcal(kcalOf(recipe), lang) })}
-                        </span>
-                      ) : null}
-                      <span className="ml-auto inline-flex items-center gap-1 font-semibold text-primary">
-                        {t("open")}
-                        <ArrowRight
-                          aria-hidden
-                          className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
-                        />
-                      </span>
-                    </span>
-                  </span>
+                  {t("retry")}
                 </Link>
               </li>
-            );
-          })}
-          {waiting.map((meal) => (
-            <li
-              key={meal}
-              aria-busy="true"
-              className="flex items-center gap-3 border-t-2 border-border pt-4 pb-2 text-muted"
-            >
-              <UiIcon name={`meal:${meal}`} />
-              <span className="flex-1">{t("pending", { meal: tm(meal).toLowerCase() })}</span>
-              <LoaderCircle
-                aria-hidden
-                className="size-5 animate-spin motion-reduce:animate-none"
-              />
-            </li>
-          ))}
-          {failed.map((meal) => (
-            <li
-              key={meal}
-              className="flex flex-wrap items-center gap-3 rounded-card border border-dashed border-border p-4"
-            >
-              <UiIcon name={`meal:${meal}`} />
-              <span className="flex-1">{t("failed", { meal: tm(meal).toLowerCase() })}</span>
-              <Link
-                className={buttonVariants({ variant: "secondary", size: "sm" })}
-                href={{ pathname: "/receitas/nova", query: { refeicao: meal } }}
-              >
-                {t("retry")}
-              </Link>
-            </li>
-          ))}
-        </ol>
-
-        <div className="flex flex-col gap-4 lg:sticky lg:top-24">
+            ))}
+          </ol>
           {waiting.length === 0 ? (
-            <ApplyDay recipes={day.map(({ meal, recipe }) => ({ recipeId: recipe.id, meal }))} />
+            <Link
+              href={again}
+              className="mt-2 inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              {t("again")}
+            </Link>
           ) : null}
-          <Link
-            className={cn(buttonVariants({ variant: "ghost" }), "self-start")}
-            href="/receitas/dia"
-          >
-            <RefreshCw aria-hidden />
-            {t("again")}
-          </Link>
         </div>
-      </div>
+      )}
     </div>
   );
 }

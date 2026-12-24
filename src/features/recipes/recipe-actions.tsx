@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, BookmarkCheck, Check, RefreshCw, Share2, Star, Utensils } from "lucide-react";
+import { Bookmark, BookmarkCheck, Check, RefreshCw, Share2, Utensils } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -9,11 +9,9 @@ import { isMeal, type Meal } from "@/domain/meals";
 import { formatPortions } from "@/domain/protein";
 import { Link } from "@/i18n/navigation";
 import { HTML_LANG } from "@/i18n/routing";
-import { cn } from "@/lib/cn";
 import {
   applyRecipeToDayAction,
   recipeStateAction,
-  setRecipeFavoriteAction,
   setRecipeSavedAction,
   type RecipeState,
 } from "@/server/actions/recipes";
@@ -99,10 +97,8 @@ function UseInDay({
   );
 }
 
-type SignedIn = Extract<RecipeState, { signedIn: true }>;
-
 /**
- * Save, favorite, use in the day, share and generate another. The recipe page is the same for
+ * Save, use in the day, share and generate another. The recipe page is the same for
  * everyone (public cache); the person's state comes afterwards, from the browser.
  */
 export function RecipeActions({
@@ -136,34 +132,14 @@ export function RecipeActions({
   const me = state?.signedIn === true ? state : null;
 
   /** Shows the change at once; if it can't be saved, goes back and says so. */
-  const change = async (
-    next: Pick<SignedIn, "saved" | "favorite">,
-    save: () => Promise<Partial<Pick<SignedIn, "saved" | "favorite">> | null>,
-  ) => {
-    if (!me) return;
-    setMessage(null);
-    setState({ ...me, ...next });
-    const stored = await save().catch(() => null);
-    setState(stored ? { ...me, ...next, ...stored } : me);
-    if (!stored) setMessage(t("saveError"));
-  };
-
-  const toggleSaved = () => {
+  const toggleSaved = async () => {
     if (!me) return;
     const saved = !me.saved;
-    return change({ saved, favorite: saved && me.favorite }, async () => {
-      const result = await setRecipeSavedAction({ recipeId, saved });
-      return result.ok ? { saved: result.data, favorite: result.data && me.favorite } : null;
-    });
-  };
-
-  const toggleFavorite = () => {
-    if (!me) return;
-    const favorite = !me.favorite;
-    return change({ saved: me.saved || favorite, favorite }, async () => {
-      const result = await setRecipeFavoriteAction({ recipeId, favorite });
-      return result.ok ? result.data : null;
-    });
+    setMessage(null);
+    setState({ ...me, saved });
+    const result = await setRecipeSavedAction({ recipeId, saved }).catch(() => null);
+    setState(result?.ok ? { ...me, saved: result.data } : me);
+    if (!result?.ok) setMessage(t("saveError"));
   };
 
   const share = async () => {
@@ -199,24 +175,14 @@ export function RecipeActions({
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
         {me ? (
-          <>
-            <Button
-              variant={me.saved ? "soft" : "secondary"}
-              onClick={toggleSaved}
-              aria-pressed={me.saved}
-            >
-              {me.saved ? <BookmarkCheck aria-hidden /> : <Bookmark aria-hidden />}
-              {me.saved ? t("saved") : t("save")}
-            </Button>
-            <Button
-              variant={me.favorite ? "soft" : "secondary"}
-              onClick={toggleFavorite}
-              aria-pressed={me.favorite}
-            >
-              <Star aria-hidden className={cn(me.favorite && "fill-accent")} />
-              {me.favorite ? t("favorite") : t("markFavorite")}
-            </Button>
-          </>
+          <Button
+            variant={me.saved ? "soft" : "secondary"}
+            onClick={toggleSaved}
+            aria-pressed={me.saved}
+          >
+            {me.saved ? <BookmarkCheck aria-hidden /> : <Bookmark aria-hidden />}
+            {me.saved ? t("saved") : t("save")}
+          </Button>
         ) : state ? (
           <Link className={buttonVariants({ variant: "secondary" })} href="/entrar">
             <Bookmark aria-hidden />

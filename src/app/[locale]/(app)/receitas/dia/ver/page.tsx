@@ -50,7 +50,7 @@ export default async function DayRecipesViewPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const query = await searchParams;
-  const { session, profile } = await requireProfile(locale, "/receitas/dia");
+  const { session, profile } = await requireProfile(locale, "/receitas");
   const db = getDb();
   const job =
     typeof query.job === "string" ? await loadDayJob(db, session.user.id, query.job) : null;

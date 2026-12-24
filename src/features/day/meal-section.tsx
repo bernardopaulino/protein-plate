@@ -193,7 +193,7 @@ export function MealSection({
               <Link
                 className={buttonVariants({ variant: "ghost", size: "sm" })}
                 href={{
-                  pathname: "/receitas/nova",
+                  pathname: "/receitas",
                   query: { refeicao: meal, alimentos: recipeFoods.slice(0, 6).join(",") },
                 }}
               >

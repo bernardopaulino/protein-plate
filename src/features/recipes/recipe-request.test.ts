@@ -1,18 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { recipeRequestSchema } from "@/domain/contracts/recipe";
+import { recipeDayRequestSchema, recipeRequestSchema } from "@/domain/contracts/recipe";
 import { RECIPE_MAX_CHOSEN } from "@/domain/recipe-base";
 import { RECIPE_TARGET } from "@/domain/recipe-options";
 import {
   clampServings,
   clampTarget,
-  initialMealFor,
+  initialChoiceFor,
   initialMinutesFor,
   initialSelection,
+  recipeDayRequestBody,
   recipeRequestBody,
   roundedMealTarget,
   typedTarget,
-  type RecipeFormValues,
-} from "./recipe-form-state";
+  type RecipeValues,
+} from "./recipe-request";
 
 describe("proteína à escolha", () => {
   it("fica inteira e dentro dos limites", () => {
@@ -38,11 +39,12 @@ describe("proteína à escolha", () => {
 });
 
 describe("valores iniciais", () => {
-  it("só aceita uma refeição da pessoa", () => {
-    expect(initialMealFor("jantar", ["almoco", "jantar"])).toBe("jantar");
-    expect(initialMealFor("ceia", ["almoco", "jantar"])).toBe("almoco");
-    expect(initialMealFor("qualquer", ["jantar"])).toBe("jantar");
-    expect(initialMealFor(null, [])).toBe("almoco");
+  it("só aceita uma refeição da pessoa ou o dia todo", () => {
+    expect(initialChoiceFor("jantar", ["almoco", "jantar"])).toBe("jantar");
+    expect(initialChoiceFor("ceia", ["almoco", "jantar"])).toBe("almoco");
+    expect(initialChoiceFor("qualquer", ["jantar"])).toBe("jantar");
+    expect(initialChoiceFor(null, [])).toBe("almoco");
+    expect(initialChoiceFor("dia", ["almoco", "jantar"])).toBe("dia");
   });
 
   it("alimentos sem repetidos, só os permitidos, até ao máximo", () => {
@@ -65,10 +67,9 @@ describe("valores iniciais", () => {
 });
 
 describe("corpo do pedido", () => {
-  const base: RecipeFormValues = {
+  const base: RecipeValues = {
     meal: "almoco",
-    picking: false,
-    selected: ["peito-frango"],
+    selected: [],
     minutes: 20,
     servings: 1,
     locale: "pt",
@@ -90,7 +91,6 @@ describe("corpo do pedido", () => {
   it("leva os alimentos escolhidos, a proteína e o equipamento quando mudam", () => {
     const body = recipeRequestBody({
       ...base,
-      picking: true,
       selected: ["peito-frango", "arroz-branco"],
       customTarget: true,
       target: 55,
@@ -100,6 +100,13 @@ describe("corpo do pedido", () => {
     expect(body.foodIds).toEqual(["peito-frango", "arroz-branco"]);
     expect(body.targetProteinG).toBe(55);
     expect(body.equipment).toEqual([]);
+  });
+
+  it("o dia todo leva só o que se aplica a todas as receitas", () => {
+    const body = recipeDayRequestBody({ ...base, equipmentChanged: true });
+    expect(body).toEqual({ maxMinutes: 20, servings: 1, locale: "pt", equipment: ["stove"] });
+    expect(recipeDayRequestSchema.safeParse(body).success).toBe(true);
+    expect(recipeDayRequestBody(base)).not.toHaveProperty("equipment");
   });
 
   it("a variante fica entre 1 e 3", () => {
