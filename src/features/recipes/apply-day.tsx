@@ -25,7 +25,7 @@ export function ApplyDay({ recipes }: { recipes: { recipeId: string; meal: Meal 
         <Button
           variant="hero"
           size="lg"
-          className="w-full"
+          className="w-full px-3 whitespace-normal"
           onClick={() => void apply()}
           disabled={status === "loading"}
         >

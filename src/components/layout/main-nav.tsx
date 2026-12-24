@@ -65,12 +65,14 @@ export function TopNav() {
 
 /** Screens with their own bottom action bar (the onboarding form) or with no app yet. */
 const WITHOUT_BOTTOM_NAV = ["/comecar", "/conta/preferencias", "/entrar"];
+/** A recipe has "Pôr no meu dia" there. */
+const RECIPE_PAGE = /^\/receitas\/[^/]+$/;
 
 export function BottomNav() {
   const t = useTranslations("nav");
   const isActive = useActive();
   const pathname = usePathname();
-  if (WITHOUT_BOTTOM_NAV.includes(pathname)) return null;
+  if (WITHOUT_BOTTOM_NAV.includes(pathname) || RECIPE_PAGE.test(pathname)) return null;
   return (
     <nav
       aria-label={t("label")}

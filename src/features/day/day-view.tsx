@@ -164,7 +164,7 @@ export function DayView({
   };
 
   return (
-    <div className="grid gap-x-12 gap-y-6 pb-24 md:pb-12 lg:grid-cols-[minmax(20rem,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start xl:gap-x-20">
+    <div className="grid grid-cols-1 gap-x-12 gap-y-6 pb-24 md:pb-12 lg:grid-cols-[minmax(20rem,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start xl:gap-x-20">
       <div className="flex min-w-0 flex-col gap-6">
         <ScreenHero>
           <div className="mb-5 flex items-center justify-between">

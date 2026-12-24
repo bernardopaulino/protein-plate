@@ -4,7 +4,10 @@ import { openMeal } from "./support/day";
 
 test.use({ storageState: ONBOARDED_STATE });
 
-test("gerar uma receita (modelo simulado) a partir de uma refeição do dia", async ({ page }) => {
+test("gerar uma receita (modelo simulado) a partir de uma refeição do dia", async ({
+  page,
+  browser,
+}) => {
   await page.goto("/o-meu-dia");
   await expect(page.getByRole("heading", { name: "Hoje" })).toBeVisible();
 
@@ -29,6 +32,15 @@ test("gerar uma receita (modelo simulado) a partir de uma refeição do dia", as
   // The recipe page opens without an account and has a long public cache
   const response = await page.request.get(page.url(), { headers: { cookie: "" } });
   expect(response.headers()["cache-control"]).toContain("public");
+
+  // A visitor is offered to sign in, and comes back to this recipe
+  const path = new URL(page.url()).pathname;
+  const visitor = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  const shared = await visitor.newPage();
+  await shared.goto(path);
+  await shared.getByRole("link", { name: "Entrar para pôr no meu dia" }).click();
+  await expect(shared).toHaveURL((url) => url.searchParams.get("next") === path);
+  await visitor.close();
 });
 
 test.describe("conta própria (o limite é de 5 receitas por minuto por conta)", () => {
@@ -60,7 +72,7 @@ test.describe("conta própria (o limite é de 5 receitas por minuto por conta)",
     await page.getByRole("button", { name: "Pôr no meu dia" }).click();
     await expect(page.getByText("Feito: Jantar atualizado no teu dia.")).toBeVisible();
     await page.getByRole("button", { name: "Guardar receita" }).click();
-    await expect(page.getByRole("button", { name: "Guardada" })).toHaveAttribute(
+    await expect(page.getByRole("button", { name: "Guardar receita" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );

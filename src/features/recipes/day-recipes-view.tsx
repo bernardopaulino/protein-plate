@@ -54,7 +54,7 @@ export async function DayRecipesView({
   const nothing = day.length === 0 && waiting.length === 0;
 
   return (
-    <div className="grid gap-x-12 gap-y-6 pb-24 md:pb-12 lg:grid-cols-[minmax(20rem,5fr)_minmax(0,7fr)] lg:items-start xl:gap-x-20">
+    <div className="grid grid-cols-1 gap-x-12 gap-y-6 pb-24 md:pb-12 lg:grid-cols-[minmax(20rem,5fr)_minmax(0,7fr)] lg:items-start xl:gap-x-20">
       <ScreenHero className="lg:sticky lg:top-24">
         <HeroBar back={{ href: "/receitas", label: tr("title") }} />
         <h1 className="text-2xl font-semibold tracking-[-0.03em]">{t("title")}</h1>

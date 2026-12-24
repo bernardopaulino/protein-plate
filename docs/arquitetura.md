@@ -120,7 +120,7 @@ Regras à parte, também no ESLint:
 
 | Onde | O quê |
 | --- | --- |
-| `src/**/*.test.ts` | Unitários ao lado do código: o domínio (com fast-check; cobertura de `src/domain`) e a lógica das features, que vive em módulos sem React (`recipe-form-state.ts`, `catalog-filters.ts`, `onboarding/draft.ts`) |
+| `src/**/*.test.ts` | Unitários ao lado do código: o domínio (com fast-check; cobertura de `src/domain`) e a lógica das features, que vive em módulos sem React (`recipe-request.ts`, `catalog-filters.ts`, `onboarding/draft.ts`) |
 | `tests/unit/` | Unitários transversais: mensagens pt/en coerentes, modelos 3D existentes |
 | `tests/integration/` | Serviços e rotas contra uma D1 local real, com duas pessoas por rota |
 | `tests/e2e/` | Playwright contra o `preview` (o Worker como em produção), com axe |
