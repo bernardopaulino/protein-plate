@@ -1,11 +1,9 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
 import { formatKcal } from "@/domain/calories";
 import { formatProtein, missingGrams, roundForDisplay } from "@/domain/protein";
 import { HTML_LANG } from "@/i18n/routing";
-import { cn } from "@/lib/cn";
 import { ProteinNumber } from "./protein-number";
 
 /** Each meal's protein, in day order: one stretch of the bar. */
@@ -15,25 +13,20 @@ export interface DaySegment {
 }
 
 /**
- * The day in one number: the protein so far on the brand's dark green, what is missing in words
- * (never red, in an aria-live region) and a bar with one stretch per meal. `children` go at the
- * top (the screen's title and its options).
+ * The day in one number: the protein so far, what is missing in words (never red, in an aria-live
+ * region) and a bar with one stretch per meal. Goes on the --hero block (`ScreenHero`).
  */
 export function DayTotal({
   total,
   target,
   segments,
   kcal,
-  className,
-  children,
 }: {
   total: number;
   target: number;
   segments: readonly DaySegment[];
   /** Calories of the day's foods (only with "Calorias" on; information, never a goal). */
   kcal?: number;
-  className?: string;
-  children?: ReactNode;
 }) {
   const t = useTranslations("today");
   const lang = HTML_LANG[useLocale()];
@@ -43,11 +36,7 @@ export function DayTotal({
   const full = Math.max(total, target, 1);
 
   return (
-    <section
-      aria-label={t("progressLabel")}
-      className={cn("flex flex-col bg-hero text-on-hero", className)}
-    >
-      {children}
+    <section aria-label={t("progressLabel")} className="flex flex-col">
       <p className="flex flex-wrap items-baseline gap-x-3">
         <ProteinNumber
           value={total}

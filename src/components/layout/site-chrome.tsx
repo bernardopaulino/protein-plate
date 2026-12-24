@@ -26,6 +26,7 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   const t = useTranslations("footer");
+  const tn = useTranslations("nav");
   const locale = useLocale();
   return (
     <FooterFrame>
@@ -40,6 +41,14 @@ export function SiteFooter() {
             <p className="max-w-md">{t("source")}</p>
           </div>
           <ul className="flex gap-4">
+            <li>
+              <Link
+                href="/alimentos"
+                className="inline-flex min-h-11 items-center underline underline-offset-4 hover:no-underline"
+              >
+                {tn("foods")}
+              </Link>
+            </li>
             <li>
               <Link
                 href="/privacidade"

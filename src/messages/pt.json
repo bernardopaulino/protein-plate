@@ -8,7 +8,6 @@
   "nav": {
     "label": "Navegação principal",
     "today": "Hoje",
-    "explore": "Explorar",
     "foods": "Alimentos",
     "recipes": "Receitas",
     "profile": "Perfil",
@@ -405,19 +404,15 @@
     }
   },
   "account": {
-    "title": "Conta",
-    "lead": "A tua meta, as tuas preferências e as receitas guardadas.",
+    "title": "Perfil",
     "signIn": "Entrar",
     "signInWith": "Continuar com {provider}",
     "providersMissing": "O login ainda não está configurado neste ambiente.",
     "error": "Não conseguimos entrar. Tenta outra vez.",
     "hello": "Olá, {name}",
     "helloAnon": "Olá",
-    "goal": "Meta e preferências",
-    "goalValue": "{grams} g por dia · {count} refeições",
-    "editGoal": "Mudar",
+    "goalValue": "por dia, em {count, plural, one {# refeição} other {# refeições}}",
     "export": "Exportar os meus dados",
-    "exportHint": "Um ficheiro JSON com a tua meta, as tuas preferências, o teu dia e as receitas guardadas.",
     "signOut": "Sair",
     "delete": {
       "title": "Apagar conta",
@@ -432,7 +427,8 @@
       "loading": "A preparar a tua conta…"
     },
     "preferences": "As minhas preferências",
-    "preferencesHint": "Meta, refeições, restrições, alimentos e cozinha."
+    "allFoods": "Todos os alimentos",
+    "language": "Língua"
   },
   "legal": {
     "privacyTitle": "Política de privacidade",

@@ -8,7 +8,6 @@
   "nav": {
     "label": "Main navigation",
     "today": "Today",
-    "explore": "Explore",
     "foods": "Foods",
     "recipes": "Recipes",
     "profile": "Profile",
@@ -405,19 +404,15 @@
     }
   },
   "account": {
-    "title": "Account",
-    "lead": "Your goal, your preferences and your saved recipes.",
+    "title": "Profile",
     "signIn": "Sign in",
     "signInWith": "Continue with {provider}",
     "providersMissing": "Sign-in isn't set up in this environment yet.",
     "error": "We couldn't sign you in. Try again.",
     "hello": "Hi, {name}",
     "helloAnon": "Hi",
-    "goal": "Goal and preferences",
-    "goalValue": "{grams} g a day · {count} meals",
-    "editGoal": "Change",
+    "goalValue": "a day, over {count, plural, one {# meal} other {# meals}}",
     "export": "Export my data",
-    "exportHint": "A JSON file with your goal, your preferences, your day and your saved recipes.",
     "signOut": "Sign out",
     "delete": {
       "title": "Delete account",
@@ -432,7 +427,8 @@
       "loading": "Getting your account ready…"
     },
     "preferences": "My preferences",
-    "preferencesHint": "Goal, meals, restrictions, foods and kitchen."
+    "allFoods": "All foods",
+    "language": "Language"
   },
   "legal": {
     "privacyTitle": "Privacy policy",

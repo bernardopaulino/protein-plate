@@ -26,7 +26,7 @@ test("ver a app sem conta: a demo abre o dia, não se apaga e leva a criar conta
   // The shared account can't be deleted
   await page.goto("/conta");
   await expect(page.getByText("Estás na demo.")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Apagar conta" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Apagar conta" })).toHaveCount(0);
 
   // "Criar a minha conta" ends the demo session
   await page.getByRole("button", { name: "Criar a minha conta" }).click();

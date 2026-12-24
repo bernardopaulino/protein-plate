@@ -39,14 +39,17 @@ export function UiShowcase() {
         <ProteinNumber value={160} size="hero" className="text-primary" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <DayTotal total={137} target={160} segments={SEGMENTS} className="rounded-card p-6" />
-        <DayTotal
-          total={163}
-          target={160}
-          segments={[...SEGMENTS, { key: "ceia", value: 26 }]}
-          kcal={1850}
-          className="rounded-card p-6"
-        />
+        <div className="rounded-card bg-hero p-6 text-on-hero">
+          <DayTotal total={137} target={160} segments={SEGMENTS} />
+        </div>
+        <div className="rounded-card bg-hero p-6 text-on-hero">
+          <DayTotal
+            total={163}
+            target={160}
+            segments={[...SEGMENTS, { key: "ceia", value: 26 }]}
+            kcal={1850}
+          />
+        </div>
       </div>
       <div className="flex items-center justify-between">
         <span>Skyr natural</span>

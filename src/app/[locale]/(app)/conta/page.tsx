@@ -32,16 +32,14 @@ export default async function AccountPage({
   const { session, profile } = await requireProfile(locale, "/conta");
   const demo = isDemoUser(session.user.id);
   return (
-    <div className="pb-8">
-      {demo ? <DemoBanner /> : null}
-      <AccountView
-        name={session.user.name}
-        sessionCreatedAt={session.createdAt}
-        providers={availableProviders()}
-        deleteRequested={query.apagar === "1"}
-        goal={{ grams: profile.dailyTargetG, meals: profile.meals.length }}
-        demo={demo}
-      />
-    </div>
+    <AccountView
+      name={session.user.name}
+      sessionCreatedAt={session.createdAt}
+      providers={availableProviders()}
+      deleteRequested={query.apagar === "1"}
+      goal={{ grams: profile.dailyTargetG, meals: profile.meals.length }}
+      demo={demo}
+      notice={demo ? <DemoBanner /> : undefined}
+    />
   );
 }

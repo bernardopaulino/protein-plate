@@ -3,6 +3,7 @@
 import { Shuffle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ScreenHero } from "@/components/layout/screen-hero";
 import { DayTotal } from "@/components/protein/day-total";
 import { Button } from "@/components/ui/button";
 import { CATALOG, FOOD_INDEX, foodNameById } from "@/content/catalog";
@@ -165,14 +166,7 @@ export function DayView({
   return (
     <div className="grid gap-x-12 gap-y-6 pb-24 md:pb-12 lg:grid-cols-[minmax(20rem,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start xl:gap-x-20">
       <div className="flex min-w-0 flex-col gap-6">
-        {/* Phones: from edge to edge and up to the top of the screen, in place of the site header */}
-        <DayTotal
-          total={total}
-          target={target}
-          segments={meals.map((m) => ({ key: m, value: mealProtein(items, m, FOOD_INDEX) }))}
-          kcal={kcalOn ? totalKcal(items, FOOD_INDEX) : undefined}
-          className="-mx-4 -mt-6 px-5 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-7 sm:-mx-6 sm:px-6 md:mx-0 md:mt-0 md:rounded-card md:px-7 md:pt-4"
-        >
+        <ScreenHero>
           <div className="mb-5 flex items-center justify-between">
             <h1 className="text-lg font-semibold">{t("title")}</h1>
             <DayOptions
@@ -182,7 +176,13 @@ export function DayView({
               onKcalChange={(next) => void setKcalOn(next)}
             />
           </div>
-        </DayTotal>
+          <DayTotal
+            total={total}
+            target={target}
+            segments={meals.map((m) => ({ key: m, value: mealProtein(items, m, FOOD_INDEX) }))}
+            kcal={kcalOn ? totalKcal(items, FOOD_INDEX) : undefined}
+          />
+        </ScreenHero>
         <SaveStatus status={status} onRetry={retry} />
         {notice}
       </div>

@@ -171,7 +171,8 @@ Plano. A profundidade vem de `surface` sobre `bg` e do filete. Sem sombras em bo
 - **OptionCard** (formulário, cozinha): `surface` com filete fino, ícone de linha num quadrado `bg` de 40 px; selecionado com borda e fundo `primary-soft` e o ícone em verde. Sem molas nem brilho.
 - **Listas:** linhas com filetes; nome 600, porção em muted e o `ProteinNumber` à direita. Sem imagens.
 - **UiIcon** (`src/components/ui-icon.tsx`): o mapa único de ícones (refeições, intensidade, dietas, alergénios, equipamento, grupos), tipado pelas chaves.
-- **DayTotal:** o número do dia no bloco `hero`, com uma barra de 10 px, um troço por refeição.
+- **ScreenHero:** o bloco `hero` no topo de cada ecrã da app: no telemóvel de borda a borda, no lugar do cabeçalho; desde 768 px, um cartão. Leva o título (1,25rem) e uma só coisa: o número ou a ação do ecrã.
+- **DayTotal:** o número do dia no `ScreenHero`, com uma barra de 10 px, um troço por refeição.
 - **Refeição** (`MealSection`): uma linha que abre no próprio sítio, sem caixa.
 - **Folha inferior** (`BottomSheet`): `surface`, 12 px; adicionar alimento e opções.
 - **A Roda** (SVG): só na página inicial, fatias de cor lisa com o nome no aro; no desktop dá lugar ao prato 3D. Os alimentos do prato têm a paleta do Kenney recolorida nos tons da marca (`scripts/assets/brand-food-texture.ts`): quentes puxados ao acento, verdes ao verde da marca, e azuis, roxos e rosas trocados pela escala creme-verde das refeições.

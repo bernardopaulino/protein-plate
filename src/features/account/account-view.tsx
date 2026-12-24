@@ -1,15 +1,16 @@
 "use client";
 
-import { ChevronRight, Download, LogOut, SlidersHorizontal, Trash2 } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { formatProtein } from "@/domain/protein";
-import { Link, useRouter } from "@/i18n/navigation";
-import { HTML_LANG } from "@/i18n/routing";
+import { useEffect, useState, type ReactNode } from "react";
+import { ScreenHero } from "@/components/layout/screen-hero";
+import { ProteinNumber } from "@/components/protein/protein-number";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { HTML_LANG, type Locale } from "@/i18n/routing";
 import { authClient } from "@/lib/auth-client";
 import type { SocialProvider } from "@/lib/auth-providers";
+import { cn } from "@/lib/cn";
 import { clearLegacyStorage } from "@/lib/legacy-storage";
 import { exportDataAction } from "@/server/actions/account";
 
@@ -21,7 +22,27 @@ const DeleteAccountDialog = dynamic(() =>
 /** Deleting the account requires a session younger than this (matches Better Auth's freshAge). */
 const FRESH_MS = 5 * 60 * 1000;
 
-/** Account: goal and preferences, export, sign out and delete account. */
+const ROW =
+  "group flex min-h-14 w-full items-center gap-4 py-3 text-left font-semibold disabled:opacity-50";
+
+/** What a row that opens another page shows: its name, a detail and the arrow. */
+function RowContent({ detail, children }: { detail?: ReactNode; children: ReactNode }) {
+  return (
+    <>
+      <span className="flex-1">{children}</span>
+      {detail ? <span className="font-normal text-muted">{detail}</span> : null}
+      <ChevronRight
+        aria-hidden
+        className="size-5 shrink-0 text-muted transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+      />
+    </>
+  );
+}
+
+/**
+ * "Perfil": the daily goal in one number and, below, one line per thing to do. It is also where the
+ * language and the legal pages live, since the app screens have no site footer.
+ */
 export function AccountView({
   name,
   sessionCreatedAt,
@@ -29,6 +50,7 @@ export function AccountView({
   deleteRequested,
   goal,
   demo = false,
+  notice,
 }: {
   name: string;
   sessionCreatedAt: number;
@@ -37,11 +59,16 @@ export function AccountView({
   goal: { grams: number; meals: number };
   /** The shared demo account: it can't be deleted (the cron resets it instead). */
   demo?: boolean;
+  /** Shown below the goal (the demo account's banner). */
+  notice?: ReactNode;
 }) {
   const t = useTranslations("account");
   const tc = useTranslations("common");
+  const tf = useTranslations("footer");
+  const tl = useTranslations("lang");
   const locale = useLocale();
-  const lang = HTML_LANG[locale];
+  const other: Locale = locale === "pt" ? "en" : "pt";
+  const pathname = usePathname();
   const router = useRouter();
   const [deleting, setDeleting] = useState(deleteRequested);
   // Stays mounted after the first time, so closing can animate
@@ -83,24 +110,11 @@ export function AccountView({
     URL.revokeObjectURL(url);
   };
 
-  const signOut = async () => {
+  /** Signs out or deletes the account; both end on the home page, with nothing left behind. */
+  const leave = async (action: () => Promise<{ error: unknown }>) => {
     setBusy(true);
     setError(false);
-    const { error: failed } = await authClient.signOut();
-    if (failed) {
-      setBusy(false);
-      setError(true);
-      return;
-    }
-    clearLegacyStorage();
-    router.push("/");
-    router.refresh();
-  };
-
-  const deleteAccount = async () => {
-    setBusy(true);
-    setError(false);
-    const { error: failed } = await authClient.deleteUser();
+    const { error: failed } = await action();
     if (failed) {
       setBusy(false);
       setError(true);
@@ -112,83 +126,96 @@ export function AccountView({
   };
 
   return (
-    <div className="flex flex-col gap-5">
-      <h1 className="text-2xl font-semibold lg:text-3xl">
-        {name ? t("hello", { name: name.split(" ")[0] ?? name }) : t("helloAnon")}
-      </h1>
-
-      <div className="flex max-w-3xl flex-col border-t-2 border-text">
-        <Link
-          href="/conta/preferencias"
-          className="group flex items-center gap-4 border-b border-border py-5 transition-colors"
-        >
-          <span className="flex size-12 items-center justify-center rounded-full bg-primary-soft text-primary">
-            <SlidersHorizontal aria-hidden className="size-6" />
-          </span>
-          <span className="flex-1">
-            <span className="block font-display text-xl font-bold transition-colors group-hover:text-primary">
-              {t("preferences")}
-            </span>
-            <span className="block text-muted">
-              {t("goalValue", { grams: formatProtein(goal.grams, lang), count: goal.meals })}
-            </span>
-            <span className="block text-sm text-muted">{t("preferencesHint")}</span>
-          </span>
-          <ChevronRight
-            aria-hidden
-            className="size-5 text-muted transition-transform group-hover:translate-x-0.5"
+    <div className="mx-auto flex max-w-2xl flex-col gap-6 pb-24 md:pb-12">
+      <ScreenHero>
+        <h1 className="flex min-h-11 items-center text-lg font-semibold">
+          {name ? t("hello", { name: name.split(" ")[0] ?? name }) : t("helloAnon")}
+        </h1>
+        <p className="mt-5 flex flex-wrap items-baseline gap-x-3">
+          <ProteinNumber
+            value={goal.grams}
+            className="text-[5.5rem] leading-none font-semibold tracking-[-0.05em]"
+            unitClassName="ml-1.5 text-[0.36em] tracking-normal text-hero-muted"
           />
-        </Link>
+          <span className="text-lg text-hero-muted">{t("goalValue", { count: goal.meals })}</span>
+        </p>
+      </ScreenHero>
+      {notice}
 
-        <section className="border-b border-border py-5">
-          <h2 className="text-xl font-bold">{t("export")}</h2>
-          <p className="mt-1 text-muted">{t("exportHint")}</p>
-          <Button variant="secondary" className="mt-3" onClick={exportData} disabled={busy}>
-            <Download aria-hidden />
+      <ul className="divide-y divide-border border-b border-border">
+        <li>
+          <Link href="/conta/preferencias" className={ROW}>
+            <RowContent>{t("preferences")}</RowContent>
+          </Link>
+        </li>
+        <li>
+          <Link href="/alimentos" className={ROW}>
+            <RowContent>{t("allFoods")}</RowContent>
+          </Link>
+        </li>
+        <li>
+          <Link href={pathname} locale={other} hrefLang={HTML_LANG[other]} className={ROW}>
+            <RowContent detail={<span lang={HTML_LANG[other]}>{tl("switch")}</span>}>
+              {t("language")}
+            </RowContent>
+          </Link>
+        </li>
+        <li>
+          <button type="button" onClick={exportData} disabled={busy} className={ROW}>
             {t("export")}
-          </Button>
-        </section>
-
+          </button>
+        </li>
+        <li>
+          <Link href="/privacidade" className={ROW}>
+            <RowContent>{tf("privacy")}</RowContent>
+          </Link>
+        </li>
+        <li>
+          <Link href="/termos" className={ROW}>
+            <RowContent>{tf("terms")}</RowContent>
+          </Link>
+        </li>
+        <li>
+          <button
+            type="button"
+            onClick={() => void leave(() => authClient.signOut())}
+            disabled={busy}
+            className={ROW}
+          >
+            {t("signOut")}
+          </button>
+        </li>
         {demo ? null : (
-          <section className="border-b border-border py-5">
-            <h2 className="text-xl font-bold">{t("delete.title")}</h2>
-            <p className="mt-1 text-muted">{t("delete.body")}</p>
-            <Button
-              variant="secondary"
-              className="mt-3"
+          <li>
+            <button
+              type="button"
               onClick={() => {
                 setDialogUsed(true);
                 setDeleting(true);
               }}
+              className={cn(ROW, "text-muted")}
             >
-              <Trash2 aria-hidden />
               {t("delete.title")}
-            </Button>
-            {dialogUsed ? (
-              <DeleteAccountDialog
-                open={deleting}
-                onOpenChange={(next) => {
-                  setDeleting(next);
-                  setError(false);
-                }}
-                fresh={fresh}
-                provider={provider}
-                providers={providers}
-                busy={busy}
-                error={error}
-                onConfirm={deleteAccount}
-              />
-            ) : null}
-          </section>
+            </button>
+          </li>
         )}
-      </div>
+      </ul>
 
-      <div>
-        <Button variant="ghost" onClick={signOut} disabled={busy}>
-          <LogOut aria-hidden />
-          {t("signOut")}
-        </Button>
-      </div>
+      {dialogUsed && !demo ? (
+        <DeleteAccountDialog
+          open={deleting}
+          onOpenChange={(next) => {
+            setDeleting(next);
+            setError(false);
+          }}
+          fresh={fresh}
+          provider={provider}
+          providers={providers}
+          busy={busy}
+          error={error}
+          onConfirm={() => void leave(() => authClient.deleteUser())}
+        />
+      ) : null}
 
       {error && !deleting ? (
         <p role="alert" className="font-semibold">
