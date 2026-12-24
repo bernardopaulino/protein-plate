@@ -6,6 +6,7 @@ import { buildExampleDay } from "./example-day";
 import { indexFoods } from "./food";
 import { DEFAULT_COMBINATIONS } from "./meals";
 import { totalProtein, type PlanItem } from "./protein";
+import { limitGroup } from "./serving-limits";
 import { SUGGESTION_COUNT, closeTheGoal, missingProtein, recipeTopUp } from "./suggestions";
 
 const fixtureIndex = indexFoods(FIXTURE_FOODS);
@@ -208,6 +209,8 @@ describe("recipeTopUp: o que juntar a uma receita que fica abaixo da meta", () =
   it("sugere um complemento da refeição, nunca carne, peixe, whey ou o que a receita já leva", () => {
     const first = topUp(52)!;
     expect(first.covers).toBe(true);
+    // A food that left the catalog doesn't get in the way
+    expect(topUp(52, ["ja-nao-existe"])).toEqual(first);
     const second = topUp(52, [first.foodId])!;
     expect(second.foodId).not.toBe(first.foodId);
     for (const s of [first, second]) {
@@ -216,6 +219,13 @@ describe("recipeTopUp: o que juntar a uma receita que fica abaixo da meta", () =
         food.category,
       );
       expect(food.moments).toContain("almoco");
+    }
+  });
+
+  it("a receita já tem feijão: o complemento não é outra leguminosa", () => {
+    for (let protein = 20; protein < 60; protein += 5) {
+      const food = index.get(topUp(protein, ["feijao-preto"])!.foodId)!;
+      expect(limitGroup(food)).toBeNull();
     }
   });
 

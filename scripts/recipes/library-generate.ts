@@ -28,7 +28,7 @@ import {
   PROMPT_VERSION,
   buildRecipePrompt,
   type RecipePromptInput,
-} from "../../src/server/ai/prompts/recipe.v6";
+} from "../../src/server/ai/prompts/recipe.v7";
 import {
   mergeDuplicateIngredients,
   proteinPerServing,

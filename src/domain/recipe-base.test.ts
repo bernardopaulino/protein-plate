@@ -6,7 +6,7 @@ import { ALLERGENS, type Food } from "./food";
 import { MEALS, isLightMeal, type Meal } from "./meals";
 import { allowedFoods, DIETS } from "./preferences";
 import { RECIPE_MAX_CHOSEN, recipeBase, servesLightMeal } from "./recipe-base";
-import { isMeatOrFish, proteinReachOf } from "./serving-limits";
+import { isMeatOrFish, limitGroup, proteinReachOf } from "./serving-limits";
 
 const ALLOWED = allowedFoods(FOODS, { diet: "omnivore", allergies: [] }).filter(
   (f) => f.role !== "pantry",
@@ -131,6 +131,29 @@ describe("base da receita", () => {
       });
       expect(base.filter(isMeatOrFish).length).toBeLessThanOrEqual(1);
       expect(proteinReachOf(base)).toBeGreaterThanOrEqual(70 * 0.8);
+    }
+  });
+
+  it("vegana com uma meta alta: um segundo feijão só entra se ainda acrescentar proteína", () => {
+    const vegan = allowedFoods(FOODS, { diet: "vegan", allergies: [] }).filter(
+      (f) => f.role !== "pantry",
+    );
+    for (let seed = 0; seed < 100; seed++) {
+      const base = recipeBase({
+        meal: "almoco",
+        chosen: [],
+        foods: vegan,
+        preferred: new Set(),
+        preWorkout: false,
+        seed,
+        targetG: 70,
+      });
+      const sources = base.filter((f) => f.role === "protein");
+      const reach = proteinReachOf(sources);
+      for (const f of sources.filter((s) => limitGroup(s) === "pulses")) {
+        expect(reach - proteinReachOf(sources.filter((s) => s !== f))).toBeGreaterThan(0);
+      }
+      expect(reach, `seed ${seed}`).toBeGreaterThanOrEqual(50);
     }
   });
 

@@ -3,7 +3,13 @@ import { MAX_MINUTES_OPTIONS, RECIPE_LIMITS, type MaxMinutes } from "@/domain/co
 import type { FoodIndex } from "@/domain/food";
 import { proteinPerServingOf } from "@/domain/recipe-fit";
 import { RECIPE_TARGET_ACCEPT } from "@/domain/recipe-options";
-import { MEAT_FISH_MAX_G, meatFishGrams, servingMaxGrams } from "@/domain/serving-limits";
+import {
+  GROUP_MAX_G,
+  LIMIT_GROUPS,
+  groupGrams,
+  servingMaxGrams,
+  type LimitGroup,
+} from "@/domain/serving-limits";
 
 /**
  * Schema of the model's response, the SAME for every request. The API compiles one grammar per
@@ -52,6 +58,12 @@ export function mergeDuplicateIngredients(output: RecipeOutput): RecipeOutput {
   };
 }
 
+/** Each shared limit, as the model reads it in the error. */
+const GROUP_NAMES: Record<LimitGroup, string> = {
+  meatFish: "a carne e o peixe",
+  pulses: "as leguminosas",
+};
+
 /** Protein per serving, computed by the app from the TCA (never by the AI). */
 export const proteinPerServing = proteinPerServingOf;
 
@@ -95,9 +107,12 @@ export function recipeProblem(
       return `${ingredient.foodId} tem ${Math.round(perServing)} g por dose (máximo ${max} g)`;
     }
   }
-  const meatFish = meatFishGrams(output.ingredients, context.foods) / context.servings;
-  if (meatFish > MEAT_FISH_MAX_G) {
-    return `a carne e o peixe somam ${Math.round(meatFish)} g por dose (máximo ${MEAT_FISH_MAX_G} g)`;
+  for (const group of LIMIT_GROUPS) {
+    const grams = groupGrams(group, output.ingredients, context.foods) / context.servings;
+    const max = GROUP_MAX_G[group];
+    if (grams > max) {
+      return `${GROUP_NAMES[group]} somam ${Math.round(grams)} g por dose (máximo ${max} g)`;
+    }
   }
   const protein = proteinPerServing(output.ingredients, context.servings, context.foods);
   const { min, max } = RECIPE_LIMITS.proteinPerServing;

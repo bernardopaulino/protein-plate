@@ -3,55 +3,81 @@ import { defaultPortion, type Category, type Food, type FoodIndex } from "./food
 /**
  * What a person realistically eats in one meal. Every place that picks amounts (the example day,
  * the suggestions, the recipes and their validation) uses these limits: a high protein target is
- * reached with a complement (chickpeas, eggs, cheese), never with 400 g of chicken.
+ * reached with a complement (chickpeas, eggs, cheese), never with 400 g of chicken or 700 g of beans.
  */
 
-/** Meat, fish and seafood (canned too) in one meal, all added up. */
-export const MEAT_FISH_MAX_G = 200;
+/** Foods that share one limit per meal, all added up. */
+export const LIMIT_GROUPS = ["meatFish", "pulses"] as const;
+export type LimitGroup = (typeof LIMIT_GROUPS)[number];
+
+export const GROUP_MAX_G = {
+  /** Meat, fish and seafood (canned too). */
+  meatFish: 200,
+  /** Beans, chickpeas, lentils, peas, edamame and soybeans. */
+  pulses: 300,
+} as const satisfies Record<LimitGroup, number>;
+
 /** Usual portions of any other protein source in one meal. */
 const SOURCE_PORTIONS = 2;
-/** Usual portions of sides and pantry in one meal. */
-const SIDE_PORTIONS = 3;
+/** Usual portions of carbs, vegetables, fruit and nuts in one meal. */
+const SIDE_PORTIONS = 2;
+/** Usual portions of pantry foods: they are small (a clove of garlic, a spoon of olive oil). */
+const PANTRY_PORTIONS = 3;
 /** Eggs come one by one: 3 are still a normal omelette. */
 const EGGS_MIN_LIMIT_G = 150;
 
 const MEAT_FISH: ReadonlySet<Category> = new Set(["carne", "peixe", "marisco", "conservas"]);
 
-export const isMeatOrFish = (food: Pick<Food, "category">) => MEAT_FISH.has(food.category);
+type Grouped = Pick<Food, "category" | "weightBasis">;
 
-/** The most of a food in one serving, in grams (meat and fish also share `MEAT_FISH_MAX_G`). */
+/** The shared limit a food counts for, or null (only its own limit applies). */
+export function limitGroup(food: Grouped): LimitGroup | null {
+  if (MEAT_FISH.has(food.category)) return "meatFish";
+  // Soy eaten as beans (edamame, cooked soybeans); tofu and tempeh are sold ready and don't count
+  const soybeans = food.category === "soja" && food.weightBasis === "cooked";
+  return food.category === "leguminosas" || soybeans ? "pulses" : null;
+}
+
+export const isMeatOrFish = (food: Grouped) => limitGroup(food) === "meatFish";
+
+/** The most of a food in one serving, in grams (foods in a group also share `GROUP_MAX_G`). */
 export function servingMaxGrams(food: Food): number {
   const portion = defaultPortion(food).grams;
+  if (food.role === "pantry") return PANTRY_PORTIONS * portion;
   if (food.role !== "protein") return SIDE_PORTIONS * portion;
   const max = SOURCE_PORTIONS * portion;
-  if (isMeatOrFish(food)) return Math.min(MEAT_FISH_MAX_G, max);
+  const group = limitGroup(food);
+  if (group) return Math.min(GROUP_MAX_G[group], max);
   return food.category === "ovos" ? Math.max(EGGS_MIN_LIMIT_G, max) : max;
 }
 
-/** Grams of meat and fish in a list of ingredients. */
-export function meatFishGrams(
+/** Grams that still fit in a food's shared limit, given what the meal already has. */
+export function groupRoom(food: Food, others: readonly { food: Food; grams: number }[]): number {
+  const group = limitGroup(food);
+  if (!group) return Number.POSITIVE_INFINITY;
+  const used = others.reduce((sum, o) => (limitGroup(o.food) === group ? sum + o.grams : sum), 0);
+  return Math.max(0, GROUP_MAX_G[group] - used);
+}
+
+/** Grams of a group's foods in a list of ingredients. */
+export function groupGrams(
+  group: LimitGroup,
   ingredients: readonly { foodId: string; grams: number }[],
   foods: FoodIndex,
 ): number {
   return ingredients.reduce((sum, i) => {
     const food = foods.get(i.foodId);
-    return food && isMeatOrFish(food) ? sum + i.grams : sum;
+    return food && limitGroup(food) === group ? sum + i.grams : sum;
   }, 0);
 }
 
 /** The most protein these foods give together in one serving, within the limits. */
 export function proteinReachOf(foods: readonly Food[]): number {
-  let meatLeft = MEAT_FISH_MAX_G;
-  let total = 0;
+  const taken: { food: Food; grams: number }[] = [];
   for (const food of [...foods].sort((a, b) => b.proteinPer100g - a.proteinPer100g)) {
-    let grams = servingMaxGrams(food);
-    if (isMeatOrFish(food)) {
-      grams = Math.min(grams, meatLeft);
-      meatLeft -= grams;
-    }
-    total += (grams * food.proteinPer100g) / 100;
+    taken.push({ food, grams: Math.min(servingMaxGrams(food), groupRoom(food, taken)) });
   }
-  return total;
+  return taken.reduce((sum, t) => sum + (t.grams * t.food.proteinPer100g) / 100, 0);
 }
 
 /** The most protein one food gives in one serving. */

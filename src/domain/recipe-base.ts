@@ -33,6 +33,8 @@ export const needsBoiling = (f: Food) =>
 
 /** Protein sources in one recipe when the app picks them: a main one and up to two complements. */
 const MAX_SOURCES = 3;
+/** A complement has to add at least this much (a second kind of beans shares the first's limit). */
+const COMPLEMENT_MIN_G = 5;
 
 export interface RecipeBaseInput {
   meal: Meal;
@@ -115,10 +117,13 @@ export function recipeBase(input: RecipeBaseInput): Food[] {
   const has = (test: (f: Food) => boolean) => base.some(test);
 
   const target = input.targetG ?? 0;
-  const reach = () => proteinReachOf(base.filter((f) => f.role === "protein"));
+  const sources = () => base.filter((f) => f.role === "protein");
+  const reach = () => proteinReachOf(sources());
+  /** What a food adds to the sources already there, within the limits they share. */
+  const adds = (f: Food) => proteinReachOf([...sources(), f]) - reach();
   const protein = (f: Food) => f.role === "protein";
   const reaches = (needed: number) => (f: Food) => protein(f) && proteinReach(f) >= needed;
-  const complement = (f: Food) => protein(f) && !isMeatOrFish(f);
+  const complement = (f: Food) => protein(f) && !isMeatOrFish(f) && adds(f) >= COMPLEMENT_MIN_G;
   const room = () => base.length < RECIPE_MAX_CHOSEN;
 
   // If the person chose the proteins, the app respects that (it only adjusts the amounts later)
@@ -130,10 +135,10 @@ export function recipeBase(input: RecipeBaseInput): Food[] {
     else pick(enough, protein);
     // Realistic amounts don't reach the target: complements, not more meat or fish
     while (
-      base.filter(protein).length < MAX_SOURCES &&
+      sources().length < MAX_SOURCES &&
       reach() < target * REACH_MIN &&
       room() &&
-      pick((f) => complement(f) && proteinReach(f) >= target * REACH_MIN - reach(), complement)
+      pick((f) => complement(f) && adds(f) >= target * REACH_MIN - reach(), complement)
     );
   }
   // Protein always goes in; sides only if there is room

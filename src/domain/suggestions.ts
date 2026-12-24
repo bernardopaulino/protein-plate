@@ -8,7 +8,7 @@ import {
   totalProtein,
   type PlanItem,
 } from "./protein";
-import { MEAT_FISH_MAX_G, isMeatOrFish } from "./serving-limits";
+import { groupRoom, isMeatOrFish, limitGroup } from "./serving-limits";
 import { RECIPE_TARGET_TOLERANCE } from "./recipe-options";
 
 /** How many suggestions the "Para fechar a meta" panel shows. */
@@ -60,21 +60,18 @@ function bestMealFor(food: Food, gaps: ReadonlyMap<Meal, number>): Meal | undefi
   return best;
 }
 
-/** Grams of meat and fish already in each meal. */
-function meatFishByMeal(items: readonly PlanItem[], foods: FoodIndex): Map<Meal, number> {
-  const grams = new Map<Meal, number>();
-  for (const item of items) {
-    const food = foods.get(item.foodId);
+/** The foods already in a meal, in grams. */
+function mealFoods(items: readonly PlanItem[], meal: Meal, foods: FoodIndex) {
+  return items.flatMap((item) => {
+    const food = item.meal === meal ? foods.get(item.foodId) : undefined;
     const portion = food && findPortion(food, item.portionId);
-    if (!food || !portion || !isMeatOrFish(food)) continue;
-    grams.set(item.meal, (grams.get(item.meal) ?? 0) + portion.grams * item.count);
-  }
-  return grams;
+    return food && portion ? [{ food, grams: portion.grams * item.count }] : [];
+  });
 }
 
 /**
- * Closing the goal: for each protein source, the portions (up to 2, and never more meat and fish
- * than a meal takes) that cover what is missing;
+ * Closing the goal: for each protein source, the portions (up to 2, and never more meat, fish or
+ * pulses than a meal takes) that cover what is missing;
  * sorts by distance from the target, penalizing what takes more work; returns 3 from different
  * categories. If none covers it all, the ones that come closest.
  */
@@ -90,7 +87,6 @@ export function closeTheGoal(input: CloseGoalInput): CloseGoalResult {
       ([m, t]) => [m, t - mealProtein([...input.items], m, input.foodIndex)] as const,
     ),
   );
-  const meatFish = meatFishByMeal(input.items, input.foodIndex);
   const inPlan = new Set(input.items.map((i) => i.foodId));
 
   const scored = input.foods
@@ -101,8 +97,8 @@ export function closeTheGoal(input: CloseGoalInput): CloseGoalResult {
       const portion = defaultPortion(food);
       const perPortion = portionProtein(food, portion.id, 1);
       if (perPortion <= 0) return [];
-      const room = (MEAT_FISH_MAX_G - (meatFish.get(meal) ?? 0)) / portion.grams;
-      const max = isMeatOrFish(food) ? Math.min(MAX_COUNT, Math.floor(room * 2) / 2) : MAX_COUNT;
+      const room = groupRoom(food, mealFoods(input.items, meal, input.foodIndex)) / portion.grams;
+      const max = Math.min(MAX_COUNT, Math.floor(room * 2) / 2);
       if (max < 1) return [];
       const count = clamp(ceilToHalf(missing / perPortion), 1, max);
       const protein = perPortion * count;
@@ -144,7 +140,8 @@ export const reachesTarget = (proteinG: number, targetG: number) =>
 
 /**
  * What to eat with a recipe that stays below the meal's target, because realistic amounts don't get
- * there: one food that suits the meal and isn't in the recipe, never more meat or fish.
+ * there: one food that suits the meal and isn't in the recipe, never more meat or fish, nor pulses
+ * on top of the recipe's.
  */
 export function recipeTopUp(input: {
   proteinG: number;
@@ -156,11 +153,18 @@ export function recipeTopUp(input: {
   foodIndex: FoodIndex;
 }): Suggestion | null {
   if (reachesTarget(input.proteinG, input.targetG)) return null;
+  const inRecipe = input.recipeFoodIds.flatMap((id) => input.foodIndex.get(id) ?? []);
+  const hasPulses = inRecipe.some((f) => limitGroup(f) === "pulses");
   const { suggestions } = closeTheGoal({
     target: input.targetG - input.proteinG,
     items: [],
     meals: [input.meal],
-    foods: input.foods.filter((f) => !isMeatOrFish(f) && !input.recipeFoodIds.includes(f.id)),
+    foods: input.foods.filter(
+      (f) =>
+        !isMeatOrFish(f) &&
+        !(hasPulses && limitGroup(f) === "pulses") &&
+        !input.recipeFoodIds.includes(f.id),
+    ),
     foodIndex: input.foodIndex,
   });
   return suggestions[0] ?? null;

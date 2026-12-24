@@ -11,7 +11,7 @@ import { RECIPE_TARGET_ACCEPT, recipeTarget } from "@/domain/recipe-options";
 import { proteinReachOf } from "@/domain/serving-limits";
 import type { AppEnv } from "@/lib/env";
 import { languageModel, mockModel } from "../ai/model";
-import { PROMPT_VERSION, type RecipePromptInput } from "../ai/prompts/recipe.v6";
+import { PROMPT_VERSION, type RecipePromptInput } from "../ai/prompts/recipe.v7";
 import type { Db } from "../db/client-core";
 import type { Log } from "../log";
 import { recipeIngredients, recipes } from "../db/schema";

@@ -2,7 +2,7 @@ import { defaultPortion, type Food } from "@/domain/food";
 import type { Meal } from "@/domain/meals";
 import type { Diet, Equipment } from "@/domain/preferences";
 import type { RecipeRequest } from "@/domain/contracts/recipe";
-import { MEAT_FISH_MAX_G, servingMaxGrams } from "@/domain/serving-limits";
+import { GROUP_MAX_G, servingMaxGrams } from "@/domain/serving-limits";
 
 /**
  * Bumped on every prompt change (part of the cache key and the evals). v2 adds the user's
@@ -10,9 +10,10 @@ import { MEAT_FISH_MAX_G, servingMaxGrams } from "@/domain/serving-limits";
  * recipe (or "no cooking") and steps without quantities (the app can adjust the grams later); v4,
  * without a stove, no pots or boiling water (anything boiled comes in already cooked); v5, the
  * whole prompt in English for English recipes (the Portuguese one is unchanged); v6, realistic
- * amounts: a limit per food and one for all the meat and fish in a serving.
+ * amounts: a limit per food and one for all the meat and fish in a serving; v7, also one for all the
+ * pulses, and sides close to their usual portion.
  */
-export const PROMPT_VERSION = 6;
+export const PROMPT_VERSION = 7;
 
 type Lang = "pt" | "en";
 
@@ -76,7 +77,7 @@ const COPY = {
       `- A pessoa quer ${g} g de proteína por dose: escolhe as quantidades das fontes de proteína para lá chegar, sem passar o máximo de cada uma.`,
     target: (g: number) =>
       `- Aponta para cerca de ${g} g de proteína por dose, sem passar o máximo de cada alimento. Se não der para lá chegar, fica abaixo.`,
-    realistic: `- Quantidades de um prato normal: carne, peixe e marisco somados, no máximo ${MEAT_FISH_MAX_G} g por dose.`,
+    realistic: `- Quantidades de um prato normal: por dose, carne, peixe e marisco somados, no máximo ${GROUP_MAX_G.meatFish} g; feijão, grão, lentilhas e outras leguminosas somados, no máximo ${GROUP_MAX_G.pulses} g (tofu e tempeh não contam para esta soma). Os acompanhamentos ficam perto da porção habitual: não os aumentes para chegar à proteína.`,
     noQuantities: "- Nos passos não escrevas gramas nem quantidades (estão nos ingredientes).",
     limits:
       "- Título até 60 caracteres, resumo até 140, 2 a 8 passos curtos (até 240 caracteres cada).",
@@ -143,7 +144,7 @@ const COPY = {
       `- The person wants ${g} g of protein per serving: choose the amounts of the protein sources to get there, without going over each one's maximum.`,
     target: (g: number) =>
       `- Aim for about ${g} g of protein per serving, without going over each food's maximum. If that can't be reached, stay below.`,
-    realistic: `- Amounts of a normal plate: meat, fish and seafood together, at most ${MEAT_FISH_MAX_G} g per serving.`,
+    realistic: `- Amounts of a normal plate: per serving, meat, fish and seafood together, at most ${GROUP_MAX_G.meatFish} g; beans, chickpeas, lentils and other pulses together, at most ${GROUP_MAX_G.pulses} g (tofu and tempeh don't count towards it). Sides stay close to their usual portion: don't increase them to reach the protein.`,
     noQuantities: "- Don't write grams or amounts in the steps (they are in the ingredients).",
     limits:
       "- Title up to 60 characters, summary up to 140, 2 to 8 short steps (up to 240 characters each).",

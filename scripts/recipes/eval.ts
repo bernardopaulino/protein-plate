@@ -16,7 +16,7 @@ import { indexFoods } from "../../src/domain/food";
 import type { Meal } from "../../src/domain/meals";
 import type { Equipment } from "../../src/domain/preferences";
 import { AI_EFFORT, AI_THINKING } from "../../src/server/ai/model";
-import { PROMPT_VERSION } from "../../src/server/ai/prompts/recipe.v6";
+import { PROMPT_VERSION } from "../../src/server/ai/prompts/recipe.v7";
 import { callRecipeModel } from "../../src/server/recipes/model-call";
 import { proteinPerServing, type RecipeOutput } from "../../src/server/recipes/recipe-rules";
 
