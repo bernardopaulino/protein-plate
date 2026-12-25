@@ -2,6 +2,13 @@
 
 19/12/2026. Ponto de partida para planear a app (Expo / React Native, como prevê a especificação para a v2), sobre o mesmo backend. Estado auditado: `main` em b6290b3, igual ao que está em staging e em produção.
 
+> **Fotografia de 19/12/2026.** A 25/12/2026 a app passou a ter um só ecrã, "Refeições" ([ADR 0009](adr/0009-um-so-ecra-refeicoes.md)), e o [plano](plano-app-mobile.md) foi revisto: onde os dois discordarem, vale o plano. O que mudou desde então:
+>
+> - A semana, os dias marcados e as favoritas saíram do produto; o "Hoje", o livro de receitas e o dia todo juntaram-se nas Refeições. As rotas da secção "API" são agora menos (secção 5.1 do plano).
+> - A UI da web usa Base UI, não shadcn/Radix nem vaul. São 460 mensagens, não 567.
+> - "A revogação da Apple já está feita" só é verdade para o login da web: uma conta criada na app não tem token para revogar (secção 5.3 do plano).
+> - Dos achados laterais, continuam por fazer as cores do `manifest.ts` e os ícones em PNG. O `PRODUCT.md` já está certo, e "registo diário" está outra vez bem em "Fora do MVP".
+
 ## Resumo
 
 O backend está mais perto de servir uma app do que o frontend. O domínio é portável quase sem mudanças e os serviços do servidor já estão separados das Server Actions. Faltam três coisas antes de escrever o primeiro ecrã:

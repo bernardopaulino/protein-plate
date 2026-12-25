@@ -1,40 +1,51 @@
 # Plano da app mobile (React Native + Expo)
 
-19/12/2026. Plano completo para construir a app do Protein Plate sobre o backend que já existe. Parte da [auditoria](auditoria-app-mobile.md) e segue a especificação (`especificacao.md`), que continua a ser a fonte de verdade das regras. As versões citadas são as estáveis de hoje: confirma-as antes de instalar (`npx expo install` escolhe as compatíveis com o SDK).
+Escrito a 19/12/2026 e **revisto a 25/12/2026** para o ecrã único "Refeições" ([ADR 0009](adr/0009-um-so-ecra-refeicoes.md)). Parte da [auditoria](auditoria-app-mobile.md) e segue a [especificação](especificacao.md), que continua a ser a fonte de verdade das regras. As versões citadas são as de 25/12/2026: confirma-as antes de instalar (`npx expo install` escolhe as compatíveis com o SDK).
+
+**O que mudou nesta revisão**
+
+- Um ecrã principal em vez de três separadores: 8 ecrãs em vez de 14, e 17 operações novas na API em vez de 23.
+- Saíram do plano, porque já saíram do produto: "Comi isto hoje", a semana, "Para fechar a meta", favoritas, "Nova receita" e "O dia todo" como ecrãs.
+- O login foi verificado no código do `@better-auth/expo` 1.7.32. Três dúvidas ficaram respondidas e dois passos estavam errados (secção 5.3).
+- Os ADR desta app passam a ser o 0010, o 0011 e o 0012 (o 0009 já existe).
 
 ## 1. Decisões
 
-As quatro primeiras estavam em aberto na auditoria. Este plano usa a opção recomendada; se escolheres outra, mudam as secções indicadas.
+As cinco primeiras esperam a tua confirmação. O plano usa a opção recomendada; se escolheres outra, mudam as secções indicadas.
 
 | # | Decisão | Neste plano | Muda o quê, se for a outra |
 | --- | --- | --- | --- |
 | D1 | Login da app | `@better-auth/expo` (sessão no `expo-secure-store`, o mesmo cookie da web) | Com `bearer`: secções 5.3 e 6.4 |
 | D2 | Onde vive a app | Monorepo neste repositório (npm workspaces) | Com repositório próprio: o `core` passa a ser um pacote publicado (secção 4) |
-| D3 | Plataformas | iOS e Android desde o início, com o iOS a guiar o design | Só uma: menos contas e menos testes nas fases 9 e 10 |
-| D4 | Sem rede | Só leitura do último dia e do livro guardados | Sem nada: sai o persister da secção 6.5 |
-| D5 | Stack de UI | `StyleSheet` com os tokens do `core`, sem NativeWind (a versão 4 usa o Tailwind 3 e a web está no 4) | — |
-| D6 | Navegação | Expo Router, três separadores como na web: Hoje, Explorar, Perfil | — |
-| D7 | Dados | TanStack Query + cliente da API tipado no `core` (Zod nas respostas) | — |
-| D8 | Testes | Vitest no `core`, Jest (`jest-expo`) + Testing Library na app, Maestro para os fluxos | — |
-| D9 | Fora da app | Prato 3D, página inicial de marketing, SEO, backoffice | — |
-| D10 | Notificações | Nenhuma na v1. Depois, só úteis ("O teu dia de receitas está pronto"), nunca de cobrança | — |
+| D3 | Plataformas | iOS e Android desde o início, com o iOS a guiar o design | Só uma: menos contas e menos testes nas fases 8 e 9 |
+| D4 | Sem rede | Só leitura das últimas refeições e das receitas já abertas | Sem nada: sai o cache persistido da secção 6.5 |
+| D5 | Catálogo na app | Fora da v1: os alimentos procuram-se em "Adicionar alimento" e cada um tem a sua página. "Todos os alimentos" continua na web | Com catálogo: mais um ecrã e o `catalog-filters` no `core` |
 
-As regras que nunca se quebram (CLAUDE.md) valem igual na app, com dois acréscimos: o token de sessão só no `expo-secure-store` (nunca no AsyncStorage), e nenhum dado de saúde no cache persistido (secção 6.5).
+Já decididas:
+
+| # | Decisão | Porquê |
+| --- | --- | --- |
+| D6 | Navegação em pilha (Expo Router), sem separadores | É a da web desde o ADR 0009: as Refeições são a app, o Perfil é um ícone |
+| D7 | `StyleSheet` com os tokens do `core`, sem NativeWind | A versão 4 do NativeWind usa o Tailwind 3 e a web está no 4 |
+| D8 | TanStack Query e um cliente da API tipado no `core` (Zod nas respostas) | Cache, repetição e polling já resolvidos |
+| D9 | Vitest no `core`, Jest (`jest-expo`) e Testing Library na app, Maestro nos fluxos | — |
+| D10 | Sem notificações na v1 | Depois, só úteis ("As tuas receitas estão prontas"), nunca de cobrança |
+
+As regras que nunca se quebram (CLAUDE.md) valem igual na app, com dois acréscimos: a sessão só no `expo-secure-store` (nunca no AsyncStorage), e nenhum dado de saúde no cache persistido (secção 6.5).
 
 ## 2. Âmbito da v1
 
-**Entra** (o mesmo produto, tal como está na web):
+**Entra:**
 
-- Entrar com Apple ou Google, e o modo demo (também serve à revisão da App Store).
-- Formulário de boas-vindas (3 passos) e as preferências (6 passos).
-- Hoje: agenda das refeições, a refeição aberta numa folha inferior, stepper de meia porção, adicionar alimento, "Para fechar a meta", recomeçar com um dia exemplo, interruptor das calorias.
-- A tua semana: "Comi isto hoje", atualizar, tirar a marca.
-- Explorar: catálogo com grupos, filtros e pesquisa; detalhe do alimento com "Adicionar ao meu dia".
-- Receitas: nova receita, o dia todo (job com polling), página da receita, livro (Guardadas e Recentes), favoritas, "Pôr no meu dia", partilhar (link da web).
-- Perfil: preferências, exportar, sair, apagar conta, privacidade e termos.
+- **Entrar** com Apple ou Google, e o modo demo (também serve à revisão da App Store).
+- **Formulário de boas-vindas**, 3 passos: meta, refeições e treino, restrições.
+- **Refeições**, o ecrã da app: a frase com o que as refeições dão juntas; uma linha por refeição, que abre no próprio sítio com os alimentos (stepper de meia porção, adicionar) ou com a receita; "Gerar receita" com "Ajustar"; "Gerar outra" e "Voltar aos alimentos"; "Receitas para o dia todo"; "As tuas receitas"; "Opções" com calorias, preferências e "Começar com outros alimentos".
+- **Receita:** proteína, ingredientes, passos, guardar, partilhar (com o link da web), "Usar receita".
+- **Alimento:** a página de um alimento, aberta a partir de uma refeição ou de um ingrediente.
+- **Perfil:** meta, preferências em lista (5 linhas, cada uma na sua folha), língua, exportar, privacidade, termos, sair, apagar a conta.
 - PT e EN, modo claro e escuro, VoiceOver e TalkBack, tamanho de letra do sistema, `reduce motion`.
 
-**Não entra:** prato 3D, página inicial de marketing, notificações, widgets, edição sem rede, Apple Health ou Google Fit, compras dentro da app.
+**Não entra:** catálogo completo (D5), prato 3D, página inicial, notificações, widgets, edição sem rede, Apple Health ou Google Fit, compras dentro da app.
 
 **Critério de sucesso** (o do MVP, agora na app): uma pessoa nova chega, em menos de 2 minutos depois de entrar, a um dia que atinge a meta com os alimentos de que gosta.
 
@@ -42,7 +53,7 @@ As regras que nunca se quebram (CLAUDE.md) valem igual na app, com dois acrésci
 
 ```text
 ┌─────────────────────────────┐      ┌─────────────────────────────┐
-│ apps/web (Next.js, atual)   │      │ apps/mobile (Expo)          │
+│ Web (Next.js, atual)        │      │ apps/mobile (Expo)          │
 │ Server Components + Actions │      │ Expo Router + TanStack Query│
 └──────────────┬──────────────┘      └──────────────┬──────────────┘
                │ importa                            │ importa + HTTPS /api/v1
@@ -51,273 +62,284 @@ As regras que nunca se quebram (CLAUDE.md) valem igual na app, com dois acrésci
         │ packages/core: domínio, contratos Zod, catálogo  │
         │ gerado, tokens de design, mensagens, cliente API │
         └──────────────────────────────────────────────────┘
-               ▲
-               │ (o Worker é o apps/web: as rotas /api/v1 e os serviços vivem lá)
-        Cloudflare Worker ── D1 (UE)
+
+        Cloudflare Worker (a web e as rotas /api/v1) ── D1 (UE)
 ```
 
-- O Worker continua a ser um só: as rotas `/api/v1` novas vivem no `apps/web` e chamam os mesmos serviços que as Server Actions. Não há um "backend da app" à parte.
-- A web não passa a usar a API: continua com Server Actions. Os dois caminhos chamam as mesmas funções de serviço, e os testes de integração cobrem as rotas.
-- A app nunca calcula nada que o servidor não aceite: usa as mesmas funções do domínio (a proteína do ecrã é a mesma que o servidor grava).
+- O Worker continua a ser um só. As rotas `/api/v1` novas vivem ao lado da web e chamam os mesmos serviços que as Server Actions.
+- A web não passa a usar a API: continua com Server Actions. Os dois caminhos chamam as mesmas funções, e os testes de integração cobrem as rotas.
+- A proteína do ecrã é a mesma que o servidor calcula, porque o domínio é o mesmo pacote.
 
 ## 4. Monorepo
 
-### Estrutura
+O Next fica na raiz. Acrescentam-se só `apps/mobile` e `packages/core`: mover o Next para `apps/web` mexia em todos os caminhos do CI, do OpenNext e do Wrangler sem ganho para a app.
 
-```text
-apps/
-  web/          o projeto Next atual (src/, worker/, migrations/, admin/ continuam aqui ou na raiz; ver abaixo)
-  mobile/       a app Expo
-packages/
-  core/
-    src/domain/        o atual src/domain (com contracts/)
-    src/content/       foods.generated.ts e catalog.ts (sem o food-models, que é só da web)
-    src/catalog/       catalog-filters, catalog-index sem ícones, normalizeSearch (hoje em features/ e lib/)
-    src/onboarding/    draft.ts (hoje em features/onboarding)
-    src/day/           a fila de gravação do dia, sem React nem Server Action (hoje dentro de use-day.ts)
-    src/api/           cliente tipado das rotas /api/v1 (fetch + Zod), usado só pela app
-    src/tokens.ts      cores, raios, escala tipográfica (do DESIGN.md), claro e escuro
-    messages/          pt.json, en.json (a web passa a importá-los daqui)
-```
+O que passa para `packages/core/src`:
 
-- **O que fica onde.** O que tem migrações, `wrangler.jsonc` e o `worker/` acompanha o Next. A forma mais barata é manter o Next na raiz e acrescentar só `apps/mobile` e `packages/core`. Mover o Next para `apps/web` arruma melhor, mas mexe em todos os caminhos do CI, do OpenNext e do Wrangler. Recomendo começar com o Next na raiz e decidir depois.
-- **Imports.** A web importa `@protein-plate/core/...` (o pacote, por workspace, sem build: o Next e o Metro transpilam TypeScript). O alias `@/domain` deixa de existir: um codemod troca os imports.
-- **ESLint.** A regra das camadas passa a dizer: `packages/core` não importa nada da web nem da app, e não importa React (exceto `src/day`, se a fila virar hook; preferível ficar sem React e ter o hook na app).
-- **Cobertura.** Os 100% do domínio passam para o `packages/core`, no mesmo `test:coverage`.
-- **knip e CI.** O `knip` aprende os workspaces. O CI da web corre como hoje; o da app corre só quando `apps/mobile` ou `packages/core` mudam.
-- **Metro.** O `metro.config.js` da app vê a raiz do monorepo (`watchFolders`) e resolve o `core` pelo workspace. O SDK atual já suporta monorepos sem configuração extra na maioria dos casos: confirmar no esqueleto (fase 4).
+| Pasta | De onde vem hoje | Notas |
+| --- | --- | --- |
+| `domain/` | `src/domain`, com `contracts/` | Funções puras; só importa `zod`. Os testes usam o catálogo gerado, que vem junto |
+| `content/` | `foods.generated.ts`, `catalog.ts`, `food-images.ts` e o seu ficheiro gerado | `catalog.ts` importa `Locale` de `src/i18n` e `normalizeSearch` de `src/lib/search.ts`: os dois vêm também. O `food-models` fica na web |
+| `meals/` | De `src/features/meals`: `recipe-request.ts`, `meal-foods.ts` e a fila de gravação que está dentro de `use-day.ts` | A fila sai do hook: sem React, recebe a função que grava. A web fica com um hook fino por cima |
+| `onboarding/` | `draft.ts` e `preferences.ts` de `src/features/onboarding` | Já não têm React |
+| `api/` | Novo | Cliente tipado de `/api/v1`, usado só pela app |
+| `tokens.ts` | Novo, a partir do `DESIGN.md` | Um teste garante que bate certo com o `globals.css` |
+| `messages/` | `src/messages/pt.json` e `en.json` | A web passa a lê-los daqui |
+
+- **React.** O Expo SDK 58 fixa `react` em 19.3.0 e a web está em 19.3.1. O `core` não importa React, por isso as duas versões podem viver lado a lado; se o npm complicar, a web desce para 19.3.0.
+- **Imports.** A web importa `@protein-plate/core/...` por workspace, sem build (o Next e o Metro transpilam TypeScript). Um codemod troca `@/domain` e os outros caminhos.
+- **ESLint, knip, cobertura.** `packages/core` não importa nada da web, da app nem do React. Os 100% de cobertura do domínio mudam de caminho, não de regra. O `docs/arquitetura.md` atualiza-se no mesmo PR.
+- **CI.** O da web corre como hoje; o da app só quando `apps/mobile` ou `packages/core` mudam.
+
+É a mudança mais invasiva do plano: um PR sozinho, sem mais nada, com tudo verde antes e depois.
 
 ## 5. Backend
 
 ### 5.1 Rotas novas em `/api/v1`
 
-Todas com: id só da sessão, Zod à entrada (`strict`), verificação de dono, `Cache-Control: no-store`, limites de tamanho do corpo, uma métrica em `ops_counters` por resultado, e testes de integração na D1 local com dois utilizadores. Os erros seguem a forma que já existe: `{ ok: false, code }` com o estado HTTP certo (400, 401, 403, 404, 409, 429).
+Todas com: id só da sessão, Zod à entrada (`strict`), verificação de dono, `Cache-Control: no-store`, limite de tamanho do corpo, métrica em `ops_counters` e testes de integração na D1 local com dois utilizadores. Os erros têm a forma que já existe, `{ ok: false, code }`, com o estado HTTP certo.
 
-| Rota | Corpo ou parâmetros | Resposta | Serviço |
+| Rota | Corpo ou parâmetros | Resposta | Serviço que já existe |
 | --- | --- | --- | --- |
-| `GET /api/v1/me` | — | `{ user: { name }, profile \| null, onboarded, isDemo, showKcal }` (o perfil já no formato de `toClientProfile`) | `loadProfile`, `toClientProfile` |
-| `POST /api/v1/consent` | `{ version }` | `{ token }` (ver 5.3) | novo |
-| `POST /api/v1/me/welcome` | — | `{ onboarded }` (regista o consentimento da conta nova) | `recordConsent` |
-| `PUT /api/v1/me/preferences` | `preferencesInputSchema` | o perfil novo | `savePreferences` |
-| `PATCH /api/v1/me` | `{ showKcal }` | `{ ok }` | `setShowKcal` |
-| `GET /api/v1/day` | — | `{ items, revision, mealRecipes }` | `loadDayState`, `loadMealRecipes` |
-| `PUT /api/v1/day` | `saveDayInputSchema` (`items`, `revision`) | 200 com a nova `revision`, ou 409 com o dia mais recente | `saveDayItems` |
-| `POST /api/v1/day/items` | `addToDayInputSchema` | `{ ok }` | `addDayItem` |
-| `POST /api/v1/day/recipes` | `{ recipeId, meal }` ou `{ jobId }` | `{ ok }` | `applyRecipeToDay`, `applyRecipesToDay` |
-| `GET /api/v1/days?from=&to=` | datas locais (máx. 31 dias) | os dias marcados | `loadDayLogs` |
-| `PUT /api/v1/days/<date>` | `{ revision }` | o dia marcado, ou 409 `stale` | `logDay` |
-| `DELETE /api/v1/days/<date>` | — | `{ ok }` | `unlogDay` |
-| `GET /api/v1/recipes/<id>` | — | a receita com ingredientes e proteína calculada (pública, como a página) | `getRecipe` |
-| `GET /api/v1/recipes?list=saved\|recent&meal=` | — | lista resumida | `listSavedRecipes`, `listRecentRecipes` |
-| `GET /api/v1/recipes/<id>/state` | — | `{ saved, favorite }` | `recipeStateFor` |
-| `PUT` / `DELETE /api/v1/recipes/<id>/saved` | — | `{ ok }` | `setRecipeSaved` |
-| `PUT` / `DELETE /api/v1/recipes/<id>/favorite` | — | `{ ok }` | `setRecipeFavorite` |
-| `GET /api/v1/quota` | — | `{ limit, used, remaining }` | `recipeQuota` |
-| `GET /api/v1/export` | — | o mesmo JSON do "Exportar" | `exportUserData` |
-| `GET /api/v1/foods` | `If-None-Match` | `{ version, foods }` com `ETag` = `FOOD_DATA_VERSION`; 304 se igual | `foods.generated.ts` |
-| `POST /api/v1/demo` | — | a sessão demo (ver 5.3) | `createDemoSession` |
+| `GET /day` | — | Tudo o que o ecrã Refeições mostra, num só pedido (ver abaixo) | `loadDayState`, `loadRecipeBook`, `loadPendingDayJob` |
+| `PUT /day` | `saveDayInputSchema` (`items`, `revision`) | 200 com a `revision` nova, ou 409 com as refeições mais recentes | `saveDayItems` |
+| `PUT /day/recipes/<refeição>` | `{ recipeId }` | `{ ok }` ("Usar receita") | `putRecipeInMeal` |
+| `DELETE /day/recipes?meals=` | uma ou mais refeições | `{ ok }` ("Voltar aos alimentos") | `removeMealRecipes` |
+| `GET /recipes/<id>` | — | A receita com os ingredientes (pública, como a página) | `getRecipe` |
+| `GET /recipes/<id>/state` | — | `{ saved, meals, inUse, allowed, topUp }` | O corpo de `recipeStateAction`, passado para um serviço |
+| `PUT` e `DELETE /recipes/<id>/saved` | — | `{ ok }` | `setRecipeSaved` |
+| `GET /me` | — | `{ name, isDemo, showKcal, profile \| null, minAppVersion }` | `loadProfile`, `toClientProfile` |
+| `PATCH /me` | `{ showKcal }` | `{ ok }` | `setShowKcal` |
+| `PUT /me/preferences` | `preferencesInputSchema` | O perfil novo | `savePreferences` |
+| `POST /consent` | `{ version }` | `{ token }` (ver 5.3) | Novo |
+| `POST /me/welcome` | `{ token }` | `{ onboarded }` (regista o consentimento da conta nova) | `recordConsent` |
+| `POST /me/apple/revoke` | `{ code }` | `{ ok }` (ver 5.3) | Novo, sobre `revokeAppleToken` |
+| `POST /demo` | — | A sessão demo (ver 5.3) | `createDemoSession`, com os limites de `startDemoAction` |
+| `GET /export` | — | O mesmo JSON de "Exportar" | `exportUserData` |
+| `GET /foods` | `If-None-Match` | `{ version, foods }` com `ETag`, ou 304 | `foods.generated.ts` |
 
-Já existem e não mudam: `POST /api/v1/recipes`, `POST /api/v1/recipes/day`, `GET /api/v1/recipes/day/<jobId>`, e apagar a conta por `/api/auth/delete-user`.
+**`GET /day`** devolve o que o `refeicoes/page.tsx` já junta hoje:
 
-Os contratos de cada rota (pedido e resposta) ficam em `packages/core/src/domain/contracts/`, com respostas em `zod/mini` (como `recipe-response.ts`), porque a app também as lê.
+```ts
+{
+  profile: { dailyTargetG, meals, preWorkoutMeal, postWorkoutMeal },
+  items, revision,
+  meals: { almoco: MealRecipe, … },   // a receita de cada refeição que tem uma
+  recipes: RecipeCard[],              // "As tuas receitas"
+  job: { id, meals } | null           // receitas do dia ainda a ser feitas
+}
+```
+
+O `profile` vai aqui, e não só no `/me`, para o ecrã se poder mostrar sem rede sem guardar o peso nem as alergias no telemóvel.
+
+**Já existem e chegam como estão:** `POST /recipes` (põe a receita na refeição no servidor), `POST /recipes/day` (aceita `meals`), `GET /recipes/day/<jobId>`, e apagar a conta por `/api/auth/delete-user`.
+
+**Não são precisas:** semana e dias marcados, favoritas, livro e quota (o livro vem no `GET /day`; a quota só interessa quando falta, e aí vem no erro), e "Adicionar a uma refeição" (a app tem as refeições todas na mão e grava com o mesmo `PUT /day`).
+
+Os contratos ficam em `packages/core/src/domain/contracts/`, com as respostas em `zod/mini` (como `recipe-response.ts`). Hoje `RecipeCard`, `MealRecipe` e `StoredRecipe` são só tipos: passam a ter schema.
 
 ### 5.2 Versões e compatibilidade
 
-- **Cabeçalho `X-App-Version`** (por exemplo `ios/1.0.0`): a app manda-o em todos os pedidos. O Worker conta `api.client.<plataforma>.<major>` em `ops_counters` (nomes num conjunto fixo, em `OPS_METRICS`). É isto que diz quando a `/api/v1` pode sair.
-- **Versão mínima:** `GET /api/v1/me` devolve `minAppVersion` (uma variável do Worker). Abaixo dela, a app mostra um ecrã para atualizar. Só se usa se uma mudança partir a v1 sem alternativa.
-- **Catálogo:** a app traz o catálogo no pacote e, ao abrir, faz `GET /api/v1/foods` com o `ETag` da versão que tem. Se mudou, guarda o novo (não é dado pessoal, pode ir para o cache persistido) e o domínio passa a usá-lo. O servidor continua a recusar alimentos que não conhece (`unknown_food`): a app trata esse código atualizando o catálogo.
-- **Mudanças incompatíveis** vão para `/api/v2` (ADR 0007). Acrescentar campos às respostas não é incompatível: os schemas da app ignoram campos a mais (sem `strict` nas respostas).
+- **`X-App-Version`** (por exemplo `ios/1.0.0`) em todos os pedidos. O Worker conta `api.client.<plataforma>.<major>` em `ops_counters` (nomes fixos, em `OPS_METRICS`). É isto que diz quando a v1 pode sair.
+- **Versão mínima:** `minAppVersion` no `GET /me` (uma variável do Worker). Abaixo dela, a app pede para atualizar. Só se usa se uma mudança partir a v1 sem alternativa.
+- **Catálogo:** a app traz o catálogo no pacote e, ao abrir, faz `GET /foods` com o `ETag` da versão que tem. Uma receita ou uma refeição podem ter um alimento que a app ainda não conhece: mostra o que vem do servidor e atualiza o catálogo.
+- **Mudanças incompatíveis** vão para `/api/v2` (ADR 0007). Acrescentar campos às respostas não é incompatível: os schemas da app ignoram campos a mais.
 
-### 5.3 Login para a app
+### 5.3 Login
 
-**Servidor** (`src/server/auth/auth.ts` e `config.ts`):
+Verificado a 25/12/2026 no código do `@better-auth/expo` 1.7.32 e do `better-auth` 1.7.29 (o que está instalado). Falta prová-lo em telemóveis, na fase 1.
 
-1. Plugin `expo()` de `@better-auth/expo` (versão a par do `better-auth`; hoje 1.7.31, por isso o `better-auth` sobe também).
-2. `trustedOrigins` com o esquema da app: `proteinplate://` (e `proteinplate-staging://` no staging).
-3. Provider `apple` com `appBundleIdentifier` (o bundle id da app). O login web continua com o Services ID.
-4. Provider `google` a aceitar os `idToken` dos clientes iOS e Android. Com o `@react-native-google-signin/google-signin`, se o `webClientId` for o cliente web atual, a audiência do `idToken` é a do cliente web e o servidor não precisa de mais nada. Confirmar no spike.
-5. O hook que recusa `idToken` passa a recusá-lo só quando o pedido não vem da app (o plugin Expo marca a origem). O browser continua sem poder usar `idToken`.
-6. Allowlist: acrescentar só o que a app usa (por exemplo `POST /sign-in/social` com `idToken` já está; confirmar se o plugin usa outros caminhos, como o `expo-authorization-proxy`, e abrir só esses).
-7. **Consentimento:** `POST /api/v1/consent` devolve um token curto (10 min), assinado com uma chave derivada do `BETTER_AUTH_SECRET` (HMAC, `{ v: CONSENT_VERSION, exp }`). O hook de `requestSignUp` aceita o cookie `pp_consent` (web) ou esse token num cabeçalho `x-pp-consent` (app). O resto da criação de conta não muda.
-8. **Demo:** `POST /api/v1/demo` cria a conta demo como hoje. Por confirmar no spike: se o `expoClient` guarda o cookie vindo de uma rota fora de `/api/auth`. Se não guardar, a demo passa a ser um endpoint do Better Auth (um plugin pequeno nosso) para o cookie seguir o caminho normal.
-9. **Apagar conta:** sem mudanças no servidor. A app faz o login nativo outra vez (sessão fresca) e chama `deleteUser` logo a seguir.
+**Servidor** (`src/server/auth/`):
 
-**App:** `createAuthClient` com `expoClient({ scheme, storagePrefix: "pp", storage: SecureStore })`. Apple com `expo-apple-authentication` (nonce gerado na app e enviado com o `idToken`), Google com `@react-native-google-signin/google-signin`. Os dois só funcionam num development build (não no Expo Go).
+1. Subir o `better-auth` e o `@better-auth/drizzle-adapter` para a versão do plugin (o plugin 1.7.32 pede `better-auth` ^1.7.32) e juntar o plugin `expo()`, antes do `nextCookies()`.
+2. `trustedOrigins` com o esquema da app: `proteinplate://` (e `proteinplate-staging://` no staging). É preciso para sair e apagar a conta: nesses pedidos o plugin manda `expo-origin`, que o servidor passa a tratar como `Origin`.
+3. **Apple:** `audience: [Services ID, bundle id]` no provider, para aceitar os `idToken` da app. A web fica igual.
+4. **Google:** nada muda, se a app pedir o `idToken` com o cliente web como `webClientId`. O Better Auth compara a audiência com o `clientId`, que é esse.
+5. **Recusar `idToken` só a browsers.** O plugin **não** marca a origem nos pedidos com `idToken`, ao contrário do que este plano dizia. A regra passa a ser: com `idToken`, recusa se o pedido trouxer `Origin` ou `Sec-Fetch-Site`, que um browser manda sempre num POST.
+6. **Allowlist:** não muda. O `/expo-authorization-proxy` só serve o login por redirect, que a app não usa.
+7. **Consentimento:** `POST /consent` devolve um token de 10 minutos, assinado com uma chave derivada do `BETTER_AUTH_SECRET`. O hook de `requestSignUp` aceita o cookie `pp_consent` (web) ou esse token no cabeçalho `x-pp-consent` (app).
+8. **Demo:** `POST /demo` faz o mesmo que `startDemoAction` e devolve o cookie assinado em `Set-Cookie`. O cliente do Better Auth guarda qualquer cookie com o prefixo certo, venha de que rota vier, desde que o pedido passe pelo `authClient.$fetch`.
+9. **Apagar a conta de quem entrou com a Apple.** O login nativo não dá *refresh token* ao servidor, só um `idToken` e um `authorizationCode`. Uma conta criada na app não teria nada para revogar, e a Apple exige a revogação. Por isso, ao apagar:
+   1. a app pede o login da Apple outra vez (faz falta na mesma: a sessão tem de ter menos de 5 minutos);
+   2. manda o `authorizationCode` para `POST /me/apple/revoke`;
+   3. o servidor troca-o por tokens com o bundle id como `client_id`, confirma que são da mesma conta Apple e revoga-os;
+   4. a app chama `deleteUser`.
 
-**Configuração externa:**
+   O `appleClientSecret` guarda hoje um só segredo em memória: passa a guardar um por `clientId`.
 
-- Apple: ativar "Sign in with Apple" no App ID (já existe, do login web) e criar os bundle ids `app.proteinplate` e `app.proteinplate.staging`.
-- Google Cloud: clientes OAuth iOS (bundle id) e Android (package name + SHA-1 da chave de assinatura do EAS e da Play).
-- Segredos novos no Worker: nenhum, se o `webClientId` resolver a audiência. Variáveis novas: `APPLE_APP_BUNDLE_ID`, `MIN_APP_VERSION`.
+**App:**
+
+```ts
+createAuthClient({
+  baseURL,
+  plugins: [expoClient({ scheme, storagePrefix: "pp", cookiePrefix: "pp", storage: SecureStore })],
+});
+```
+
+- **`cookiePrefix: "pp"` é obrigatório.** Sem ele, o cliente procura cookies `better-auth.*`, não reconhece os nossos e a sessão nunca fica guardada.
+- Apple com `expo-apple-authentication` (nonce gerado na app), Google com `@react-native-google-signin/google-signin`. Só funcionam num *development build*, não no Expo Go.
+- O nome da Apple só vem na primeira vez, no telemóvel: a app manda-o em `idToken.user.name`.
+
+**Configuração externa:** bundle ids `app.proteinplate` e `app.proteinplate.staging` com "Sign in with Apple", na mesma equipa Apple do login web (o identificador da pessoa é o mesmo em toda a equipa, por isso a conta é a mesma na web e na app); clientes OAuth iOS e Android na Google Cloud. Variáveis novas no Worker: `APPLE_APP_BUNDLE_ID` e `MIN_APP_VERSION`. Nenhum segredo novo.
 
 ### 5.4 Links
 
-- **Universal links (iOS) e App Links (Android)** para `/receitas/<id>`: partilhar uma receita abre a app, se estiver instalada. Ficheiros servidos pelo Worker: `/.well-known/apple-app-site-association` e `/.well-known/assetlinks.json` (estáticos em `public/.well-known`, com `Content-Type` certo no `_headers`).
-- Ao entrar e na demo, o regresso à app é pelo esquema `proteinplate://`.
+`/receitas/<id>` e `/en/receitas/<id>` abrem a app, se estiver instalada: universal links (iOS) e App Links (Android), com `/.well-known/apple-app-site-association` e `/.well-known/assetlinks.json` servidos pelo Worker.
 
 ### 5.5 Mudanças na web que vêm junto
 
-- `manifest.ts` com as cores atuais; ícones PNG (180, 192, 512 px) e `apple-touch-icon` em PNG.
-- Especificação: tirar "registo diário e histórico" e "app mobile" de "Fora do MVP"; secção nova "App mobile" com a API, o login e as versões.
-- `PRODUCT.md`: formulário com 3 passos; plataforma `web, ios, android`.
-- `arquitetura.md`: o monorepo e as regras de importação novas.
+- `manifest.ts`: ainda tem as cores antigas (`#fbf8f3`, `#2f6b3a`). Ícones em PNG (180, 192 e 512 px): o iOS ignora o SVG do `apple-touch-icon`.
+- Especificação: tirar "app mobile" de "Fora do MVP" e juntar uma secção "App mobile" com a API, o login e as versões. `PRODUCT.md`: plataforma `web, ios, android`.
 
 ## 6. A app
 
-### 6.1 Navegação (Expo Router)
+### 6.1 Navegação
 
 ```text
 apps/mobile/app/
-  _layout.tsx                 fornecedores: tema, intl, QueryClient, sessão; ecrã de arranque até a sessão estar lida
-  (auth)/
-    entrar.tsx                Apple, Google, "Ver a app sem conta", termos
-    bem-vindo.tsx             regista o consentimento (conta nova) e encaminha
-  (onboarding)/
-    comecar.tsx               os 3 passos, em modo de foco (sem separadores)
-  (tabs)/
-    _layout.tsx               Hoje · Explorar · Perfil
-    hoje/index.tsx            agenda + "Para fechar a meta" + a tua semana
-    hoje/adicionar.tsx        folha: pesquisar e adicionar alimento (modal)
-    explorar/index.tsx        alternador Alimentos | Receitas (como na web)
-    explorar/alimentos/[id].tsx
-    explorar/receitas/nova.tsx
-    explorar/receitas/dia.tsx
-    explorar/receitas/dia/[jobId].tsx
-    explorar/receitas/[id].tsx
-    perfil/index.tsx          preferências, calorias, exportar, sair, apagar
-    perfil/preferencias.tsx   os 6 passos
-  legal/[doc].tsx             privacidade e termos (texto das mensagens, como na web)
+  _layout.tsx               tema, letra, idioma, QueryClient, sessão e guardas
+  entrar.tsx                Apple, Google, "Ver a app sem conta", termos
+  comecar.tsx               os 3 passos do formulário
+  index.tsx                 Refeições
+  receitas/[id].tsx
+  alimentos/[id].tsx
+  perfil/index.tsx
+  perfil/preferencias.tsx
+  legal/[doc].tsx           privacidade e termos
   +not-found.tsx
 ```
 
-- **Guardas:** sem sessão → `(auth)/entrar`; sem formulário concluído → `(onboarding)/comecar`. Faz-se no `_layout.tsx` com o `GET /api/v1/me`, sem esperar pela rede quando há uma resposta no cache.
-- **Folha da refeição:** a refeição aberta do Hoje é uma folha inferior (`@gorhom/bottom-sheet`), como abaixo de 1280 px na web.
-- **Links:** `proteinplate://receitas/<id>` e o universal link abrem `explorar/receitas/[id]`.
+- **Guardas** (`Stack.Protected`): sem sessão → `entrar`; sem formulário → `comecar`. O registo do consentimento corre a seguir ao login, sem ecrã próprio. Uma receita aberta por um link vê-se sem conta, como na web.
+- **Folhas inferiores:** adicionar alimento, ajustar a receita, opções e cada preferência. Primeiro a folha nativa do Expo Router (`presentation: "formSheet"`); o `@gorhom/bottom-sheet` só se ela não chegar (não tem versão nova desde maio).
+- **Links:** `proteinplate://receitas/<id>` e o link da web abrem `receitas/[id]`, com "Refeições" para voltar.
 
 ### 6.2 Ecrãs, da web para a app
 
-| Ecrã | Web | Na app | Notas |
-| --- | --- | --- | --- |
-| Entrar | `features/account/sign-in.tsx` | `(auth)/entrar` | Botão da Apple com o componente oficial (`AppleAuthenticationButton`), obrigatório pelas regras da Apple |
-| Boas-vindas | `onboarding-wizard.tsx`, `draft.ts` | `(onboarding)/comecar` | `draft.ts` passa para o `core`; a UI é nova. Consentimento do peso e das alergias igual |
-| Hoje | `day-view.tsx`, `meal-row.tsx`, `meal-panel.tsx`, `use-day.ts` | `hoje/index` + folha | A fila de gravação sai de `use-day.ts` para o `core` (debounce 500 ms, um pedido de cada vez, conflito → mostra o dia mais recente com a mesma mensagem). Grava ao ir para segundo plano (`AppState`) |
-| Adicionar alimento | `add-food-drawer.tsx` | `hoje/adicionar` | Os favoritos e os mais fáceis primeiro; só alimentos permitidos (`isAllowed` do `core`) |
-| A tua semana | `day-log.tsx` | dentro do Hoje | Data local do telemóvel (`Intl` / `Date`), como o browser |
-| Catálogo | `catalog-browser.tsx`, `catalog-filters.ts` | `explorar/index` | Filtros e pesquisa do `core`; lista virtualizada (`FlatList` ou `FlashList`) |
-| Detalhe | `food-detail.tsx`, `add-to-day.tsx` | `explorar/alimentos/[id]` | "Calorias" fechado, como na web |
-| Nova receita | `features/recipes` | `explorar/receitas/nova` | "Mais opções" fechado; seletor de alimentos por grupos (o mesmo do formulário) |
-| O dia todo | `/receitas/dia`, `/receitas/dia/ver` | `explorar/receitas/dia`, `[jobId]` | Polling a cada 1,5 s com `refetchInterval` enquanto `done` for falso; para em segundo plano |
-| Receita | `/receitas/[id]` | `explorar/receitas/[id]` | Partilhar com o `Share` nativo e o link da web |
-| Livro | `/receitas` | `explorar/index` (Receitas) | Guardadas e Recentes, filtro por refeição, "Só favoritas" |
-| Conta | `account-view.tsx` | `perfil/index` | Exportar: grava o JSON e abre a folha de partilha do sistema |
+| Ecrã | Na web | Notas para a app |
+| --- | --- | --- |
+| Entrar | `account/sign-in.tsx`, `demo-button.tsx` | O botão da Apple é o componente oficial, como a Apple exige |
+| Formulário | `onboarding/onboarding-wizard.tsx`, `fields/` | A lógica (`draft.ts`) vem do `core`. Consentimento do peso e das alergias igual |
+| Refeições | `meals/meals-view.tsx`, `meal-section.tsx`, `meal-panels.tsx`, `save-status.tsx` | Cada refeição abre no próprio sítio e por si, para nada saltar debaixo do dedo |
+| Adicionar alimento | `meals/add-food-drawer.tsx`, `meal-foods.ts` | 12 sugestões e pesquisa; um toque junta uma porção e a folha fica aberta |
+| Ajustar | `meals/recipe-adjust.tsx`, `protein-target.tsx`, `equipment-picker.tsx` | Vale só para aquela refeição, enquanto a app está aberta |
+| Opções | `meals/meals-options.tsx` | Calorias, preferências, "Começar com outros alimentos" (com confirmação) |
+| As tuas receitas | `meals/recipe-list.tsx` | 6 e "Ver todas", na mesma lista |
+| Receita | `recipes/recipe-detail.tsx`, `recipe-hero.tsx` | "Usar receita" fixo em baixo; partilhar com o `Share` nativo |
+| Alimento | `catalog/food-detail.tsx`, `add-to-day.tsx` | "Adicionar" muda as refeições na mão e grava com o `PUT /day` |
+| Perfil | `account/account-view.tsx`, `delete-account-dialog.tsx` | Exportar abre a folha de partilha do sistema com o JSON |
+| Preferências | `onboarding/preferences-view.tsx`, `preferences.ts` | Uma lista de 5 linhas; cada folha grava só a sua parte |
 
-### 6.3 Design
+### 6.3 Refeições: o que a web já nos ensinou
 
-- **Tokens** no `core` (`tokens.ts`), a partir do `DESIGN.md`: as cores claro/escuro, `--meal-*`, `--group-*`, raios de 8 e 12, a escala 12/14/16/20/24/32/56. A web pode continuar com o CSS; um teste no `core` garante que os valores batem com os do `globals.css`.
-- **Tema:** `useColorScheme` escolhe o conjunto; nada de cores escritas à mão nos ecrãs.
-- **Letra:** Geist com `@expo-google-fonts/geist` (ou os ficheiros da Vercel em `assets/fonts`), com `fontVariant: ['tabular-nums']` nos números.
-- **Componentes próprios** (equivalentes aos da web, em `apps/mobile/src/components`): `ProteinNumber`, `ProgressRing` e `DayRing` (`react-native-svg`), `MealRow`, `MealSheet`, `PortionStepper`, `FoodRow`, `SuggestionChip`, `RecipeCard`, `FilterChips`, `UiIcon` (ícones Lucide via `lucide-react-native`).
-- **Movimento:** `react-native-reanimated`. O anel enche em 250 ms com a curva `--ease-out`; com `reduce motion` (`useReducedMotion`), aparece logo no sítio. Toques no stepper com `expo-haptics` leve (desligável com o sistema).
-- **Tom e regras:** iguais à web: nunca vermelho nem "falhaste" ligados à nutrição; `--danger` só para erros técnicos.
+- **Um só estado, acima dos ecrãs.** As refeições vivem num sítio único e nunca dentro de um ecrã. Na web, "voltar" mostrava porções antigas porque a página guardada tinha a sua própria cópia.
+- **A fila de gravação do `core`:** espera 500 ms, um pedido de cada vez, sempre com as refeições mais recentes e a `revision` em que se baseiam. Num 409, mostra as mais recentes e diz porquê. Grava logo quando a app vai para segundo plano (`AppState`).
+- **Gerar uma receita espera pela gravação.** A receita faz-se com os alimentos que o servidor tem. Quando chega, a app pede o `GET /day` outra vez: foi o servidor que a pôs na refeição.
+- **Mudar os alimentos de uma refeição tira-lhe a receita**, no servidor. A app faz o mesmo no ecrã com `changedMeals`, do `core`.
+- **Receitas para o dia todo:** o job continua no servidor. A app pergunta a cada 1,5 s, para em segundo plano e, ao abrir, retoma pelo `job` do `GET /day`.
+- **Nenhum temporizador muda de ecrã depois de o ecrã sair.** Na web, o do fim do formulário puxava a pessoa de volta às refeições.
+- **Ligação que cai a meio de uma receita:** ao voltar, a app pede o `GET /day`. Confirmar no staging se o pedido chega ao fim no servidor quando a app o larga.
 
 ### 6.4 Sessão e pedidos
 
-- `authClient` (`better-auth/react` + `expoClient`) guarda o cookie no `expo-secure-store` e acrescenta-o aos pedidos do Better Auth.
-- O cliente da API (`core/src/api`) recebe uma função `fetch` e uma função que dá os cabeçalhos: na app, o cookie do `authClient.getCookie()`, o `X-App-Version` e o `Accept-Language`. Cada resposta passa pelo schema Zod da rota; uma resposta que não valida conta como erro técnico (com `errorName`, sem corpo).
+- Todos os pedidos, também os de `/api/v1`, passam pelo `authClient.$fetch`. É ele que junta o cookie e que guarda o renovado: a sessão em cache (ADR 0003) dura 5 minutos e o servidor manda a nova em `Set-Cookie`. Com um `fetch` à parte, perdia-se, e cada pedido passava a ler a sessão na D1.
+- O cliente da API (`core/src/api`) recebe essa função e não conhece o Better Auth. Acrescenta o `X-App-Version` e valida cada resposta com Zod; uma que não valida conta como erro técnico, sem registar o corpo.
 - 401 em qualquer rota → limpa a sessão e volta a `entrar`.
-- Base da API por ambiente: `https://staging.protein-plate.app` no development e no preview, `https://protein-plate.app` na produção (`app.config.ts`, a partir de `APP_ENV`).
+- `https://staging.protein-plate.app` no *development* e no *preview*, `https://protein-plate.app` em produção.
 
-### 6.5 Dados e cache
+### 6.5 Dados e sem rede
 
-- **TanStack Query** para todas as leituras: `me`, `day`, `days`, `recipes`, `recipe`, `quota`, `foods`.
-- **O dia:** o estado do ecrã é local (como na web); a fila de gravação do `core` envia `PUT /api/v1/day` e trata o 409. Depois de gravar, atualiza o cache do `day` com a `revision` nova.
-- **Sem rede (D4):** `@tanstack/react-query-persist-client` com o AsyncStorage persiste só `day`, `days`, `recipes` (listas), `recipe` e `foods`. **Nunca o `me`** (pode ter peso e alergias). Sem rede, o Hoje mostra o último dia guardado em só leitura, com a mensagem "Sem ligação. Estás a ver o teu dia guardado." e os controlos de edição desativados. `expo-network` diz quando há rede.
-- Ao sair da conta: limpar o cache persistido e o `secure-store`.
+- **TanStack Query** com quatro leituras: `day`, `me`, `recipe` e `foods`.
+- **Sem rede (D4):** persistem no AsyncStorage só `day`, `recipe` e `foods`. **Nunca o `me`**, que pode ter o peso e as alergias. As Refeições mostram-se em só leitura, com "Sem ligação. Estás a ver as tuas refeições guardadas."
+- Ao sair ou apagar a conta, limpa-se o cache persistido e o `secure-store`.
 
-### 6.6 Idiomas
+### 6.6 Design
 
-- `use-intl` (o núcleo do `next-intl`) com os mesmos `pt.json` e `en.json` do `core`. O idioma vem do `expo-localization`, com escolha manual no Perfil (guardada no aparelho; a coluna `profiles.locale` já existe, se for preciso guardá-la na conta).
-- As mensagens usam ICU com plurais e `select` (14 ocorrências). O Hermes pode não ter `Intl.PluralRules` completo: confirmar no esqueleto e, se faltar, acrescentar `@formatjs/intl-pluralrules` só para `pt` e `en`.
-- Namespaces só da web (`landing`, `seo`, `meta`, `footer`) não entram no pacote da app (um script gera o subconjunto, ou fica tudo: são 34 KB por idioma).
+- **O sistema é o do `DESIGN.md`:** um bloco verde-escuro por ecrã com uma só coisa, o resto em linhas com filetes, sem sombras. Nunca vermelho nem "falhaste" ligados à nutrição.
+- **Componentes a fazer:** `ScreenHero`, `MealSection`, `Plate`, `ProteinNumber`, `PortionStepper`, `RecipeRow`, `HeroChoices`, `OptionCard`, `Sheet`, `Button`, `Switch`, `UiIcon` (`lucide-react-native`). O anel e a agenda do plano anterior já não existem.
+- **Pratos:** as 48 imagens (200 KB) vêm do site por `expo-image`, com cache em disco. O nome do ficheiro já chega com cada receita.
+- **Letra:** Geist, com `tabular-nums` nos números. **Tema:** claro e escuro pelo sistema; nenhuma cor escrita à mão.
+- **Movimento:** `react-native-reanimated`, 150 a 250 ms, só para abrir e fechar. Com `reduce motion`, muda logo. Toque leve no stepper com `expo-haptics`.
 
-### 6.7 Acessibilidade
+### 6.7 Idiomas
 
-- VoiceOver e TalkBack em tudo: `accessibilityRole`, `accessibilityLabel` com a unidade ("36 gramas de 53"), `accessibilityState` nos separadores e chips.
-- O `DayRing` é um `progressbar` com `accessibilityValue` e o "Faltam X g" anunciado (`AccessibilityInfo.announceForAccessibility`) quando muda, como o `aria-live` da web.
-- Alvos de 44 × 44 pt no mínimo; o stepper com `accessibilityActions` (`increment`, `decrement`).
-- Texto dinâmico do sistema até 200% sem cortar números (testar com o maior tamanho).
-- Contraste: os tokens já passam 4,5:1 (vêm da web).
+- `use-intl` (o núcleo do `next-intl`) com os mesmos `pt.json` e `en.json`: 460 mensagens, 28 KB por idioma. O idioma vem do telemóvel e muda-se no Perfil.
+- **Hermes:** a web usa plurais ICU (12 mensagens, precisam de `Intl.PluralRules`), `Intl.ListFormat` (nas Refeições) e `Intl.NumberFormat`. A documentação que há sobre o Hermes não é clara nos dois primeiros: testar no esqueleto e, se faltarem, juntar os polyfills do FormatJS só para `pt` e `en`.
+- `crypto.randomUUID` (ids provisórios dos alimentos) pode não existir no Hermes: o servidor gera os ids finais, por isso basta um contador ou o `expo-crypto`.
 
-### 6.8 Testes
+### 6.8 Acessibilidade
+
+- A frase do topo é anunciada quando muda, como o `aria-live` da web. "Guardado" só se ouve; o erro também se vê.
+- Cada refeição é um botão com o estado aberto ou fechado, e o nome diz tudo: "Almoço, frango e arroz, 49 gramas".
+- O stepper tem `accessibilityActions` (aumentar, diminuir). Quando uma receita chega, o foco vai para "Ver receita", se a pessoa ainda ali estiver.
+- Alvos de 44 pt, texto do sistema até 200% sem cortar números, contraste de 4,5:1 (o dos tokens).
+
+### 6.9 Testes
 
 | Nível | Ferramenta | O quê |
 | --- | --- | --- |
-| Domínio e contratos | Vitest (no `core`) | Como hoje, 100% de cobertura; mais a fila de gravação do dia e o cliente da API (com `fetch` falso) |
-| Rotas `/api/v1` | Vitest na D1 local (`tests/integration`) | Dois utilizadores por rota, 401 sem sessão, 409 de revisão, consentimento por token |
-| Componentes da app | Jest (`jest-expo`) + `@testing-library/react-native` | Anel, stepper, agenda, folha de adicionar, estados de erro e de sem rede |
-| Fluxos | Maestro (contra o staging, conta demo) | Demo → Hoje → adicionar alimento → meta atingida; gerar uma receita; marcar "Comi isto hoje" |
-| Acessibilidade | Revisão manual com VoiceOver e TalkBack em cada fase; o Maestro verifica os labels principais | — |
+| Domínio, fila e cliente da API | Vitest (no `core`) | Como hoje, com 100% no domínio; os testes de `use-day` seguem a fila |
+| Rotas `/api/v1` | Vitest na D1 local | Dois utilizadores por rota, 401 sem sessão, 409 de revisão, consentimento por token, `idToken` recusado a browsers |
+| Componentes | Jest (`jest-expo`) + Testing Library | Refeição com alimentos e com receita, stepper, folhas, erros, sem rede |
+| Fluxos | Maestro, conta demo no staging | Demo → mudar uma porção → a frase muda; gerar uma receita, abri-la, voltar aos alimentos; abrir um link de receita |
+| Acessibilidade | VoiceOver e TalkBack à mão, em cada fase | — |
 
-### 6.9 Builds e lançamentos (EAS)
+No staging a IA é a verdadeira: o fluxo da receita gasta quota da demo e corre à mão, não a cada PR.
 
-- **Perfis** (`eas.json`): `development` (development client, staging), `preview` (interno, staging), `production` (lojas, produção).
-- **Identidade:** `app.proteinplate` (produção) e `app.proteinplate.staging` (development e preview), para as duas instalarem lado a lado.
-- **Atualizações OTA:** `expo-updates` com `runtimeVersion` pela política `fingerprint`. Só JavaScript e assets; qualquer mudança nativa obriga a um build novo. Usar OTA para correções, não para funcionalidades que dependam de rotas novas sem as verificar no `minAppVersion`.
-- **Segredos:** nenhum segredo do servidor na app. Os ids dos clientes OAuth não são segredos (ficam no `app.config.ts`).
-- **CI** (GitHub Actions, workflow novo `mobile.yml`, só quando `apps/mobile` ou `packages/core` mudam): lint, typecheck, Jest. Builds EAS manuais (`workflow_dispatch`) ou por tag `mobile-v*`.
+### 6.10 Builds e lançamentos (EAS)
+
+- **Perfis:** `development` e `preview` (staging, `app.proteinplate.staging`), `production` (lojas, `app.proteinplate`). As duas apps instalam-se lado a lado.
+- **Atualizações OTA** com `expo-updates` e `runtimeVersion` por `fingerprint`, para correções. Uma mudança nativa obriga a um build novo.
+- **Segredos:** nenhum na app. Os ids dos clientes OAuth não são segredos.
+- **CI:** workflow `mobile.yml` com lint, typecheck e Jest. Builds EAS à mão ou por tag `mobile-v*`.
 
 ## 7. Fases
 
-Cada fase é um ou mais PRs pequenos, com `lint`, `typecheck`, `test` verdes, e a especificação atualizada no mesmo PR quando uma decisão muda.
+Cada fase é um ou mais PRs pequenos, com `lint`, `typecheck` e `test` verdes, e a especificação atualizada no mesmo PR quando uma decisão muda. Os tamanhos são relativos.
 
 | Fase | Entrega | Critério de pronto | Tamanho |
 | --- | --- | --- | --- |
-| **0. Decisões** | ADRs 0009 (login da app), 0010 (monorepo e `core`), 0011 (versões da app e do catálogo); spec e `PRODUCT.md` atualizados (secção 5.5) | ADRs aceites por ti | S |
-| **1. Spike de login** | Num branch descartável: Expo mínimo + `@better-auth/expo` + login Apple e Google contra o staging, e a demo | Sessão criada a partir da app nas duas plataformas; respostas às perguntas de 5.3 (passos 4, 6, 8) | M |
-| **2. Monorepo** | npm workspaces, `packages/core` com domínio, contratos, catálogo, mensagens, tokens; web a importar do `core` | Tudo verde, Lighthouse igual, deploy de staging sem diferenças | M |
-| **3. API** | Rotas da secção 5.1 em 3 PRs: (a) `me`, consentimento, preferências; (b) dia, semana, receitas no dia; (c) receitas, livro, quota, exportar, catálogo, demo. `X-App-Version` e métricas | Testes de integração com dois utilizadores por rota; contratos no `core` | L |
-| **4. Login de produção** | O que o spike provou, feito a sério no servidor (5.3); `.well-known` dos links; manifest e ícones da web | Login da app em staging; a web continua igual (e2e verdes) | M |
-| **5. Esqueleto da app** | Expo SDK 58, Router, tema, letra, `use-intl`, QueryClient, cliente da API, guardas de sessão e de formulário, EAS `development` | Entrar → ecrã vazio do Hoje, nas duas plataformas, contra o staging | M |
-| **6. Formulário e Hoje** | Boas-vindas, Hoje (agenda, folha, stepper, adicionar, fechar a meta, dia exemplo, calorias), a tua semana | Critério do MVP em menos de 2 minutos; conflito de revisão mostrado como na web | L |
-| **7. Explorar** | Catálogo, detalhe, "Adicionar ao meu dia" | "Snack sem preparação com mais proteína" em 2 toques | M |
-| **8. Receitas** | Nova receita, o dia todo com o job, receita, livro, favoritas, pôr no dia, partilhar, links | Dia todo gerado e posto no Hoje; link da web abre a app | L |
-| **9. Perfil e qualidade** | Preferências, exportar, sair, apagar conta (com novo login), legal, demo; sem rede (só leitura); acessibilidade e tamanhos de letra; Maestro | Revisão com VoiceOver e TalkBack sem bloqueios; fluxos Maestro verdes | M |
-| **10. Lojas** | Fichas (PT e EN), capturas, política de privacidade, "App Privacy" e "Data safety", classificação etária, conta demo para a revisão; TestFlight e teste interno da Play | Aprovada nas duas lojas | M |
+| **0. Decisões** | ADR 0010 (login da app, substitui essa parte do 0007), 0011 (monorepo e `core`), 0012 (versões da app e do catálogo); spec e `PRODUCT.md` | ADRs aceites por ti | S |
+| **1. Spike do login** | Num branch descartável: Expo mínimo com login Apple e Google e demo contra o staging, e a revogação da Apple | Nas duas plataformas: sessão criada, guardada ao fechar a app e renovada passados 5 minutos | M |
+| **2. Monorepo** | npm workspaces e `packages/core`; a web a importar dele | Tudo verde, Lighthouse e tamanho do Worker iguais, staging sem diferenças | M |
+| **3. API** | Dois PRs: (a) refeições e receitas; (b) conta, consentimento, demo, exportar, alimentos, `X-App-Version` | Testes de integração com dois utilizadores por rota | M |
+| **4. Login de produção** | O que o spike provou, feito a sério (5.3); `.well-known`; manifest e ícones | Login da app em staging; e2e da web verdes | M |
+| **5. Esqueleto** | Router, tema, letra, idioma, sessão, guardas, cliente da API, EAS | Entrar → Refeições vazias, nas duas plataformas | M |
+| **6. Formulário e Refeições** | Os 3 passos, as refeições com alimentos, adicionar, opções, página do alimento | O critério do MVP em menos de 2 minutos; conflito de revisão como na web | L |
+| **7. Receitas** | Gerar, ajustar, gerar outra, dia todo, as tuas receitas, página da receita, partilhar, links | Dia todo gerado com a app em segundo plano a meio; um link da web abre a app | L |
+| **8. Perfil e qualidade** | Preferências, língua, exportar, sair, apagar; sem rede; acessibilidade; Maestro | Revisão com VoiceOver e TalkBack sem bloqueios | M |
+| **9. Lojas** | Fichas PT e EN, capturas, privacidade, TestFlight, teste da Play | Aprovada nas duas lojas | M |
 
-Ordem: 0 e 1 primeiro (o spike pode mudar o ADR do login). 2 e 3 podem ir em paralelo depois do 2 começar. A app só começa (5) quando o login de produção (4) estiver em staging.
+A 0 e a 1 vêm primeiro: o spike pode mudar o ADR do login. A 3 pode começar assim que a 2 estiver no `main`. A 5 só começa com a 4 em staging.
 
 ## 8. Lojas e contas
 
 | O quê | Notas |
 | --- | --- |
-| Apple Developer Program | Pago, anual (confirmar o preço atual). Já é preciso para o login web da Apple; ver se a conta atual é a mesma |
-| Google Play Console | Pagamento único (confirmar o preço). Contas pessoais novas têm de fazer um teste fechado com testadores durante algum tempo antes de publicar: contar com isso no calendário |
-| Expo (EAS) | Conta gratuita chega para começar (número limitado de builds por mês na fila gratuita) |
-| Privacidade | Dados recolhidos: nome e email (conta), peso e alergias (opcionais, saúde, ligados à conta, só com consentimento), receitas e dia (conteúdo da app). Sem rastreio, sem anúncios, sem analytics de terceiros |
-| Regras da Apple que já estão cumpridas | Login com a Apple ao lado da Google; apagar a conta dentro da app; conta demo para a revisão |
-| Aviso de saúde | O mesmo da web, no formulário e nas receitas ("Informação geral, não substitui um nutricionista ou médico…") |
-| Idade | Conta a partir dos 16 anos (como na web); classificação etária da loja de acordo |
+| Apple Developer Program | Pago, anual. Já é preciso para o login web da Apple: confirmar que é a mesma conta |
+| Google Play Console | Pagamento único. Contas pessoais novas têm de fazer um teste fechado com testadores antes de publicar: contar com isso no calendário |
+| Expo (EAS) | A conta gratuita chega para começar |
+| Privacidade | Nome e email (conta), peso e alergias (saúde, opcionais, só com consentimento), refeições e receitas (conteúdo). Sem rastreio nem anúncios |
+| Regras da Apple | Cumpridas pelo plano: login com a Apple ao lado da Google, apagar a conta dentro da app com revogação (5.3), demo para a revisão |
+| Aviso de saúde e idade | O mesmo aviso da web, no formulário e nas receitas; conta a partir dos 16 anos |
 
 ## 9. Riscos
 
 | Risco | Probabilidade | Mitigação |
 | --- | --- | --- |
-| O `@better-auth/expo` não cobre o login com `idToken` + consentimento + demo como precisamos | Média | Spike na fase 1 antes de qualquer outra coisa; o `bearer` (ADR 0007) fica como plano B |
-| `Intl.PluralRules` incompleto no Hermes | Média | Verificar no esqueleto; polyfill só para `pt` e `en` |
-| Monorepo parte o build do OpenNext ou do Wrangler | Média | Fase 2 sozinha, com deploy de staging e comparação do tamanho do Worker antes e depois |
-| Apps antigas a chamar rotas que mudaram | Baixa no início | `/api/v2` para mudanças incompatíveis, `X-App-Version` contado, `minAppVersion` |
-| Catálogo desatualizado numa app antiga | Média | `GET /api/v1/foods` com `ETag` ao abrir; `unknown_food` força a atualização |
-| Revisão da Apple recusa por "app que é só um site" | Baixa | A app é nativa (não um WebView), usa login nativo, folhas e hápticos |
-| Tempo do teste fechado na Play Store | Alta para contas pessoais novas | Começar o teste fechado logo na fase 6, com amigos como testadores |
-| Quotas de IA com mais tráfego | Baixa | As quotas são por conta e o limite global já existe (`AI_DAILY_LIMIT`) |
+| O login nativo falha em algum ponto que o código não mostra (guardar a sessão, renovar, demo) | Baixa, depois da verificação de 25/12 | Fase 1 antes de tudo; o `bearer` (ADR 0007) é o plano B |
+| A troca do `authorizationCode` da Apple não corre como previsto | Média | Entra no spike. Sem ela, a Apple pode recusar a app |
+| O monorepo parte o build do OpenNext ou do Wrangler, ou traz dois React | Média | Fase 2 sozinha, com deploy de staging e comparação do tamanho do Worker |
+| `Intl` incompleto no Hermes | Média | Testar no esqueleto; polyfills só para `pt` e `en` |
+| O teste fechado da Play demora | Alta para contas pessoais novas | Começar na fase 6, com amigos |
+| Apps antigas com um catálogo ou uma API antigos | Baixa no início | `ETag` do catálogo, `X-App-Version`, `minAppVersion` |
+| A Apple recusa por "ser só um site" | Baixa | É nativa: login, folhas, partilha e hápticos do sistema |
 
-## 10. Para começar em casa
+## 10. Para começar
 
-1. `git fetch && git checkout main && git pull`, e ler este documento e a [auditoria](auditoria-app-mobile.md).
-2. Decidir D1 a D4 (secção 1). Se mudares alguma, diz-me e atualizo as secções indicadas.
-3. Escrever os ADRs da fase 0 (posso fazê-los).
-4. Contas: confirmar a Apple Developer (a mesma do login web), criar a Google Play Console e a conta Expo (`npx eas-cli login`).
-5. No Google Cloud, criar os clientes OAuth iOS e Android (o Android precisa do SHA-1, que o EAS mostra depois do primeiro build: pode ficar para a fase 1).
-6. Fase 1 (spike): num branch `spike/login-app`, `npx create-expo-app@latest apps/mobile`, development build no simulador iOS e num Android, login contra o staging. O resultado decide o ADR 0009.
+1. Confirmar D1 a D5 (secção 1).
+2. Fase 0: escrever os ADR 0010 a 0012 e atualizar a especificação.
+3. Contas, que dependem de ti: Apple Developer (a mesma do login web), Google Play Console e Expo (`npx eas-cli login`).
+4. Google Cloud: clientes OAuth iOS e Android. O Android precisa do SHA-1, que o EAS mostra depois do primeiro build.
+5. Fase 1: branch `spike/login-app`, `npx create-expo-app@latest apps/mobile`, *development build* no iPhone ou no simulador e num Android, login contra o staging.
 
 Pedido para a próxima sessão: "lê `docs/plano-app-mobile.md` e começa pela fase 0".
