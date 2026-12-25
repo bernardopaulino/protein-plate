@@ -15,11 +15,12 @@ export async function openMeal(page: Page, meal: string): Promise<Locator> {
   return open;
 }
 
-/** The next save (a Server Action of the "Refeições" page) has been answered. */
-export const mealsSaved = (page: Page) =>
-  page.waitForResponse(
-    (r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/refeicoes",
-  );
+/**
+ * Everything on screen is in the account. The page says so only when nothing is pending; the answer
+ * to a request could be the one of an earlier change.
+ */
+export const expectSaved = (page: Page) =>
+  expect(page.getByText("Guardado na tua conta.")).toBeAttached();
 
 /** Switches "Calorias" in the options and closes them. */
 export async function toggleKcal(page: Page, on: boolean) {
@@ -28,7 +29,9 @@ export async function toggleKcal(page: Page, on: boolean) {
   const toggle = options.getByRole("switch", { name: "Calorias" });
   await expect(toggle).toHaveAttribute("aria-checked", String(!on));
   // The switch flips on screen right away; wait for the Server Action to save
-  const saved = mealsSaved(page);
+  const saved = page.waitForResponse(
+    (r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/refeicoes",
+  );
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-checked", String(on));
   await saved;

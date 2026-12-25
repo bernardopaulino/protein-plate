@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator } from "@playwright/test";
 import { ONBOARDED_STATE, REACHES, completeOnboarding, signIn } from "./support/auth";
-import { mealRow, mealsSaved, openMeal, toggleKcal } from "./support/meals";
+import { expectSaved, mealRow, openMeal, toggleKcal } from "./support/meals";
 
 test("sem sessão, a app pede para entrar e volta depois", async ({ page }) => {
   await page.goto("/refeicoes");
@@ -143,11 +143,10 @@ test.describe("com o plano feito", () => {
     // New example foods (it asks first, because these are the person's own by now)
     await page.getByRole("button", { name: "Opções", exact: true }).click();
     await page.getByRole("button", { name: "Começar com outros alimentos" }).click();
-    // (saved before leaving: the account is shared with the tests that come next)
-    const saved = mealsSaved(page);
     await page.getByRole("button", { name: "Sim, trocar" }).click();
     await expect(page.getByText(REACHES)).toBeVisible();
-    await saved;
+    // Saved before leaving: the account is shared with the tests that come next
+    await expectSaved(page);
   });
 
   test("calorias: desligadas por defeito, ligam-se nas opções e ficam na conta", async ({
