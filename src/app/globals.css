@@ -113,6 +113,9 @@
   --on-hero: #f7f7f5;
   --hero-muted: #bcd2c4;
   --hero-track: rgb(255 255 255 / 0.16);
+  /* The plates of the meals and recipes: the pieces were drawn for a light plate */
+  --plate: #f3efe4;
+  --plate-rim: #e6dcc3;
 }
 
 @theme inline {
@@ -128,6 +131,8 @@
   --color-on-hero: var(--on-hero);
   --color-hero-muted: var(--hero-muted);
   --color-hero-track: var(--hero-track);
+  --color-plate: var(--plate);
+  --color-plate-rim: var(--plate-rim);
   --color-track: var(--track);
   --color-danger: var(--danger);
   --color-border: var(--border);

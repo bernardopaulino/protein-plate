@@ -5,6 +5,7 @@ import { useState } from "react";
 import { FilterChips, SuggestionChip } from "@/components/protein/chips";
 import { FoodCard } from "@/components/protein/food-card";
 import { DayTotal } from "@/components/protein/day-total";
+import { Plate } from "@/components/protein/plate";
 import { PortionStepper } from "@/components/protein/portion-stepper";
 import { ProteinNumber } from "@/components/protein/protein-number";
 import { RecipeRow } from "@/components/protein/recipe-row";
@@ -14,6 +15,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { recipePlate } from "@/content/food-images";
 import { Link } from "@/i18n/navigation";
 
 const SEGMENTS = [
@@ -37,6 +39,11 @@ export function UiShowcase() {
         <ProteinNumber value={46} size="lg" />
         <ProteinNumber value={137} size="xl" />
         <ProteinNumber value={160} size="hero" className="text-primary" />
+      </div>
+      <div className="flex items-center gap-4">
+        <Plate image={recipePlate([{ foodId: "ovo", grams: 100 }])} size="lg" />
+        <Plate image={recipePlate([{ foodId: "salmao", grams: 125 }])} />
+        <Plate image={null} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-card bg-hero p-6 text-on-hero">

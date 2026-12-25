@@ -10,6 +10,10 @@
 /models/*.glb
   Cache-Control: public, max-age=31536000, immutable
 
+# Imagens dos pratos (scripts/assets/render-food-images.ts também põe o hash no nome)
+/food-images/*.webp
+  Cache-Control: public, max-age=31536000, immutable
+
 # Os assets estáticos não passam pelo Worker, por isso os cabeçalhos de segurança base vêm daqui
 /*
   X-Content-Type-Options: nosniff

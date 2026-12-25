@@ -34,7 +34,7 @@ Mostrar que atingir a meta diária de proteína é fácil com comida de verdade.
 - Páginas públicas sem a biblioteca `motion` (CSS) e o texto do hero é o LCP; o three (≈253 KB gzip) só chega depois do LCP no desktop, depois de um clique no detalhe, ou ao abrir o bloco no telemóvel. Velocidade primeiro: Lighthouse ≥ 90 nas quatro categorias em mobile mantém-se (decisão de 6/11/2026).
 - CSP restrita (sem WebAssembly, fontes e scripts só do próprio domínio).
 - Português sem prefixo e inglês em `/en`; todo o texto em `src/messages/pt.json` e `en.json`.
-- Modelos 3D: Kenney Food Kit (CC0), só no prato da página inicial. Sem ilustrações: ícones Lucide.
+- Modelos 3D: Kenney Food Kit (CC0), no prato da página inicial e, como imagens paradas, no prato de cada refeição e receita. De resto, sem ilustrações: ícones Lucide.
 
 ## Brand Commitments
 

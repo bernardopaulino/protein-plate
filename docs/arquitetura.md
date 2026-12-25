@@ -32,7 +32,7 @@ admin/               backoffice (Worker próprio): src/{http,data,pages,ui}, tes
 content/foods/       fonte única dos alimentos (JSON, validado com Zod)
 docs/                especificação, arquitetura, setup, backoffice, case study
 migrations/          migrações da D1 (drizzle-kit; nunca editar uma já aplicada)
-public/              assets estáticos: ilustrações, modelos 3D, og, _headers
+public/              assets estáticos: modelos 3D, imagens dos pratos, og, _headers
 scripts/             ferramentas de linha de comandos (ver abaixo)
 src/                 a app Next.js (ver Camadas)
 tests/               e2e (Playwright), integração (D1 local real), unitários transversais
@@ -53,7 +53,8 @@ src/
                 food-picker/, ui-icon.tsx (o mapa único de ícones), option-card.tsx
   server/       só no servidor: actions/, ai/, auth/, db/, http/,
                 recipes/, services/, env.ts, log.ts
-  content/      o catálogo: foods.generated.ts, food-models.generated.ts, catalog.ts
+  content/      o catálogo: foods.generated.ts, food-models.generated.ts, food-images.generated.ts,
+                catalog.ts, food-images.ts (o prato de uma refeição ou receita)
   domain/       regras puras e contratos Zod (contracts/), com os testes ao lado; one-of.ts
                 (isOneOf, a guarda das listas fechadas)
   lib/          utilitários partilhados: env (schema), seo, site, search, cn, easing, auth
@@ -131,7 +132,7 @@ Regras à parte, também no ESLint:
 | Pasta | Scripts |
 | --- | --- |
 | `scripts/content/` | `check.ts` e `build.ts` (validação e geração do catálogo), `catalog.ts` e `generate.ts` (partilhados com os testes) |
-| `scripts/assets/` | `fetch-food-models.ts`, `og-images.mjs` |
+| `scripts/assets/` | `fetch-food-models.ts` (modelos 3D), `render-food-images.ts` (imagens dos pratos, a partir dos modelos), `og-images.mjs` |
 | `scripts/recipes/` | `eval.ts` (avaliações contra o modelo real), `library-generate.ts` (biblioteca pela Batch API) |
 | `scripts/dev/` | `session.ts`: pessoa e sessão na D1 local (`npm run dev:session -- <email>`) |
 

@@ -112,14 +112,14 @@ components:
 
 **Creative North Star: "Calmo e centrado nos dados"** (redesign de 18/12/2026, que substitui a "Roda dos Alimentos" de 6/11/2026).
 
-O produto é uma ferramenta: a pessoa vem ver quanto lhe falta e o que comer. Por isso, os números mandam e o resto recua. Base neutra quase branca, um só verde sóbrio para ação e progresso, uma só família tipográfica (Geist) com números tabulares, cantos discretos, nada de ilustrações. No "Hoje" (24/12/2026), um só bloco verde-escuro leva o número do dia; o resto são linhas. A roda fica no logótipo e na página inicial. O único momento ilustrado é o prato 3D da página inicial no desktop.
+O produto é uma ferramenta: a pessoa vem ver quanto lhe falta e o que comer. Por isso, os números mandam e o resto recua. Base neutra quase branca, um só verde sóbrio para ação e progresso, uma só família tipográfica (Geist) com números tabulares, cantos discretos, nada de ilustrações além de um prato pequeno por refeição e por receita. No "Hoje" (24/12/2026), um só bloco verde-escuro leva o número do dia; o resto são linhas. A roda fica no logótipo e na página inicial. O único momento ilustrado é o prato 3D da página inicial no desktop.
 
 O que saiu e porquê: os emoji 3D (Fluent), o creme e o amarelo-gema, a Bricolage Grotesque, as pílulas com sombra e os saltos ao toque liam-se como um produto infantil. A roda decorativa em "Entrar", na faixa final e com alimentos dentro das fatias, e o prato 3D no dia e no detalhe, competiam com os números.
 
 **Key Characteristics:**
 - O número de proteína é o herói: grande, tabular, com o "g" mais pequeno e apagado.
 - Neutros com um só verde; as refeições numa escala sóbria desse verde e de cinzentos.
-- Ícones de linha (Lucide, traço 1,75) em vez de ilustrações; listas de alimentos só com texto e números.
+- Ícones de linha (Lucide, traço 1,75) em vez de ilustrações; um prato de 52 px (`Plate`, igual nos dois modos) com o alimento principal em cada refeição e receita; listas de alimentos só com texto e números.
 - Plano: filetes em vez de sombras; controlos a 8 px, contentores a 12 px.
 - Zero culpa visual: nunca vermelho ligado à nutrição.
 
@@ -189,7 +189,7 @@ Plano. A profundidade vem de `surface` sobre `bg` e do filete. Sem sombras em bo
 - **Do** manter 8 px nos controlos e 12 px nos contentores.
 
 ### Don't:
-- **Don't** voltar a pôr ilustrações, emoji ou modelos 3D fora do prato da página inicial.
+- **Don't** pôr ilustrações, emoji ou modelos 3D fora do prato da página inicial e do `Plate` das refeições e receitas; nunca um prato com um alimento que não está lá.
 - **Don't** usar sombras, saltos ou molas em botões e cartões.
 - **Don't** usar vermelho ou "falhaste" ligados à nutrição.
 - **Don't** pôr texto sobre uma fatia nem usar `accent` ou `--meal-*` como cor de texto.

@@ -175,6 +175,8 @@ O JSON é a fonte única: gera o seed da D1 e um módulo TypeScript tipado para 
 
 **Sem ilustrações** (decidido a 18/12/2026, no redesign "calmo e centrado nos dados"): as listas de alimentos mostram nome, porção e número; refeições, dietas, alergénios, equipamento e grupos usam um só conjunto de ícones de linha (Lucide, `src/components/ui-icon.tsx`). Os modelos 3D (Kenney, `public/models`) ficam só para o prato da página inicial.
 
+**Um prato por refeição e por receita** (25/12/2026, a única exceção): um círculo claro de 52 px com a peça do alimento que dá mais proteína, para reconhecer a linha antes de a ler. São imagens paradas das peças da página inicial (`scripts/assets/render-food-images.ts` → `public/food-images`, 48 imagens, cerca de 3 KB cada), sem three.js. Em 32 alimentos a peça do pacote mostra outra coisa (o camarão é um mexilhão, a batata uma cebola): esses não têm imagem e o prato mostra o alimento seguinte da refeição, ou fica vazio. Catálogo, ingredientes e linhas de alimentos continuam só com texto, porque vários partilham a mesma peça.
+
 **`content:check`** valida: campos obrigatórios, ids únicos, alergénios conhecidos e sem repetidos, proteína 0–90 g/100 g, porções 5–500 g (1–500 g na despensa: uma pitada de sal tem 1 g), uma porção `default`, `ultra` só para exceções.
 
 **Curadoria:** partir de `docs/alimentos.csv`; copiar valores da TCA com o código; definir porções reais; incrementar `FOOD_DATA_VERSION` a cada alteração. Começar pelos 40 alimentos mais usados para desbloquear a UI.
@@ -346,7 +348,7 @@ Navegação (24/12/2026): três separadores — Hoje, Receitas e Perfil — numa
 - Tokens (claro / escuro): `--bg` #F7F7F5 / #111211 · `--surface` #FFFFFF / #1A1B1A · `--text` #1A1A18 / #EDEDEA · `--text-muted` #5C5C57 / #A3A39D · `--primary` #1F6B45 / #6CC08F · `--accent` #E6DCC3 / #CFC4A6 (só fundo, com a tinta fixa) · `--track` #E8E8E4 / #2A2B29 · `--hero` #14402B / #17382A (o bloco do dia, com `--on-hero`, `--hero-muted` e `--hero-track`) · `--danger` #B3261E / #F2B8B5 (só erros técnicos).
 - Tipografia: Geist (títulos, texto e números), com `tabular-nums`; escala 12/14/16/20/24/32/56.
 - Componentes próprios: `ProteinNumber`, `DayTotal`, `MealSection`, `PortionStepper`, `FoodCard`, `SuggestionChip`, `RecipeCard` (a refeição com a sua fatia por baixo do título), `FilterChips`, `BottomSheet` (adicionar alimento e opções do dia), `OptionCard`, `DeleteAccountDialog`, `Wheel`, `SectorGlyph`.
-- Sem ilustrações: ícones de linha (Lucide, `UiIcon`) nas refeições, intensidades, dietas, alergénios, equipamento e grupos; as listas de alimentos só com texto e números.
+- Sem ilustrações além do prato de cada refeição e receita (`Plate`): ícones de linha (Lucide, `UiIcon`) nas refeições, intensidades, dietas, alergénios, equipamento e grupos; as listas de alimentos só com texto e números.
 - Movimento: a gramática é a rotação em torno de um centro (a roda gira até à refeição em foco, 850 ms), o varrimento das fatias e do aro, e os números que contam; tudo com a curva `--ease-out`. Na página inicial, uma só linha de tempo: o scroll (um IntersectionObserver) comanda a roda, o cubo e o prato 3D, sem a biblioteca motion. `motion` 14 (`LazyMotion` + `m`) só nas ilhas da app que o usam (formulário de boas-vindas, receitas). `MotionConfig reducedMotion="user"` e o CSS global param tudo com `prefers-reduced-motion` (a roda aparece logo no sítio).
 - A11y: contraste ≥ 4,5:1, alvos ≥ 44 px, foco visível, teclado em tudo, `aria-live` para "Faltam X g", `lang="pt-PT"`.
 
