@@ -120,6 +120,19 @@ describe("biblioteca de receitas: o que serve a pessoa", () => {
     ).toBe(true);
   });
 
+  it("receitas com whey só para quem a escolheu", () => {
+    const whey = {
+      ...grao,
+      id: "whey1",
+      ingredients: [
+        { foodId: "whey-sem-sabor", grams: 60 },
+        { foodId: "banana", grams: 200 },
+      ],
+    };
+    expect(libraryRecipeFits(whey, need())).toBe(false);
+    expect(libraryRecipeFits(whey, need({ chosenIds: ["whey-sem-sabor"] }))).toBe(true);
+  });
+
   it("nunca repete uma receita que a pessoa já viu", () => {
     expect(pickLibraryRecipe([frango], need({ seen: new Set(["frango1"]) }))).toBeNull();
   });
@@ -162,7 +175,7 @@ describe("biblioteca de receitas: reajuste às doses e à proteína", () => {
     expect(adaptLibraryRecipe(frango, { servings: 2, targetG: 120, foods: INDEX })).toBeNull();
   });
 
-  it("não serve com um ingrediente que saiu do catálogo, a mais de 3 porções por dose ou sem proteína", () => {
+  it("não serve com um ingrediente que saiu do catálogo, em quantidades irreais ou sem proteína", () => {
     const adapt = (ingredients: LibraryRecipe["ingredients"], targetG: number) =>
       adaptLibraryRecipe({ ...frango, ingredients }, { servings: 2, targetG, foods: INDEX });
     const target = proteinPerServingOf(frango.ingredients, 2, INDEX);

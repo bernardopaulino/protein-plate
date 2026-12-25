@@ -8,7 +8,7 @@ const SIZES = {
   md: "text-xl",
   lg: "text-2xl",
   xl: "text-[2.75rem] leading-none",
-  hero: "text-hero",
+  hero: "text-figure",
 } as const;
 
 /**

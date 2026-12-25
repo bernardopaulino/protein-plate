@@ -19,7 +19,7 @@ export function DemoBanner() {
   return (
     <aside
       aria-label={t("bannerLabel")}
-      className="mb-6 flex flex-col gap-3 rounded-card border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between"
     >
       <p className="text-sm">
         <strong className="font-semibold">{t("bannerTitle")}</strong> {t("bannerBody")}

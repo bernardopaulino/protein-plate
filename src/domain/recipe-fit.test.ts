@@ -4,8 +4,15 @@ import { FOODS } from "@/content/foods.generated";
 import { defaultPortion, type FoodIndex } from "./food";
 import { allowedFoods } from "./preferences";
 import { dayRecipeBases } from "./recipe-day";
-import { needsBoiling, proteinReach, recipeBase } from "./recipe-base";
+import { needsBoiling, recipeBase } from "./recipe-base";
 import { fitProtein, kitchenGrams, proteinPerServingOf } from "./recipe-fit";
+import {
+  GROUP_MAX_G,
+  LIMIT_GROUPS,
+  groupGrams,
+  proteinReachOf,
+  servingMaxGrams,
+} from "./serving-limits";
 
 const INDEX: FoodIndex = new Map(FOODS.map((f) => [f.id, f]));
 const ALLOWED = allowedFoods(FOODS, { diet: "omnivore", allergies: [] }).filter(
@@ -55,7 +62,7 @@ describe("ajuste da proteína da receita", () => {
     expect(result.ingredients[0]!.grams).toBeGreaterThan(100);
   });
 
-  it("nunca passa de 3 porções habituais por dose nem de 2,5× o que a IA escreveu", () => {
+  it("nunca passa de 200 g de frango por dose", () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 10, max: 100 }),
@@ -64,9 +71,122 @@ describe("ajuste da proteína da receita", () => {
           const recipe = frangoComArroz.map((i) => ({ ...i, grams: (i.grams / 2) * servings }));
           const { ingredients } = fitProtein(recipe, servings, target, INDEX);
           const chicken = ingredients[0]!.grams / servings;
-          expect(chicken).toBeLessThanOrEqual(3 * defaultPortion(INDEX.get("peito-frango")!).grams);
-          expect(chicken).toBeLessThanOrEqual(150 * 2.5 + 5);
+          expect(chicken).toBeLessThanOrEqual(GROUP_MAX_G.meatFish);
           expect(chicken).toBeGreaterThanOrEqual(20);
+        },
+      ),
+    );
+  });
+});
+
+describe("quantidades realistas", () => {
+  it("corta o exagero da IA mesmo quando a proteína já bate certo", () => {
+    const huge = [
+      { foodId: "peito-frango", grams: 400 },
+      { foodId: "arroz-branco", grams: 80 },
+    ];
+    const target = proteinPerServingOf(huge, 1, INDEX);
+    const result = fitProtein(huge, 1, target, INDEX);
+    expect(result.adjusted).toBe(true);
+    expect(result.ingredients[0]!.grams).toBe(200);
+    expect(result.ingredients[1]).toEqual(huge[1]);
+  });
+
+  it("o que a carne não pode dar vai para o complemento", () => {
+    const result = fitProtein(
+      [
+        { foodId: "peito-frango", grams: 150 },
+        { foodId: "grao-bico-lata", grams: 100 },
+        { foodId: "arroz-branco", grams: 80 },
+      ],
+      1,
+      70,
+      INDEX,
+    );
+    expect(result.ingredients[0]!.grams).toBe(200);
+    expect(result.ingredients[1]!.grams).toBeGreaterThan(150);
+    expect(proteinPerServingOf(result.ingredients, 1, INDEX)).toBeGreaterThan(70 * 0.9);
+  });
+
+  it("corta acompanhamentos exagerados para 2 porções, sem mexer nos normais", () => {
+    const { ingredients, adjusted } = fitProtein(
+      [
+        { foodId: "peito-frango", grams: 200 },
+        { foodId: "arroz-branco", grams: 240 },
+        { foodId: "brocolos", grams: 150 },
+        { foodId: "alho", grams: 8 },
+      ],
+      1,
+      60,
+      INDEX,
+    );
+    expect(adjusted).toBe(true);
+    expect(ingredients.map((i) => i.grams)).toEqual([200, 160, 150, 8]);
+  });
+
+  it("um acompanhamento absurdo não é disfarçado: fica para a validação recusar", () => {
+    const tomato = [
+      { foodId: "peito-frango", grams: 200 },
+      { foodId: "tomate", grams: 2500 },
+    ];
+    const { ingredients } = fitProtein(tomato, 1, 60, INDEX);
+    expect(ingredients[1]!.grams).toBeGreaterThan(servingMaxGrams(INDEX.get("tomate")!));
+  });
+
+  it("dois feijões partilham os 300 g e o que falta vai para outra fonte", () => {
+    const beans = [
+      { foodId: "feijao-branco", grams: 340 },
+      { foodId: "feijao-preto", grams: 340 },
+    ];
+    const alone = fitProtein(beans, 1, 70, INDEX).ingredients;
+    expect(groupGrams("pulses", alone, INDEX)).toBe(300);
+    const withTofu = fitProtein([...beans, { foodId: "tofu-firme", grams: 125 }], 1, 70, INDEX);
+    expect(groupGrams("pulses", withTofu.ingredients, INDEX)).toBeLessThanOrEqual(300);
+    expect(withTofu.ingredients.at(-1)!.grams).toBeGreaterThan(200);
+  });
+
+  it("dois peixes arredondados para cima não passam dos 200 g", () => {
+    // Scaled to 200 g they are 112.5 g and 87.5 g, which round to 115 g and 90 g
+    const fish = [
+      { foodId: "salmao", grams: 135 },
+      { foodId: "bacalhau-demolhado", grams: 105 },
+    ];
+    const target = proteinPerServingOf(fish, 1, INDEX);
+    expect(fitProtein(fish, 1, target, INDEX).ingredients).toEqual([
+      { foodId: "salmao", grams: 110 },
+      { foodId: "bacalhau-demolhado", grams: 90 },
+    ]);
+  });
+
+  it("propriedade: para quaisquer alimentos, quantidades e doses, respeita todos os limites", () => {
+    fc.assert(
+      fc.property(
+        fc.uniqueArray(
+          fc.record({
+            foodId: fc.constantFrom(...FOODS.map((f) => f.id)),
+            perServing: fc.integer({ min: 5, max: 800 }),
+          }),
+          { minLength: 1, maxLength: 6, selector: (i) => i.foodId },
+        ),
+        fc.integer({ min: 1, max: 4 }),
+        fc.integer({ min: 10, max: 100 }),
+        (sources, servings, target) => {
+          const recipe = sources.map((s) => ({ foodId: s.foodId, grams: s.perServing * servings }));
+          const { ingredients } = fitProtein(recipe, servings, target, INDEX);
+          for (const group of LIMIT_GROUPS) {
+            const grams = groupGrams(group, ingredients, INDEX) / servings;
+            expect(grams).toBeLessThanOrEqual(GROUP_MAX_G[group]);
+          }
+          for (const i of ingredients) {
+            expect(i.grams).toBeGreaterThan(0);
+            const food = INDEX.get(i.foodId)!;
+            const written = sources.find((s) => s.foodId === i.foodId)!.perServing;
+            // Sides far over their limit are left for the validation
+            const max = food.role === "protein" ? 0 : written * 0.4;
+            expect(i.grams / servings).toBeLessThanOrEqual(
+              Math.max(servingMaxGrams(food), max) + 1e-9,
+            );
+          }
         },
       ),
     );
@@ -126,9 +246,7 @@ describe("base que chega à meta", () => {
           seed,
           targetG,
         });
-        const reach = base
-          .filter((f) => f.role === "protein")
-          .reduce((sum, f) => sum + proteinReach(f), 0);
+        const reach = proteinReachOf(base.filter((f) => f.role === "protein"));
         expect(reach, `${meal} seed ${seed}`).toBeGreaterThanOrEqual(targetG * 0.85);
       }
     }

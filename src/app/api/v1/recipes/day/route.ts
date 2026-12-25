@@ -4,6 +4,7 @@ import {
   type RecipeDayResponse,
   type RecipeErrorCode,
 } from "@/domain/contracts/recipe";
+import type { Meal } from "@/domain/meals";
 import { once, recipeOutcomeMetric } from "@/domain/ops-metrics";
 import { FOOD_DATA_VERSION } from "@/content/foods.generated";
 import { CATALOG, FOOD_INDEX } from "@/content/catalog";
@@ -13,8 +14,11 @@ import { getBindings, getEnv } from "@/server/env";
 import { errorName, withContext, type Log } from "@/server/log";
 import { countRequestOps } from "@/server/services/request-ops";
 import { createDayJob, settleJobMeal } from "@/server/recipes/day-jobs";
+import type { GenerateResult } from "@/server/recipes/generate";
 import { dayResults, planRecipeDay, runPendingMeals } from "@/server/recipes/generate-day";
 import { readRecipeBody } from "@/server/http/read-body";
+import { itemsForProfile, loadDayState } from "@/server/services/day";
+import { setMealRecipe } from "@/server/services/meal-recipes";
 import { loadProfile } from "@/server/services/profile";
 import { recordRecipeHistory } from "@/server/services/user-recipes";
 
@@ -30,9 +34,10 @@ function reject(code: RecipeErrorCode, status: number, remaining?: number) {
 }
 
 /**
- * POST /api/v1/recipes/day: one recipe for each meal of the user's day. The fast part (cache, library,
- * quota) runs here, so refusals come right away; the model calls run after the response (`after`)
- * and the browser follows the job (202 + `jobId`, then GET /api/v1/recipes/day/<jobId>).
+ * POST /api/v1/recipes/day: one recipe for each of the user's meals (or the ones asked for), with the
+ * foods it has. The fast part (cache, library, quota) runs here, so refusals come right away; the
+ * model calls run after the response (`after`) and the browser follows the job (202 + `jobId`, then
+ * GET /api/v1/recipes/day/<jobId>). Each recipe goes into its meal as soon as it is ready.
  */
 export async function POST(request: Request) {
   const log = withContext({ route: "/api/v1/recipes/day", requestId: crypto.randomUUID() });
@@ -56,7 +61,10 @@ async function handle(request: Request, log: Log) {
   const session = await getSession();
   if (!session) return reject("unauthorized", 401);
   const db = getDb();
-  const profile = await loadProfile(db, session.user.id);
+  const [profile, stored] = await Promise.all([
+    loadProfile(db, session.user.id),
+    loadDayState(db, session.user.id),
+  ]);
   if (!profile?.onboardedAt) return reject("onboarding_required", 403);
 
   const bindings = getBindings();
@@ -75,6 +83,7 @@ async function handle(request: Request, log: Log) {
     parsed.data,
     { userId, profile, ip: request.headers.get("cf-connecting-ip") },
     deps,
+    itemsForProfile(stored.items, profile, FOOD_INDEX),
   );
   if (!plan.ok) {
     log({ msg: "day_request", status: plan.status, code: plan.code, ms: Date.now() - started });
@@ -89,12 +98,18 @@ async function handle(request: Request, log: Log) {
     );
   }
 
+  // A meal's recipe is in place before the job says it is ready
+  const place = async (meal: Meal, result: GenerateResult) => {
+    if (result.ok) await setMealRecipe(db, userId, meal, result.id);
+  };
+  await Promise.all([...plan.ready].map(([meal, result]) => place(meal, result)));
   const jobId = await createDayJob(db, userId, plan.meals, plan.ready);
   after(async () => {
     try {
-      const results = await runPendingMeals(plan, deps, (meal, result) =>
-        settleJobMeal(db, jobId, meal, result),
-      );
+      const results = await runPendingMeals(plan, deps, async (meal, result) => {
+        await place(meal, result);
+        await settleJobMeal(db, jobId, meal, result);
+      });
       const recipes = dayResults(plan.meals, results, countRequestOps);
       // Added to the user's history in day order (the last meal ends up the most recent)
       for (const recipe of recipes) {

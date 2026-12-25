@@ -195,11 +195,12 @@ export interface DayItem {
   count: number;
 }
 
-/** The recipe added to a meal of the day ("Pôr no meu dia"). */
+/** The recipe a meal has in place of its foods (one serving counts as the meal's protein). */
 export interface MealRecipe {
   meal: string;
   recipeId: string;
   title: string;
+  proteinPerServingG: number;
   usedAt: number;
 }
 
@@ -312,8 +313,15 @@ export async function userDetail(db: AdminDb, id: string, now: number): Promise<
       where d.user_id = ? order by d.position, i.position`,
         id,
       ),
-      db.all<{ meal: string; recipe_id: string; title: string; used_at: number }>(
-        `select m.meal as meal, m.recipe_id as recipe_id, r.title as title, m.used_at as used_at
+      db.all<{
+        meal: string;
+        recipe_id: string;
+        title: string;
+        protein_per_serving_g: number;
+        used_at: number;
+      }>(
+        `select m.meal as meal, m.recipe_id as recipe_id, r.title as title,
+        r.protein_per_serving_g as protein_per_serving_g, m.used_at as used_at
       from meal_recipes m join recipes r on r.id = m.recipe_id where m.user_id = ?`,
         id,
       ),
@@ -381,6 +389,7 @@ export async function userDetail(db: AdminDb, id: string, now: number): Promise<
       meal: m.meal,
       recipeId: m.recipe_id,
       title: m.title,
+      proteinPerServingG: Number(m.protein_per_serving_g),
       usedAt: Number(m.used_at),
     })),
     history: history.map((h) => ({

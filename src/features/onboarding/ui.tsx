@@ -1,5 +1,7 @@
 "use client";
 
+import { Radio } from "@base-ui/react/radio";
+import { RadioGroup } from "@base-ui/react/radio-group";
 import { animate, m, useReducedMotion } from "motion/react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
@@ -46,7 +48,7 @@ export function AnimatedNumber({
   );
 }
 
-/** Segmented control (number of meals, time): aria-pressed buttons with a sliding background. */
+/** Segmented control (yes or no): a radio group with a sliding background. */
 export function Segmented<T extends string | number>({
   label,
   options,
@@ -63,22 +65,22 @@ export function Segmented<T extends string | number>({
   layoutId: string;
 }) {
   return (
-    <div
-      role="radiogroup"
+    <RadioGroup
       aria-label={label}
+      value={value}
+      onValueChange={(next) => {
+        if (next !== null) onChange(next);
+      }}
       className="flex w-full rounded-control border border-border bg-surface p-1"
     >
       {options.map((option) => {
         const on = option === value;
         return (
-          <button
+          <Radio.Root
             key={String(option)}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            onClick={() => onChange(option)}
+            value={option}
             className={cn(
-              "relative min-h-11 flex-1 rounded-control px-2 text-base font-semibold transition-colors duration-200",
+              "relative flex min-h-11 flex-1 cursor-default items-center justify-center rounded-control px-2 text-base font-semibold transition-colors duration-200 select-none",
               on ? "text-on-primary" : "text-muted hover:text-text",
             )}
           >
@@ -91,9 +93,9 @@ export function Segmented<T extends string | number>({
               />
             ) : null}
             <span className="relative tabular">{render(option)}</span>
-          </button>
+          </Radio.Root>
         );
       })}
-    </div>
+    </RadioGroup>
   );
 }

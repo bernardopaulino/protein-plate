@@ -7,6 +7,7 @@ import {
   html,
   resetDb,
   seedDayPlan,
+  seedMealRecipe,
   seedProfile,
   seedRecipe,
   seedSaved,
@@ -200,6 +201,14 @@ describe("Utilizadores", () => {
     expect(day).toContain("Ovo");
     expect(day).toContain('href="/receitas/r1"');
     expect(day).toContain("&lt;img src=x onerror=alert(1)&gt; Frango &amp; arroz");
+
+    // A meal with a recipe shows it in place of its foods, with the protein of one serving
+    await seedMealRecipe("u1", "almoco", "r1");
+    const withRecipe = await html("/utilizadores/u1?separador=dia");
+    expectSafe(withRecipe);
+    const meals = /<ul class="meal-list">.*?<\/ul>/s.exec(withRecipe)?.[0];
+    expect(meals).toContain('Receita: <a href="/receitas/r1">');
+    expect(meals).not.toContain("Ovo");
 
     // "Gestão": the sessions and the actions
     const manage = await html("/utilizadores/u1?separador=gestao");

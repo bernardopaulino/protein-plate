@@ -1,7 +1,8 @@
 /**
  * 3D food models (Kenney Food Kit, CC0): maps each food in content/foods to a model (by id and,
  * as a fallback, by its subgroup from src/domain/food-groups.ts), optimizes them with
- * @gltf-transform/cli (dedup, prune, weld, quantize, WebP textures), writes them to public/models
+ * @gltf-transform/cli (dedup, prune, weld, quantize, WebP textures), recolors the shared texture in
+ * the brand's tones (brand-food-texture.ts), writes them to public/models
  * with the content hash in the name (long-lived cache, see public/_headers) and generates
  * src/content/food-models.generated.ts.
  *
@@ -26,6 +27,7 @@ import { homedir, tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { foodSubgroup, type FoodSubgroup } from "../../src/domain/food-groups";
 import type { Food } from "../../src/domain/food";
+import { withBrandTexture } from "./brand-food-texture";
 
 const root = join(import.meta.dirname, "..", "..");
 const outDir = join(root, "public", "models");
@@ -313,7 +315,7 @@ mkdirSync(work, { recursive: true });
 const urls: Record<string, string> = {};
 let bytes = 0;
 for (const name of [...used].sort()) {
-  const glb = optimize(models.get(name)!, work, name);
+  const glb = await withBrandTexture(optimize(models.get(name)!, work, name));
   const hash = createHash("sha256").update(glb).digest("hex").slice(0, 10);
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const fileName = `${slug}.${hash}.glb`;

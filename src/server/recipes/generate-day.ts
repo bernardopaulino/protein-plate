@@ -2,16 +2,18 @@ import type { RecipeDayRequest, RecipeErrorCode } from "@/domain/contracts/recip
 import { mealTargets, type Meal } from "@/domain/meals";
 import { once, recipeOutcomeMetric, type OpsCounts } from "@/domain/ops-metrics";
 import { allowedFoods } from "@/domain/preferences";
+import { recipeFoodIds } from "@/domain/recipe-base";
 import { dayRecipeBases } from "@/domain/recipe-day";
+import { recipeTarget } from "@/domain/recipe-options";
+import type { PlanItemInput } from "@/domain/contracts/plan";
 import { restrictionsOf } from "../services/profile";
 import { errorName } from "../log";
-import { reserveRecipes } from "../services/quota";
+import { recipeLimits, reserveRecipes } from "../services/quota";
 import {
   fromCacheOrLibrary,
   fromModel,
   actorQuota,
   prepareRecipe,
-  quotaLimits,
   type Actor,
   type GenerateDeps,
   type GenerateResult,
@@ -41,9 +43,10 @@ export type DayPlanResult =
   | { ok: false; code: RecipeErrorCode; status: number; remaining?: number };
 
 /**
- * Full day, the fast part (only D1, no model): one base per user meal, each with that meal's target
- * and a different base (no foods repeated across meals while there are alternatives); rate limiting
- * once for the whole day; then, at no cost, the cache and the library (in day order, without
+ * Full day, the fast part (only D1, no model): each meal's recipe is made with the foods it has
+ * (`items`) and aims for its target; for an empty meal the app picks the base (without repeating
+ * foods across meals while there are alternatives). `input.meals` limits it to some of the meals.
+ * Rate limiting once for the whole day; then, at no cost, the cache and the library (in day order, without
  * repeating the protein of earlier meals); then the quota for the remaining ones, reserved at once.
  * Refusals that concern the whole request (rate limit, quota with nothing free) come back here, so
  * the caller can answer them right away.
@@ -52,23 +55,30 @@ export async function planRecipeDay(
   input: RecipeDayRequest,
   actor: Actor,
   deps: GenerateDeps,
+  items: readonly PlanItemInput[] = [],
 ): Promise<DayPlanResult> {
   const now = deps.now ?? Date.now;
   const { profile } = actor;
   const { db, env } = deps;
-  const meals = profile.meals;
+  const wanted = input.meals;
+  const meals = wanted ? profile.meals.filter((m) => wanted.includes(m)) : profile.meals;
   if (meals.length === 0) return { ok: false, code: "invalid_request", status: 400 };
 
   const restrictions = restrictionsOf(profile);
   const equipment = input.equipment ?? profile.equipment;
+  const own = new Map(meals.map((meal) => [meal, recipeFoodIds(items, meal)]));
   const bases = dayRecipeBases({
-    meals,
+    meals: meals.filter((meal) => !own.get(meal)?.length),
     foods: allowedFoods(deps.foods, restrictions).filter((f) => f.role !== "pantry"),
     preferred: new Set(profile.likedFoods),
     preWorkoutMeal: profile.preWorkoutMeal,
     noCooking: equipment.length === 0,
     canBoil: equipment.includes("stove") || equipment.includes("microwave"),
-    targets: mealTargets(profile.dailyTargetG, meals, profile.postWorkoutMeal),
+    targets: new Map(
+      [...mealTargets(profile.dailyTargetG, profile.meals, profile.postWorkoutMeal)].map(
+        ([meal, g]) => [meal, recipeTarget(g)],
+      ),
+    ),
     seed: Math.floor((deps.random ?? Math.random)() * 1_000_000),
   });
 
@@ -81,13 +91,15 @@ export async function planRecipeDay(
   // Proteins already used in the day: the library's and those in the other meals' bases (which may
   // go to the model); the library never repeats them
   const picked = new Set<string>();
-  const baseProteins = (meal: Meal) =>
-    (bases.get(meal) ?? []).filter((f) => f.role === "protein").map((f) => f.id);
+  const baseProteins = (meal: Meal) => {
+    const ids = bases.get(meal)?.map((f) => f.id) ?? own.get(meal) ?? [];
+    return ids.filter((id) => deps.foodIndex.get(id)?.role === "protein");
+  };
   for (const meal of meals) {
     const avoid = new Set([...picked, ...meals.filter((m) => m !== meal).flatMap(baseProteins)]);
     const prepared = await prepareRecipe(
       {
-        foodIds: [],
+        foodIds: own.get(meal) ?? [],
         meal,
         maxMinutes: input.maxMinutes,
         servings: input.servings,
@@ -118,7 +130,7 @@ export async function planRecipeDay(
       db,
       personKey,
       pending.length,
-      quotaLimits(env, quota),
+      recipeLimits(env, quota),
       now(),
     );
     if (reserved) {
@@ -188,8 +200,9 @@ export async function generateRecipeDay(
   input: RecipeDayRequest,
   actor: Actor,
   deps: GenerateDeps,
+  items: readonly PlanItemInput[] = [],
 ): Promise<GenerateDayResult> {
-  const plan = await planRecipeDay(input, actor, deps);
+  const plan = await planRecipeDay(input, actor, deps, items);
   if (!plan.ok) return plan;
   const results = await runPendingMeals(plan, deps);
   return { ok: true, recipes: dayResults(plan.meals, results, deps.count) };

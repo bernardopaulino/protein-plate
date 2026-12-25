@@ -57,6 +57,7 @@ const REFUSED = [
   error("unknown_food"),
   error("restricted_food"),
   error("needs_cooking"),
+  error("target_unreachable"),
   error("unauthorized"),
   error("onboarding_required"),
 ];

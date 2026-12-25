@@ -73,7 +73,7 @@ export function preferencesRow(loaded: Loaded<PreferencesMetrics>): string {
     body:
       base === 0
         ? note("Ainda sem contas com o onboarding feito.")
-        : `<p class="big-figure">${escapeHtml(pct(p.showKcal / base))}</p><p class="panel-sub">veem as calorias no "Hoje" (só informação; desligado por defeito): ${num(p.showKcal)} de ${num(base)}.</p>`,
+        : `<p class="big-figure">${escapeHtml(pct(p.showKcal / base))}</p><p class="panel-sub">veem as calorias nas "Refeições" (só informação; desligado por defeito): ${num(p.showKcal)} de ${num(base)}.</p>`,
   });
   return row(
     "preferencias",

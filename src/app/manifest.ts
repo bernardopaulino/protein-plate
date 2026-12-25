@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Protein Plate",
     description: "Proteína sem dieta: a tua meta com comida de verdade. Protein without the diet.",
     lang: "pt-PT",
-    start_url: "/o-meu-dia",
+    start_url: "/refeicoes",
     scope: "/",
     display: "standalone",
     background_color: "#fbf8f3",

@@ -21,18 +21,14 @@ import {
 } from "@/domain/preferences";
 import type { MaxMinutes } from "@/domain/recipe-options";
 
-/** "As minhas preferências" (account): every step, ending with the summary. */
-export const STEPS = ["goal", "meals", "restrictions", "foods", "kitchen", "summary"] as const;
-export type Step = (typeof STEPS)[number];
+/** What the app knows about the person: one line each in "As minhas preferências". */
+export const PREFERENCES = ["goal", "meals", "restrictions", "foods", "kitchen"] as const;
+export type Preference = (typeof PREFERENCES)[number];
 /**
  * The welcome form: three steps, the last one saves. Liked foods start as "Como de tudo" and the
  * kitchen as the defaults; both can change later in "As minhas preferências".
  */
-export const ONBOARDING_STEPS = ["goal", "meals", "restrictions"] as const satisfies Step[];
-
-export function stepsFor(mode: "onboarding" | "edit"): readonly Step[] {
-  return mode === "onboarding" ? ONBOARDING_STEPS : STEPS;
-}
+export const STEPS = ["goal", "meals", "restrictions"] as const satisfies Preference[];
 
 /** What the person is choosing (numbers stay as text while they type). */
 export interface Draft {
@@ -108,7 +104,7 @@ export interface GoalState {
   weightOk: boolean;
   needsConfirm: boolean;
   manualOk: boolean;
-  /** The goal, if the step is complete. */
+  /** The goal, once it can be worked out. */
   target: number | null;
 }
 
@@ -151,8 +147,8 @@ export function allergiesNeedConsent(d: Draft): boolean {
   return d.allergies.length > 0 && !d.healthConsent;
 }
 
-export function stepIsValid(step: Step, d: Draft, foods: FoodIndex): boolean {
-  switch (step) {
+export function isComplete(part: Preference, d: Draft, foods: FoodIndex): boolean {
+  switch (part) {
     case "goal":
       return goalState(d).target !== null;
     case "meals":
@@ -163,8 +159,6 @@ export function stepIsValid(step: Step, d: Draft, foods: FoodIndex): boolean {
       return proteinCount(likedForDraft(d, foods), foods) >= MIN_LIKED_PROTEINS;
     case "kitchen":
       return d.equipment.length > 0;
-    case "summary":
-      return !allergiesNeedConsent(d);
   }
 }
 

@@ -3,10 +3,11 @@ import { describe, expect, it } from "vitest";
 import { FOODS } from "@/content/foods.generated";
 import { FIXTURE_FOODS, fixtureFood } from "./__fixtures__/foods";
 import { EXAMPLE_DAY_BAND, buildExampleDay } from "./example-day";
-import { ALLERGENS, indexFoods, type Food } from "./food";
+import { ALLERGENS, findPortion, indexFoods, type Allergen, type Food } from "./food";
 import { DIETS, MIN_LIKED_PROTEINS, allowedFoods, type Restrictions } from "./preferences";
 import { DEFAULT_COMBINATIONS, MEALS, mealTargets, sortMeals, type Meal } from "./meals";
 import { isValidPortionCount, totalProtein } from "./protein";
+import { GROUP_MAX_G, LIMIT_GROUPS, groupGrams, limitGroup } from "./serving-limits";
 
 /** Every combination of 2 to 6 meals (57). */
 const ALL_COMBINATIONS: Meal[][] = Array.from({ length: 64 }, (_, mask) =>
@@ -46,9 +47,10 @@ describe("dia exemplo: propriedade da especificação", () => {
   }, 60_000);
 
   it("alimentos de teste: o mesmo nas combinações pré-selecionadas", () => {
-    // The 13 test foods can't reach 250 g with only breakfast and mid-morning
+    // In realistic amounts, the 13 test foods give at most ~50 g per plated meal
     for (const meals of Object.values(DEFAULT_COMBINATIONS)) {
-      for (const target of TARGETS) expectInBand(FIXTURE_FOODS, target, [...meals], null);
+      for (const target of TARGETS.filter((t) => t <= meals.length * 45))
+        expectInBand(FIXTURE_FOODS, target, [...meals], null);
     }
   });
 
@@ -67,6 +69,60 @@ describe("dia exemplo: propriedade da especificação", () => {
       { numRuns: 500 },
     );
   }, 60_000);
+});
+
+describe("dia exemplo: porções realistas", () => {
+  it("propriedade: nenhuma refeição passa de 200 g de carne e peixe, 300 g de leguminosas nem 2 porções por alimento", () => {
+    const index = indexFoods(FOODS);
+    fc.assert(
+      fc.property(
+        fc.constantFrom(...TARGETS),
+        fc.constantFrom(...ALL_COMBINATIONS),
+        fc.nat({ max: 50 }),
+        (target, meals, seed) => {
+          const items = buildExampleDay({ target, meals, foods: FOODS, seed });
+          for (const meal of meals) {
+            const grams = items
+              .filter((i) => i.meal === meal)
+              .map(({ foodId, portionId, count }) => {
+                const portion = findPortion(index.get(foodId)!, portionId)!;
+                return { foodId, grams: portion.grams * count };
+              });
+            for (const group of LIMIT_GROUPS) {
+              expect(groupGrams(group, grams, index)).toBeLessThanOrEqual(GROUP_MAX_G[group]);
+              const kinds = grams.filter((g) => limitGroup(index.get(g.foodId)!) === group);
+              expect(kinds.length).toBeLessThan(2);
+            }
+          }
+          expect(items.every((i) => i.count <= 2)).toBe(true);
+        },
+      ),
+      { numRuns: 300 },
+    );
+  }, 60_000);
+
+  it("leguminosas: só passam dos 300 g quando a pessoa não tem mais nada para chegar à meta", () => {
+    const index = indexFoods(FOODS);
+    const pulses = (allergies: Allergen[], target: number) => {
+      const foods = allowedFoods(FOODS, { diet: "vegan", allergies });
+      const items = buildExampleDay({ target, meals: DEFAULT_COMBINATIONS[4], foods });
+      expect(totalProtein(items, index)).toBeGreaterThanOrEqual(target);
+      const perMeal = DEFAULT_COMBINATIONS[4].map((meal) => {
+        const grams = items
+          .filter((i) => i.meal === meal)
+          .map(({ foodId, portionId, count }) => ({
+            foodId,
+            grams: findPortion(index.get(foodId)!, portionId)!.grams * count,
+          }));
+        return groupGrams("pulses", grams, index);
+      });
+      return Math.max(...perMeal);
+    };
+    for (const target of [100, 160, 200]) {
+      expect(pulses([], target)).toBeLessThanOrEqual(GROUP_MAX_G.pulses);
+    }
+    expect(pulses(["soy"], 160)).toBeGreaterThan(GROUP_MAX_G.pulses);
+  });
 });
 
 describe("dia exemplo: regras", () => {

@@ -7,7 +7,7 @@ related_targets:
     "src/app/[locale]/(app)/alimentos/page.tsx",
     "src/app/[locale]/(app)/alimentos/[id]/page.tsx",
     "src/app/[locale]/(app)/entrar/page.tsx",
-    "src/features/day/day-view.tsx",
+    "src/features/meals/meals-view.tsx",
   ]
 ---
 
@@ -27,7 +27,7 @@ OWN-WORLD: Fundo creme do logótipo; setores planos em verdes e amarelos do anel
 
 STORY: Percebe que um dia normal de comida de verdade enche a roda até à meta; acredita porque os setores mostram alimentos e gramas reais; carrega em "Começar agora".
 
-FIRST VIEWPORT: À esquerda, "Proteína sem dieta." enorme, o lead, "Começar agora" e "Ver os alimentos". À direita, a roda inclinada em 3D, maior do que a coluna e cortada pela margem, com as quatro refeições do dia exemplo nos setores e "171 g de 160 g" no cubo. Telemóvel: a mesma roda em CSS 3D por baixo do título.
+FIRST VIEWPORT: À esquerda, "Proteína sem dieta." enorme, o lead, "Começar agora" e "Ou vê a app sem conta". À direita, a roda inclinada em 3D, maior do que a coluna e cortada pela margem, com as quatro refeições do dia exemplo nos setores e "171 g de 160 g" no cubo. Telemóvel: a mesma roda em CSS 3D por baixo do título.
 
 FORM: A Roda dos Alimentos, posição 1 de 7 na lista ordenada (o cartão IMPECCABLE’S PICK, escolhido pelo utilizador). Interação assinatura: o scroll faz girar a roda e traz cada setor para a frente; gramática de movimento: rotação em torno de um centro, varrimento dos setores, números que contam. seed:5ae33cf2a0d92fea
 

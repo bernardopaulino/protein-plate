@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { FIXTURE_FOODS, fixtureFood } from "../__fixtures__/foods";
 import { addToDayInputSchema, saveDayInputSchema } from "./account";
 import { mealsSchema, portionCountSchema } from "./common";
-import { logDayInputSchema, unlogDayInputSchema } from "./day-log";
 import { TCA_REFERENCE, TODO, checkCatalog, foodSchema, foodsMetaSchema } from "./food";
 import { planItemSchema } from "./plan";
 import { preferencesInputSchema } from "./profile";
@@ -232,18 +231,5 @@ describe("alimentos (content/foods)", () => {
     expect(checkCatalog([todo], { allowTodo: false })[0]?.path).toBe("novo.tcaCode");
     const reference = fixtureFood({ id: "revisto", tcaCode: TCA_REFERENCE });
     expect(checkCatalog([reference], { allowTodo: false })).toEqual([]);
-  });
-});
-
-describe('"comi isto hoje"', () => {
-  it("só datas do calendário e a revisão do dia, sem campos a mais", () => {
-    expect(logDayInputSchema.safeParse({ date: "2026-12-18", revision: 3 }).success).toBe(true);
-    expect(logDayInputSchema.safeParse({ date: "2026-02-30", revision: 3 }).success).toBe(false);
-    expect(logDayInputSchema.safeParse({ date: "2026-12-18", revision: -1 }).success).toBe(false);
-    expect(
-      logDayInputSchema.safeParse({ date: "2026-12-18", revision: 0, items: [] }).success,
-    ).toBe(false);
-    expect(unlogDayInputSchema.safeParse({ date: "2026-12-18" }).success).toBe(true);
-    expect(unlogDayInputSchema.safeParse({ date: "ontem" }).success).toBe(false);
   });
 });

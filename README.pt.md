@@ -8,13 +8,13 @@
 
 ## O que já faz
 
-- **Login obrigatório** (`/entrar`, Google ou Apple) e **formulário de boas-vindas** (`/comecar`) em 6 passos com motion e ilustrações: meta (peso × intensidade), refeições com pré e pós-treino, dieta e alergias, alimentos de que gostas, tempo e equipamento de cozinha. O peso e as alergias só se guardam com consentimento explícito.
-- **Dia exemplo personalizado e determinístico** (`/o-meu-dia`): só com o que podes comer e os teus favoritos primeiro; para todas as metas de 80 a 250 g e todas as 57 combinações de refeições, o total fica entre 100% e 110% (testes property-based, também com dietas e alergias aleatórias).
-- **Ajustar o dia**: stepper de meia porção, painel inferior para adicionar alimentos, "Faltam 23 g" em região `aria-live` e 3 sugestões de um toque para fechar a meta.
-- **Catálogo** (`/alimentos`): 147 alimentos em páginas estáticas geradas do JSON (mais 21 de despensa, como o azeite e o sal, que só entram nas receitas), filtros por refeição, facilidade e categoria ("snack sem preparação com mais proteína" em 2 toques).
-- **Receitas por IA** (`POST /api/recipes`): só campos fechados; a meta da refeição, o treino, o equipamento e a dieta vêm do perfil; os alimentos com alergénios nunca chegam ao modelo; rate limiting; quotas diárias por conta (HMAC diário); cache por `cache_key`, depois a biblioteca de receitas pré-geradas reajustadas às doses, e só depois o modelo, com um schema fixo; validação depois do modelo com uma nova tentativa; **a proteína é sempre calculada pela app**.
+- **Login obrigatório** (`/entrar`, Google ou Apple) e **formulário de boas-vindas** (`/comecar`) em 3 passos: meta (peso × intensidade), refeições com pré e pós-treino, dieta e alergias. **As minhas preferências** é uma lista com tudo o que a app sabe (também os alimentos de que gostas e a cozinha): tocar numa linha muda e guarda só essa parte. O peso e as alergias só se guardam com consentimento explícito.
+- **Um dia exemplo que já resulta** (`/refeicoes`), personalizado e determinístico: só com o que podes comer e os teus favoritos primeiro; para todas as metas de 80 a 250 g e todas as 57 combinações de refeições, o total fica entre 100% e 110% (testes property-based, também com dietas e alergias aleatórias).
+- **Um só ecrã, "O que vais comer?"**: cada refeição são alimentos em porções reais ou uma receita feita com eles, e uma frase diz o que dão juntas. Steppers de meia porção, alimentos sugeridos que se juntam com um toque, e "Voltar aos alimentos" quando a receita não agrada.
+- **Catálogo** (`/alimentos`): 147 alimentos em páginas estáticas geradas do JSON (mais 21 de despensa, como o azeite e o sal, que só entram nas receitas), por grupos e com pesquisa.
+- **Receitas por IA** (`POST /api/v1/recipes`): "Gerar receita" numa refeição usa os alimentos dela, e um botão faz as do dia todo, em paralelo; quantidades normais (no máximo 200 g de carne ou peixe por dose); só campos fechados; a meta da refeição, o treino, o equipamento e a dieta vêm do perfil; os alimentos com alergénios nunca chegam ao modelo; rate limiting; quotas diárias por conta (HMAC diário); cache por `cache_key`, depois a biblioteca de receitas pré-geradas reajustadas às doses, e só depois o modelo, com um schema fixo; validação depois do modelo com uma nova tentativa; **a proteína é sempre calculada pela app**.
 - **Conta** (Google e Apple, Better Auth): consentimento versionado, "As minhas preferências", sincronização do dia, exportar dados (JSON) e apagar conta com login recente.
-- **Design "calmo e centrado nos dados"**: base neutra, um só verde, Geist com números tabulares e ícones de linha; o número de proteína é o herói e a roda fica só onde mede (o anel do dia e o de cada refeição). A página inicial é uma história em que o scroll gira a roda até à refeição que estás a ler. Sistema em `DESIGN.md`.
+- **Design "calmo e centrado nos dados"**: base neutra, um só verde, Geist com números tabulares e ícones de linha; cada ecrã da app tem um só bloco verde-escuro, com o número ou a ação que importa, e linhas simples por baixo. A página inicial é uma história em que o scroll gira a roda até à refeição que estás a ler. Sistema em `DESIGN.md`.
 - **Prato 3D** (three + React Three Fiber, modelos low-poly do Kenney Food Kit), só na página inicial no desktop e depois do LCP: o prato enche até à meta com os alimentos do dia exemplo. Disposição pura e testada com property-based testing, modelos otimizados com gltf-transform, `frameloop="demand"`, sem 3D sem WebGL ou com poupança de dados, e o chunk do three nunca chega a quem não o vê.
 - **Backoffice** (`admin/`, Cloudflare Access): painel, utilizadores, receitas e alimentos, sem dados de saúde por pessoa.
 - **Base**: CSP e cabeçalhos de segurança, cron de limpeza horário, PWA, páginas legais, português e inglês (`/en`).
@@ -24,7 +24,7 @@
 - **Next.js 16** (App Router, TypeScript strict) em **Cloudflare Workers** com `@opennextjs/cloudflare`
 - **Cloudflare D1** (UE) + **Drizzle ORM**, rate limiting da Cloudflare
 - **Better Auth 1.7**, **AI SDK 6** + Anthropic (`claude-haiku-5-5`)
-- **Tailwind v4**, Radix, vaul, Lucide, **motion**, Geist, `next-intl`
+- **Tailwind v4**, Base UI, Lucide, **motion**, Geist, `next-intl`
 - **three** + **@react-three/fiber** (sem drei), modelos Kenney Food Kit (CC0) otimizados com `@gltf-transform/cli`
 - **Zod 4**, **Vitest** + fast-check, **Playwright** + axe-core, Lighthouse CI
 

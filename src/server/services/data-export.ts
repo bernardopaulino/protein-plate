@@ -1,8 +1,9 @@
-import { asc, eq, inArray } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { user } from "../db/auth-schema";
 import type { Db } from "../db/client-core";
-import { dayLogs, profiles, recipeIngredients } from "../db/schema";
-import { loadDayState, loadMealRecipes } from "./day";
+import { dayLogs, profiles, recipeIngredients, savedRecipes } from "../db/schema";
+import { loadDayState } from "./day";
+import { loadMealRecipeIds } from "./meal-recipes";
 import { RECIPE_HISTORY_MAX, listRecentRecipes, listSavedRecipes } from "./user-recipes";
 
 /* ------------------------------------------------------------ Data export */
@@ -27,17 +28,16 @@ export async function exportUserData(db: Db, userId: string) {
   const [row] = await db.select().from(profiles).where(eq(profiles.userId, userId));
   const { items } = await loadDayState(db, userId);
   const saved = await listSavedRecipes(db, userId);
-  const ingredients = saved.length
-    ? await db
-        .select()
-        .from(recipeIngredients)
-        .where(
-          inArray(
-            recipeIngredients.recipeId,
-            saved.map((s) => s.id),
-          ),
-        )
-    : [];
+  // A join, not a list of ids: D1 takes at most 100 parameters
+  const ingredients = await db
+    .select({
+      recipeId: recipeIngredients.recipeId,
+      foodId: recipeIngredients.foodId,
+      grams: recipeIngredients.grams,
+    })
+    .from(savedRecipes)
+    .innerJoin(recipeIngredients, eq(recipeIngredients.recipeId, savedRecipes.recipeId))
+    .where(eq(savedRecipes.userId, userId));
   return {
     exportedAt: new Date().toISOString(),
     account: account
@@ -71,7 +71,7 @@ export async function exportUserData(db: Db, userId: string) {
       title: r.title,
       createdAt: new Date(r.createdAt).toISOString(),
     })),
-    // "Comi isto hoje": each marked date with the day as it was
+    // The dates marked with "Comi isto hoje" while the app had it, with the day as it was
     dayLogs: (
       await db.select().from(dayLogs).where(eq(dayLogs.userId, userId)).orderBy(asc(dayLogs.date))
     ).map((log) => ({
@@ -80,10 +80,7 @@ export async function exportUserData(db: Db, userId: string) {
       targetG: log.targetG,
       items: parseItems(log.itemsJson),
     })),
-    mealRecipes: Object.entries(await loadMealRecipes(db, userId)).map(([meal, r]) => ({
-      meal,
-      recipeId: r.id,
-    })),
+    mealRecipes: await loadMealRecipeIds(db, userId),
     savedRecipes: saved.map((r) => ({
       ...r,
       savedAt: new Date(r.savedAt).toISOString(),

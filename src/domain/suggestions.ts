@@ -1,4 +1,4 @@
-import { defaultPortion, type Category, type Food, type FoodIndex } from "./food";
+import { defaultPortion, findPortion, type Category, type Food, type FoodIndex } from "./food";
 import { mealTargets, sortMeals, type Meal } from "./meals";
 import {
   ceilToHalf,
@@ -8,8 +8,10 @@ import {
   totalProtein,
   type PlanItem,
 } from "./protein";
+import { groupRoom, isMeatOrFish, limitGroup } from "./serving-limits";
+import { RECIPE_TARGET_TOLERANCE } from "./recipe-options";
 
-/** How many suggestions the "Para fechar a meta" panel shows. */
+/** How many suggestions `closeTheGoal` returns. */
 export const SUGGESTION_COUNT = 3;
 /** Max portions in a suggestion. */
 const MAX_COUNT = 2;
@@ -58,8 +60,18 @@ function bestMealFor(food: Food, gaps: ReadonlyMap<Meal, number>): Meal | undefi
   return best;
 }
 
+/** The foods already in a meal, in grams. */
+function mealFoods(items: readonly PlanItem[], meal: Meal, foods: FoodIndex) {
+  return items.flatMap((item) => {
+    const food = item.meal === meal ? foods.get(item.foodId) : undefined;
+    const portion = food && findPortion(food, item.portionId);
+    return food && portion ? [{ food, grams: portion.grams * item.count }] : [];
+  });
+}
+
 /**
- * Closing the goal: for each protein source, the portions (up to 2) that cover what is missing;
+ * Closing the goal: for each protein source, the portions (up to 2, and never more meat, fish or
+ * pulses than a meal takes) that cover what is missing;
  * sorts by distance from the target, penalizing what takes more work; returns 3 from different
  * categories. If none covers it all, the ones that come closest.
  */
@@ -85,7 +97,10 @@ export function closeTheGoal(input: CloseGoalInput): CloseGoalResult {
       const portion = defaultPortion(food);
       const perPortion = portionProtein(food, portion.id, 1);
       if (perPortion <= 0) return [];
-      const count = clamp(ceilToHalf(missing / perPortion), 1, MAX_COUNT);
+      const room = groupRoom(food, mealFoods(input.items, meal, input.foodIndex)) / portion.grams;
+      const max = Math.min(MAX_COUNT, Math.floor(room * 2) / 2);
+      if (max < 1) return [];
+      const count = clamp(ceilToHalf(missing / perPortion), 1, max);
       const protein = perPortion * count;
       const covers = protein >= missing - 1e-9;
       const score =
@@ -117,4 +132,40 @@ export function closeTheGoal(input: CloseGoalInput): CloseGoalResult {
     if (suggestions.length === SUGGESTION_COUNT) break;
   }
   return { reached: false, missing, suggestions };
+}
+
+/** The recipe gets (about) to the meal's target: nothing to add. */
+export const reachesTarget = (proteinG: number, targetG: number) =>
+  proteinG >= targetG * (1 - RECIPE_TARGET_TOLERANCE);
+
+/**
+ * What to eat with a recipe that stays below the meal's target, because realistic amounts don't get
+ * there: one food that suits the meal and isn't in the recipe, never more meat or fish, nor pulses
+ * on top of the recipe's.
+ */
+export function recipeTopUp(input: {
+  proteinG: number;
+  targetG: number;
+  meal: Meal;
+  recipeFoodIds: readonly string[];
+  /** Only what the person can eat. */
+  foods: readonly Food[];
+  foodIndex: FoodIndex;
+}): Suggestion | null {
+  if (reachesTarget(input.proteinG, input.targetG)) return null;
+  const inRecipe = input.recipeFoodIds.flatMap((id) => input.foodIndex.get(id) ?? []);
+  const hasPulses = inRecipe.some((f) => limitGroup(f) === "pulses");
+  const { suggestions } = closeTheGoal({
+    target: input.targetG - input.proteinG,
+    items: [],
+    meals: [input.meal],
+    foods: input.foods.filter(
+      (f) =>
+        !isMeatOrFish(f) &&
+        !(hasPulses && limitGroup(f) === "pulses") &&
+        !input.recipeFoodIds.includes(f.id),
+    ),
+    foodIndex: input.foodIndex,
+  });
+  return suggestions[0] ?? null;
 }

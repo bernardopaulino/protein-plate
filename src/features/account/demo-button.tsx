@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { startDemoAction } from "@/server/actions/demo";
 
-/** "Ver a app sem conta": signs into the shared demo account and opens the day. */
+/** "Ver a app sem conta": signs into the shared demo account and opens the meals. */
 export function DemoButton() {
   const t = useTranslations("demo");
   const router = useRouter();
@@ -18,7 +18,7 @@ export function DemoButton() {
     startTransition(async () => {
       setFailed(false);
       const result = await startDemoAction().catch(() => null);
-      if (result?.ok) router.push("/o-meu-dia");
+      if (result?.ok) router.push("/refeicoes");
       else setFailed(true);
     });
 

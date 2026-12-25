@@ -1,7 +1,11 @@
 "use client";
 
+import { Checkbox } from "@base-ui/react/checkbox";
+import { Radio } from "@base-ui/react/radio";
+import { RadioGroup } from "@base-ui/react/radio-group";
 import { Search } from "lucide-react";
 import { UiIcon } from "@/components/ui-icon";
+import { Input } from "@/components/ui/input";
 import { m } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, useState, type ReactNode } from "react";
@@ -12,15 +16,13 @@ import { cn } from "@/lib/cn";
 import { FoodChip, SelectionMark, SubgroupCard } from "./food-picker-parts";
 
 /**
- * Pick foods by section (protein, carbs, fruit, vegetables, nuts) and subgroup. In the welcome
- * form, each subgroup is picked whole ("Aves") and refined inside; with `max` (recipes), only a few
- * foods are picked and subgroups only expand.
+ * Pick foods by section (protein, carbs, fruit, vegetables, nuts) and subgroup: each subgroup is
+ * picked whole ("Aves") and refined inside.
  */
 export function FoodPicker({
   foods,
   selected,
   onChange,
-  max,
   status,
   everything = false,
   stickyClassName = "top-0",
@@ -29,7 +31,6 @@ export function FoodPicker({
   foods: readonly Food[];
   selected: readonly string[];
   onChange: (next: string[]) => void;
-  max?: number;
   /** Status line in the sticky bar (count, notice). */
   status?: ReactNode;
   /** Shows "Como de tudo". */
@@ -41,8 +42,6 @@ export function FoodPicker({
   const [query, setQuery] = useState("");
   const [section, setSection] = useState<FoodSection>("protein");
   const searchId = useId();
-  const groupToggle = max === undefined;
-  const full = max !== undefined && selected.length >= max;
 
   const sections = useMemo(
     () => FOOD_SECTIONS.filter((s) => groupFoods(foods, s).length > 0),
@@ -65,16 +64,12 @@ export function FoodPicker({
   return (
     <div>
       {everything ? (
-        <m.button
-          type="button"
-          role="checkbox"
-          aria-checked={
-            everythingState === "all" ? true : everythingState === "some" ? "mixed" : false
-          }
-          onClick={() => onChange(everythingState === "all" ? [] : allIds)}
-          whileTap={{ scale: 0.98 }}
+        <Checkbox.Root
+          checked={everythingState === "all"}
+          indeterminate={everythingState === "some"}
+          onCheckedChange={() => onChange(everythingState === "all" ? [] : allIds)}
           className={cn(
-            "mb-4 flex w-full items-center gap-3 rounded-card border-2 px-4 py-3 text-left transition-[border-color,background-color] duration-200",
+            "mb-4 flex w-full cursor-default items-center gap-3 rounded-card border-2 px-4 py-3 text-left transition-[border-color,background-color,scale] duration-200 select-none active:scale-[0.98]",
             everythingState === "all"
               ? "border-primary bg-primary-soft"
               : "border-dashed border-border bg-surface hover:border-primary/50",
@@ -88,7 +83,7 @@ export function FoodPicker({
             </span>
           </span>
           <SelectionMark state={everythingState === "all" ? "all" : "none"} />
-        </m.button>
+        </Checkbox.Root>
       ) : null}
 
       <div
@@ -102,33 +97,31 @@ export function FoodPicker({
           <label htmlFor={searchId} className="sr-only">
             {t("search")}
           </label>
-          <input
+          <Input
             id={searchId}
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("search")}
-            className="h-12 w-full rounded-control border border-border bg-surface pr-4 pl-11 outline-none focus:border-primary"
+            className="pl-11"
           />
         </div>
         {!searching ? (
-          <div
-            role="radiogroup"
+          <RadioGroup
             aria-label={t("sectionsLabel")}
+            value={current}
+            onValueChange={(next) => setSection(next)}
             className="mt-3 flex flex-wrap gap-2"
           >
             {sections.map((s) => {
               const on = s === current;
               const n = countIn(s);
               return (
-                <button
+                <Radio.Root
                   key={s}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => setSection(s)}
+                  value={s}
                   className={cn(
-                    "relative inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control border px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-200",
+                    "relative inline-flex min-h-11 shrink-0 cursor-default items-center gap-1.5 rounded-control border px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-200 select-none",
                     on
                       ? "border-primary text-on-primary"
                       : "border-border bg-surface text-muted hover:text-text",
@@ -153,10 +146,10 @@ export function FoodPicker({
                       {n}
                     </span>
                   ) : null}
-                </button>
+                </Radio.Root>
               );
             })}
-          </div>
+          </RadioGroup>
         ) : null}
         {status ? (
           <div aria-live="polite" className="mt-3 text-sm">
@@ -175,7 +168,6 @@ export function FoodPicker({
                 <FoodChip
                   food={food}
                   on={chosen.has(food.id)}
-                  disabled={full}
                   onToggle={() =>
                     onChange(
                       chosen.has(food.id)
@@ -204,8 +196,6 @@ export function FoodPicker({
               foods={g.foods}
               chosen={selected}
               onChange={onChange}
-              groupToggle={groupToggle}
-              full={full}
             />
           ))}
         </m.ul>

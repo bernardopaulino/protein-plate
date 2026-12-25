@@ -6,7 +6,8 @@ import { buildExampleDay } from "./example-day";
 import { indexFoods } from "./food";
 import { DEFAULT_COMBINATIONS } from "./meals";
 import { totalProtein, type PlanItem } from "./protein";
-import { SUGGESTION_COUNT, closeTheGoal, missingProtein } from "./suggestions";
+import { limitGroup } from "./serving-limits";
+import { SUGGESTION_COUNT, closeTheGoal, missingProtein, recipeTopUp } from "./suggestions";
 
 const fixtureIndex = indexFoods(FIXTURE_FOODS);
 const meals = DEFAULT_COMBINATIONS[4];
@@ -16,7 +17,7 @@ const lunch: PlanItem = {
   meal: "almoco",
   foodId: "frango",
   portionId: "frango:peito",
-  count: 2,
+  count: 1,
 };
 
 describe("missingProtein", () => {
@@ -29,7 +30,7 @@ describe("missingProtein", () => {
 describe("closeTheGoal", () => {
   it("meta atingida: não sugere nada", () => {
     const result = closeTheGoal({
-      target: 60,
+      target: 30,
       items: [lunch],
       meals,
       foods: FIXTURE_FOODS,
@@ -40,14 +41,14 @@ describe("closeTheGoal", () => {
 
   it("devolve 3 sugestões de categorias diferentes que cobrem o que falta com 1 ou 2 porções", () => {
     const result = closeTheGoal({
-      target: 100,
+      target: 58,
       items: [lunch],
       meals,
       foods: FIXTURE_FOODS,
       foodIndex: fixtureIndex,
     });
     expect(result.reached).toBe(false);
-    expect(result.missing).toBeCloseTo(31, 9);
+    expect(result.missing).toBeCloseTo(23.5, 9);
     expect(result.suggestions).toHaveLength(SUGGESTION_COUNT);
     const categories = result.suggestions.map((s) => fixtureIndex.get(s.foodId)!.category);
     expect(new Set(categories).size).toBe(SUGGESTION_COUNT);
@@ -90,9 +91,9 @@ describe("closeTheGoal", () => {
   });
 
   it("põe a sugestão na refeição compatível onde mais falta", () => {
-    // 21 g missing; the tuna (15 g can) covers it with 1.5 and only fits lunch and dinner
+    // 20.5 g missing; the tuna (15 g can) covers it with 1.5 and only fits lunch and dinner
     const result = closeTheGoal({
-      target: 90,
+      target: 55,
       items: [lunch],
       meals,
       foods: FIXTURE_FOODS,
@@ -111,9 +112,23 @@ describe("closeTheGoal", () => {
       foodIndex: fixtureIndex,
     });
     expect(result.suggestions.length).toBeGreaterThan(0);
-    expect(result.suggestions.every((s) => !s.covers && s.count === 2)).toBe(true);
+    expect(result.suggestions.every((s) => !s.covers)).toBe(true);
     const proteins = result.suggestions.map((s) => s.protein);
     expect(proteins).toEqual([...proteins].sort((a, b) => b - a));
+  });
+
+  it("nunca sugere mais carne ou peixe do que uma refeição leva", () => {
+    const steak = fixtureFood({ id: "bife", moments: ["almoco"] });
+    const at = (count: number) =>
+      closeTheGoal({
+        target: 200,
+        items: [{ id: "x", meal: "almoco", foodId: "bife", portionId: "bife:dose", count }],
+        meals,
+        foods: [steak],
+        foodIndex: indexFoods([steak]),
+      }).suggestions.map((s) => s.count);
+    expect(at(0.5)).toEqual([1.5]);
+    expect(at(1.5)).toEqual([]);
   });
 
   it("ignora alimentos sem refeição compatível ou sem proteína", () => {
@@ -171,5 +186,59 @@ describe("closeTheGoal", () => {
       ),
       { numRuns: 200 },
     );
+  });
+});
+
+describe("recipeTopUp: o que juntar a uma receita que fica abaixo da meta", () => {
+  const index = indexFoods(FOODS);
+  const topUp = (proteinG: number, recipeFoodIds: string[] = []) =>
+    recipeTopUp({
+      proteinG,
+      targetG: 67,
+      meal: "almoco",
+      recipeFoodIds,
+      foods: FOODS,
+      foodIndex: index,
+    });
+
+  it("perto da meta não sugere nada", () => {
+    expect(topUp(61)).toBeNull();
+    expect(topUp(80)).toBeNull();
+  });
+
+  it("sugere um complemento da refeição, nunca carne, peixe, whey ou o que a receita já leva", () => {
+    const first = topUp(52)!;
+    expect(first.covers).toBe(true);
+    // A food that left the catalog doesn't get in the way
+    expect(topUp(52, ["ja-nao-existe"])).toEqual(first);
+    const second = topUp(52, [first.foodId])!;
+    expect(second.foodId).not.toBe(first.foodId);
+    for (const s of [first, second]) {
+      const food = index.get(s.foodId)!;
+      expect(["carne", "peixe", "marisco", "conservas", "suplementos"]).not.toContain(
+        food.category,
+      );
+      expect(food.moments).toContain("almoco");
+    }
+  });
+
+  it("a receita já tem feijão: o complemento não é outra leguminosa", () => {
+    for (let protein = 20; protein < 60; protein += 5) {
+      const food = index.get(topUp(protein, ["feijao-preto"])!.foodId)!;
+      expect(limitGroup(food)).toBeNull();
+    }
+  });
+
+  it("sem nada que a pessoa possa comer, não sugere", () => {
+    expect(
+      recipeTopUp({
+        proteinG: 20,
+        targetG: 67,
+        meal: "almoco",
+        recipeFoodIds: [],
+        foods: [],
+        foodIndex: index,
+      }),
+    ).toBeNull();
   });
 });

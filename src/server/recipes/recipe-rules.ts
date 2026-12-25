@@ -1,8 +1,15 @@
 import { z } from "zod";
 import { MAX_MINUTES_OPTIONS, RECIPE_LIMITS, type MaxMinutes } from "@/domain/contracts/recipe";
-import { defaultPortion, type FoodIndex } from "@/domain/food";
+import type { FoodIndex } from "@/domain/food";
 import { proteinPerServingOf } from "@/domain/recipe-fit";
 import { RECIPE_TARGET_ACCEPT } from "@/domain/recipe-options";
+import {
+  GROUP_MAX_G,
+  LIMIT_GROUPS,
+  groupGrams,
+  servingMaxGrams,
+  type LimitGroup,
+} from "@/domain/serving-limits";
 
 /**
  * Schema of the model's response, the SAME for every request. The API compiles one grammar per
@@ -51,12 +58,18 @@ export function mergeDuplicateIngredients(output: RecipeOutput): RecipeOutput {
   };
 }
 
+/** Each shared limit, as the model reads it in the error. */
+const GROUP_NAMES: Record<LimitGroup, string> = {
+  meatFish: "a carne e o peixe",
+  pulses: "as leguminosas",
+};
+
 /** Protein per serving, computed by the app from the TCA (never by the AI). */
 export const proteinPerServing = proteinPerServingOf;
 
 /**
  * Post-model validation: only ingredients from the list sent, time within the request, every
- * chosen protein source present, no duplicate ingredients, grams per serving ≤ 3 × default portion,
+ * chosen protein source present, no duplicate ingredients, realistic grams per serving (`serving-limits`),
  * protein per serving between 1 and 120 g and, when the user chose the protein, within 20% of the
  * request (after the app's adjustment). Returns the problem description (for the second attempt)
  * or null.
@@ -89,9 +102,16 @@ export function recipeProblem(
     const food = context.foods.get(ingredient.foodId);
     if (!food) return `ingrediente desconhecido ${ingredient.foodId}`;
     const perServing = ingredient.grams / context.servings;
-    const max = RECIPE_LIMITS.portionMultiplier * defaultPortion(food).grams;
+    const max = servingMaxGrams(food);
     if (perServing > max) {
       return `${ingredient.foodId} tem ${Math.round(perServing)} g por dose (máximo ${max} g)`;
+    }
+  }
+  for (const group of LIMIT_GROUPS) {
+    const grams = groupGrams(group, output.ingredients, context.foods) / context.servings;
+    const max = GROUP_MAX_G[group];
+    if (grams > max) {
+      return `${GROUP_NAMES[group]} somam ${Math.round(grams)} g por dose (máximo ${max} g)`;
     }
   }
   const protein = proteinPerServing(output.ingredients, context.servings, context.foods);

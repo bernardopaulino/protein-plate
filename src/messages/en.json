@@ -7,11 +7,10 @@
   },
   "nav": {
     "label": "Main navigation",
-    "today": "Today",
-    "explore": "Explore",
-    "foods": "Foods",
-    "recipes": "Recipes",
+    "meals": "Meals",
     "profile": "Profile",
+    "foods": "Foods",
+    "signIn": "Sign in",
     "skip": "Skip to content",
     "home": "Protein Plate, home page"
   },
@@ -23,7 +22,6 @@
   },
   "common": {
     "grams": "{value} g",
-    "perPortion": "per portion",
     "close": "Close",
     "cancel": "Cancel",
     "back": "Back",
@@ -106,7 +104,7 @@
     "title": "Protein without the diet.",
     "lead": "Reaching your protein goal is easier than it looks. With real food, in portions you recognize, without counting calories.",
     "cta": "Get started",
-    "secondary": "See the foods",
+    "foodsLink": "See the foods",
     "stepsTitle": "Three steps, two minutes",
     "steps": {
       "goal": {
@@ -125,6 +123,8 @@
     "exampleTitle": "A 160 g day looks like this",
     "exampleCaption": "Example for 80 kg, intense training, 4 meals.",
     "exampleTotal": "Day total",
+    "exampleReached": "Goal reached.",
+    "exampleOfTarget": "of {target} g",
     "faqTitle": "Frequently asked questions",
     "faq": {
       "diet": {
@@ -148,146 +148,95 @@
         "a": "Tell us at the start. Your day and your recipes never include those foods, and you can change that whenever you want."
       }
     },
-    "closeTitle": "Your wheel fills up with what you already eat.",
-    "closeBody": "Tell us your goal and what you like: the app builds a full day that gets there, with your foods and in portions you recognize."
+    "closeTitle": "Your wheel fills up with what you already eat."
   },
-  "today": {
-    "title": "My day",
-    "progressLabel": "Protein for the day",
-    "ofTarget": "of {target} g",
-    "missing": "{grams, number} g to go.",
-    "reached": "Goal reached.",
-    "over": "Goal reached, with {grams} g to spare.",
-    "mealOfTarget": "of {target} g in this meal",
-    "mealsLabel": "Meals of the day",
+  "mealsScreen": {
+    "title": "Meals",
+    "question": "What are you going to eat?",
+    "reaches": "Your {count} meals together reach your <b>{target} g</b> of protein.",
+    "short": "Your {count} meals together give <b>{total} g</b> of your {target} g of protein.",
+    "kcalTotal": "≈ {kcal} kcal in total",
+    "mealsLabel": "Your meals",
     "mealEmpty": "Nothing here yet.",
+    "mealMissing": "{grams, number} g to go",
+    "emptyHint": "Add foods or generate a recipe right away: we pick them, from what you like.",
     "addFood": "Add food",
-    "recipe": "Cook this",
-    "closeTitle": "To reach your goal",
-    "closeLead": "{grams, number} g to go. Any one of these does it:",
-    "closePartial": "{grams, number} g to go. These help a lot:",
-    "closeDone": "Goal reached. The rest of the day is up to you.",
-    "otherOptions": "Other options",
-    "resetExample": "Start over with an example day",
-    "resetConfirm": "Replace your day with a new example day?",
-    "resetYes": "Yes, replace it",
-    "editGoal": "Change preferences",
-    "syncError": "We couldn't save.",
-    "synced": "Saved to your account.",
-    "conflict": "Your day changed in another tab or device. You're now seeing the latest version.",
     "item": {
       "decrease": "Half a portion less of {food}",
       "increase": "Half a portion more of {food}",
       "remove": "Remove {food}",
       "unknown": "Food no longer in the catalog"
     },
-    "saving": "Saving…",
-    "fromRecipe": "Recipe: {title}",
+    "recipeOptions": "up to {minutes} min · {servings, plural, one {# serving} other {# servings}}",
+    "adjust": "Adjust",
+    "generate": "Generate recipe",
+    "generating": "Generating the recipe…",
+    "seeRecipe": "See recipe",
+    "another": "Another one",
+    "generatingAnother": "Generating…",
+    "backToFoods": "Back to the foods",
+    "notChanged": "We couldn't change this meal. Try again.",
+    "generateDay": "Recipes for the whole day",
+    "generatingDay": "Generating the recipes…",
+    "quotaShort": "Today there {remaining, plural, =0 {are no new recipes left} one {is only # new recipe left} other {are only # new recipes left}} and you need {count}. Generate one at a time, or come back tomorrow.",
+    "dayFailed": "We couldn't get a recipe for: {meals}. Try again or change the foods.",
+    "arrived": "{count, plural, one {Recipe ready} other {Recipes ready}}: {meals}.",
+    "recipes": "Your recipes",
+    "saved": "Saved",
+    "showAll": "See all ({count})",
+    "showLess": "See fewer",
+    "options": "Options",
     "kcalToggle": "Calories",
-    "kcalDay": "≈ {kcal} kcal with these foods",
-    "suggestionAction": "Add",
-    "log": {
-      "title": "Your week",
-      "lead": "If you like, mark the days you ate your day. It stays just for you.",
-      "weekLabel": "Last 7 days",
-      "grams": "{grams} g",
-      "dayMarked": "{date}: {grams} g of protein",
-      "dayEmpty": "{date}: not marked",
-      "mark": "I ate this today",
-      "todayMarked": "Today: {grams} g of protein.",
-      "update": "Update",
-      "unmark": "Remove the mark",
-      "marked": "Marked: {grams} g of protein today.",
-      "unmarked": "Mark removed.",
-      "stillSaving": "Your day is still saving. Try again in a moment.",
-      "error": "We couldn't mark it. Try again."
-    }
+    "editGoal": "Change preferences",
+    "resetExample": "Start over with other foods",
+    "resetConfirm": "Replace the foods in every meal with a new example?",
+    "resetYes": "Yes, replace it",
+    "saving": "Saving…",
+    "synced": "Saved to your account.",
+    "syncError": "We couldn't save.",
+    "conflict": "Your meals changed in another tab or device. You are now seeing the latest version."
   },
   "drawer": {
     "title": "Add to {meal}",
     "search": "Search foods",
     "searchPlaceholder": "E.g. tuna, skyr, chickpeas",
-    "easiest": "Easiest for this meal",
     "results": "{count, plural, =0 {No foods found.} one {# food} other {# foods}}",
-    "add": "Add {food}",
-    "added": "{food} added."
+    "add": "Add",
+    "added": "{food} added.",
+    "suggestions": "Suggestions for this meal"
   },
   "catalog": {
     "title": "Foods",
-    "lead": "Protein per real portion, organized the way you eat it. Pick a group or search for a food.",
+    "question": "How much protein is in it?",
     "search": "Search",
     "searchPlaceholder": "Search foods",
-    "meal": "Meal",
-    "ease": "Preparation",
     "all": "All",
-    "sort": "Sort",
-    "sortProtein": "Most protein per portion",
-    "sortEase": "Easiest first",
-    "sortName": "A–Z",
-    "clear": "Clear filters",
     "count": "{count, plural, =0 {No foods} one {# food} other {# foods}}",
     "sections": "Food groups",
-    "anyMeal": "Meal",
-    "anyEase": "Preparation",
     "clearSearch": "Clear search",
-    "results": "Search results",
-    "emptyTitle": "Nothing matches these filters.",
-    "emptyBody": "Try another meal or preparation, or clear the filters.",
-    "category": "Category",
-    "groupCount": "{count, plural, one {# food} other {# foods}}",
-    "sortDensity": "Most protein per calorie",
-    "densityCard": "{grams} g per 100 kcal"
+    "results": "Search results"
   },
   "food": {
-    "portions": "Portions",
     "per100": "Per 100 g",
     "ideas": "Quick ideas",
-    "addToDay": "Add to my day",
+    "addToMeal": "Add to a meal",
     "chooseMeal": "Which meal?",
     "choosePortion": "Portion",
     "addButton": "Add",
     "added": "Added to {meal}.",
-    "seeDay": "See my day",
-    "noGoal": "Fill in the welcome form first so you can add foods to your day.",
+    "seeMeals": "See meals",
     "noGoalCta": "Make my plan",
     "back": "All foods",
     "metaDescription": "{name}: {protein} g of protein in {portion}. Portions, value per 100 g and quick ideas.",
-    "signInToAdd": "Sign in to add this food to your day.",
-    "signInCta": "Sign in",
+    "signInToAdd": "Sign in to add it",
     "notForYou": "This food isn't part of your plan, because of what you told us you don't eat.",
     "related": "Similar foods"
   },
   "recipes": {
-    "title": "Recipes",
-    "lead": "Turn what you eat into dishes: generate one recipe or the whole day, save the ones you like and put them in your day.",
-    "saved": "Saved",
-    "savedEmpty": "You haven't saved any recipes yet. Open a recipe and tap \"Save\".",
     "form": {
-      "title": "New recipe",
-      "foods": "Foods",
-      "foodsCount": "{count} of {max}",
-      "meal": "Meal",
       "time": "Maximum time",
       "minutes": "{minutes} min",
       "servings": "Servings",
-      "submit": "Generate recipe",
-      "generating": "Cooking up your recipe…",
-      "generatingHint": "It takes a few seconds.",
-      "mealTarget": "Goal for this meal: ≈ {grams} g per serving.",
-      "preWorkout": "Pre-workout",
-      "autoFoods": "From the foods you like, we pick a base that reaches this meal's goal. Each new recipe brings a different combination.",
-      "pickFoods": "I want to use foods I have",
-      "pickHint": "Pick up to {max}. We fill in whatever's missing (a protein source, a side) with foods you like.",
-      "pickHintLight": "Since it's a light meal, we only show foods that fit it.",
-      "chosen": "Chosen foods",
-      "removeFood": "Remove {food}",
-      "autoInstead": "I'd rather you pick for me",
-      "more": "More options",
-      "moreSummary": "Up to {minutes} min · {servings, plural, one {# serving} other {# servings}}",
-      "summary": "Your recipe",
-      "summaryTarget": "Protein per serving",
-      "summaryAuto": "We pick",
-      "summaryChosen": "{count, plural, one {# chosen} other {# chosen}}",
       "protein": "Protein per serving",
       "proteinMeal": "The meal's goal",
       "proteinMealHint": "≈ {grams} g, from your plan",
@@ -298,11 +247,11 @@
       "proteinMore": "5 g more",
       "proteinNote": "Between {min} and {max} g. The app adjusts the amounts to get there.",
       "equipment": "How do you want to cook?",
-      "equipmentHint": "We start with what you have at home. Pick only what you want to use for this recipe.",
       "noCooking": "No cooking",
       "noCookingHint": "Just put it together, with foods you can eat without any preparation.",
       "equipmentReset": "Use what I have at home",
-      "summaryEquipment": "Kitchen"
+      "adjust": "Adjust",
+      "adjustDone": "Done"
     },
     "errors": {
       "invalid_request": "Something in the request didn't make sense to us. Check your choices and try again.",
@@ -314,114 +263,50 @@
       "restricted_food": "One of the foods doesn't fit your restrictions.",
       "unauthorized": "Your session has ended. Sign in again to generate recipes.",
       "onboarding_required": "Finish your plan before generating recipes.",
-      "needs_cooking": "\"No cooking\" only works with foods you can eat without any preparation. Remove the ones that need heat or pick an appliance."
+      "needs_cooking": "\"No cooking\" only works with foods you can eat without any preparation. Remove the ones that need heat or pick an appliance.",
+      "target_unreachable": "These foods can't reach the protein you asked for. Add another protein source or ask for fewer grams."
     },
     "detail": {
       "perServing": "per serving",
-      "covers": "Covers {percent}% of your {meal} goal (≈ {target} g).",
+      "reaches": "Reaches your {meal} goal (≈ {target} g).",
+      "short": "Gives {grams} of your {target} g {meal} goal, in normal amounts.",
+      "topUp": "To get there, add {food} ({portion}).",
       "time": "{minutes} min",
       "servings": "{count, plural, one {# serving} other {# servings}}",
       "ingredients": "Ingredients",
       "steps": "Steps",
       "save": "Save recipe",
-      "saved": "Saved",
       "share": "Share",
       "copied": "Link copied.",
-      "another": "Generate another",
       "postWorkout": "Post-workout",
-      "loginToSave": "Sign in to save",
-      "useTitle": "Going to eat this?",
-      "useHint": "Put one serving of this recipe in your day: that meal's foods are replaced by the recipe's.",
       "useMeal": "Which meal",
-      "useButton": "Put in my day",
-      "useDone": "Done: {meal} updated in your day.",
-      "useError": "We couldn't change your day. Try again.",
-      "seeDay": "See my day",
-      "favorite": "Favorite",
-      "markFavorite": "Mark as favorite",
+      "useButton": "Use recipe",
+      "useDone": "Done: {meal} now has this recipe.",
+      "useError": "We couldn't change the meal. Try again.",
+      "saveError": "We couldn't save that. Try again.",
       "requested": "You asked for {target} g per serving.",
       "cookWith": "Made for: {list}",
       "noCooking": "No cooking",
-      "kcalPerServing": "≈ {kcal} kcal per serving, with every ingredient."
-    },
-    "recent": "Recent",
-    "recentEmpty": "The recipes you generate show up here.",
-    "favoritesOnly": "Favorites only",
-    "favorite": "Favorite",
-    "markFavorite": "Mark {title} as favorite",
-    "unmarkFavorite": "Remove {title} from favorites",
-    "start": {
-      "single": {
-        "title": "One recipe",
-        "body": "For one meal, with the protein and the appliances you want.",
-        "cta": "Generate a recipe"
-      },
-      "day": {
-        "title": "The whole day",
-        "body": "One recipe for each meal of your day, already matched to each meal's goal.",
-        "cta": "Generate my day"
-      }
-    },
-    "library": {
-      "title": "Your recipe book",
-      "tabs": "Saved and recent recipes",
-      "allMeals": "All",
-      "mealFilter": "Filter by meal",
-      "noneForMeal": "You don't have any recipes for this meal here yet.",
-      "savedCount": "Saved",
-      "recentCount": "Recent"
-    },
-    "day": {
-      "title": "The whole day in recipes",
-      "lead": "One recipe for each meal of your day, each with that meal's goal and different foods.",
-      "meals": "Your meals",
-      "mealsHint": "They come from your plan. Change them in Account → My preferences.",
-      "options": "Options",
-      "total": "Day total",
-      "quota": "This uses {count} of today's new recipes. You still have {remaining}.",
-      "quotaShort": "You have {remaining, plural, =0 {no new recipes} one {# new recipe} other {# new recipes}} left today, and the whole day needs {count}. There are more tomorrow, or generate one recipe at a time.",
-      "submit": "Generate my day",
-      "generating": "Cooking {count} recipes…",
-      "generatingHint": "We make them all at the same time. It takes a few seconds."
-    },
-    "dayView": {
-      "title": "Your day in recipes",
-      "lead": "One recipe for each meal. Open each one to see the steps.",
-      "total": "Protein for the day",
-      "ofTarget": "of {target} g",
-      "open": "See recipe",
-      "apply": "Put the whole day in my day",
-      "applyHint": "Each meal of your day gets one serving of its recipe.",
-      "applied": "Done: your day now has these recipes.",
-      "applyError": "We couldn't change your day. Try again.",
-      "seeDay": "See my day",
-      "failed": "We couldn't get a recipe for {meal}.",
-      "retry": "Generate just this one",
-      "again": "Generate another day",
-      "empty": "We couldn't find these recipes. Generate a new day.",
-      "kcalTotal": "≈ {kcal} kcal for the day",
-      "pending": "Making the {meal} recipe…",
-      "progress": "{done} of {total} recipes ready"
+      "kcalPerServing": "≈ {kcal} kcal per serving, with every ingredient.",
+      "loginToUse": "Sign in to use this recipe",
+      "seeMeals": "See meals",
+      "notForYou": "This recipe has a food your preferences leave out."
     }
   },
   "account": {
-    "title": "Account",
-    "lead": "Your goal, your preferences and your saved recipes.",
+    "title": "Profile",
     "signIn": "Sign in",
     "signInWith": "Continue with {provider}",
     "providersMissing": "Sign-in isn't set up in this environment yet.",
     "error": "We couldn't sign you in. Try again.",
     "hello": "Hi, {name}",
     "helloAnon": "Hi",
-    "goal": "Goal and preferences",
-    "goalValue": "{grams} g a day · {count} meals",
-    "editGoal": "Change",
+    "goalValue": "a day, over {count, plural, one {# meal} other {# meals}}",
     "export": "Export my data",
-    "exportHint": "A JSON file with your goal, your preferences, your day and your saved recipes.",
     "signOut": "Sign out",
     "delete": {
       "title": "Delete account",
-      "body": "Deletes your account, goal, preferences (including your weight and allergies), day and saved recipes. This can't be undone.",
+      "body": "Deletes your account, goal, preferences (including your weight and allergies), meals and saved recipes. This can't be undone.",
       "reauth": "For security, sign in again with {provider} before deleting.",
       "reauthButton": "Sign in again with {provider}",
       "confirm": "Delete my account permanently"
@@ -431,14 +316,14 @@
       "done": "Everything is saved to your account.",
       "loading": "Getting your account ready…"
     },
-    "preferences": "My preferences",
-    "preferencesHint": "Goal, meals, restrictions, foods and kitchen."
+    "allFoods": "All foods",
+    "language": "Language"
   },
   "legal": {
     "privacyTitle": "Privacy policy",
     "termsTitle": "Terms of use",
     "updated": "Last updated: {date}",
-    "date": "December 18, 2026",
+    "date": "December 25, 2026",
     "privacy": {
       "who": {
         "title": "Who we are",
@@ -450,7 +335,7 @@
       },
       "plan": {
         "title": "Your plan",
-        "body": "We store your daily goal, training intensity, meals (including the ones before and after training), type of diet, the foods you like, the equipment and time you have to cook, whether you want to see calories, your day, the days you mark with \"I ate this today\" (the date, the foods and that day's protein) and the recipes you save. We use this to personalize your day and your recipes (performance of the contract)."
+        "body": "We store your daily goal, training intensity, meals (including the ones before and after training), type of diet, the foods you like, the equipment and time you have to cook, whether you want to see calories, the foods of each meal and the recipes you save. If you marked days with \"I ate this today\" while that option existed, those marks (the date, the foods and the protein) are still stored and in your data export. We use this to personalize your meals and your recipes (performance of the contract)."
       },
       "health": {
         "title": "Health data",
@@ -470,7 +355,7 @@
       },
       "rights": {
         "title": "Your rights",
-        "body": "In Account you can export all your data (JSON), change your preferences and delete your account at any time. We also keep the last 50 recipes you generated (so you can find them in Recipes), the ones you marked as favorites and the recipe you put in each meal of your day. Deleting your account deletes your profile, preferences, day, saved recipes, history and sessions. Generated recipes have no owner and stay public through their link."
+        "body": "In Profile you can export all your data (JSON), change your preferences and delete your account at any time. We also keep the last 50 recipes you generated (so you can find them in Meals), the ones you saved and the recipe of each meal. Deleting your account deletes your profile, preferences, meals, saved recipes, history and sessions. Generated recipes have no owner and stay public through their link."
       },
       "age": {
         "title": "Age",
@@ -506,7 +391,7 @@
   },
   "notFound": {
     "title": "This page doesn't exist",
-    "body": "Maybe the link is wrong. Your day is right where you left it.",
+    "body": "Maybe the link is wrong. Your meals are right where you left them.",
     "cta": "Go to the home page"
   },
   "error": {
@@ -518,17 +403,13 @@
   },
   "onboarding": {
     "title": "Let's build your plan",
-    "editTitle": "Your preferences",
     "stepOf": "Step {step} of {total}",
     "next": "Continue",
     "back": "Back",
     "steps": {
       "goal": "Goal",
       "meals": "Meals",
-      "restrictions": "Restrictions",
-      "foods": "Foods",
-      "kitchen": "Kitchen",
-      "summary": "Plan"
+      "restrictions": "Restrictions"
     },
     "goal": {
       "title": "How much do you weigh?",
@@ -586,7 +467,7 @@
         }
       },
       "allergies": "Allergies and intolerances",
-      "allergiesHint": "Tap all that apply. If you don't have any, just continue.",
+      "allergiesHint": "Tap all that apply.",
       "allergyNames": {
         "milk": "Milk and lactose",
         "gluten": "Gluten",
@@ -605,7 +486,6 @@
       "laterNote": "The foods you like and your kitchen come later: you start with everything and adjust in “My preferences”."
     },
     "foods": {
-      "title": "What do you like?",
       "lead": "Tap the groups you like. To fine-tune, open a group and remove what you don't eat. We use this for your day and your recipes.",
       "everything": "I eat everything",
       "everythingHint": "Pick everything you can eat in one go.",
@@ -618,10 +498,9 @@
       "empty": "No foods with that name.",
       "groupCount": "{count} of {total} picked",
       "groupSize": "{total, plural, one {# food} other {# foods}}",
-      "toggleGroup": "Pick all: {group}",
+      "toggleGroup": "Pick all",
       "showFoods": "Show the foods: {group}",
       "hideFoods": "Hide the foods: {group}",
-      "perPortion": "{grams} g per portion",
       "perPortionShort": "{grams} g",
       "sections": {
         "protein": "Protein",
@@ -659,8 +538,6 @@
       }
     },
     "kitchen": {
-      "title": "And in the kitchen?",
-      "lead": "So your recipes fit your time and what you have at home.",
       "time": "How much time do you usually have?",
       "times": {
         "10": "Super quick",
@@ -679,25 +556,6 @@
       },
       "equipmentMin": "Pick at least one."
     },
-    "summary": {
-      "title": "Your plan is ready",
-      "lead": "Review and confirm. You can change everything later in your account.",
-      "target": "Daily goal",
-      "perMeal": "Per meal",
-      "pre": "pre-workout",
-      "post": "post-workout",
-      "diet": "Diet",
-      "allergies": "No",
-      "noAllergies": "No allergies",
-      "foods": "{count, plural, one {# food picked} other {# foods picked}}",
-      "kitchen": "Up to {minutes} min · {equipment}",
-      "edit": "Change",
-      "submit": "Create my plan",
-      "save": "Save changes",
-      "saving": "Getting your day ready…",
-      "likedError": "Pick at least 3 protein sources you can eat.",
-      "done": "All set!"
-    },
     "consent": {
       "weight": "Keep my weight in my account",
       "weightOff": "Without this, we only save the goal. Weight is health data: it stays on this screen.",
@@ -705,7 +563,28 @@
       "allergies": "Keep my allergies in my account (and my weight, if you entered it)",
       "allergiesOff": "They're health data: we need your yes to store them and leave these foods out.",
       "allergiesOn": "They're only used to leave foods out of your day and recipes. You can delete them anytime."
-    }
+    },
+    "submit": "Create my plan",
+    "saving": "Getting your meals ready…",
+    "likedError": "Pick at least 3 protein sources you can eat.",
+    "done": "All set!"
+  },
+  "preferences": {
+    "title": "My preferences",
+    "goal": "Daily goal",
+    "goalValue": "{grams} g of protein",
+    "meals": "Meals and training",
+    "preWorkout": "{meal} (pre-workout)",
+    "postWorkout": "{meal} (post-workout)",
+    "restrictions": "Diet and allergies",
+    "noAllergies": "no allergies",
+    "allergies": "allergies: {list}",
+    "foods": "Foods I like",
+    "foodsValue": "{count, plural, one {# food} other {# foods}}",
+    "kitchen": "Kitchen",
+    "kitchenValue": "Up to {minutes} min · {equipment}",
+    "topUp": "That leaves you with few protein sources, so we'll add these to your foods: {foods}.",
+    "save": "Save"
   },
   "signIn": {
     "title": "Sign in to get started",
@@ -726,7 +605,7 @@
     "homeLink": "Or see the app without an account",
     "bannerLabel": "Demo mode",
     "bannerTitle": "You're in the demo.",
-    "bannerBody": "Change anything: this account is yours alone and is deleted after 2 hours. To keep your day, create your account.",
+    "bannerBody": "Change anything: this account is yours alone and is deleted after 2 hours. To keep your meals, create your account.",
     "createAccount": "Create my account"
   },
   "seo": {

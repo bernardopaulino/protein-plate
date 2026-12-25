@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { OnboardingWizard } from "@/features/onboarding/onboarding-wizard";
+import { PreferencesView } from "@/features/onboarding/preferences-view";
 import type { Locale } from "@/i18n/routing";
 import { requireProfile } from "@/server/auth/guard";
 import { toClientProfile } from "@/server/services/profile";
@@ -13,16 +13,14 @@ export async function generateMetadata({
   params: Promise<{ locale: Locale }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "onboarding" });
-  return { title: t("editTitle"), robots: { index: false } };
+  const t = await getTranslations({ locale, namespace: "preferences" });
+  return { title: t("title"), robots: { index: false } };
 }
 
-/** "As minhas preferências": the same form, prefilled with what is already saved. */
+/** "As minhas preferências": what is saved, one line at a time. */
 export default async function PreferencesPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { session, profile } = await requireProfile(locale, "/conta/preferencias");
-  return (
-    <OnboardingWizard mode="edit" userId={session.user.id} profile={toClientProfile(profile)} />
-  );
+  const { profile } = await requireProfile(locale, "/conta/preferencias");
+  return <PreferencesView profile={toClientProfile(profile)} />;
 }

@@ -2,7 +2,7 @@ import { and, desc, eq, notInArray } from "drizzle-orm";
 import type { Db } from "../db/client-core";
 import { recipes, savedRecipes, userRecipes } from "../db/schema";
 
-/* Each user's recipes: saved ones (and favorites) and the history of those they generated. */
+/* Each user's recipes: saved ones and the history of those they generated. */
 
 /* ------------------------------------------------------------ Saved recipes */
 
@@ -51,39 +51,7 @@ export async function listSavedRecipes(db: Db, userId: string) {
     .from(savedRecipes)
     .innerJoin(recipes, eq(recipes.id, savedRecipes.recipeId))
     .where(eq(savedRecipes.userId, userId))
-    .orderBy(desc(savedRecipes.favorite), desc(savedRecipes.savedAt))
-    .limit(100);
-}
-
-/** Favorite (the user's best-liked saved recipes). Marking as favorite also saves it. */
-export async function setRecipeFavorite(
-  db: Db,
-  userId: string,
-  recipeId: string,
-  favorite: boolean,
-  now = Date.now(),
-): Promise<{ saved: boolean; favorite: boolean }> {
-  const [recipe] = await db
-    .select({ id: recipes.id })
-    .from(recipes)
-    .where(eq(recipes.id, recipeId));
-  if (!recipe) return { saved: false, favorite: false };
-  await db
-    .insert(savedRecipes)
-    .values({ userId, recipeId, savedAt: now, favorite })
-    .onConflictDoUpdate({
-      target: [savedRecipes.userId, savedRecipes.recipeId],
-      set: { favorite },
-    });
-  return { saved: true, favorite };
-}
-
-export async function recipeStateFor(db: Db, userId: string, recipeId: string) {
-  const [row] = await db
-    .select({ favorite: savedRecipes.favorite })
-    .from(savedRecipes)
-    .where(and(eq(savedRecipes.userId, userId), eq(savedRecipes.recipeId, recipeId)));
-  return { saved: Boolean(row), favorite: row?.favorite ?? false };
+    .orderBy(desc(savedRecipes.savedAt));
 }
 
 /* ------------------------------------------------------------ Recipe history */

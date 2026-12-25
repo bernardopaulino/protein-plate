@@ -1,10 +1,11 @@
 import { RECIPE_LIMITS } from "./contracts/recipe";
-import { defaultPortion, type FoodIndex } from "./food";
+import type { FoodIndex } from "./food";
 import { isLightMeal, type Meal } from "./meals";
 import { isAllowed, type Equipment, type Restrictions } from "./preferences";
 import { servesLightMeal } from "./recipe-base";
 import { fitProtein, kitchenGrams, proteinPerServingOf, type Ingredient } from "./recipe-fit";
 import { RECIPE_TARGET_ACCEPT } from "./recipe-options";
+import { servingMaxGrams } from "./serving-limits";
 
 /**
  * Recipe library: before calling the model, the app looks for an already generated recipe that
@@ -78,6 +79,8 @@ export function libraryRecipeFits(recipe: LibraryRecipe, need: LibraryNeed): boo
   return recipe.ingredients.every((i) => {
     const food = need.foods.get(i.foodId);
     if (food === undefined || !isAllowed(food, need.restrictions)) return false;
+    // Whey only for who picked it (the same rule as the base)
+    if (food.processing === "ultra" && !need.chosenIds.includes(food.id)) return false;
     // At a light meal, no plate-only protein (lentils at breakfast), unless the person chose it
     // (older library recipes may still have them)
     return (
@@ -89,7 +92,7 @@ export function libraryRecipeFits(recipe: LibraryRecipe, need: LibraryNeed): boo
 /**
  * Readjusts a recipe to the person's servings and protein: scales the grams to the requested
  * servings, adjusts the protein sources (`fitProtein`) and applies the same rules as a new recipe
- * (at most 3 usual portions per serving, protein between 1 and 120 g and within 20% of the target).
+ * (realistic amounts per serving, protein between 1 and 120 g and within 20% of the target).
  * Returns null if the recipe doesn't reach the target.
  */
 export function adaptLibraryRecipe(
@@ -106,8 +109,7 @@ export function adaptLibraryRecipe(
   for (const ingredient of ingredients) {
     const food = need.foods.get(ingredient.foodId);
     if (!food) return null;
-    const max = RECIPE_LIMITS.portionMultiplier * defaultPortion(food).grams;
-    if (ingredient.grams / need.servings > max) return null;
+    if (ingredient.grams / need.servings > servingMaxGrams(food)) return null;
   }
   const protein = proteinPerServingOf(ingredients, need.servings, need.foods);
   const { min, max } = RECIPE_LIMITS.proteinPerServing;

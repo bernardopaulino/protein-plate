@@ -72,7 +72,7 @@ export const savePreferencesAction = countedAction(
   },
 );
 
-/** "Mostrar calorias" on "Hoje" (information only; never a target). */
+/** "Calorias" in the options of "Refeições" (information only; never a target). */
 export const setShowKcalAction = countedAction(async (input: unknown): Promise<Result<null>> => {
   const session = await getSession();
   if (!session) return unauthorized;

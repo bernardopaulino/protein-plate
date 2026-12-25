@@ -1,4 +1,4 @@
-import { and, asc, eq, lt } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lt } from "drizzle-orm";
 import type { RecipeErrorCode } from "@/domain/contracts/recipe";
 import type { Meal } from "@/domain/meals";
 import type { Db } from "../db/client-core";
@@ -102,6 +102,31 @@ export async function loadDayJob(
     return { meal: r.meal, status: "pending" };
   });
   return { meals, done: meals.every((m) => m.status !== "pending") };
+}
+
+/**
+ * The person's latest job with meals still being generated, or null: whoever opens a ready recipe
+ * and comes back, or reloads, keeps following the others.
+ */
+export async function loadPendingDayJob(
+  db: Db,
+  userId: string,
+  now = Date.now(),
+): Promise<{ id: string; meals: Meal[] } | null> {
+  const rows = await db
+    .select({ id: recipeJobs.id, meal: recipeJobMeals.meal })
+    .from(recipeJobs)
+    .innerJoin(recipeJobMeals, eq(recipeJobMeals.jobId, recipeJobs.id))
+    .where(
+      and(
+        eq(recipeJobs.userId, userId),
+        gte(recipeJobs.createdAt, now - JOB_STALE_MS),
+        eq(recipeJobMeals.status, "pending"),
+      ),
+    )
+    .orderBy(desc(recipeJobs.createdAt), asc(recipeJobMeals.position));
+  const id = rows[0]?.id;
+  return id ? { id, meals: rows.filter((r) => r.id === id).map((r) => r.meal) } : null;
 }
 
 /** For the cron: jobs older than a day go (their meal rows cascade). */

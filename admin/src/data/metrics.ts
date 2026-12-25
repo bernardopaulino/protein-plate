@@ -272,7 +272,7 @@ export interface PreferencesMetrics {
   training: { any: number; pre: number; post: number };
   cookMinutes: Bucket[];
   equipment: Bucket[];
-  /** With "Calorias" on in "Hoje" (information only). */
+  /** With "Calorias" on in "Refeições" (information only). */
   showKcal: number;
 }
 
@@ -413,7 +413,7 @@ export interface TopRecipe {
 export interface TopRecipesMetrics {
   /** The most saved (by number of people). */
   saved: TopRecipe[];
-  /** The most added to the day ("Pôr no meu dia"; one per meal and per person). */
+  /** The most used in a meal, in place of its foods (one per meal and per person). */
   inDay: TopRecipe[];
 }
 

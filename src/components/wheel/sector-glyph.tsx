@@ -1,4 +1,3 @@
-import { FOOD_SECTIONS, type FoodSection } from "@/domain/food-groups";
 import type { Meal } from "@/domain/meals";
 import { cn } from "@/lib/cn";
 import { polar, sectorAngles, wedgePath } from "./geometry";
@@ -74,25 +73,6 @@ export function MealGlyph({
       parts={meals.length}
       filled={[meals.indexOf(meal)]}
       color={mealColor(meal)}
-      className={className}
-    />
-  );
-}
-
-/** A food group's slice on the five-section wheel ("all" lights the whole wheel). */
-export function SectionGlyph({
-  section,
-  className,
-}: {
-  section: FoodSection | "all";
-  className?: string;
-}) {
-  const all = section === "all";
-  return (
-    <SectorGlyph
-      parts={FOOD_SECTIONS.length}
-      filled={all ? FOOD_SECTIONS.map((_, i) => i) : [FOOD_SECTIONS.indexOf(section)]}
-      color={all ? "var(--primary)" : `var(--group-${section})`}
       className={className}
     />
   );
