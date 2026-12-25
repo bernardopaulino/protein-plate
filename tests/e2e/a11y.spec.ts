@@ -11,7 +11,8 @@ const PUBLIC_PAGES = [
   "/privacidade",
   "/termos",
   "/en",
-  "/en/alimentos/skyr-natural",
+  // Two portions to choose from
+  "/en/alimentos/ovo",
 ];
 /** Logged-in pages (user with the plan done). */
 const APP_PAGES = [

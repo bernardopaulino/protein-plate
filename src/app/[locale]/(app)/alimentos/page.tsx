@@ -25,7 +25,6 @@ export async function generateMetadata({
 export default async function FoodsPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("catalog");
   const common = await getTranslations("common");
   const tf = await getTranslations("onboarding.foods");
   // The browser only gets the catalog index (names, portion, protein, groups), already translated
@@ -35,17 +34,11 @@ export default async function FoodsPage({ params }: { params: Promise<{ locale: 
     (s) => tf(`subgroups.${s}`),
   );
   return (
-    <div className="pb-8">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      <p className="mt-2 max-w-2xl text-muted">{t("lead")}</p>
-      <div className="mt-6">
-        <CatalogBrowser
-          items={items}
-          sections={sections}
-          basePath={getPathname({ locale, href: "/alimentos" })}
-        />
-      </div>
-      <p className="mt-8 text-sm text-muted">{common("sourceReference")}</p>
-    </div>
+    <CatalogBrowser
+      items={items}
+      sections={sections}
+      basePath={getPathname({ locale, href: "/alimentos" })}
+      note={common("sourceReference")}
+    />
   );
 }

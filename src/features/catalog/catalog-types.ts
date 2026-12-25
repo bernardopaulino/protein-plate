@@ -1,4 +1,3 @@
-import type { UiIconName } from "@/components/ui-icon";
 import type { FoodSection, FoodSubgroup } from "@/domain/food-groups";
 
 /**
@@ -22,7 +21,6 @@ export interface CatalogItem {
 export interface CatalogGroup<Id extends string = string> {
   id: Id;
   title: string;
-  icon: UiIconName;
 }
 
 export interface CatalogSection extends CatalogGroup<FoodSection> {

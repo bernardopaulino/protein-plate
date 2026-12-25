@@ -78,7 +78,7 @@ test("o dia vive na conta: as mudanças ficam depois de recarregar e noutro brow
 test("adicionar ao meu dia a partir do catálogo", async ({ context, page, baseURL }) => {
   // Without a session, it explains that signing in is required
   await page.goto("/alimentos/skyr-natural");
-  await expect(page.getByRole("link", { name: "Entrar", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Entrar para pôr no meu dia" })).toBeVisible();
 
   await signIn(context, baseURL!, "catalogo@protein-plate.local", { fresh: true });
   await completeOnboarding(page);
@@ -157,6 +157,21 @@ test.describe("com o plano feito", () => {
     await expect(mealRow(page, "Almoço")).toBeVisible();
     await expect(dayKcal).toHaveCount(0);
   });
+});
+
+test("alimento com mais de uma porção: o número e o que se adiciona seguem a escolhida", async ({
+  page,
+}) => {
+  await page.goto("/alimentos/ovo");
+  const main = page.getByRole("main");
+  await expect(main.getByText("1 ovo médio · 50 g")).toBeVisible();
+  await expect(main.getByText("6,3")).toBeVisible();
+  await main.getByRole("radio", { name: "2 ovos" }).click();
+  await expect(main.getByText("2 ovos · 100 g")).toBeVisible();
+  await expect(main.getByText("6,3")).toHaveCount(0);
+  // Most foods have a single portion: nothing to choose
+  await page.goto("/alimentos/skyr-natural");
+  await expect(main.getByRole("radio")).toHaveCount(0);
 });
 
 test("catálogo: grupos e pesquisa", async ({ page }) => {

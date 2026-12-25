@@ -1,13 +1,12 @@
 "use client";
 
-import { Radio } from "@base-ui/react/radio";
-import { RadioGroup } from "@base-ui/react/radio-group";
 import { Loader2, SlidersHorizontal } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useId, useMemo, useState } from "react";
 import { HeroBar, ScreenHero } from "@/components/layout/screen-hero";
 import { Button } from "@/components/ui/button";
+import { HeroChoices } from "@/components/ui/hero-choices";
 import { CATALOG, foodNameById } from "@/content/catalog";
 import { recipeDayResponseSchema, recipeResponseSchema } from "@/domain/contracts/recipe-response";
 import type { Allergen } from "@/domain/food";
@@ -18,7 +17,6 @@ import { servesLightMeal } from "@/domain/recipe-base";
 import { recipeTarget, type MaxMinutes, type RecipeErrorCode } from "@/domain/recipe-options";
 import { useRouter } from "@/i18n/navigation";
 import { HTML_LANG } from "@/i18n/routing";
-import { cn } from "@/lib/cn";
 import { sameEquipment } from "./equipment-picker";
 import { useProteinTarget } from "./protein-target";
 import {
@@ -166,25 +164,16 @@ export function RecipeGenerator({
         <p id={questionId} className="text-2xl font-semibold tracking-[-0.03em]">
           {t("question")}
         </p>
-        <RadioGroup
+        <HeroChoices
           aria-labelledby={questionId}
+          options={[...meals, WHOLE_DAY].map((option) => ({
+            value: option,
+            label: option === WHOLE_DAY ? t("wholeDay") : tm(option),
+          }))}
           value={choice}
-          onValueChange={(next) => setChoice(next)}
-          className="mt-4 flex flex-wrap gap-2"
-        >
-          {[...meals, WHOLE_DAY].map((option) => (
-            <Radio.Root
-              key={option}
-              value={option}
-              className={cn(
-                "inline-flex min-h-11 cursor-default items-center rounded-control px-4 font-semibold transition-colors duration-200 select-none",
-                option === choice ? "bg-accent text-[#1f1b16]" : "bg-hero-track text-on-hero",
-              )}
-            >
-              {option === WHOLE_DAY ? t("wholeDay") : tm(option)}
-            </Radio.Root>
-          ))}
-        </RadioGroup>
+          onChange={setChoice}
+          className="mt-4"
+        />
 
         <div className="mt-5 flex items-center justify-between gap-3">
           <p className="min-w-0 text-hero-muted tabular">

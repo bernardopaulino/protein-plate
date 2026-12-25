@@ -115,15 +115,6 @@
   --hero-track: rgb(255 255 255 / 0.16);
 }
 
-/* Food groups (the catalog sections): the same slices, in a different order */
-:root {
-  --group-protein: var(--meal-almoco);
-  --group-carb: var(--meal-pequeno-almoco);
-  --group-fruit: var(--meal-meio-da-manha);
-  --group-vegetable: var(--meal-lanche);
-  --group-nuts: var(--meal-ceia);
-}
-
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);

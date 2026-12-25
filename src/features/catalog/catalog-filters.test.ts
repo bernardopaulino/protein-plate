@@ -4,7 +4,6 @@ import {
   savedSection,
   searchIndex,
   searchItems,
-  sectionCounts,
   sectionIndex,
 } from "./catalog-filters";
 import { catalogItems, catalogSections } from "./catalog-index";
@@ -15,13 +14,6 @@ const sections = catalogSections(
   (s) => s,
 );
 const sectionOf = sectionIndex(sections);
-
-it("as contagens das secções somam o total", () => {
-  const counts = sectionCounts(items, sectionOf);
-  const perSection = sections.reduce((sum, s) => sum + (counts.get(s.id) ?? 0), 0);
-  expect(counts.get("all")).toBe(items.length);
-  expect(perSection).toBe(items.length);
-});
 
 it("a pesquisa encontra sem acentos e em inglês, em todas as secções, com mais proteína primeiro", () => {
   const index = searchIndex(items);

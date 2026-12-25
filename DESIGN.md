@@ -131,7 +131,7 @@ Os valores do frontmatter são os do modo claro; o escuro está em `src/app/glob
 - **Primary soft**: fundo da linha aberta, do separador ativo e dos ícones de secção; hover de botões secundários.
 - **Hero** (`#14402b`): o bloco do número do dia, um por ecrã, verde-escuro nos dois modos, com `on-hero` e `hero-muted` por cima.
 - **Accent** (`#e6dcc3`, claro nos dois modos): só fundo, com a tinta fixa por cima. A etiqueta pré/pós-treino e a barra do dia sobre o `hero`.
-- **Fatias de refeição** (`--meal-*`): uma por refeição, escala sóbria do verde e de cinzentos; pintam os `MealGlyph` e as fatias do prato 3D. **Fatias de grupo** (`--group-*`): as mesmas, por outra ordem.
+- **Fatias de refeição** (`--meal-*`): uma por refeição, escala sóbria do verde e de cinzentos; pintam os `MealGlyph` e as fatias do prato 3D.
 - **Neutros:** `bg` (fundo), `surface` (painéis e controlos), `text`, `text-muted` (porções, unidades, legendas), `track` (pistas por encher), `border` (o único filete).
 - **Danger:** só erros técnicos.
 
@@ -171,10 +171,11 @@ Plano. A profundidade vem de `surface` sobre `bg` e do filete. Sem sombras em bo
 - **OptionCard** (formulário, cozinha): `surface` com filete fino, ícone de linha num quadrado `bg` de 40 px; selecionado com borda e fundo `primary-soft` e o ícone em verde. Sem molas nem brilho.
 - **Listas:** linhas com filetes; nome 600, porção em muted e o `ProteinNumber` à direita. Sem imagens.
 - **UiIcon** (`src/components/ui-icon.tsx`): o mapa único de ícones (refeições, intensidade, dietas, alergénios, equipamento, grupos), tipado pelas chaves.
-- **ScreenHero:** o bloco `hero` no topo de cada ecrã da app: no telemóvel de borda a borda, no lugar do cabeçalho; desde 768 px, um cartão. Leva o título (1,25rem) e uma só coisa: o número ou a ação do ecrã.
+- **ScreenHero:** o bloco `hero` no topo de cada ecrã da app: no telemóvel de borda a borda, no lugar do cabeçalho (no catálogo e no alimento, que são públicos, por baixo dele); desde 768 px, um cartão. Leva o título (1,25rem) e uma só coisa: o número ou a ação do ecrã.
+- **HeroChoices:** uma escolha entre poucas em cima do bloco `hero` (a refeição nas Receitas, o grupo no catálogo, a porção no alimento): `hero-track`, a escolhida em `accent`; quebram linha, nunca deslizam.
 - **DayTotal:** o número do dia no `ScreenHero`, com uma barra de 10 px, um troço por refeição.
 - **Refeição** (`MealSection`): uma linha que abre no próprio sítio, sem caixa.
-- **Folha inferior** (`BottomSheet`): `surface`, 12 px; adicionar alimento e opções.
+- **Folha inferior** (`BottomSheet`): `surface`, 12 px; adicionar alimento, opções, ajustar a receita e mudar uma preferência.
 - **A Roda** (SVG): só na página inicial, fatias de cor lisa com o nome no aro; no desktop dá lugar ao prato 3D. Os alimentos do prato têm a paleta do Kenney recolorida nos tons da marca (`scripts/assets/brand-food-texture.ts`): quentes puxados ao acento, verdes ao verde da marca, e azuis, roxos e rosas trocados pela escala creme-verde das refeições.
 - **Movimento:** curto e funcional (150–250 ms com `--ease-out`); na página inicial o scroll gira a roda. `prefers-reduced-motion` desliga tudo.
 

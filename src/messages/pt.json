@@ -22,7 +22,6 @@
   },
   "common": {
     "grams": "{value} g",
-    "perPortion": "por porção",
     "close": "Fechar",
     "cancel": "Cancelar",
     "back": "Voltar",
@@ -210,18 +209,16 @@
   },
   "catalog": {
     "title": "Alimentos",
-    "lead": "Proteína por porção real. Escolhe um grupo ou procura um alimento.",
+    "question": "Quanta proteína tem?",
     "search": "Procurar",
     "searchPlaceholder": "Procurar alimento",
     "all": "Todos",
     "count": "{count, plural, =0 {Nenhum alimento} one {# alimento} other {# alimentos}}",
     "sections": "Grupos de alimentos",
     "clearSearch": "Limpar a pesquisa",
-    "results": "Resultados da pesquisa",
-    "groupCount": "{count, plural, one {# alimento} other {# alimentos}}"
+    "results": "Resultados da pesquisa"
   },
   "food": {
-    "portions": "Porções",
     "per100": "Por 100 g",
     "ideas": "Ideias rápidas",
     "addToDay": "Adicionar ao meu dia",
@@ -230,12 +227,10 @@
     "addButton": "Adicionar",
     "added": "Adicionado a {meal}.",
     "seeDay": "Ver o meu dia",
-    "noGoal": "Responde primeiro ao formulário de boas-vindas para adicionares alimentos ao teu dia.",
     "noGoalCta": "Fazer o meu plano",
     "back": "Todos os alimentos",
     "metaDescription": "{name}: {protein} g de proteína em {portion}. Porções, valor por 100 g e ideias rápidas.",
-    "signInToAdd": "Entra para juntares este alimento ao teu dia.",
-    "signInCta": "Entrar",
+    "signInToAdd": "Entrar para pôr no meu dia",
     "notForYou": "Este alimento não entra no teu plano, por causa do que disseste que não comes.",
     "related": "Alimentos parecidos"
   },

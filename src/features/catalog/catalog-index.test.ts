@@ -33,6 +33,5 @@ describe("índice do catálogo para o browser", () => {
     expect(sections.flatMap((s) => s.subgroups.map((g) => g.id))).toEqual(
       FOOD_SUBGROUPS.map((g) => g.id),
     );
-    expect(sections.every((s) => s.icon && s.subgroups.every((g) => g.icon))).toBe(true);
   });
 });

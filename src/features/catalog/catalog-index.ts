@@ -1,4 +1,3 @@
-import type { UiIconName } from "@/components/ui-icon";
 import "server-only";
 import { defaultPortion } from "@/domain/food";
 import {
@@ -36,26 +35,17 @@ export function catalogItems(locale: Locale): CatalogItem[] {
   });
 }
 
-/** The 5 sections and their subgroups, in form order, with name and icon. */
+/** The 5 sections and their subgroups, in form order, with their names. */
 export function catalogSections(
   sectionLabel: (s: FoodSection) => string,
   subgroupLabel: (s: FoodSubgroup) => string,
 ): CatalogSection[] {
-  const sectionIcon = {
-    protein: "group:aves",
-    carb: "group:pao",
-    fruit: "group:fruta-dia",
-    vegetable: "group:couves",
-    nuts: "group:frutos-secos",
-  } as const satisfies Record<FoodSection, UiIconName>;
   return FOOD_SECTIONS.map((id) => ({
     id,
     title: sectionLabel(id),
-    icon: sectionIcon[id],
     subgroups: FOOD_SUBGROUPS.filter((g) => g.section === id).map((g) => ({
       id: g.id,
       title: subgroupLabel(g.id),
-      icon: `group:${g.id}`,
     })),
   }));
 }

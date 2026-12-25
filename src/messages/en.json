@@ -22,7 +22,6 @@
   },
   "common": {
     "grams": "{value} g",
-    "perPortion": "per portion",
     "close": "Close",
     "cancel": "Cancel",
     "back": "Back",
@@ -210,18 +209,16 @@
   },
   "catalog": {
     "title": "Foods",
-    "lead": "Protein per real portion. Pick a group or search for a food.",
+    "question": "How much protein is in it?",
     "search": "Search",
     "searchPlaceholder": "Search foods",
     "all": "All",
     "count": "{count, plural, =0 {No foods} one {# food} other {# foods}}",
     "sections": "Food groups",
     "clearSearch": "Clear search",
-    "results": "Search results",
-    "groupCount": "{count, plural, one {# food} other {# foods}}"
+    "results": "Search results"
   },
   "food": {
-    "portions": "Portions",
     "per100": "Per 100 g",
     "ideas": "Quick ideas",
     "addToDay": "Add to my day",
@@ -230,12 +227,10 @@
     "addButton": "Add",
     "added": "Added to {meal}.",
     "seeDay": "See my day",
-    "noGoal": "Fill in the welcome form first so you can add foods to your day.",
     "noGoalCta": "Make my plan",
     "back": "All foods",
     "metaDescription": "{name}: {protein} g of protein in {portion}. Portions, value per 100 g and quick ideas.",
-    "signInToAdd": "Sign in to add this food to your day.",
-    "signInCta": "Sign in",
+    "signInToAdd": "Sign in to add it to my day",
     "notForYou": "This food isn't part of your plan, because of what you told us you don't eat.",
     "related": "Similar foods"
   },

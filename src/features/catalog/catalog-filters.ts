@@ -30,16 +30,6 @@ export function sectionIndex(sections: readonly CatalogSection[]) {
 
 type SectionOf = ReturnType<typeof sectionIndex>;
 
-/** How many foods each section (and "Todos") has. */
-export function sectionCounts(items: readonly CatalogItem[], sectionOf: SectionOf) {
-  const by = new Map<SectionFilter, number>([["all", items.length]]);
-  for (const f of items) {
-    const s = sectionOf(f);
-    if (s) by.set(s, (by.get(s) ?? 0) + 1);
-  }
-  return by;
-}
-
 const byProtein = (a: CatalogItem, b: CatalogItem) => b.protein - a.protein;
 
 /** Each food's search text: its name in both languages, normalized. */
