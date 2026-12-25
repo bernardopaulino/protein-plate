@@ -28,7 +28,6 @@ export default async function StartPage({ params }: { params: Promise<{ locale: 
   if (profile?.onboardedAt) redirect({ href: "/o-meu-dia", locale });
   return (
     <OnboardingWizard
-      mode="onboarding"
       userId={session.user.id}
       profile={profile ? toClientProfile(profile) : null}
     />

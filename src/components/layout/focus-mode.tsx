@@ -19,10 +19,8 @@ export function useFocusMode(): boolean {
  * nowhere do they have the site footer (the language and the legal pages are in "Perfil").
  */
 const isAppScreen = (pathname: string) =>
-  ["/o-meu-dia", "/receitas", "/conta"].includes(pathname) || pathname.startsWith("/receitas/");
-
-/** Forms with their own fixed action bar: the site header stays, the footer goes. */
-const FORMS = [...FOCUS_PATHS, "/conta/preferencias"];
+  ["/o-meu-dia", "/receitas", "/conta", "/conta/preferencias"].includes(pathname) ||
+  pathname.startsWith("/receitas/");
 
 /** Hides the site header on phones in the app screens (from md up it holds the navigation). */
 export function HeaderFrame({ children }: { children: ReactNode }) {
@@ -36,10 +34,10 @@ export function HeaderFrame({ children }: { children: ReactNode }) {
   );
 }
 
-/** The site footer: only on the public pages. */
+/** The site footer: only on the public pages (the welcome form has its own action bar there). */
 export function FooterFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  return isAppScreen(pathname) || FORMS.includes(pathname) ? null : children;
+  return isAppScreen(pathname) || FOCUS_PATHS.includes(pathname) ? null : children;
 }
 
 /** Renders its children except in focus mode. */

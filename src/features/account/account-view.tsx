@@ -66,6 +66,7 @@ export function AccountView({
   const tc = useTranslations("common");
   const tf = useTranslations("footer");
   const tl = useTranslations("lang");
+  const tp = useTranslations("preferences");
   const locale = useLocale();
   const other: Locale = locale === "pt" ? "en" : "pt";
   const pathname = usePathname();
@@ -145,7 +146,7 @@ export function AccountView({
       <ul className="divide-y divide-border border-b border-border">
         <li>
           <Link href="/conta/preferencias" className={ROW}>
-            <RowContent>{t("preferences")}</RowContent>
+            <RowContent>{tp("title")}</RowContent>
           </Link>
         </li>
         <li>

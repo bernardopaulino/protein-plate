@@ -102,7 +102,11 @@ export function SubgroupCard({
     <>
       <UiIcon name={`group:${id}`} />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="leading-tight font-semibold">{name}</span>
+        {/* The action goes before the visible text, so voice users can say what they see (2.5.3) */}
+        <span className="leading-tight font-semibold">
+          {groupToggle ? <span className="sr-only">{t("toggleGroup")}: </span> : null}
+          {name}
+        </span>
         <span className="text-sm text-muted tabular">
           {count > 0
             ? t("groupCount", { count, total: ids.length })
@@ -124,7 +128,6 @@ export function SubgroupCard({
           <m.button
             type="button"
             aria-pressed={state === "all" ? true : state === "some" ? "mixed" : false}
-            aria-label={t("toggleGroup", { group: name })}
             onClick={() => onChange(toggleAll(chosen, ids))}
             whileTap={{ scale: 0.98 }}
             className="flex min-h-14 flex-1 items-center gap-3 rounded-card px-2 text-left"

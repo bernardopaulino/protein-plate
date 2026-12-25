@@ -364,7 +364,6 @@
       "done": "Everything is saved to your account.",
       "loading": "Getting your account ready…"
     },
-    "preferences": "My preferences",
     "allFoods": "All foods",
     "language": "Language"
   },
@@ -452,17 +451,13 @@
   },
   "onboarding": {
     "title": "Let's build your plan",
-    "editTitle": "Your preferences",
     "stepOf": "Step {step} of {total}",
     "next": "Continue",
     "back": "Back",
     "steps": {
       "goal": "Goal",
       "meals": "Meals",
-      "restrictions": "Restrictions",
-      "foods": "Foods",
-      "kitchen": "Kitchen",
-      "summary": "Plan"
+      "restrictions": "Restrictions"
     },
     "goal": {
       "title": "How much do you weigh?",
@@ -520,7 +515,7 @@
         }
       },
       "allergies": "Allergies and intolerances",
-      "allergiesHint": "Tap all that apply. If you don't have any, just continue.",
+      "allergiesHint": "Tap all that apply.",
       "allergyNames": {
         "milk": "Milk and lactose",
         "gluten": "Gluten",
@@ -539,7 +534,6 @@
       "laterNote": "The foods you like and your kitchen come later: you start with everything and adjust in “My preferences”."
     },
     "foods": {
-      "title": "What do you like?",
       "lead": "Tap the groups you like. To fine-tune, open a group and remove what you don't eat. We use this for your day and your recipes.",
       "everything": "I eat everything",
       "everythingHint": "Pick everything you can eat in one go.",
@@ -552,7 +546,7 @@
       "empty": "No foods with that name.",
       "groupCount": "{count} of {total} picked",
       "groupSize": "{total, plural, one {# food} other {# foods}}",
-      "toggleGroup": "Pick all: {group}",
+      "toggleGroup": "Pick all",
       "showFoods": "Show the foods: {group}",
       "hideFoods": "Hide the foods: {group}",
       "perPortion": "{grams} g per portion",
@@ -593,8 +587,6 @@
       }
     },
     "kitchen": {
-      "title": "And in the kitchen?",
-      "lead": "So your recipes fit your time and what you have at home.",
       "time": "How much time do you usually have?",
       "times": {
         "10": "Super quick",
@@ -613,25 +605,6 @@
       },
       "equipmentMin": "Pick at least one."
     },
-    "summary": {
-      "title": "Your plan is ready",
-      "lead": "Review and confirm. You can change everything later in your account.",
-      "target": "Daily goal",
-      "perMeal": "Per meal",
-      "pre": "pre-workout",
-      "post": "post-workout",
-      "diet": "Diet",
-      "allergies": "No",
-      "noAllergies": "No allergies",
-      "foods": "{count, plural, one {# food picked} other {# foods picked}}",
-      "kitchen": "Up to {minutes} min · {equipment}",
-      "edit": "Change",
-      "submit": "Create my plan",
-      "save": "Save changes",
-      "saving": "Getting your day ready…",
-      "likedError": "Pick at least 3 protein sources you can eat.",
-      "done": "All set!"
-    },
     "consent": {
       "weight": "Keep my weight in my account",
       "weightOff": "Without this, we only save the goal. Weight is health data: it stays on this screen.",
@@ -639,7 +612,28 @@
       "allergies": "Keep my allergies in my account (and my weight, if you entered it)",
       "allergiesOff": "They're health data: we need your yes to store them and leave these foods out.",
       "allergiesOn": "They're only used to leave foods out of your day and recipes. You can delete them anytime."
-    }
+    },
+    "submit": "Create my plan",
+    "saving": "Getting your day ready…",
+    "likedError": "Pick at least 3 protein sources you can eat.",
+    "done": "All set!"
+  },
+  "preferences": {
+    "title": "My preferences",
+    "goal": "Daily goal",
+    "goalValue": "{grams} g of protein",
+    "meals": "Meals and training",
+    "preWorkout": "{meal} (pre-workout)",
+    "postWorkout": "{meal} (post-workout)",
+    "restrictions": "Diet and allergies",
+    "noAllergies": "no allergies",
+    "allergies": "allergies: {list}",
+    "foods": "Foods I like",
+    "foodsValue": "{count, plural, one {# food} other {# foods}}",
+    "kitchen": "Kitchen",
+    "kitchenValue": "Up to {minutes} min · {equipment}",
+    "topUp": "That leaves you with few protein sources, so we'll add these to your foods: {foods}.",
+    "save": "Save"
   },
   "signIn": {
     "title": "Sign in to get started",

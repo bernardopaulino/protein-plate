@@ -171,29 +171,3 @@ export function toggleAll(chosen: readonly string[], ids: readonly string[]): st
   if (selectionOf(ids, set) === "all") return chosen.filter((id) => !ids.includes(id));
   return [...chosen, ...ids.filter((id) => !set.has(id))];
 }
-
-export interface LikedSummary {
-  /** Chose everything they can eat. */
-  everything: boolean;
-  /** Fully chosen subgroups. */
-  groups: FoodSubgroup[];
-  /** The other chosen foods (from partly chosen subgroups). */
-  foods: string[];
-}
-
-/** Readable summary of what the person chose: "Como de tudo", whole groups and the rest. */
-export function summarizeLiked(liked: readonly string[], allowed: readonly Food[]): LikedSummary {
-  const chosen = new Set(liked);
-  const everything = allowed.length > 0 && allowed.every((f) => chosen.has(f.id));
-  const groups: FoodSubgroup[] = [];
-  const foods: string[] = [];
-  for (const section of FOOD_SECTIONS) {
-    for (const g of groupFoods(allowed, section)) {
-      const ids = g.foods.map((f) => f.id);
-      const state = selectionOf(ids, chosen);
-      if (state === "all") groups.push(g.id);
-      else if (state === "some") foods.push(...ids.filter((id) => chosen.has(id)));
-    }
-  }
-  return { everything, groups, foods };
-}

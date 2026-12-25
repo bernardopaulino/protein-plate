@@ -13,11 +13,10 @@ import { goalState, training } from "../draft";
 import { OptionCard } from "@/components/option-card";
 import { UiIcon, type UiIconName } from "@/components/ui-icon";
 import { Segmented } from "../ui";
-import { Section, StepHeader, type StepProps } from "./step-parts";
+import { Section, type FieldsProps } from "./field-parts";
 
-/* ------------------------------------------------------------------ 2. Meals */
-
-export function MealsStep({ draft, update }: StepProps) {
+/** The meals of the day and the ones around the workout. */
+export function MealsFields({ draft, update }: FieldsProps) {
   const t = useTranslations("onboarding.meals");
   const tm = useTranslations("meals");
   const lang = HTML_LANG[useLocale()];
@@ -34,7 +33,6 @@ export function MealsStep({ draft, update }: StepProps) {
 
   return (
     <div>
-      <StepHeader title={t("title")} lead={t("lead")} />
       <Section title={t("which")}>
         <div role="group" aria-label={t("which")} className="grid grid-cols-2 gap-3 lg:grid-cols-3">
           {MEALS.map((meal) => {

@@ -6,11 +6,10 @@ import { MIN_LIKED_PROTEINS, allowedFoods, proteinCount } from "@/domain/prefere
 import { CATALOG, FOOD_INDEX } from "@/content/catalog";
 import { likedForDraft } from "../draft";
 import { FoodPicker } from "@/components/food-picker/food-picker";
-import { StepHeader, type StepProps } from "./step-parts";
+import type { FieldsProps } from "./field-parts";
 
-/* ------------------------------------------------------------------ 4. Foods */
-
-export function FoodsStep({ draft, update }: StepProps) {
+/** The foods the person likes: whole groups, refined inside. */
+export function FoodsFields({ draft, update }: FieldsProps) {
   const t = useTranslations("onboarding.foods");
   const foods = useMemo(
     () => allowedFoods(CATALOG, draft).filter((f) => f.role !== "pantry"),
@@ -21,13 +20,12 @@ export function FoodsStep({ draft, update }: StepProps) {
 
   return (
     <div>
-      <StepHeader title={t("title")} lead={t("lead")} />
+      <p className="mb-4 text-sm text-muted">{t("lead")}</p>
       <FoodPicker
         foods={foods}
         selected={liked}
         onChange={(likedFoods) => update({ likedFoods })}
         everything
-        stickyClassName="top-[4.25rem]"
         status={
           <p className="flex flex-wrap justify-between gap-2">
             <span className="font-semibold">{t("selected", { count: liked.length })}</span>

@@ -3,20 +3,11 @@
 import { useId, type ReactNode } from "react";
 import { type Draft } from "../draft";
 
-/** What the form steps share: the props, the header, the sections and the consent. */
+/** What the fields share (welcome form and "As minhas preferências"): props, sections, consent. */
 
-export interface StepProps {
+export interface FieldsProps {
   draft: Draft;
   update: (patch: Partial<Draft>) => void;
-}
-
-export function StepHeader({ title, lead }: { title: string; lead: string }) {
-  return (
-    <header className="mb-6">
-      <h1 className="text-2xl font-semibold sm:text-[2.5rem] sm:leading-tight">{title}</h1>
-      <p className="mt-2 text-muted">{lead}</p>
-    </header>
-  );
 }
 
 export function Section({
@@ -42,7 +33,8 @@ export function Section({
 
 /**
  * Explicit consent to keep health data (the weight, the allergies), next to the field it is about.
- * One choice for both: the same checkbox shows in the goal step and in the restrictions step.
+ * One choice for both in the welcome form: the same checkbox shows with the goal and with the
+ * restrictions. In the preferences each one is edited alone (see `draftToEdit`).
  */
 export function HealthConsent({
   checked,

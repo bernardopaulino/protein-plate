@@ -71,6 +71,21 @@ for (const scheme of ["light", "dark"] as const) {
           await expectNoViolations(page);
         });
       }
+
+      test("/conta/preferencias com cada linha aberta: sem violações WCAG 2.2 AA", async ({
+        page,
+      }) => {
+        await page.goto("/conta/preferencias");
+        const lines = page.getByRole("main").getByRole("listitem").getByRole("button");
+        await expect(lines).toHaveCount(5);
+        for (const line of await lines.all()) {
+          await line.click();
+          await expect(page.getByRole("dialog")).toBeVisible();
+          await expectNoViolations(page);
+          await page.keyboard.press("Escape");
+          await expect(page.getByRole("dialog")).toBeHidden();
+        }
+      });
     });
   });
 }

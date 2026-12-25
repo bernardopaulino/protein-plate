@@ -23,17 +23,25 @@ test.describe("com sessão", () => {
 
   test("preferências: opções únicas com setas, múltiplas com espaço", async ({ page }) => {
     await page.goto("/conta/preferencias");
-    await page.getByRole("button", { name: "Continuar" }).click();
-    const snack = page.getByRole("checkbox", { name: /^Ceia/ });
+    const line = page.getByRole("button", { name: /^Refeições e treino/ });
+    await line.focus();
+    await page.keyboard.press("Enter");
+    const sheet = page.getByRole("dialog", { name: "Refeições e treino" });
+    const snack = sheet.getByRole("checkbox", { name: /^Ceia/ });
     await expect(snack).not.toBeChecked();
     await snack.focus();
     await page.keyboard.press("Space");
     await expect(snack).toBeChecked();
-    const yes = page.getByRole("radio", { name: "Sim", exact: true });
-    const no = page.getByRole("radio", { name: "Não", exact: true });
+    const yes = sheet.getByRole("radio", { name: "Sim", exact: true });
+    const no = sheet.getByRole("radio", { name: "Não", exact: true });
     await yes.click();
     await page.keyboard.press("ArrowRight");
     await expect(no).toBeChecked();
+    // Closing without saving changes nothing, and the focus goes back to the line
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(line).toBeFocused();
+    await expect(line).not.toContainText("Ceia");
   });
 
   test("hoje: a refeição abre e fecha com o teclado e o foco volta ao fechar os alimentos", async ({

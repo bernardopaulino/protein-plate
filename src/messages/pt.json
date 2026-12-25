@@ -364,7 +364,6 @@
       "done": "Está tudo guardado na tua conta.",
       "loading": "A preparar a tua conta…"
     },
-    "preferences": "As minhas preferências",
     "allFoods": "Todos os alimentos",
     "language": "Língua"
   },
@@ -452,17 +451,13 @@
   },
   "onboarding": {
     "title": "Vamos montar o teu plano",
-    "editTitle": "As tuas preferências",
     "stepOf": "Passo {step} de {total}",
     "next": "Continuar",
     "back": "Voltar",
     "steps": {
       "goal": "Meta",
       "meals": "Refeições",
-      "restrictions": "Restrições",
-      "foods": "Alimentos",
-      "kitchen": "Cozinha",
-      "summary": "Plano"
+      "restrictions": "Restrições"
     },
     "goal": {
       "title": "Quanto pesas?",
@@ -520,7 +515,7 @@
         }
       },
       "allergies": "Alergias e intolerâncias",
-      "allergiesHint": "Toca em todas as que se aplicam. Se não tens nenhuma, continua.",
+      "allergiesHint": "Toca em todas as que se aplicam.",
       "allergyNames": {
         "milk": "Leite e lactose",
         "gluten": "Glúten",
@@ -539,7 +534,6 @@
       "laterNote": "Os alimentos de que gostas e a tua cozinha ficam para depois: começas com tudo e ajustas em «As minhas preferências»."
     },
     "foods": {
-      "title": "Do que gostas?",
       "lead": "Toca nos grupos de que gostas. Para afinar, abre o grupo e tira o que não comes. Usamos isto no teu dia e nas receitas.",
       "everything": "Como de tudo",
       "everythingHint": "Escolhe de uma vez tudo o que podes comer.",
@@ -552,7 +546,7 @@
       "empty": "Nenhum alimento com esse nome.",
       "groupCount": "{count} de {total} escolhidos",
       "groupSize": "{total, plural, one {# alimento} other {# alimentos}}",
-      "toggleGroup": "Escolher todos: {group}",
+      "toggleGroup": "Escolher todos",
       "showFoods": "Ver os alimentos: {group}",
       "hideFoods": "Esconder os alimentos: {group}",
       "perPortion": "{grams} g por porção",
@@ -593,8 +587,6 @@
       }
     },
     "kitchen": {
-      "title": "E na cozinha?",
-      "lead": "Assim as receitas cabem no teu tempo e no que tens em casa.",
       "time": "Quanto tempo tens, normalmente?",
       "times": {
         "10": "Rapidinho",
@@ -613,25 +605,6 @@
       },
       "equipmentMin": "Escolhe pelo menos um."
     },
-    "summary": {
-      "title": "O teu plano está pronto",
-      "lead": "Revê e confirma. Podes mudar tudo mais tarde na tua conta.",
-      "target": "Meta diária",
-      "perMeal": "Por refeição",
-      "pre": "pré-treino",
-      "post": "pós-treino",
-      "diet": "Alimentação",
-      "allergies": "Sem",
-      "noAllergies": "Sem alergias",
-      "foods": "{count, plural, one {# alimento escolhido} other {# alimentos escolhidos}}",
-      "kitchen": "Até {minutes} min · {equipment}",
-      "edit": "Mudar",
-      "submit": "Criar o meu plano",
-      "save": "Guardar alterações",
-      "saving": "A preparar o teu dia…",
-      "likedError": "Escolhe pelo menos 3 fontes de proteína que possas comer.",
-      "done": "Tudo pronto!"
-    },
     "consent": {
       "weight": "Guardar o meu peso na conta",
       "weightOff": "Sem isto, guardamos só a meta. O peso é um dado de saúde: fica só neste ecrã.",
@@ -639,7 +612,28 @@
       "allergies": "Guardar as minhas alergias na conta (e o peso, se o escreveste)",
       "allergiesOff": "São dados de saúde: precisamos do teu sim para as guardar e deixar estes alimentos de fora.",
       "allergiesOn": "Só servem para tirar alimentos do teu dia e das receitas. Podes apagá-las quando quiseres."
-    }
+    },
+    "submit": "Criar o meu plano",
+    "saving": "A preparar o teu dia…",
+    "likedError": "Escolhe pelo menos 3 fontes de proteína que possas comer.",
+    "done": "Tudo pronto!"
+  },
+  "preferences": {
+    "title": "As minhas preferências",
+    "goal": "Meta diária",
+    "goalValue": "{grams} g de proteína",
+    "meals": "Refeições e treino",
+    "preWorkout": "{meal} (pré-treino)",
+    "postWorkout": "{meal} (pós-treino)",
+    "restrictions": "Alimentação e alergias",
+    "noAllergies": "sem alergias",
+    "allergies": "alergias: {list}",
+    "foods": "Alimentos de que gosto",
+    "foodsValue": "{count, plural, one {# alimento} other {# alimentos}}",
+    "kitchen": "Cozinha",
+    "kitchenValue": "Até {minutes} min · {equipment}",
+    "topUp": "Ficas com poucas fontes de proteína, por isso juntamos aos teus alimentos: {foods}.",
+    "save": "Guardar"
   },
   "signIn": {
     "title": "Entra para começar",

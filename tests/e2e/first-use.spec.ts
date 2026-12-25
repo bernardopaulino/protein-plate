@@ -157,16 +157,6 @@ test.describe("com o plano feito", () => {
     await expect(mealRow(page, "Almoço")).toBeVisible();
     await expect(dayKcal).toHaveCount(0);
   });
-
-  test("as preferências abrem o mesmo formulário com o que está guardado", async ({ page }) => {
-    await page.goto("/conta");
-    await page.getByRole("link", { name: /As minhas preferências/ }).click();
-    await expect(page).toHaveURL(/\/conta\/preferencias$/);
-    // The form was filled in without consent: only the goal (160 g) was saved, never the weight
-    await expect(page.getByRole("heading", { name: "Qual é a tua meta?" })).toBeVisible();
-    await expect(page.getByLabel("Meta diária")).toHaveValue("160");
-    await expect(page.getByText("Passo 1 de 6")).toBeVisible();
-  });
 });
 
 test("catálogo: grupos e pesquisa", async ({ page }) => {

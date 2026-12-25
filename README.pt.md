@@ -8,7 +8,7 @@
 
 ## O que já faz
 
-- **Login obrigatório** (`/entrar`, Google ou Apple) e **formulário de boas-vindas** (`/comecar`) em 6 passos com motion e ilustrações: meta (peso × intensidade), refeições com pré e pós-treino, dieta e alergias, alimentos de que gostas, tempo e equipamento de cozinha. O peso e as alergias só se guardam com consentimento explícito.
+- **Login obrigatório** (`/entrar`, Google ou Apple) e **formulário de boas-vindas** (`/comecar`) em 3 passos: meta (peso × intensidade), refeições com pré e pós-treino, dieta e alergias. **As minhas preferências** é uma lista com tudo o que a app sabe (também os alimentos de que gostas e a cozinha): tocar numa linha muda e guarda só essa parte. O peso e as alergias só se guardam com consentimento explícito.
 - **Dia exemplo personalizado e determinístico** (`/o-meu-dia`): só com o que podes comer e os teus favoritos primeiro; para todas as metas de 80 a 250 g e todas as 57 combinações de refeições, o total fica entre 100% e 110% (testes property-based, também com dietas e alergias aleatórias).
 - **Ajustar o dia**: stepper de meia porção, alimentos sugeridos para cada refeição, que se juntam com um toque, "Faltam 23 g" em região `aria-live` e 2 sugestões para fechar a meta.
 - **Catálogo** (`/alimentos`): 147 alimentos em páginas estáticas geradas do JSON (mais 21 de despensa, como o azeite e o sal, que só entram nas receitas), por grupos e com pesquisa.

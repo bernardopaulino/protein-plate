@@ -4,9 +4,10 @@ import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 import { m } from "motion/react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { UiIcon } from "@/components/ui-icon";
 import { SectorGlyph } from "@/components/wheel/sector-glyph";
 import { cn } from "@/lib/cn";
-import type { Step } from "./draft";
+import type { STEPS } from "./draft";
 
 /** The current step (symbol, "Passo 2 de 3") and the progress bar with the step names. */
 export function ProgressHeader({
@@ -15,7 +16,7 @@ export function ProgressHeader({
   onBack,
   title,
 }: {
-  steps: readonly Step[];
+  steps: typeof STEPS;
   index: number;
   onBack: (() => void) | null;
   title: string;
@@ -73,6 +74,15 @@ export function ProgressHeader({
   );
 }
 
+export function StepHeader({ title, lead }: { title: string; lead: string }) {
+  return (
+    <header className="mb-6">
+      <h1 className="text-2xl font-semibold sm:text-[2.5rem] sm:leading-tight">{title}</h1>
+      <p className="mt-2 text-muted">{lead}</p>
+    </header>
+  );
+}
+
 /** Action bar fixed at the bottom (within thumb reach): back and continue/save. */
 export function ActionBar({
   onBack,
@@ -80,7 +90,6 @@ export function ActionBar({
   disabled,
   saving,
   isLast,
-  edit,
 }: {
   onBack: (() => void) | null;
   onNext: () => void;
@@ -88,7 +97,6 @@ export function ActionBar({
   saving: boolean;
   /** The step that saves. */
   isLast: boolean;
-  edit: boolean;
 }) {
   const t = useTranslations("onboarding");
   return (
@@ -102,16 +110,40 @@ export function ActionBar({
         ) : null}
         <Button size="lg" className="flex-1" disabled={disabled} onClick={onNext}>
           {saving ? <Loader2 aria-hidden className="animate-spin" /> : null}
-          {isLast
-            ? saving
-              ? t("summary.saving")
-              : edit
-                ? t("summary.save")
-                : t("summary.submit")
-            : t("next")}
+          {isLast ? t(saving ? "saving" : "submit") : t("next")}
           {!isLast ? <ArrowRight aria-hidden /> : null}
         </Button>
       </div>
     </div>
+  );
+}
+
+/** The "Tudo pronto!" screen before opening the day. */
+export function DoneOverlay() {
+  const t = useTranslations("onboarding");
+  return (
+    <m.div
+      role="status"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-bg/95 backdrop-blur"
+    >
+      <m.div
+        initial={{ scale: 0.3, rotate: -20 }}
+        animate={{ scale: 1, rotate: 0 }}
+        transition={{ type: "spring", stiffness: 300, damping: 14 }}
+      >
+        <UiIcon name={"misc:done"} />
+      </m.div>
+      <m.p
+        initial={{ y: 12, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ delay: 0.15 }}
+        className="font-display text-2xl font-semibold"
+      >
+        {t("done")}
+      </m.p>
+    </m.div>
   );
 }

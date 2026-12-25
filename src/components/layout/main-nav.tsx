@@ -64,7 +64,7 @@ export function TopNav() {
 }
 
 /** Screens with their own bottom action bar (the onboarding form) or with no app yet. */
-const WITHOUT_BOTTOM_NAV = ["/comecar", "/conta/preferencias", "/entrar"];
+const WITHOUT_BOTTOM_NAV = ["/comecar", "/entrar"];
 /** A recipe has "Pôr no meu dia" there. */
 const RECIPE_PAGE = /^\/receitas\/[^/]+$/;
 

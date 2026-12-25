@@ -12,7 +12,7 @@
 
 ## What it does
 
-- **Welcome form** in 6 steps: goal (weight × training intensity, or a manual goal), meals with pre- and post-workout, diet and allergies, foods you like, cooking time and equipment. Weight and allergies are stored only with explicit health-data consent.
+- **Welcome form** in 3 steps: goal (weight × training intensity, or a manual goal), meals with pre- and post-workout, diet and allergies. **My preferences** lists everything the app knows, one line each (foods you like and kitchen included); tapping a line edits and saves only that. Weight and allergies are stored only with explicit health-data consent.
 - **A day that already works**: a deterministic example day built only from what you can eat, your favorites first. Property-based tests check every goal from 80 to 250 g across all 57 meal combinations: the total always lands between 100% and 110%.
 - **Realistic meal goals**: lunch and dinner carry more protein than breakfast, and snacks the least (weights 3/2/1; a post-workout meal gets at least 2). Light meals never get a dinner protein like chicken.
 - **Adjust the day**: half-portion steppers, one-tap foods for each meal, "23 g to go" in an `aria-live` region and two suggestions to hit the goal.

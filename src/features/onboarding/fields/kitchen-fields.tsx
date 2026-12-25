@@ -6,9 +6,7 @@ import { EQUIPMENT } from "@/domain/preferences";
 import { MAX_MINUTES_OPTIONS } from "@/domain/recipe-options";
 import { OptionCard } from "@/components/option-card";
 import type { UiIconName } from "@/components/ui-icon";
-import { Section, StepHeader, type StepProps } from "./step-parts";
-
-/* ------------------------------------------------------------------ 5. Kitchen */
+import { Section, type FieldsProps } from "./field-parts";
 
 const TIME_ICONS: Record<number, UiIconName> = {
   10: "equipment:microwave",
@@ -17,17 +15,17 @@ const TIME_ICONS: Record<number, UiIconName> = {
   45: "misc:sparkles",
 };
 
-export function KitchenStep({ draft, update }: StepProps) {
+/** The usual time to cook and what there is at home. */
+export function KitchenFields({ draft, update }: FieldsProps) {
   const t = useTranslations("onboarding.kitchen");
   return (
     <div>
-      <StepHeader title={t("title")} lead={t("lead")} />
       <Section title={t("time")}>
         <RadioGroup
           aria-label={t("time")}
           value={draft.cookMinutes}
           onValueChange={(cookMinutes) => update({ cookMinutes })}
-          className="grid grid-cols-2 gap-3 lg:grid-cols-4"
+          className="grid grid-cols-2 gap-3"
         >
           {MAX_MINUTES_OPTIONS.map((minutes) => (
             <OptionCard
@@ -47,7 +45,8 @@ export function KitchenStep({ draft, update }: StepProps) {
         <div
           role="group"
           aria-label={t("equipment")}
-          className="grid grid-cols-2 gap-3 lg:grid-cols-3"
+          // On phones the last one (the longest name) gets a line of its own
+          className="grid grid-cols-2 gap-3 sm:grid-cols-3 max-sm:[&>[role=checkbox]:last-of-type]:col-span-2"
         >
           {EQUIPMENT.map((item) => {
             const on = draft.equipment.includes(item);

@@ -7,38 +7,29 @@ import type { ClientProfile } from "@/domain/contracts/profile";
 import { CATALOG, FOOD_INDEX } from "@/content/catalog";
 import { useRouter } from "@/i18n/navigation";
 import { savePreferencesAction } from "@/server/actions/account";
-import { initialDraft, stepIsValid, stepsFor, toInput, type Draft, type Step } from "./draft";
-import { FoodsStep } from "./steps/foods-step";
-import { GoalStep } from "./steps/goal-step";
-import { KitchenStep } from "./steps/kitchen-step";
-import { MealsStep } from "./steps/meals-step";
-import { RestrictionsStep } from "./steps/restrictions-step";
-import { DoneOverlay, SummaryStep } from "./summary";
+import { STEPS, initialDraft, isComplete, toInput, type Draft } from "./draft";
+import { GoalFields } from "./fields/goal-fields";
+import { MealsFields } from "./fields/meals-fields";
+import { RestrictionsFields } from "./fields/restrictions-fields";
 import { clearSavedDraft, useSavedDraft } from "./use-saved-draft";
-import { ActionBar, ProgressHeader } from "./wizard-chrome";
+import { ActionBar, DoneOverlay, ProgressHeader, StepHeader } from "./wizard-chrome";
 
 type Status = "idle" | "saving" | "done" | "error" | "liked";
 
 /** "Como de tudo": every food except the pantry staples (the restrictions filter it later). */
 const EVERYTHING = CATALOG.filter((f) => f.role !== "pantry").map((f) => f.id);
 
-/**
- * Welcome form in three steps (goal, meals and training, restrictions); the last one saves. Also
- * used to edit the preferences from the account (`mode="edit"`), with every step and a summary.
- */
+/** Welcome form in three steps (goal, meals and training, restrictions); the last one saves. */
 export function OnboardingWizard({
   profile,
   userId,
-  mode,
 }: {
   profile: ClientProfile | null;
   userId: string;
-  mode: "onboarding" | "edit";
 }) {
   const t = useTranslations("onboarding");
   const tc = useTranslations("common");
   const router = useRouter();
-  const steps = stepsFor(mode);
   const [draft, setDraft] = useState<Draft>(() => initialDraft(profile, EVERYTHING));
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -47,18 +38,18 @@ export function OnboardingWizard({
 
   // A refresh midway keeps what was already chosen (only in this tab and this account)
   useSavedDraft({
-    enabled: mode === "onboarding" && status !== "done",
+    enabled: status !== "done",
     userId,
     draft,
     index,
     setDraft,
     setIndex,
-    stepCount: steps.length,
+    stepCount: STEPS.length,
   });
 
-  const step: Step = steps[Math.min(index, steps.length - 1)] ?? "goal";
-  const last = index >= steps.length - 1;
-  const valid = stepIsValid(step, draft, FOOD_INDEX);
+  const step = STEPS[Math.min(index, STEPS.length - 1)] ?? "goal";
+  const last = index >= STEPS.length - 1;
+  const valid = isComplete(step, draft, FOOD_INDEX);
   // Not memoized: no step keeps it in an effect dependency list
   const update = (patch: Partial<Draft>) => {
     setDraft((d) => ({ ...d, ...patch }));
@@ -85,22 +76,17 @@ export function OnboardingWizard({
     try {
       const result = await savePreferencesAction(toInput(draft, FOOD_INDEX));
       if (!result.ok) {
-        if (result.code === "liked_foods") {
-          setStatus("liked");
-          // The welcome form has no foods step: the message says what to change
-          if (steps.includes("foods")) go(steps.indexOf("foods"));
-          return;
-        }
         if (result.code === "unauthorized") {
           router.replace("/entrar?next=/comecar");
           return;
         }
-        setStatus("error");
+        // Too few protein sources left: the message says what to change
+        setStatus(result.code === "liked_foods" ? "liked" : "error");
         return;
       }
       clearSavedDraft();
       setStatus("done");
-      window.setTimeout(() => router.replace(mode === "edit" ? "/conta" : "/o-meu-dia"), 1400);
+      window.setTimeout(() => router.replace("/o-meu-dia"), 1400);
     } catch {
       setStatus("error");
     }
@@ -112,17 +98,17 @@ export function OnboardingWizard({
     else go(index + 1);
   };
 
-  const stepProps = { draft, update };
+  const fields = { draft, update };
 
   return (
     <LazyMotion features={domMax} strict>
       <MotionConfig reducedMotion="user">
         <div className="mx-auto max-w-3xl pb-36 xl:max-w-4xl">
           <ProgressHeader
-            steps={steps}
+            steps={STEPS}
             index={index}
             onBack={index > 0 ? () => go(index - 1) : null}
-            title={mode === "edit" ? t("editTitle") : t("title")}
+            title={t("title")}
           />
 
           <div ref={stepRef} className="relative">
@@ -145,29 +131,32 @@ export function OnboardingWizard({
                 exit="exit"
                 transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
               >
-                {step === "goal" ? <GoalStep {...stepProps} /> : null}
-                {step === "meals" ? <MealsStep {...stepProps} /> : null}
+                {step === "goal" ? (
+                  <>
+                    <StepHeader
+                      title={t(draft.manual ? "goal.manualTitle" : "goal.title")}
+                      lead={t(draft.manual ? "goal.manualLead" : "goal.lead")}
+                    />
+                    <GoalFields {...fields} />
+                  </>
+                ) : (
+                  <StepHeader title={t(`${step}.title`)} lead={t(`${step}.lead`)} />
+                )}
+                {step === "meals" ? <MealsFields {...fields} /> : null}
                 {step === "restrictions" ? (
-                  <RestrictionsStep {...stepProps} last={mode === "onboarding"} />
-                ) : null}
-                {step === "foods" ? <FoodsStep {...stepProps} /> : null}
-                {step === "kitchen" ? <KitchenStep {...stepProps} /> : null}
-                {step === "summary" ? (
-                  <SummaryStep {...stepProps} onEdit={(s) => go(steps.indexOf(s))} />
+                  <>
+                    <RestrictionsFields {...fields} />
+                    <p className="mt-7 text-sm text-muted">{t("restrictions.laterNote")}</p>
+                  </>
                 ) : null}
               </m.div>
             </AnimatePresence>
           </div>
 
           <div aria-live="assertive" className="mt-4">
-            {status === "error" ? (
+            {status === "error" || status === "liked" ? (
               <p className="rounded-card border border-border bg-surface p-4">
-                {tc("technicalError")}
-              </p>
-            ) : null}
-            {status === "liked" ? (
-              <p className="rounded-card border border-border bg-surface p-4">
-                {t("summary.likedError")}
+                {status === "error" ? tc("technicalError") : t("likedError")}
               </p>
             ) : null}
           </div>
@@ -179,7 +168,6 @@ export function OnboardingWizard({
           disabled={!valid || status === "saving" || status === "done"}
           saving={status === "saving"}
           isLast={last}
-          edit={mode === "edit"}
         />
 
         <AnimatePresence>{status === "done" ? <DoneOverlay /> : null}</AnimatePresence>

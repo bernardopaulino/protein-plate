@@ -9,11 +9,10 @@ import { goalState } from "../draft";
 import { OptionCard } from "@/components/option-card";
 import { Input } from "@/components/ui/input";
 import { AnimatedNumber } from "../ui";
-import { HealthConsent, Section, StepHeader, type StepProps } from "./step-parts";
+import { HealthConsent, Section, type FieldsProps } from "./field-parts";
 
-/* ------------------------------------------------------------------ 1. Goal */
-
-export function GoalStep({ draft, update }: StepProps) {
+/** The daily goal: from the weight and the training, or typed by hand. */
+export function GoalFields({ draft, update }: FieldsProps) {
   const t = useTranslations("onboarding.goal");
   const ti = useTranslations("intensity");
   const td = useTranslations("disclaimer");
@@ -25,11 +24,6 @@ export function GoalStep({ draft, update }: StepProps) {
 
   return (
     <div>
-      <StepHeader
-        title={t(draft.manual ? "manualTitle" : "title")}
-        lead={t(draft.manual ? "manualLead" : "lead")}
-      />
-
       {/* The result stays in view: it updates as the person types */}
       <div className="mb-6 flex items-center gap-4 rounded-card bg-primary-soft p-5">
         <UiIcon name={"misc:target"} />

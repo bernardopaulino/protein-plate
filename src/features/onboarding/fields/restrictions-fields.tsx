@@ -6,19 +6,16 @@ import { ALLERGENS } from "@/domain/food";
 import { DIETS, allowedFoods } from "@/domain/preferences";
 import { CATALOG } from "@/content/catalog";
 import { OptionCard } from "@/components/option-card";
-import { HealthConsent, Section, StepHeader, type StepProps } from "./step-parts";
+import { HealthConsent, Section, type FieldsProps } from "./field-parts";
 
-/* ------------------------------------------------------------------ 3. Restrictions */
-
-/** `last`: the welcome form ends here (foods and kitchen come later, in the preferences). */
-export function RestrictionsStep({ draft, update, last = false }: StepProps & { last?: boolean }) {
+/** The diet and the allergies: what never goes into the day or the recipes. */
+export function RestrictionsFields({ draft, update }: FieldsProps) {
   const t = useTranslations("onboarding.restrictions");
   const tc = useTranslations("onboarding.consent");
   const excluded = CATALOG.length - allowedFoods(CATALOG, draft).length;
 
   return (
     <div>
-      <StepHeader title={t("title")} lead={t("lead")} />
       <Section title={t("diet")}>
         <RadioGroup
           aria-label={t("diet")}
@@ -44,7 +41,7 @@ export function RestrictionsStep({ draft, update, last = false }: StepProps & { 
         <div
           role="group"
           aria-label={t("allergies")}
-          className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4"
+          className="grid grid-cols-2 gap-3 sm:grid-cols-3"
         >
           {ALLERGENS.map((allergen) => {
             const on = draft.allergies.includes(allergen);
@@ -80,7 +77,6 @@ export function RestrictionsStep({ draft, update, last = false }: StepProps & { 
           />
         ) : null}
       </Section>
-      {last ? <p className="mt-7 text-sm text-muted">{t("laterNote")}</p> : null}
     </div>
   );
 }
