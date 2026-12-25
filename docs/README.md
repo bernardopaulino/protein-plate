@@ -7,6 +7,8 @@
 | [`setup.md`](setup.md) | Contas, segredos e ambientes (local, staging, produção) e a checklist de lançamento. |
 | [`adr/`](adr/README.md) | Registos de decisões de arquitetura: porque é assim e o que ficou de fora. |
 | [`backoffice.md`](backoffice.md) | O painel do dono (`admin/`): o que mostra, o que nunca mostra, segurança, Cloudflare Access. |
+| [`plano-app-mobile.md`](plano-app-mobile.md) | Plano da app mobile (Expo), revisto a 25/12/2026 para o ecrã único: decisões, monorepo, API, login, ecrãs, testes, fases e como começar. |
+| [`auditoria-app-mobile.md`](auditoria-app-mobile.md) | A auditoria de 19/12/2026 que deu origem ao plano: o que já serve e os bloqueios (login, API, pacote partilhado). |
 | [`case-study.md`](case-study.md) · [`case-study.en.md`](case-study.en.md) | O case study do projeto, em português e em inglês. |
 | [`alimentos.csv`](alimentos.csv) | A lista aprovada dos 168 alimentos (curadoria inicial). A fonte de verdade é `content/foods/`. |
 | [`screenshots/`](screenshots) | Capturas usadas nos READMEs e no case study. |
