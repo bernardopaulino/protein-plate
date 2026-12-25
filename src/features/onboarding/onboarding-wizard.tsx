@@ -2,7 +2,7 @@
 
 import { AnimatePresence, LazyMotion, MotionConfig, domMax, m } from "motion/react";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ClientProfile } from "@/domain/contracts/profile";
 import { CATALOG, FOOD_INDEX } from "@/content/catalog";
 import { useRouter } from "@/i18n/navigation";
@@ -47,6 +47,14 @@ export function OnboardingWizard({
     stepCount: STEPS.length,
   });
 
+  // "Tudo pronto!" for a moment, then the meals. The server may get there first (/comecar redirects
+  // once the form is done), and by then the person can be anywhere: the timer goes with the form.
+  useEffect(() => {
+    if (status !== "done") return;
+    const timer = window.setTimeout(() => router.replace("/refeicoes"), 1400);
+    return () => window.clearTimeout(timer);
+  }, [status, router]);
+
   const step = STEPS[Math.min(index, STEPS.length - 1)] ?? "goal";
   const last = index >= STEPS.length - 1;
   const valid = isComplete(step, draft, FOOD_INDEX);
@@ -86,7 +94,6 @@ export function OnboardingWizard({
       }
       clearSavedDraft();
       setStatus("done");
-      window.setTimeout(() => router.replace("/refeicoes"), 1400);
     } catch {
       setStatus("error");
     }
