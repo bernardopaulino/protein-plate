@@ -55,9 +55,9 @@ Resumo; a árvore completa, as camadas e onde pôr código novo estão em `docs/
 ```text
 src/
   app/[locale]/(site)/      landing, privacidade, termos
-  app/[locale]/(app)/       entrar, comecar (formulário de boas-vindas), alimentos, o-meu-dia, receitas, conta
+  app/[locale]/(app)/       entrar, comecar (formulário de boas-vindas), refeicoes, receitas/[id], alimentos, conta
   app/api/                  auth/[...all] (Better Auth), v1/recipes (POST), v1/recipes/day (POST e GET do job; os caminhos sem v1 são aliases), health
-  features/                 UI por funcionalidade (account, catalog, day, dev, landing, legal, onboarding, plate-3d, recipes)
+  features/                 UI por funcionalidade (account, catalog, dev, landing, legal, meals, onboarding, plate-3d, recipes)
   components/               UI partilhada ou do sistema de design: ui/ (botão, campos, folha, interruptor), layout/, protein/, wheel/, seo/, food-picker/
   server/                   só no servidor: actions, ai, auth, db, http, recipes, services, log.ts (registos)
   content/                  catálogo tipado (gerado de content/foods) e acessores (catalog.ts)

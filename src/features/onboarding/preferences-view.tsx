@@ -177,7 +177,7 @@ export function PreferencesView({ profile }: { profile: ClientProfile }) {
   const [saved, setSaved] = useState<Preference | null>(null);
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6 pb-24 md:pb-12">
+    <div className="mx-auto flex max-w-2xl flex-col gap-6 pb-12">
       <ScreenHero>
         <HeroBar back={{ href: "/conta", label: ta("title") }} />
         <h1 className="text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.03em] lg:text-[2rem]">

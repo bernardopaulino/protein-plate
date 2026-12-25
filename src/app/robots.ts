@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 
 /** Pages behind sign-in or with no search value, in both languages. */
-const PRIVATE = ["/conta", "/o-meu-dia", "/comecar", "/receitas/dia", "/dev"];
+const PRIVATE = ["/conta", "/refeicoes", "/comecar", "/dev"];
 
 /**
  * Production robots.txt (staging answers "Disallow: /" in the Worker, worker/index.ts). Generated

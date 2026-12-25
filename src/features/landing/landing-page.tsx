@@ -22,7 +22,6 @@ export async function Landing({ locale }: { locale: Locale }) {
   const tm = await getTranslations("meals");
   const td = await getTranslations("disclaimer");
   const tdemo = await getTranslations("demo");
-  const tt = await getTranslations("today");
 
   const day = buildExampleDay({ target: EXAMPLE.target, meals: EXAMPLE.meals, foods: CATALOG });
   const total = totalProtein(day, FOOD_INDEX);
@@ -119,8 +118,8 @@ export async function Landing({ locale }: { locale: Locale }) {
         title={t("exampleTitle")}
         caption={t("exampleCaption")}
         totalLabel={t("exampleTotal")}
-        reachedLabel={tt("reached")}
-        ofTargetLabel={tt("ofTarget", { target: formatProtein(EXAMPLE.target, lang) })}
+        reachedLabel={t("exampleReached")}
+        ofTargetLabel={t("exampleOfTarget", { target: formatProtein(EXAMPLE.target, lang) })}
         meals={meals}
         total={total}
         target={EXAMPLE.target}

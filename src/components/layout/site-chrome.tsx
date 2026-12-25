@@ -3,7 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { FooterFrame, HeaderFrame, HiddenInFocusMode } from "./focus-mode";
 import { LanguageSwitch } from "./language-switch";
 import { Logo } from "./logo";
-import { BottomNav, TopNav } from "./main-nav";
+import { TopNav } from "./main-nav";
 import { RememberSignIn } from "./signed-in";
 
 export function SiteHeader() {
@@ -73,4 +73,4 @@ export function SiteFooter() {
   );
 }
 
-export { BottomNav, RememberSignIn };
+export { RememberSignIn };

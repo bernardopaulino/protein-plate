@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { completeOnboarding, signIn } from "./support/auth";
 
-const TABS = { name: "Navegação principal" };
+const NAV = { name: "Navegação principal" };
 
-test("um visitante tem Entrar em vez dos separadores", async ({ page }) => {
+test("um visitante tem Entrar em vez das ligações da app", async ({ page }) => {
   for (const path of ["/", "/alimentos", "/alimentos/ovo", "/privacidade"]) {
     await page.goto(path);
     await expect(page.getByRole("banner").getByRole("link", { name: "Entrar" })).toBeVisible();
-    await expect(page.getByRole("navigation", TABS)).toHaveCount(0);
+    await expect(page.getByRole("navigation", NAV)).toHaveCount(0);
   }
   await page.getByRole("banner").getByRole("link", { name: "Entrar" }).click();
   await expect(page).toHaveURL(/\/entrar$/);
@@ -15,7 +15,7 @@ test("um visitante tem Entrar em vez dos separadores", async ({ page }) => {
   await expect(page.getByRole("banner").getByRole("link", { name: "Entrar" })).toHaveCount(0);
 });
 
-test("quem entrou tem os separadores também nas páginas públicas, até sair", async ({
+test("quem entrou vai e volta entre Refeições e Perfil, também das páginas públicas, até sair", async ({
   context,
   page,
   baseURL,
@@ -26,17 +26,34 @@ test("quem entrou tem os separadores também nas páginas públicas, até sair",
   });
   await completeOnboarding(page);
 
-  const tabs = page.getByRole("navigation", TABS).filter({ visible: true });
+  const nav = page.getByRole("navigation", NAV).filter({ visible: true });
   const enter = page.getByRole("banner").getByRole("link", { name: "Entrar" });
   for (const path of ["/", "/alimentos"]) {
     await page.goto(path);
-    await expect(tabs.getByRole("link", { name: "Hoje" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Refeições" })).toBeVisible();
     await expect(enter).toHaveCount(0);
   }
+  await nav.getByRole("link", { name: "Refeições" }).click();
+  await expect(page).toHaveURL(/\/refeicoes$/);
 
-  await tabs.getByRole("link", { name: "Perfil" }).click();
+  // On phones the profile is an icon on the green block; from md up it is in the header
+  await page.getByRole("link", { name: "Perfil" }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/conta$/);
+  await page.getByRole("main").getByRole("link", { name: "Refeições" }).click();
+  await expect(page).toHaveURL(/\/refeicoes$/);
+
+  await page.goto("/conta");
   await page.getByRole("button", { name: "Sair" }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(enter).toBeVisible();
-  await expect(tabs).toHaveCount(0);
+  await expect(nav).toHaveCount(0);
+});
+
+test("os endereços de antes do ecrã único levam às refeições", async ({ page }) => {
+  for (const path of ["/o-meu-dia", "/receitas", "/receitas/nova", "/receitas/dia"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/entrar\?next=%2Frefeicoes$/);
+  }
+  await page.goto("/en/receitas/dia/ver?job=0123456789abcdef01234567");
+  await expect(page).toHaveURL(/\/en\/entrar\?next=%2Frefeicoes$/);
 });

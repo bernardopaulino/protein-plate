@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { REACHES } from "./support/auth";
 
-test("ver a app sem conta: a demo abre o dia, não se apaga e leva a criar conta", async ({
+test("ver a app sem conta: a demo abre as refeições, não se apaga e leva a criar conta", async ({
   page,
   context,
 }) => {
@@ -9,11 +10,9 @@ test("ver a app sem conta: a demo abre o dia, não se apaga e leva a criar conta
   await expect(page).toHaveURL(/\/entrar$/);
 
   await page.getByRole("button", { name: "Ver a app sem conta" }).click();
-  await expect(page).toHaveURL(/\/o-meu-dia$/, { timeout: 20_000 });
+  await expect(page).toHaveURL(/\/refeicoes$/, { timeout: 20_000 });
   await expect(page.getByText("Estás na demo.")).toBeVisible();
-  await expect(
-    page.getByText("O teu plano chega à meta.").filter({ visible: true }).first(),
-  ).toBeVisible();
+  await expect(page.getByText(REACHES)).toBeVisible();
 
   // A session cookie like any other: HTTP only, and it ends within two hours
   const [cookie] = (await context.cookies()).filter((c) => c.name.endsWith("session_token"));
@@ -28,6 +27,6 @@ test("ver a app sem conta: a demo abre o dia, não se apaga e leva a criar conta
   // "Criar a minha conta" ends the demo session
   await page.getByRole("button", { name: "Criar a minha conta" }).click();
   await expect(page).toHaveURL(/\/entrar$/);
-  await page.goto("/o-meu-dia");
-  await expect(page).toHaveURL(/\/entrar\?next=%2Fo-meu-dia$/);
+  await page.goto("/refeicoes");
+  await expect(page).toHaveURL(/\/entrar\?next=%2Frefeicoes$/);
 });

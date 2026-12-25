@@ -20,7 +20,7 @@ export interface StoryMeal {
 }
 
 /**
- * A meal of the example day. On phones, one line like the ones in "Hoje": the name, the protein and
+ * A meal of the example day. On phones, one line like the ones in "Refeições": the name, the protein and
  * its foods below. On desktop, a chapter as tall as the screen, next to the wheel that follows it.
  */
 export function MealChapter({

@@ -8,11 +8,11 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { isMeal, type Meal } from "@/domain/meals";
 import { formatPortions } from "@/domain/protein";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { HTML_LANG } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import {
-  applyRecipeToDayAction,
+  putRecipeInMealAction,
   recipeStateAction,
   setRecipeSavedAction,
   type RecipeState,
@@ -21,8 +21,8 @@ import {
 /** Main action: green on the phone's bottom bar, light on the hero block from md up. */
 const ACTION = "md:bg-on-hero md:text-hero";
 
-/** "Pôr no meu dia": one serving takes the place of that meal's foods. */
-function UseInDay({
+/** "Usar receita": it becomes the recipe of one of the person's meals. */
+function UseInMeal({
   recipeId,
   recipeMeal,
   meals,
@@ -35,11 +35,14 @@ function UseInDay({
   const tm = useTranslations("meals");
   const [meal, setMeal] = useState<Meal>(meals.includes(recipeMeal) ? recipeMeal : meals[0]!);
   const [status, setStatus] = useState<"idle" | "saving" | "done" | "error">("idle");
+  const router = useRouter();
 
-  const apply = async () => {
+  const use = async () => {
     setStatus("saving");
-    const result = await applyRecipeToDayAction({ recipeId, meal }).catch(() => null);
+    const result = await putRecipeInMealAction({ recipeId, meal }).catch(() => null);
     setStatus(result?.ok ? "done" : "error");
+    // "Back" to the meals shows the page as it was loaded: this clears it
+    if (result?.ok) router.refresh();
   };
 
   return (
@@ -65,7 +68,7 @@ function UseInDay({
           <Button
             size="lg"
             className={cn("shrink-0 px-5 text-base", ACTION)}
-            onClick={() => void apply()}
+            onClick={() => void use()}
             disabled={status === "saving"}
           >
             {status === "saving" ? <Loader2 aria-hidden className="animate-spin" /> : null}
@@ -79,10 +82,10 @@ function UseInDay({
             <Check aria-hidden className="size-5 shrink-0 text-primary md:text-on-hero" />
             <span className="flex-1">{t("useDone", { meal: tm(meal) })}</span>
             <Link
-              href="/o-meu-dia"
+              href="/refeicoes"
               className="inline-flex min-h-11 items-center underline underline-offset-4"
             >
-              {t("seeDay")}
+              {t("seeMeals")}
             </Link>
           </p>
         ) : status === "error" ? (
@@ -94,9 +97,10 @@ function UseInDay({
 }
 
 /**
- * The top of a recipe: saving and sharing, what the page says about it (`children`) and the main
- * action, "Pôr no meu dia", fixed at the bottom on phones. The recipe page is the same for everyone
- * (public cache); the person's state comes afterwards, from the browser.
+ * The top of a recipe: saving and sharing, what the page says about it (`children`) and, when it
+ * isn't in one of the person's meals yet, "Usar receita", fixed at the bottom on phones. The recipe
+ * page is the same for everyone (public cache); the person's state comes afterwards, from the
+ * browser.
  */
 export function RecipeHero({
   recipeId,
@@ -113,11 +117,12 @@ export function RecipeHero({
   children: ReactNode;
 }) {
   const t = useTranslations("recipes.detail");
-  const tr = useTranslations("recipes");
+  const tn = useTranslations("nav");
   const tf = useTranslations("food");
   const locale = useLocale();
   const [state, setState] = useState<RecipeState | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     let active = true;
@@ -141,7 +146,8 @@ export function RecipeHero({
     setState({ ...me, saved });
     const result = await setRecipeSavedAction({ recipeId, saved }).catch(() => null);
     setState(result?.ok ? { ...me, saved: result.data } : me);
-    if (!result?.ok) setMessage(t("saveError"));
+    if (result?.ok) router.refresh();
+    else setMessage(t("saveError"));
   };
 
   const share = async () => {
@@ -167,7 +173,7 @@ export function RecipeHero({
 
   return (
     <ScreenHero>
-      <HeroBar back={{ href: "/receitas", label: tr("title") }}>
+      <HeroBar back={{ href: "/refeicoes", label: tn("meals") }}>
         <p
           aria-live="polite"
           className="min-w-0 self-center pr-1 text-right text-sm leading-tight break-words text-hero-muted"
@@ -206,9 +212,10 @@ export function RecipeHero({
         </p>
       ) : null}
 
-      <div className="max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:border-t max-md:border-border max-md:bg-bg max-md:px-4 max-md:pt-3 max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom))] max-md:text-text md:mt-6">
-        <div className="min-h-13">
-          {!state ? null : !me ? (
+      {/* Most visits come from the meal that has it: the bar only shows when it has something */}
+      {!state || me?.inUse ? null : (
+        <div className="max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:border-t max-md:border-border max-md:bg-bg max-md:px-4 max-md:pt-3 max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom))] max-md:text-text md:mt-6">
+          {!me ? (
             <Link
               className={buttonVariants({ size: "lg", className: cn("w-full", ACTION) })}
               href={`/entrar?next=${encodeURIComponent(`/receitas/${recipeId}`)}`}
@@ -222,11 +229,13 @@ export function RecipeHero({
             >
               {tf("noGoalCta")}
             </Link>
+          ) : !me.allowed ? (
+            <p className="flex min-h-13 items-center">{t("notForYou")}</p>
           ) : (
-            <UseInDay recipeId={recipeId} recipeMeal={recipeMeal} meals={me.meals} />
+            <UseInMeal recipeId={recipeId} recipeMeal={recipeMeal} meals={me.meals} />
           )}
         </div>
-      </div>
+      )}
     </ScreenHero>
   );
 }

@@ -1,205 +1,145 @@
-import { expect, test } from "@playwright/test";
-import { ONBOARDED_STATE, completeOnboarding, signIn } from "./support/auth";
-import { openMeal } from "./support/day";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { completeOnboarding, signIn } from "./support/auth";
+import { mealRow, openMeal } from "./support/meals";
 
-test.use({ storageState: ONBOARDED_STATE });
+/** An account of its own for each test: the limit is 5 recipes a minute per account. */
+async function newPerson(page: Page, baseURL: string | undefined, email: string) {
+  await signIn(page.context(), baseURL!, email, { fresh: true });
+  await completeOnboarding(page);
+}
 
-test("gerar uma receita (modelo simulado) a partir de uma refeição do dia", async ({
+const recipePage = /\/receitas\/[0-9a-zA-Z]{10}$/;
+const recipeCards = (page: Page) =>
+  page.getByRole("region", { name: "As tuas receitas" }).getByRole("link");
+
+test("gerar a receita de uma refeição (modelo simulado), abri-la e voltar aos alimentos", async ({
   page,
   browser,
-}) => {
-  await page.goto("/o-meu-dia");
-  await expect(page.getByRole("heading", { name: "Hoje" })).toBeVisible();
+  baseURL,
+}, testInfo) => {
+  test.setTimeout(60_000);
+  await newPerson(page, baseURL, `receita-${testInfo.project.name}@protein-plate.local`);
+  await expect(recipeCards(page)).toHaveCount(0);
 
-  // Lunch in the example day has at least two foods, so it can become a recipe
-  const meal = await openMeal(page, "Almoço");
-  await meal.getByRole("link", { name: "Cozinhar isto" }).click();
-  await expect(page).toHaveURL(/\/receitas\?/);
-  await expect(page.getByRole("heading", { name: "Receitas", exact: true })).toBeVisible();
-  // The meal and its foods come along
-  await expect(page.getByRole("radio", { name: "Almoço", exact: true })).toBeChecked();
-  await expect(page.getByText(/^Com /)).toBeVisible();
+  const lunch = await openMeal(page, "Almoço");
+  const foods = await lunch.getByRole("listitem").getByRole("link").allInnerTexts();
+  expect(foods.length).toBeGreaterThanOrEqual(2);
+  await lunch.getByRole("button", { name: "Gerar receita" }).click();
 
-  const submit = page.getByRole("button", { name: "Gerar receita" });
-  await expect(submit).toBeEnabled();
-  await submit.click();
+  // It takes the place of the foods, right there, and the focus goes to the way to open it
+  const see = lunch.getByRole("link", { name: "Ver receita" });
+  await expect(see).toBeVisible({ timeout: 20_000 });
+  await expect(see).toBeFocused();
+  await expect(recipeCards(page)).toHaveCount(1);
+  const axe = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(axe.violations.map((v) => v.id)).toEqual([]);
 
-  await expect(page).toHaveURL(/\/receitas\/[0-9a-zA-Z]{10}$/, { timeout: 20_000 });
-  await expect(page.getByText("por dose").first()).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Ingredientes" })).toBeVisible();
+  await see.click();
+  await expect(page).toHaveURL(recipePage);
+  const title = await page.getByRole("heading", { level: 1 }).innerText();
+  const ingredients = page.getByRole("region", { name: "Ingredientes" });
+  // Made with the foods of the meal
+  for (const food of foods)
+    await expect(ingredients.getByRole("link", { name: food })).toBeVisible();
   await expect(page.getByText(/Gerada por IA/)).toBeVisible();
+  // It is already the lunch: nothing to use it for
+  await expect(page.getByRole("button", { name: "Guardar receita" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Usar receita" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Guardar receita" }).click();
+  await expect(page.getByRole("button", { name: "Guardar receita" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  // Back: the meal has the recipe, and the list the mark of a saved one
+  await page.goBack();
+  await expect(mealRow(page, "Almoço")).toContainText(title);
+  await expect(recipeCards(page).getByLabel("Guardada")).toBeVisible();
+
+  // The foods are still there, as they were
+  await openMeal(page, "Almoço");
+  await lunch.getByRole("button", { name: "Voltar aos alimentos" }).click();
+  await expect(mealRow(page, "Almoço")).toBeFocused();
+  await expect(lunch.getByRole("listitem").getByRole("link")).toHaveText(foods);
+  await page.reload();
+  await openMeal(page, "Almoço");
+  await expect(lunch.getByRole("listitem").getByRole("link")).toHaveText(foods);
+
+  // And from the recipe's page it goes into another meal
+  await recipeCards(page).click();
+  await page.getByLabel("Em que refeição").selectOption({ label: "Jantar" });
+  await page.getByRole("button", { name: "Usar receita" }).click();
+  await expect(page.getByText("Feito: Jantar com esta receita.")).toBeVisible();
+  const path = new URL(page.url()).pathname;
+  await page.getByRole("link", { name: "Ver refeições" }).click();
+  await expect(mealRow(page, "Jantar")).toContainText(title);
 
   // The recipe page opens without an account and has a long public cache
-  const response = await page.request.get(page.url(), { headers: { cookie: "" } });
+  const response = await page.request.get(path, { headers: { cookie: "" } });
   expect(response.headers()["cache-control"]).toContain("public");
-
   // A visitor is offered to sign in, and comes back to this recipe
-  const path = new URL(page.url()).pathname;
   const visitor = await browser.newContext({ storageState: { cookies: [], origins: [] } });
   const shared = await visitor.newPage();
   await shared.goto(path);
-  await shared.getByRole("link", { name: "Entrar para pôr no meu dia" }).click();
+  await shared.getByRole("link", { name: "Entrar para usar esta receita" }).click();
   await expect(shared).toHaveURL((url) => url.searchParams.get("next") === path);
   await visitor.close();
 });
 
-test.describe("conta própria (o limite é de 5 receitas por minuto por conta)", () => {
-  test.use({ storageState: { cookies: [], origins: [] } });
-
-  test("gerar sem escolher alimentos e depois com alimentos escolhidos por grupos", async ({
-    context,
-    page,
-    baseURL,
-  }, testInfo) => {
-    await signIn(context, baseURL!, `receitas-${testInfo.project.name}@protein-plate.local`, {
-      fresh: true,
-    });
-    await completeOnboarding(page);
-
-    // Without choosing anything: the app picks the base
-    await page.goto("/receitas");
-    await expect(page.getByRole("heading", { name: "Receitas", exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Gerar receita" }).click();
-    await expect(page).toHaveURL(/\/receitas\/[0-9a-zA-Z]{10}$/, { timeout: 20_000 });
-    await expect(page.getByRole("heading", { name: "Ingredientes" })).toBeVisible();
-
-    // The recipe goes into the day, is saved and shows up in the recipe book
-    const title = (await page.getByRole("heading", { level: 1 }).innerText()).trim();
-    // The id (from the URL) identifies this recipe even if the account has another one with the
-    // same title
-    const recipeId = new URL(page.url()).pathname.split("/").at(-1)!;
-    await page.getByLabel("Em que refeição").selectOption({ label: "Jantar" });
-    await page.getByRole("button", { name: "Pôr no meu dia" }).click();
-    await expect(page.getByText("Feito: Jantar atualizado no teu dia.")).toBeVisible();
-    await page.getByRole("button", { name: "Guardar receita" }).click();
-    await expect(page.getByRole("button", { name: "Guardar receita" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await page.goto("/o-meu-dia");
-    await expect(
-      (await openMeal(page, "Jantar")).getByRole("link", { name: `Receita: ${title}` }),
-    ).toBeVisible();
-    await page.goto("/receitas");
-    // The book opens on the saved ones (there is one); the recent ones are in the other tab
-    await expect(page.getByRole("tab", { name: /^Guardadas/ })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    const panel = page.getByRole("tabpanel");
-    const link = panel.locator(`a[href$="/receitas/${recipeId}"]`);
-    await expect(link).toBeVisible();
-    await expect(link).toContainText(title);
-    // The tabs also move with the arrows
-    await page.getByRole("tab", { name: "Guardadas" }).focus();
-    await page.keyboard.press("ArrowRight");
-    const recent = page.getByRole("tab", { name: "Recentes" });
-    await expect(recent).toBeFocused();
-    await expect(recent).toHaveAttribute("aria-selected", "true");
-    await expect(panel.locator(`a[href$="/receitas/${recipeId}"]`)).toBeVisible();
-
-    // With a food chosen through the groups
-    await page.goto("/receitas");
-    // One tap is enough for a recipe: everything else is in the "Ajustar" sheet
-    const adjust = page.getByRole("button", { name: "Ajustar" });
-    const sheet = page.getByRole("dialog", { name: "Ajustar" });
-    await adjust.click();
-    await sheet.getByRole("button", { name: "Escolher alimentos" }).click();
-    // Opens at breakfast (a light meal): the picker only shows light-meal foods
-    await expect(sheet.getByText(/Como é uma refeição leve/)).toBeVisible();
-    await sheet.getByRole("button", { name: "Pronto" }).click();
-    await expect(sheet).toBeHidden();
-    // Broccoli is a main-plate food: at dinner
-    await page.getByRole("radio", { name: "Jantar" }).click();
-    await adjust.click();
-    await sheet.getByRole("button", { name: "Escolher alimentos" }).click();
-    await expect(sheet.getByText(/Como é uma refeição leve/)).toBeHidden();
-    await page.getByRole("radio", { name: /^Legumes/ }).click();
-    await page.getByRole("button", { name: /^Brócolos e couves/ }).click();
-    await page
-      .getByRole("list", { name: "Brócolos e couves" })
-      .getByRole("button", { name: /^Brócolos/ })
-      .first()
-      .click();
-    await expect(page.getByText("1 de 6")).toBeVisible();
-    await sheet.getByRole("button", { name: "Pronto" }).click();
-    await expect(page.getByText("Com Brócolos")).toBeVisible();
-    await page.getByRole("button", { name: "Gerar receita" }).click();
-    await expect(page).toHaveURL(/\/receitas\/[0-9a-zA-Z]{10}$/, { timeout: 20_000 });
-    await expect(page.getByRole("link", { name: "Brócolos" }).first()).toBeVisible();
+test("o dia todo: uma receita em cada refeição que ainda não tem", async ({
+  page,
+  baseURL,
+}, testInfo) => {
+  test.setTimeout(60_000);
+  await newPerson(page, baseURL, `dia-${testInfo.project.name}@protein-plate.local`);
+  await page.getByRole("button", { name: "Receitas para o dia todo" }).click();
+  // The model runs after the response: each recipe shows as soon as it is ready
+  await expect(page.getByRole("button", { name: "A gerar as receitas…" })).toHaveCount(0, {
+    timeout: 30_000,
   });
+  const dinner = await openMeal(page, "Jantar");
+  await expect(dinner.getByRole("link", { name: "Ver receita" })).toBeVisible();
+  const made = await recipeCards(page).count();
+  expect(made).toBeGreaterThanOrEqual(2);
+  // It is on the server, not only on the screen
+  await page.reload();
+  await expect(recipeCards(page)).toHaveCount(made);
+  await openMeal(page, "Jantar");
+  await expect(dinner.getByRole("link", { name: "Ver receita" })).toBeVisible();
 });
 
-test.describe("dia completo e proteína à escolha (conta própria)", () => {
-  test.use({ storageState: { cookies: [], origins: [] } });
+test("ajustar: proteína à escolha e sem cozinhar, só nessa refeição", async ({
+  page,
+  baseURL,
+}, testInfo) => {
+  test.setTimeout(60_000);
+  await newPerson(page, baseURL, `proteina-${testInfo.project.name}@protein-plate.local`);
+  const breakfast = await openMeal(page, "Pequeno-almoço");
+  await expect(breakfast.getByText("até 20 min · 1 dose")).toBeVisible();
+  const adjust = breakfast.getByRole("button", { name: "Ajustar" });
+  await adjust.click();
+  const sheet = page.getByRole("dialog", { name: "Ajustar" });
+  await sheet.getByRole("radio", { name: /^Escolho eu/ }).click();
+  const grams = sheet.getByLabel("Gramas de proteína por dose");
+  await grams.fill("35");
+  await grams.blur();
+  await sheet.getByRole("checkbox", { name: /Sem cozinhar/ }).click();
+  await sheet.getByRole("button", { name: "Pronto" }).click();
+  await expect(adjust).toBeFocused();
+  await expect(breakfast.getByText("até 20 min · 1 dose · 35 g")).toBeVisible();
+  await expect((await openMeal(page, "Lanche")).getByText("até 20 min · 1 dose")).toBeVisible();
 
-  test('o dia todo: uma receita por refeição e depois para o "Hoje"', async ({
-    context,
-    page,
-    baseURL,
-  }, testInfo) => {
-    await signIn(context, baseURL!, `dia-${testInfo.project.name}@protein-plate.local`, {
-      fresh: true,
-    });
-    await completeOnboarding(page);
-
-    await page.goto("/receitas");
-    await page.getByRole("radio", { name: "O dia todo" }).click();
-    await page.getByRole("button", { name: "Gerar o meu dia" }).click();
-    // The model runs after the response: the page follows the job until every meal settles
-    await expect(page).toHaveURL(/\/receitas\/dia\/ver\?job=[0-9a-f]{24}$/, { timeout: 30_000 });
-    await expect(page.getByRole("heading", { name: "O teu dia em receitas" })).toBeVisible();
-    const apply = page.getByRole("button", { name: "Pôr o dia todo no meu dia" });
-    await expect(apply).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByText(/^A preparar a receita/)).toHaveCount(0);
-    const cards = page.getByRole("list", { name: "Receitas do dia" }).getByRole("link");
-    expect(await cards.count()).toBeGreaterThanOrEqual(2);
-    // The link survives a reload (the state is in the job, not in the browser)
-    await page.reload();
-    await expect(cards).toHaveCount(await cards.count());
-
-    await apply.click();
-    await expect(page.getByText("Feito: o teu dia já tem estas receitas.")).toBeVisible();
-    await page.goto("/o-meu-dia");
-    // Meals made from a recipe show it in their line of the agenda
-    expect(
-      await page
-        .getByRole("list", { name: "Refeições do dia" })
-        .getByText(/^Receita: /)
-        .count(),
-    ).toBeGreaterThanOrEqual(2);
-  });
-
-  test("proteína à escolha e sem cozinhar", async ({ context, page, baseURL }, testInfo) => {
-    await signIn(context, baseURL!, `proteina-${testInfo.project.name}@protein-plate.local`, {
-      fresh: true,
-    });
-    await completeOnboarding(page);
-
-    await page.goto("/receitas");
-    await page.getByRole("button", { name: "Ajustar" }).click();
-    await page.getByRole("radio", { name: /^Escolho eu/ }).click();
-    const grams = page.getByLabel("Gramas de proteína por dose");
-    await grams.fill("35");
-    await grams.blur();
-    await page.getByRole("checkbox", { name: /Sem cozinhar/ }).click();
-    await page.getByRole("button", { name: "Pronto" }).click();
-    await expect(page.getByText(/^≈ 35 g de proteína/)).toBeVisible();
-    await page.getByRole("button", { name: "Gerar receita" }).click();
-    await expect(page).toHaveURL(/\/receitas\/[0-9a-zA-Z]{10}$/, { timeout: 20_000 });
-    await expect(page.getByText("Pediste 35 g por dose.")).toBeVisible();
-    await expect(page.getByText("Sem cozinhar", { exact: true })).toBeVisible();
-  });
+  await breakfast.getByRole("button", { name: "Gerar receita" }).click();
+  await breakfast.getByRole("link", { name: "Ver receita" }).click({ timeout: 20_000 });
+  await expect(page).toHaveURL(recipePage);
+  await expect(page.getByText("Pediste 35 g por dose.")).toBeVisible();
+  await expect(page.getByText("Sem cozinhar", { exact: true })).toBeVisible();
 });
 
-test("sem sessão, gerar receitas pede para entrar", async ({ browser }) => {
-  const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
-  const page = await context.newPage();
-  // The addresses from before the single screen still work
-  for (const path of ["/receitas", "/receitas/nova", "/receitas/dia"]) {
-    await page.goto(path);
-    await expect(page).toHaveURL(/\/entrar\?next=%2Freceitas$/);
-  }
+test("sem sessão, a API das receitas recusa", async ({ page }) => {
   const data = {
     foodIds: ["ovo", "tomate"],
     meal: "almoco",
@@ -216,5 +156,4 @@ test("sem sessão, gerar receitas pede para entrar", async ({ browser }) => {
     const response = await page.request.get(path);
     expect([path, response.status()]).toEqual([path, 401]);
   }
-  await context.close();
 });

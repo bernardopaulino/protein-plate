@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addItem, keepMeals, removeItem, setItemCount } from "./plan";
+import { addItem, changedMeals, keepMeals, removeItem, setItemCount } from "./plan";
 import type { PlanItem } from "./protein";
 
 const base: PlanItem[] = [
@@ -66,5 +66,38 @@ describe("operações do dia", () => {
     expect(removeItem(base, "a")).toEqual([]);
     expect(keepMeals(base, ["jantar"])).toEqual([]);
     expect(keepMeals(base, ["almoco", "jantar"])).toEqual(base);
+  });
+});
+
+describe("refeições que mudaram", () => {
+  const dinner: PlanItem = {
+    id: "b",
+    meal: "jantar",
+    foodId: "atum",
+    portionId: "atum:lata",
+    count: 1,
+  };
+
+  it("os mesmos alimentos e porções não contam como mudança, mesmo com outros ids", () => {
+    const day = [...base, dinner];
+    expect(changedMeals(day, day)).toEqual([]);
+    expect(
+      changedMeals(
+        day,
+        day.map((i) => ({ ...i, id: `novo-${i.id}` })),
+      ),
+    ).toEqual([]);
+  });
+
+  it("diz as refeições com outra quantidade, outro alimento, alimentos novos ou nenhum", () => {
+    const [chicken] = base;
+    expect(changedMeals([...base, dinner], [...base, { ...dinner, count: 1.5 }])).toEqual([
+      "jantar",
+    ]);
+    expect(changedMeals(base, [{ ...chicken!, foodId: "ovo", portionId: "ovo:ovo" }])).toEqual([
+      "almoco",
+    ]);
+    expect(changedMeals(base, [dinner])).toEqual(["almoco", "jantar"]);
+    expect(changedMeals([], base)).toEqual(["almoco"]);
   });
 });

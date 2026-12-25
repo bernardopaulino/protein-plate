@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useState, type ReactNode } from "react";
-import { ScreenHero } from "@/components/layout/screen-hero";
+import { HeroBar, ScreenHero } from "@/components/layout/screen-hero";
 import { ProteinNumber } from "@/components/protein/protein-number";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { HTML_LANG, type Locale } from "@/i18n/routing";
@@ -64,6 +64,7 @@ export function AccountView({
   notice?: ReactNode;
 }) {
   const t = useTranslations("account");
+  const tn = useTranslations("nav");
   const tc = useTranslations("common");
   const tf = useTranslations("footer");
   const tl = useTranslations("lang");
@@ -129,12 +130,13 @@ export function AccountView({
   };
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6 pb-24 md:pb-12">
+    <div className="mx-auto flex max-w-2xl flex-col gap-6 pb-12">
       <ScreenHero>
-        <h1 className="flex min-h-11 items-center text-lg font-semibold">
+        <HeroBar back={{ href: "/refeicoes", label: tn("meals") }} />
+        <h1 className="text-lg font-semibold">
           {name ? t("hello", { name: name.split(" ")[0] ?? name }) : t("helloAnon")}
         </h1>
-        <p className="mt-5 flex flex-wrap items-baseline gap-x-3">
+        <p className="mt-2 flex flex-wrap items-baseline gap-x-3">
           <ProteinNumber
             value={goal.grams}
             className="text-[5.5rem] leading-none font-semibold tracking-[-0.05em]"

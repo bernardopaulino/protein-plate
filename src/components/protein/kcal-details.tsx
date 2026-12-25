@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 /**
  * "Calorias" on public pages (food detail and recipe): closed until the person opens it. Native
  * <details>, no JavaScript, so the pages stay static and publicly cacheable (the account preference
- * only applies to "Hoje" and the recipes day).
+ * only applies to "Refeições").
  */
 export function KcalDetails({
   title,

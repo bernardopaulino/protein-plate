@@ -40,7 +40,7 @@ const MEAL_ORDER = new Map<string, number>(MEALS.map((m, i) => [m, i]));
 
 /** The person's saved day: the meals, the foods and each meal's protein (computed by the app). */
 export function dayCard(u: UserDetail, now: number): string {
-  if (u.dayItems.length === 0) {
+  if (u.dayItems.length === 0 && u.mealRecipes.length === 0) {
     return card({ id: "ficha-dia", title: "O dia", body: note("Sem dia guardado.") });
   }
   const byMeal = new Map<string, typeof u.dayItems>();
@@ -48,16 +48,18 @@ export function dayCard(u: UserDetail, now: number): string {
     byMeal.set(item.meal, [...(byMeal.get(item.meal) ?? []), item]);
   }
   const recipeByMeal = new Map(u.mealRecipes.map((m) => [m.meal, m]));
-  const meals = [...byMeal.keys()].sort(
+  const meals = [...new Set([...byMeal.keys(), ...recipeByMeal.keys()])].sort(
     (a, b) => (MEAL_ORDER.get(a) ?? 99) - (MEAL_ORDER.get(b) ?? 99),
   );
   let total = 0;
   const rows = meals
     .map((meal) => {
       const items = byMeal.get(meal) ?? [];
-      const protein = items.reduce((sum, i) => sum + itemProtein(i, FOOD_INDEX), 0);
-      total += protein;
       const recipe = recipeByMeal.get(meal);
+      // As the app counts it: the recipe, when the meal has one, in place of its foods
+      const protein =
+        recipe?.proteinPerServingG ?? items.reduce((sum, i) => sum + itemProtein(i, FOOD_INDEX), 0);
+      total += protein;
       const text = recipe
         ? `Receita: <a href="${escapeHtml(recipeHref(recipe.recipeId))}">${escapeHtml(recipe.title)}</a>`
         : items

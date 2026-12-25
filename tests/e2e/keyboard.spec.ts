@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { ONBOARDED_STATE, completeOnboarding, signIn } from "./support/auth";
-import { mealRow } from "./support/day";
+import { mealRow } from "./support/meals";
 
 /** Single choices move with the arrows and take one Tab stop, as their role promises. */
 test("catálogo: as setas mudam de secção", async ({ page }) => {
@@ -44,10 +44,10 @@ test.describe("com sessão", () => {
     await expect(line).not.toContainText("Ceia");
   });
 
-  test("hoje: a refeição abre e fecha com o teclado e o foco volta ao fechar os alimentos", async ({
+  test("refeições: cada uma abre e fecha com o teclado e o foco volta ao fechar os alimentos", async ({
     page,
   }) => {
-    await page.goto("/o-meu-dia");
+    await page.goto("/refeicoes");
     const row = mealRow(page, "Almoço");
     const meal = page.getByRole("region", { name: "Almoço", exact: true });
     await row.focus();

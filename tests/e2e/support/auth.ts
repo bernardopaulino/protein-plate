@@ -4,6 +4,9 @@ import { expect, type BrowserContext, type Page } from "@playwright/test";
 
 const ROOT = join(import.meta.dirname, "..", "..", "..");
 
+/** The sentence of "Refeições" when the meals add up to the goal. */
+export const REACHES = /^As \d refeições juntas chegam aos teus \d+\sg de proteína\.$/;
+
 /** Session saved by the setup (user with the form completed). */
 export const ONBOARDED_STATE = join(ROOT, "tests", "e2e", ".auth", "onboarded.json");
 
@@ -47,8 +50,6 @@ export async function completeOnboarding(page: Page) {
   await next.click();
   await expect(page.getByRole("heading", { name: "Há alguma coisa que não comes?" })).toBeVisible();
   await page.getByRole("button", { name: "Criar o meu plano" }).click();
-  await expect(page).toHaveURL(/\/o-meu-dia$/, { timeout: 20_000 });
-  await expect(
-    page.getByText("O teu plano chega à meta.").filter({ visible: true }).first(),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/\/refeicoes$/, { timeout: 20_000 });
+  await expect(page.getByText(REACHES)).toBeVisible();
 }

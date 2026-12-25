@@ -11,7 +11,7 @@ import {
 import { groupRoom, isMeatOrFish, limitGroup } from "./serving-limits";
 import { RECIPE_TARGET_TOLERANCE } from "./recipe-options";
 
-/** How many suggestions the "Para fechar a meta" panel shows. */
+/** How many suggestions `closeTheGoal` returns. */
 export const SUGGESTION_COUNT = 3;
 /** Max portions in a suggestion. */
 const MAX_COUNT = 2;

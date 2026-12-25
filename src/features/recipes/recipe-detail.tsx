@@ -1,15 +1,14 @@
-import { RefreshCw } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { KcalDetails } from "@/components/protein/kcal-details";
+import { Plate } from "@/components/protein/plate";
 import { ProteinNumber } from "@/components/protein/protein-number";
 import { formatKcal, kcalPerServingOf } from "@/domain/calories";
 import { EQUIPMENT } from "@/domain/preferences";
 import { formatProtein } from "@/domain/protein";
-import { FOOD_INDEX, foodName, recipeFoods } from "@/content/catalog";
+import { FOOD_INDEX, foodName } from "@/content/catalog";
+import { recipePlate } from "@/content/food-images";
 import { reachesTarget } from "@/domain/suggestions";
-import { MAX_MINUTES_OPTIONS } from "@/domain/recipe-options";
 import { RecipeHero } from "./recipe-hero";
-import { NO_EQUIPMENT } from "./recipe-start";
 import { Link } from "@/i18n/navigation";
 import { HTML_LANG, type Locale } from "@/i18n/routing";
 import type { StoredRecipe } from "@/domain/contracts/recipe";
@@ -22,30 +21,6 @@ export async function RecipeDetail({ recipe, locale }: { recipe: StoredRecipe; l
   const tc = await getTranslations("common");
   const tk = await getTranslations("onboarding.kitchen");
   const lang = HTML_LANG[locale];
-
-  const chosen = recipeFoods(recipe.ingredients).map((f) => f.id);
-  const maxMinutes =
-    MAX_MINUTES_OPTIONS.find((m) => m >= recipe.prepMinutes) ?? MAX_MINUTES_OPTIONS[3];
-  const anotherHref =
-    chosen.length >= 2
-      ? {
-          pathname: "/receitas",
-          query: {
-            refeicao: recipe.meal,
-            alimentos: chosen.slice(0, 6).join(","),
-            tempo: String(maxMinutes),
-            doses: String(recipe.servings),
-            variante: String((recipe.variant % 3) + 1),
-            ...(recipe.customTarget ? { proteina: String(Math.round(recipe.mealTargetG)) } : {}),
-            ...(recipe.equipment
-              ? {
-                  equipamento:
-                    recipe.equipment.length > 0 ? recipe.equipment.join(",") : NO_EQUIPMENT,
-                }
-              : {}),
-          },
-        }
-      : null;
 
   // Recipes from before migration 0005 don't store the equipment
   const { equipment } = recipe;
@@ -71,9 +46,12 @@ export async function RecipeDetail({ recipe, locale }: { recipe: StoredRecipe; l
           title={recipe.title}
           short={!recipe.customTarget && !reaches}
         >
-          <h1 className="text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.03em] lg:text-[2rem]">
-            {recipe.title}
-          </h1>
+          <div className="flex items-center gap-4">
+            <h1 className="min-w-0 flex-1 text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.03em] lg:text-[2rem]">
+              {recipe.title}
+            </h1>
+            <Plate image={recipePlate(recipe.ingredients)} size="lg" />
+          </div>
           <p className="mt-2 text-hero-muted">
             {[
               tm(recipe.meal),
@@ -160,18 +138,7 @@ export async function RecipeDetail({ recipe, locale }: { recipe: StoredRecipe; l
           </ol>
         </section>
 
-        <div className="border-t border-border pt-2">
-          {anotherHref ? (
-            <Link
-              className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline"
-              href={anotherHref}
-            >
-              <RefreshCw aria-hidden className="size-5" />
-              {t("another")}
-            </Link>
-          ) : null}
-          <p className="mt-2 max-w-prose text-sm text-muted">{td("recipe")}</p>
-        </div>
+        <p className="max-w-prose border-t border-border pt-4 text-sm text-muted">{td("recipe")}</p>
       </div>
     </article>
   );

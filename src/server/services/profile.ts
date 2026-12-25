@@ -34,7 +34,7 @@ export interface Profile {
   likedFoods: string[];
   equipment: Equipment[];
   cookMinutes: MaxMinutes;
-  /** Show calories (information only); changed on "Hoje", not in the form. */
+  /** Show calories (information only); changed on "Refeições", not in the form. */
   showKcal: boolean;
   onboardedAt: number | null;
   healthConsentAt: number | null;
@@ -100,7 +100,7 @@ export async function recordConsent(db: Db, userId: string, now = Date.now()) {
 }
 
 /**
- * "Mostrar calorias" on "Hoje". Only changes the preference; returns false if the user has no
+ * "Calorias" in the options of "Refeições". Only changes the preference; returns false if the user has no
  * profile yet (it is created on the first sign-in, along with consent).
  */
 export async function setShowKcal(

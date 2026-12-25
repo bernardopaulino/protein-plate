@@ -5,7 +5,7 @@ import { fixtureFood } from "./__fixtures__/foods";
 import { ALLERGENS, type Food } from "./food";
 import { MEALS, isLightMeal, type Meal } from "./meals";
 import { allowedFoods, DIETS } from "./preferences";
-import { RECIPE_MAX_CHOSEN, recipeBase, servesLightMeal } from "./recipe-base";
+import { RECIPE_MAX_CHOSEN, recipeBase, recipeFoodIds, servesLightMeal } from "./recipe-base";
 import { isMeatOrFish, limitGroup, proteinReachOf } from "./serving-limits";
 
 const ALLOWED = allowedFoods(FOODS, { diet: "omnivore", allergies: [] }).filter(
@@ -13,6 +13,26 @@ const ALLOWED = allowedFoods(FOODS, { diet: "omnivore", allergies: [] }).filter(
 );
 const food = (id: string) => ALLOWED.find((f) => f.id === id)!;
 const ids = (foods: { id: string }[]) => foods.map((f) => f.id);
+
+describe("alimentos da receita de uma refeição", () => {
+  it("os da refeição, por ordem, sem repetidos e até ao máximo de um pedido", () => {
+    const item = (meal: Meal, foodId: string) => ({ meal, foodId });
+    expect(
+      recipeFoodIds(
+        [
+          item("almoco", "ovo"),
+          item("jantar", "atum"),
+          item("almoco", "arroz"),
+          item("almoco", "ovo"),
+        ],
+        "almoco",
+      ),
+    ).toEqual(["ovo", "arroz"]);
+    expect(recipeFoodIds([item("jantar", "atum")], "almoco")).toEqual([]);
+    const many = Array.from({ length: 9 }, (_, i) => item("almoco", `a${i}`));
+    expect(recipeFoodIds(many, "almoco")).toHaveLength(RECIPE_MAX_CHOSEN);
+  });
+});
 
 describe("base da receita", () => {
   it("sem nada escolhido: uma proteína de que a pessoa gosta, hidratos e legumes ao almoço", () => {

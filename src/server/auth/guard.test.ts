@@ -8,7 +8,7 @@ const { safeNext } = await import("./guard");
 
 describe("para onde se volta depois de entrar", () => {
   it("aceita caminhos da app, também o de uma receita (com maiúsculas no id)", () => {
-    expect(safeNext("/receitas")).toBe("/receitas");
+    expect(safeNext("/conta")).toBe("/conta");
     expect(safeNext("/receitas/57B4BDwg8w")).toBe("/receitas/57B4BDwg8w");
   });
 
@@ -24,7 +24,7 @@ describe("para onde se volta depois de entrar", () => {
       ["/receitas"],
       `/${"a".repeat(90)}`,
     ]) {
-      expect(safeNext(next)).toBe("/o-meu-dia");
+      expect(safeNext(next)).toBe("/refeicoes");
     }
   });
 });

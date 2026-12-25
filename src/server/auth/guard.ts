@@ -6,7 +6,7 @@ import { loadProfile, type Profile } from "../services/profile";
 import { getSession, type AppSession } from "./session";
 
 /** Internal paths accepted in `?next=` (never an external URL). */
-export function safeNext(value: unknown, fallback = "/o-meu-dia"): string {
+export function safeNext(value: unknown, fallback = "/refeicoes"): string {
   if (typeof value !== "string") return fallback;
   return /^\/(?!\/)[a-zA-Z0-9\-/]*$/.test(value) && value.length <= 80 ? value : fallback;
 }

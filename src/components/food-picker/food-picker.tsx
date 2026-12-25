@@ -16,15 +16,13 @@ import { cn } from "@/lib/cn";
 import { FoodChip, SelectionMark, SubgroupCard } from "./food-picker-parts";
 
 /**
- * Pick foods by section (protein, carbs, fruit, vegetables, nuts) and subgroup. In the welcome
- * form, each subgroup is picked whole ("Aves") and refined inside; with `max` (recipes), only a few
- * foods are picked and subgroups only expand.
+ * Pick foods by section (protein, carbs, fruit, vegetables, nuts) and subgroup: each subgroup is
+ * picked whole ("Aves") and refined inside.
  */
 export function FoodPicker({
   foods,
   selected,
   onChange,
-  max,
   status,
   everything = false,
   stickyClassName = "top-0",
@@ -33,7 +31,6 @@ export function FoodPicker({
   foods: readonly Food[];
   selected: readonly string[];
   onChange: (next: string[]) => void;
-  max?: number;
   /** Status line in the sticky bar (count, notice). */
   status?: ReactNode;
   /** Shows "Como de tudo". */
@@ -45,8 +42,6 @@ export function FoodPicker({
   const [query, setQuery] = useState("");
   const [section, setSection] = useState<FoodSection>("protein");
   const searchId = useId();
-  const groupToggle = max === undefined;
-  const full = max !== undefined && selected.length >= max;
 
   const sections = useMemo(
     () => FOOD_SECTIONS.filter((s) => groupFoods(foods, s).length > 0),
@@ -173,7 +168,6 @@ export function FoodPicker({
                 <FoodChip
                   food={food}
                   on={chosen.has(food.id)}
-                  disabled={full}
                   onToggle={() =>
                     onChange(
                       chosen.has(food.id)
@@ -202,8 +196,6 @@ export function FoodPicker({
               foods={g.foods}
               chosen={selected}
               onChange={onChange}
-              groupToggle={groupToggle}
-              full={full}
             />
           ))}
         </m.ul>

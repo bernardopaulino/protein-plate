@@ -4,7 +4,6 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { useState } from "react";
 import { FilterChips, SuggestionChip } from "@/components/protein/chips";
 import { FoodCard } from "@/components/protein/food-card";
-import { DayTotal } from "@/components/protein/day-total";
 import { Plate } from "@/components/protein/plate";
 import { PortionStepper } from "@/components/protein/portion-stepper";
 import { ProteinNumber } from "@/components/protein/protein-number";
@@ -17,12 +16,6 @@ import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { recipePlate } from "@/content/food-images";
 import { Link } from "@/i18n/navigation";
-
-const SEGMENTS = [
-  { key: "pequeno-almoco", value: 18 },
-  { key: "almoco", value: 75 },
-  { key: "jantar", value: 44 },
-];
 
 /** Every base component, to review focus states, keyboard and both themes. */
 export function UiShowcase() {
@@ -44,20 +37,6 @@ export function UiShowcase() {
         <Plate image={recipePlate([{ foodId: "ovo", grams: 100 }])} size="lg" />
         <Plate image={recipePlate([{ foodId: "salmao", grams: 125 }])} />
         <Plate image={null} />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-card bg-hero p-6 text-on-hero">
-          <DayTotal total={137} target={160} segments={SEGMENTS} eaten={false} />
-        </div>
-        <div className="rounded-card bg-hero p-6 text-on-hero">
-          <DayTotal
-            total={163}
-            target={160}
-            segments={[...SEGMENTS, { key: "ceia", value: 26 }]}
-            eaten
-            kcal={1850}
-          />
-        </div>
       </div>
       <div className="flex items-center justify-between">
         <span>Skyr natural</span>
@@ -98,6 +77,8 @@ export function UiShowcase() {
         title="Salada de grão com atum"
         detail="Almoço · 10 min"
         protein={35}
+        image={recipePlate([{ foodId: "atum-lata-natural", grams: 120 }])}
+        savedLabel="Guardada"
         href="/dev/ui"
       />
       <div className="flex flex-wrap gap-2">

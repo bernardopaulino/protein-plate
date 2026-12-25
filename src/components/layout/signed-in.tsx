@@ -12,9 +12,7 @@ const SIGN_IN = "/entrar";
  * page is public.
  */
 const NEEDS_SESSION = [
-  "/o-meu-dia",
-  "/receitas",
-  "/receitas/dia/ver",
+  "/refeicoes",
   "/conta",
   "/conta/preferencias",
   "/conta/bem-vindo",
@@ -28,7 +26,7 @@ function provenBy(pathname: string): boolean | null {
 }
 
 /**
- * Whether to show the app's tabs. The app screens know it from the server render; the public pages
+ * Whether to show the app's links. The app screens know it from the server render; the public pages
  * start as a visitor's and read the hint once hydrated.
  */
 export function useSignedIn(): boolean {

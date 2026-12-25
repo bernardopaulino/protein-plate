@@ -121,8 +121,8 @@ export function shortLists(loaded: Loaded<TopRecipesMetrics>): string {
     (m) => m.saved,
     ["Ainda sem receitas guardadas", "Aparecem quando alguém guardar uma receita."],
   )}
-${recipeList("mais-no-dia", "Mais postas no dia", loaded, (m) => m.inDay, [
-  "Ainda ninguém pôs uma receita no dia",
-  "Aparecem com o “Pôr no meu dia” das receitas.",
+${recipeList("mais-no-dia", "Mais usadas nas refeições", loaded, (m) => m.inDay, [
+  "Ainda ninguém tem uma receita numa refeição",
+  "Aparecem quando alguém gera uma receita ou toca em “Usar receita”.",
 ])}</div>`;
 }

@@ -86,7 +86,7 @@ export function OnboardingWizard({
       }
       clearSavedDraft();
       setStatus("done");
-      window.setTimeout(() => router.replace("/o-meu-dia"), 1400);
+      window.setTimeout(() => router.replace("/refeicoes"), 1400);
     } catch {
       setStatus("error");
     }

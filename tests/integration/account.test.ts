@@ -6,8 +6,10 @@ import { preferencesInputSchema, type PreferencesInput } from "@/domain/contract
 import { isAllowed } from "@/domain/preferences";
 import { totalProtein } from "@/domain/protein";
 import { CATALOG, FOOD_INDEX } from "@/content/catalog";
+import { recipePlate } from "@/content/food-images";
 import { account, session, user } from "@/server/db/auth-schema";
 import {
+  dayLogs,
   dayPlans,
   foods,
   mealRecipes,
@@ -26,16 +28,14 @@ import {
   listSavedRecipes,
   setRecipeSaved,
 } from "@/server/services/user-recipes";
-import {
-  addDayItem,
-  applyRecipeToDay,
-  applyRecipesToDay,
-  loadMealRecipes,
-  loadDay,
-  loadDayState,
-  saveDayItems,
-} from "@/server/services/day";
+import { addDayItem, loadDay, loadDayState, saveDayItems } from "@/server/services/day";
 import { exportUserData } from "@/server/services/data-export";
+import {
+  loadMealRecipeIds,
+  loadRecipeBook,
+  putRecipeInMeal,
+  removeMealRecipes,
+} from "@/server/services/meal-recipes";
 import { loadProfile, recordConsent, setShowKcal } from "@/server/services/profile";
 import { savePreferences } from "@/server/services/preferences";
 import { cleanUpExpiredRows } from "@/server/services/cleanup";
@@ -479,7 +479,7 @@ describe("receitas guardadas (dois utilizadores)", () => {
   });
 });
 
-describe("livro de receitas: guardadas, recentes e pôr no dia (dois utilizadores)", () => {
+describe("receitas da pessoa e de cada refeição (dois utilizadores)", () => {
   async function recipeWithIngredients(id: string, servings = 2) {
     await insertRecipe(id);
     await t.db.update(recipes).set({ servings }).where(eq(recipes.id, id));
@@ -546,7 +546,11 @@ describe("livro de receitas: guardadas, recentes e pôr no dia (dois utilizadore
     expect(row?.n).toBe(RECIPE_HISTORY_MAX);
   });
 
-  it("pôr no dia: troca os alimentos dessa refeição por uma dose da receita e liga a receita", async () => {
+  /** Which recipe each meal has, as stored. */
+  const linked = async (userId: string) =>
+    Object.fromEntries((await loadMealRecipeIds(t.db, userId)).map((r) => [r.meal, r.recipeId]));
+
+  it("usar numa refeição: a receita fica por cima dos alimentos, que não mudam", async () => {
     const ana = await createUser(t.db);
     const rui = await createUser(t.db);
     await onboard(ana);
@@ -556,100 +560,100 @@ describe("livro de receitas: guardadas, recentes e pôr no dia (dois utilizadore
     });
     await saveDay(ana, items);
     await recipeWithIngredients("rcpUse0001");
+    const before = await loadDayState(t.db, ana);
 
-    expect(await applyRecipeToDay(t.db, ana, "rcpUse0001", "almoco", FOOD_INDEX)).toBe("ok");
-    const day = await loadDay(t.db, ana);
-    // Breakfast stays; lunch becomes chicken + rice (without the pantry olive oil)
-    expect(day.items.filter((i) => i.meal === "pequeno-almoco").map((i) => i.foodId)).toEqual([
-      "skyr-natural",
-    ]);
-    expect(day.items.filter((i) => i.meal === "almoco").map((i) => i.foodId)).toEqual([
-      "peito-frango",
-      "arroz-branco",
-    ]);
-    expect(await loadMealRecipes(t.db, ana)).toEqual({
-      almoco: { id: "rcpUse0001", title: "Receita" },
-    });
+    expect(await putRecipeInMeal(t.db, ana, "rcpUse0001", "almoco")).toBe("ok");
+    expect(await loadDayState(t.db, ana)).toEqual(before);
+    expect(await linked(ana)).toEqual({ almoco: "rcpUse0001" });
+    // It also enters the person's recipes
+    expect((await listRecentRecipes(t.db, ana)).map((r) => r.id)).toEqual(["rcpUse0001"]);
 
-    // Vegetarian: the chicken is left out; the rice goes in
-    expect(await applyRecipeToDay(t.db, rui, "rcpUse0001", "almoco", FOOD_INDEX)).toBe("ok");
-    expect(
-      (await loadDay(t.db, rui)).items.filter((i) => i.meal === "almoco").map((i) => i.foodId),
-    ).toEqual(["arroz-branco"]);
+    // Vegetarian: a recipe with chicken is refused; Ana's meals never change with Rui's requests
+    expect(await putRecipeInMeal(t.db, rui, "rcpUse0001", "almoco")).toBe("not_allowed");
+    expect(await linked(rui)).toEqual({});
     // Meals the user does not have, recipes that do not exist, accounts without a plan
-    expect(await applyRecipeToDay(t.db, ana, "rcpUse0001", "ceia", FOOD_INDEX)).toBe("not_allowed");
-    expect(await applyRecipeToDay(t.db, ana, "nao-existe", "almoco", FOOD_INDEX)).toBe("not_found");
+    expect(await putRecipeInMeal(t.db, ana, "rcpUse0001", "ceia")).toBe("not_allowed");
+    expect(await putRecipeInMeal(t.db, ana, "nao-existe", "almoco")).toBe("not_found");
     const fresh = await createUser(t.db);
-    expect(await applyRecipeToDay(t.db, fresh, "rcpUse0001", "almoco", FOOD_INDEX)).toBe(
-      "no_profile",
-    );
+    expect(await putRecipeInMeal(t.db, fresh, "rcpUse0001", "almoco")).toBe("no_profile");
+    await removeMealRecipes(t.db, rui, ["almoco"]);
+    expect(await linked(ana)).toEqual({ almoco: "rcpUse0001" });
 
-    // Emptying the meal unlinks the recipe
-    await saveDay(
-      ana,
-      day.items.filter((i) => i.meal !== "almoco"),
-    );
-    expect(await loadMealRecipes(t.db, ana)).toEqual({});
-    // Rui's link did not change
-    expect(Object.keys(await loadMealRecipes(t.db, rui))).toEqual(["almoco"]);
+    // "Voltar aos alimentos": only the link goes; the recipe stays in the list
+    await removeMealRecipes(t.db, ana, ["almoco"]);
+    expect(await linked(ana)).toEqual({});
+    expect(await loadDayState(t.db, ana)).toEqual(before);
+    expect(await listRecentRecipes(t.db, ana)).toHaveLength(1);
   });
 
-  it("dia completo: várias receitas numa só escrita, tudo ou nada", async () => {
+  it("mudar os alimentos de uma refeição tira a receita dessa, e só dessa", async () => {
     const ana = await createUser(t.db);
     await onboard(ana);
     await saveDay(ana, items);
-    await recipeWithIngredients("rcpDay0001");
-    await recipeWithIngredients("rcpDay0002", 1);
-
-    expect(
-      await applyRecipesToDay(
-        t.db,
-        ana,
-        [
-          { recipeId: "rcpDay0001", meal: "almoco" },
-          { recipeId: "rcpDay0002", meal: "jantar" },
-        ],
-        FOOD_INDEX,
-      ),
-    ).toBe("ok");
-    const day = await loadDay(t.db, ana);
-    // Breakfast stays; lunch and dinner become the recipes' ones
-    expect(day.items.filter((i) => i.meal === "pequeno-almoco").map((i) => i.foodId)).toEqual([
-      "skyr-natural",
-    ]);
-    for (const meal of ["almoco", "jantar"] as const) {
-      expect(day.items.filter((i) => i.meal === meal).map((i) => i.foodId)).toEqual([
-        "peito-frango",
-        "arroz-branco",
-      ]);
+    await recipeWithIngredients("rcpChg0001");
+    // Dinner has a recipe without having any food
+    for (const meal of ["pequeno-almoco", "almoco", "jantar"] as const) {
+      expect(await putRecipeInMeal(t.db, ana, "rcpChg0001", meal)).toBe("ok");
     }
-    expect(Object.keys(await loadMealRecipes(t.db, ana)).sort()).toEqual(["almoco", "jantar"]);
+    const [skyr, chicken] = items;
+    // The same day again (a retry): nothing changes
+    await saveDay(ana, items);
+    expect(Object.keys(await linked(ana)).sort()).toEqual(["almoco", "jantar", "pequeno-almoco"]);
+    // Another portion at lunch
+    await saveDay(ana, [skyr!, { ...chicken!, count: 2 }]);
+    expect(Object.keys(await linked(ana)).sort()).toEqual(["jantar", "pequeno-almoco"]);
+    // A food added from the catalog
+    await addDayItem(
+      t.db,
+      ana,
+      { meal: "jantar", foodId: "ovo", portionId: "ovo:ovo", count: 1 },
+      FOOD_INDEX,
+    );
+    expect(Object.keys(await linked(ana))).toEqual(["pequeno-almoco"]);
+    // Based on an older revision, nothing is written: the recipe stays too
+    const stale = await saveDayItems(t.db, ana, [], FOOD_INDEX, { baseRevision: 1 });
+    expect(stale.status).toBe("conflict");
+    expect(Object.keys(await linked(ana))).toEqual(["pequeno-almoco"]);
+  });
 
-    // A recipe that does not exist or a repeated meal: nothing changes
-    const before = (await loadDay(t.db, ana)).items;
-    expect(
-      await applyRecipesToDay(
-        t.db,
-        ana,
-        [
-          { recipeId: "rcpDay0001", meal: "pequeno-almoco" },
-          { recipeId: "nao-existe", meal: "jantar" },
-        ],
-        FOOD_INDEX,
-      ),
-    ).toBe("not_found");
-    expect(
-      await applyRecipesToDay(
-        t.db,
-        ana,
-        [
-          { recipeId: "rcpDay0001", meal: "almoco" },
-          { recipeId: "rcpDay0002", meal: "almoco" },
-        ],
-        FOOD_INDEX,
-      ),
-    ).toBe("not_allowed");
-    expect((await loadDay(t.db, ana)).items).toEqual(before);
+  it("o ecrã Refeições: a receita de cada refeição e uma só lista, a mais recente primeiro", async () => {
+    const ana = await createUser(t.db);
+    const rui = await createUser(t.db);
+    await onboard(ana);
+    await onboard(rui);
+    for (const id of ["rcpBook001", "rcpBook002", "rcpBook003"]) await recipeWithIngredients(id);
+    await recordRecipeHistory(t.db, ana, "rcpBook001", 1000);
+    await setRecipeSaved(t.db, ana, "rcpBook002", true, 2000);
+    await putRecipeInMeal(t.db, ana, "rcpBook003", "jantar", 3000);
+    // Saving an old one brings it up
+    await setRecipeSaved(t.db, ana, "rcpBook001", true, 4000);
+
+    const profile = await loadProfile(t.db, ana);
+    const book = await loadRecipeBook(t.db, ana, profile!);
+    expect(book.recipes.map((r) => [r.id, r.saved])).toEqual([
+      ["rcpBook001", true],
+      ["rcpBook003", false],
+      ["rcpBook002", true],
+    ]);
+    // The plate shows the food with the most protein
+    expect(book.recipes[0]?.image).toBe(recipePlate([{ foodId: "peito-frango", grams: 300 }]));
+    expect(Object.keys(book.meals)).toEqual(["jantar"]);
+    expect(book.meals.jantar).toMatchObject({
+      id: "rcpBook003",
+      proteinPerServingG: 30,
+      servings: 2,
+      customTargetG: null,
+      equipment: null,
+    });
+    expect(book.meals.jantar?.kcal).toBeGreaterThan(0);
+    expect(await loadRecipeBook(t.db, rui, profile!)).toEqual({ meals: {}, recipes: [] });
+
+    // Dinner is no longer one of their meals, or they stop eating chicken: it doesn't show there
+    const without = await loadRecipeBook(t.db, ana, { ...profile!, meals: ["almoco"] });
+    expect(without.meals).toEqual({});
+    const vegetarian = await loadRecipeBook(t.db, ana, { ...profile!, diet: "vegetarian" });
+    expect(vegetarian.meals).toEqual({});
+    expect(vegetarian.recipes).toHaveLength(3);
   });
 
   it("exportar inclui as recentes, as guardadas e as receitas do dia; apagar a conta leva tudo", async () => {
@@ -658,16 +662,27 @@ describe("livro de receitas: guardadas, recentes e pôr no dia (dois utilizadore
     await recipeWithIngredients("rcpExp0002");
     await recordRecipeHistory(t.db, id, "rcpExp0002");
     await setRecipeSaved(t.db, id, "rcpExp0002", true);
-    await applyRecipeToDay(t.db, id, "rcpExp0002", "jantar", FOOD_INDEX);
+    await putRecipeInMeal(t.db, id, "rcpExp0002", "jantar");
+    // A day marked with "Comi isto hoje" while the app had it
+    await t.db.insert(dayLogs).values({
+      userId: id,
+      date: "2026-12-18",
+      proteinG: 120,
+      targetG: 150,
+      itemsJson: JSON.stringify(items),
+      createdAt: 1000,
+    });
     const exported = await exportUserData(t.db, id);
     expect(exported.recentRecipes.map((r) => r.id)).toEqual(["rcpExp0002"]);
     expect(exported.mealRecipes).toEqual([{ meal: "jantar", recipeId: "rcpExp0002" }]);
     expect(exported.savedRecipes.map((r) => r.id)).toEqual(["rcpExp0002"]);
+    expect(exported.dayLogs.map((l) => [l.date, l.items])).toEqual([["2026-12-18", items]]);
 
     await t.db.delete(user).where(eq(user.id, id));
     for (const [table, col] of [
       [userRecipes, userRecipes.userId],
       [mealRecipes, mealRecipes.userId],
+      [dayLogs, dayLogs.userId],
     ] as const) {
       const [row] = await t.db.select({ n: count() }).from(table).where(eq(col, id));
       expect(row?.n).toBe(0);

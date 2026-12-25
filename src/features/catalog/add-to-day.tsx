@@ -7,13 +7,13 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import type { Food } from "@/domain/food";
 import { isMeal, type Meal } from "@/domain/meals";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { addToDayAction, addToDayContextAction, type AddToDayContext } from "@/server/actions/day";
 
 const CTA = buttonVariants({ variant: "hero", size: "lg", className: "w-full" });
 
 /**
- * "Adicionar ao meu dia" on the food's green block (public and static page): asks the account for
+ * "Adicionar a uma refeição" on the food's green block (public and static page): asks the account for
  * the person's meals and saves there. Without a session or a plan, the button is the next step;
  * with a food outside the restrictions, it says why. Every answer is one control high and its
  * space is held from the start, so nothing below moves when it arrives.
@@ -62,6 +62,7 @@ function AddForm({ meals, food, portionId }: { meals: Meal[]; food: Food; portio
   // What was added last: the message goes away once another meal or portion is chosen
   const [added, setAdded] = useState<{ meal: Meal; portionId: string } | null>(null);
   const [status, setStatus] = useState<"idle" | "saving" | "error">("idle");
+  const router = useRouter();
 
   const add = async (event: FormEvent) => {
     event.preventDefault();
@@ -72,10 +73,12 @@ function AddForm({ meals, food, portionId }: { meals: Meal[]; food: Food; portio
     );
     setAdded(result?.ok ? { meal, portionId } : null);
     setStatus(result?.ok ? "idle" : "error");
+    // "Back" to the meals shows the page as it was loaded: this clears it
+    if (result?.ok) router.refresh();
   };
 
   return (
-    <form aria-label={t("addToDay")} onSubmit={(event) => void add(event)}>
+    <form aria-label={t("addToMeal")} onSubmit={(event) => void add(event)}>
       <div className="flex gap-2">
         <Select
           aria-label={t("chooseMeal")}
@@ -111,10 +114,10 @@ function AddForm({ meals, food, portionId }: { meals: Meal[]; food: Food; portio
             <Check aria-hidden className="size-5 shrink-0" />
             <span className="flex-1">{t("added", { meal: tm(added.meal) })}</span>
             <Link
-              href="/o-meu-dia"
+              href="/refeicoes"
               className="inline-flex min-h-11 items-center underline underline-offset-4"
             >
-              {t("seeDay")}
+              {t("seeMeals")}
             </Link>
           </p>
         ) : null}

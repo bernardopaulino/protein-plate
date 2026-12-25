@@ -15,15 +15,7 @@ const PUBLIC_PAGES = [
   "/en/alimentos/ovo",
 ];
 /** Logged-in pages (user with the plan done). */
-const APP_PAGES = [
-  "/o-meu-dia",
-  "/receitas",
-  "/receitas?refeicao=dia",
-  "/conta",
-  "/conta/preferencias",
-  "/en/o-meu-dia",
-  "/en/receitas",
-];
+const APP_PAGES = ["/refeicoes", "/conta", "/conta/preferencias", "/en/refeicoes"];
 
 async function expectNoViolations(page: Page) {
   await page.waitForLoadState("load");
@@ -121,14 +113,7 @@ test.describe("responsive", () => {
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize(viewport);
       // lombo-porco: long names in "Alimentos parecidos" (they once overflowed by 52 px at 320 px)
-      for (const path of [
-        "/",
-        "/alimentos",
-        "/alimentos/lombo-porco",
-        "/o-meu-dia",
-        "/receitas",
-        "/conta",
-      ]) {
+      for (const path of ["/", "/alimentos", "/alimentos/lombo-porco", "/refeicoes", "/conta"]) {
         await page.goto(path);
         await page.waitForLoadState("load");
         const { overflow, main, width, culprits } = await page.evaluate(() => {

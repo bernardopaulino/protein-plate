@@ -7,10 +7,17 @@ import { FOOD_INDEX } from "@/content/catalog";
 import { parseEnv, type AppEnv } from "@/lib/env";
 import { mockModel } from "@/server/ai/model";
 import { demoIdentity } from "@/domain/demo";
+import type { Meal } from "@/domain/meals";
 import { user } from "@/server/db/auth-schema";
 import { recipeIngredients, recipes, usageCounters } from "@/server/db/schema";
 import { generateRecipe, type Actor, type GenerateDeps } from "@/server/recipes/generate";
-import { createDayJob, loadDayJob, settleJobMeal, JOB_STALE_MS } from "@/server/recipes/day-jobs";
+import {
+  createDayJob,
+  loadDayJob,
+  loadPendingDayJob,
+  settleJobMeal,
+  JOB_STALE_MS,
+} from "@/server/recipes/day-jobs";
 import {
   dayResults,
   generateRecipeDay,
@@ -818,6 +825,19 @@ describe("POST /api/v1/recipes/day: dia completo", () => {
         { meal: "jantar", status: "pending" },
       ],
     });
+    // Back on the screen, only its owner keeps following it, and only what is still to come
+    expect(await loadPendingDayJob(t.db, owner, now)).toEqual({
+      id: jobId,
+      meals: ["almoco", "jantar"],
+    });
+    expect(await loadPendingDayJob(t.db, other, now)).toBeNull();
+    await settleJobMeal(t.db, jobId, "almoco", {
+      ok: false,
+      code: "generation_failed",
+      status: 502,
+    });
+    expect(await loadPendingDayJob(t.db, owner, now)).toEqual({ id: jobId, meals: ["jantar"] });
+    expect(await loadPendingDayJob(t.db, owner, now + JOB_STALE_MS + 1)).toBeNull();
     // The isolate died before the meals settled: after a minute they count as failed
     expect(await loadDayJob(t.db, owner, jobId, now + JOB_STALE_MS + 1)).toEqual({
       done: true,
@@ -849,6 +869,37 @@ describe("POST /api/v1/recipes/day: dia completo", () => {
     // Each new recipe counts one toward the quota
     const rows = await t.db.select().from(usageCounters);
     expect(rows.find((r) => r.keyHash === "global")?.count).toBe(me.profile.meals.length);
+  });
+
+  it("com os alimentos de cada refeição, e só para as refeições pedidas", async () => {
+    const userId = await createUser(t.db);
+    const me = person(userId, { likedFoods: [] });
+    const items = [
+      { id: "a", meal: "almoco", foodId: "atum-lata-natural", portionId: "x:x", count: 1 },
+      { id: "b", meal: "almoco", foodId: "grao-bico-lata", portionId: "x:x", count: 1 },
+      { id: "c", meal: "lanche", foodId: "ovo", portionId: "x:x", count: 1 },
+    ] as const;
+    const meals: Meal[] = ["jantar", "almoco"];
+    const result = await generateRecipeDay({ ...dayRequest, meals }, me, deps(), items);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    // In the order of the day; the others keep what they have
+    expect(result.recipes.map((r) => r.meal)).toEqual(["almoco", "jantar"]);
+    const [lunch, dinner] = await Promise.all(
+      result.recipes.map((r) => (r.ok ? getRecipe(t.db, r.id) : null)),
+    );
+    expect(lunch?.ingredients.map((i) => i.foodId)).toEqual(
+      expect.arrayContaining(["atum-lata-natural", "grao-bico-lata"]),
+    );
+    // An empty meal: the app picks the foods
+    expect(dinner?.ingredients.some((i) => FOOD_INDEX.get(i.foodId)?.role === "protein")).toBe(
+      true,
+    );
+    // None of the person's meals
+    expect(await generateRecipeDay({ ...dayRequest, meals: ["ceia"] }, me, deps())).toMatchObject({
+      ok: false,
+      code: "invalid_request",
+    });
   });
 
   it("a quota tem de chegar para o dia todo; o rate limiting conta o pedido uma vez", async () => {

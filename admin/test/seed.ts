@@ -279,7 +279,7 @@ export async function seedRequested(userId: string, recipeId: string, at = NOW):
   ).run();
 }
 
-/** A recipe added to a meal of the day ("Pôr no meu dia"). */
+/** The recipe a meal has in place of its foods. */
 export async function seedMealRecipe(
   userId: string,
   meal: string,

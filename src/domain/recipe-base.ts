@@ -8,8 +8,17 @@ import {
   proteinReachOf,
 } from "./serving-limits";
 
-/** Max foods the person picks for a recipe (the app fills in the rest). */
+/** Max foods a recipe request takes (the app fills in the rest). */
 export const RECIPE_MAX_CHOSEN = 6;
+
+/** The foods a meal's recipe is made with: the ones the meal has, as a request takes them. */
+export function recipeFoodIds(
+  items: readonly { meal: Meal; foodId: string }[],
+  meal: Meal,
+): string[] {
+  const ids = items.filter((i) => i.meal === meal).map((i) => i.foodId);
+  return [...new Set(ids)].slice(0, RECIPE_MAX_CHOSEN);
+}
 
 /** The food suits some light meal (breakfast, mid-morning, afternoon snack, supper). */
 export const servesLightMeal = (f: Pick<Food, "moments">) => f.moments.some(isLightMeal);

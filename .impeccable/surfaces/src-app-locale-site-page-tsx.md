@@ -7,7 +7,7 @@ related_targets:
     "src/app/[locale]/(app)/alimentos/page.tsx",
     "src/app/[locale]/(app)/alimentos/[id]/page.tsx",
     "src/app/[locale]/(app)/entrar/page.tsx",
-    "src/features/day/day-view.tsx",
+    "src/features/meals/meals-view.tsx",
   ]
 ---
 

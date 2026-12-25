@@ -21,14 +21,6 @@ export function foodNameById(id: string, locale: Locale): string {
   return food ? foodName(food, locale) : id;
 }
 
-/** The foods of a recipe's ingredients, in order, without the pantry and without ids no longer in the catalog. */
-export function recipeFoods(ingredients: readonly { foodId: string }[]): Food[] {
-  return ingredients.flatMap((i) => {
-    const food = FOOD_INDEX.get(i.foodId);
-    return food && food.role !== "pantry" ? [food] : [];
-  });
-}
-
 export function portionLabel(portion: Portion, locale: Locale): string {
   return portion.label[locale];
 }
