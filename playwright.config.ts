@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 8787;
-const serve = `npx wrangler dev --port ${PORT} --log-level warn`;
+// Better Auth only takes requests from its own address (signing out is one), so it gets this port's
+const serve = `npx wrangler dev --port ${PORT} --var BETTER_AUTH_URL:http://localhost:${PORT} --log-level warn`;
 
 /**
  * E2E against the local Worker (the same build that ships to production). In CI the build comes

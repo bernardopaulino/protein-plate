@@ -145,6 +145,19 @@ describe("quantidades realistas", () => {
     expect(withTofu.ingredients.at(-1)!.grams).toBeGreaterThan(200);
   });
 
+  it("dois peixes arredondados para cima não passam dos 200 g", () => {
+    // Scaled to 200 g they are 112.5 g and 87.5 g, which round to 115 g and 90 g
+    const fish = [
+      { foodId: "salmao", grams: 135 },
+      { foodId: "bacalhau-demolhado", grams: 105 },
+    ];
+    const target = proteinPerServingOf(fish, 1, INDEX);
+    expect(fitProtein(fish, 1, target, INDEX).ingredients).toEqual([
+      { foodId: "salmao", grams: 110 },
+      { foodId: "bacalhau-demolhado", grams: 90 },
+    ]);
+  });
+
   it("propriedade: para quaisquer alimentos, quantidades e doses, respeita todos os limites", () => {
     fc.assert(
       fc.property(
