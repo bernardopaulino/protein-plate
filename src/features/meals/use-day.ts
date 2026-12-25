@@ -66,6 +66,12 @@ const sameDay = (a: readonly PlanItem[], b: readonly PlanItem[]) =>
   });
 
 /**
+ * The newest revision this tab has saved. "Back" can bring the page as it was before that: Next
+ * drops a refresh that was waiting for another request when the person went back.
+ */
+export const tab = { savedRevision: 0 };
+
+/**
  * The day lives in the account (D1). The screen changes at once and the save follows, debounced,
  * one request at a time, always with the latest day. Each save carries the revision it is based on:
  * if the day changed elsewhere first, the server keeps that day and the screen switches to it.
@@ -75,14 +81,17 @@ export function useDay({
   initialRevision,
   profile,
   personal,
-  onLeave,
+  onOutdated,
 }: {
   initialItems: PlanItem[];
   initialRevision: number;
   profile: DayProfile;
   personal: PersonalFoods;
-  /** Leaving with everything saved and a day that is no longer the one the page was loaded with. */
-  onLeave?: () => void;
+  /**
+   * The page, as it was loaded, is behind what is saved: on leaving it after a change, or on coming
+   * back to an old copy of it.
+   */
+  onOutdated?: () => void;
 }) {
   const [items, setItems] = useState<PlanItem[]>(initialItems);
   const [example, setExample] = useState(() => ({
@@ -117,6 +126,7 @@ export function useDay({
         break;
       }
       revision.current = result.data.revision;
+      tab.savedRevision = result.data.revision;
       if (result.data.status === "conflict") {
         // Another tab or device saved first: show its day and drop what was pending here
         latest.current = null;
@@ -165,10 +175,13 @@ export function useDay({
     setExample((e) => ({ ...e, active: false }));
   }, [initialItems, initialRevision]);
 
-  const leave = useRef(onLeave);
+  const outdated = useRef(onOutdated);
   useEffect(() => {
-    leave.current = onLeave;
-  }, [onLeave]);
+    outdated.current = onOutdated;
+  }, [onOutdated]);
+  useEffect(() => {
+    if (loaded.current < tab.savedRevision) outdated.current?.();
+  }, []);
 
   // On leaving the page (or hiding the tab), save whatever is pending right away
   useEffect(() => {
@@ -181,7 +194,7 @@ export function useDay({
       document.removeEventListener("visibilitychange", onHide);
       window.removeEventListener("pagehide", onHide);
       void flush().then(() => {
-        if (revision.current > loaded.current) leave.current?.();
+        if (revision.current > loaded.current) outdated.current?.();
       });
     };
   }, [flush]);

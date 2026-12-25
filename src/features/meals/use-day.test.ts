@@ -6,7 +6,7 @@ import { FIXTURE_FOODS } from "@/domain/__fixtures__/foods";
 import type { PlanItem } from "@/domain/protein";
 import { saveDayAction } from "@/server/actions/day";
 import type { Result } from "@/server/actions/shared";
-import { SAVE_DEBOUNCE_MS, useDay } from "./use-day";
+import { SAVE_DEBOUNCE_MS, tab, useDay } from "./use-day";
 
 vi.mock("@/server/actions/day", () => ({ saveDayAction: vi.fn() }));
 const save = vi.mocked(saveDayAction);
@@ -33,13 +33,13 @@ const chicken: PlanItem = {
   count: 1,
 };
 
-function renderDay(onLeave?: () => void) {
+function renderDay(onOutdated?: () => void) {
   const loaded = { initialItems: [chicken], initialRevision: 3 };
   return renderHook(
     (day: typeof loaded) =>
       useDay({
         ...day,
-        onLeave,
+        onOutdated,
         profile: {
           dailyTargetG: 120,
           meals: ["almoco", "jantar"],
@@ -60,6 +60,7 @@ const sentRevisions = () =>
 
 beforeEach(() => {
   vi.useFakeTimers();
+  tab.savedRevision = 0;
   // Unmounting saves whatever is pending, so every test needs an answer by default
   save.mockReset().mockResolvedValue(saved(1));
 });
@@ -198,6 +199,22 @@ describe("useDay: gravar o dia", () => {
     expect(changed).not.toHaveBeenCalled();
     await act(async () => {});
     expect(changed).toHaveBeenCalledTimes(1);
+  });
+
+  it("ao voltar a uma cópia antiga da página, pede-a outra vez", async () => {
+    save.mockResolvedValue(saved(4));
+    const { result, unmount } = renderDay();
+    act(() => result.current.setCount("a", 2));
+    unmount();
+    await act(async () => {});
+
+    // The same props as before the change, as "back" can bring them
+    const outdated = vi.fn();
+    const { result: back, rerender } = renderDay(outdated);
+    expect(outdated).toHaveBeenCalledTimes(1);
+    rerender({ initialItems: [{ ...chicken, count: 2 }], initialRevision: 4 });
+    expect(back.current.items[0]?.count).toBe(2);
+    expect(outdated).toHaveBeenCalledTimes(1);
   });
 
   it("a página volta a carregar com um dia mais recente: mostra-o, sem perder o que está por gravar", async () => {

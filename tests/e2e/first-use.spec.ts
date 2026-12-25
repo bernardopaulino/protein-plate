@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Locator } from "@playwright/test";
+import { setTimeout as sleep } from "node:timers/promises";
+import { expect, test, type Locator, type Request } from "@playwright/test";
 import { ONBOARDED_STATE, REACHES, completeOnboarding, signIn } from "./support/auth";
 import { expectSaved, mealRow, openMeal, toggleKcal } from "./support/meals";
 
@@ -32,6 +33,11 @@ test("primeira utilização: entrar → formulário de boas-vindas → refeiçõ
     await expect(mealRow(page, meal)).toBeVisible();
   }
   expect(Date.now() - started).toBeLessThan(120_000);
+  // The form is over: going somewhere else right away, nothing brings the person back
+  await page.getByRole("link", { name: "Perfil" }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/conta$/);
+  await sleep(1500);
+  await expect(page).toHaveURL(/\/conta$/);
   // Once completed, /comecar no longer shows up
   await page.goto("/comecar");
   await expect(page).toHaveURL(/\/refeicoes$/);
@@ -72,10 +78,22 @@ test("as refeições vivem na conta: as mudanças ficam depois de recarregar e n
     .first()
     .click();
   await expect(firstRow(breakfast)).toHaveText(before);
+  // The hardest moment for it: the change is saved on leaving, and that page still waits for
+  // another answer (held here) when the person goes back
+  const saves = (request: Request) =>
+    request.method() === "POST" && Boolean(request.postData()?.includes('"revision"'));
+  await page.route("**/alimentos/**", async (route) => {
+    const request = route.request();
+    if (request.method() === "POST" && !saves(request)) await sleep(1000);
+    await route.continue();
+  });
+  const saved = page.waitForResponse((r) => saves(r.request()));
   await breakfast.getByRole("link").first().click();
   await expect(page).toHaveURL(/\/alimentos\//);
+  await saved;
   await page.goBack();
   await expect(firstRow(await openMeal(page, "Pequeno-almoço"))).toHaveText(before);
+  await page.unrouteAll({ behavior: "ignoreErrors" });
 
   // Another browser (with nothing stored locally) sees the same meals
   const other = await browser.newContext({ storageState: { cookies: [], origins: [] } });

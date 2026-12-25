@@ -114,7 +114,7 @@ export function MealsView({
     profile,
     personal,
     // "Back" shows a page as it was loaded: this clears it, so the meals come as they are now
-    onLeave: router.refresh,
+    onOutdated: router.refresh,
   });
   const made = useMealRecipes({ stored, job, cooking, flush });
   const { recipes } = made;
