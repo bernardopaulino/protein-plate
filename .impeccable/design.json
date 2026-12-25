@@ -330,13 +330,6 @@
         ]
       }
     },
-    "groupAliases": {
-      "--group-protein": "meal-almoco",
-      "--group-carb": "meal-pequeno-almoco",
-      "--group-fruit": "meal-meio-da-manha",
-      "--group-vegetable": "meal-lanche",
-      "--group-nuts": "meal-ceia"
-    },
     "darkMode": {
       "strategy": "prefers-color-scheme; a classe .dark força o escuro e .light força o claro",
       "note": "Valores escuros em colorMeta.<token>.dark; ink-on-accent (#1f1b16) é igual nos dois modos."
@@ -672,7 +665,7 @@
     "rules": [
       {
         "name": "The Só Fundo Rule",
-        "body": "O amarelo (accent) e todas as fatias (`--meal-*`, `--group-*`) são só fundo ou traço de anel: nunca cor de texto, nunca texto em cima de uma fatia. Texto sobre o amarelo usa a tinta fixa.",
+        "body": "O amarelo (accent) e todas as fatias (`--meal-*`) são só fundo ou traço de anel: nunca cor de texto, nunca texto em cima de uma fatia. Texto sobre o amarelo usa a tinta fixa.",
         "section": "colors"
       },
       {

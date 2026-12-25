@@ -1,247 +1,187 @@
 "use client";
 
 import { Search, X } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { HeroBar, ScreenHero } from "@/components/layout/screen-hero";
+import { FoodCard } from "@/components/protein/food-card";
+import { HeroChoices } from "@/components/ui/hero-choices";
 import { Input } from "@/components/ui/input";
-import { MEALS, type Meal } from "@/domain/meals";
 import {
   STATE_KEY,
-  catalogResults,
-  filterItems,
-  groupResults,
+  groupItems,
+  savedSection,
   searchIndex,
-  sectionCounts,
+  searchItems,
   sectionIndex,
-  sorterFor,
-  validSavedState,
-  type EaseFilter,
   type SectionFilter,
-  type Sort,
 } from "./catalog-filters";
-import { FoodGrid, GroupHeading, SectionTiles, SelectPill } from "./catalog-parts";
 import type { CatalogItem, CatalogSection } from "./catalog-types";
 import { useSoftNavigation } from "./use-soft-navigation";
 
+function FoodGrid({
+  items,
+  basePath,
+  label,
+}: {
+  items: CatalogItem[];
+  /** "/alimentos" (or "/en/alimentos"): each line links to basePath/id */
+  basePath: string;
+  /** Names the list when no heading does (search results). */
+  label?: string;
+}) {
+  return (
+    <ul
+      className="grid grid-cols-1 gap-x-10 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2"
+      aria-label={label}
+    >
+      {items.map((item) => (
+        // Off screen, the browser neither lays out nor paints the line (there are 147)
+        <li
+          key={item.id}
+          className="min-w-0 [contain-intrinsic-size:auto_4.5rem] [content-visibility:auto]"
+        >
+          <FoodCard
+            name={item.name}
+            portion={item.portion}
+            protein={item.protein}
+            href={`${basePath}/${item.id}`}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
- * Catalog: search; the form's 5 sections as cards (nothing overflows the screen); meal,
- * preparation and sort in a labeled bar; results grouped by subgroup (or by section in "Todos"),
- * highest protein first. The rules live in catalog-filters.ts.
+ * Catalog: the search and the form's 5 sections on the green block; below, the foods grouped by
+ * subgroup (or by section in "Todos"), highest protein first. The rules live in catalog-filters.ts.
  */
 export function CatalogBrowser({
   items,
-  sections: sectionList,
+  sections,
   basePath,
+  note,
 }: {
   items: CatalogItem[];
   sections: CatalogSection[];
   basePath: string;
+  /** Where the values come from. */
+  note: string;
 }) {
   const t = useTranslations("catalog");
-  const tm = useTranslations("meals");
-  const te = useTranslations("ease");
-  const locale = useLocale();
   const searchId = useId();
-
   const [query, setQuery] = useState("");
   const [section, setSection] = useState<SectionFilter>("all");
-  const [meal, setMeal] = useState<Meal | "">("");
-  const [ease, setEase] = useState<EaseFilter | "">("");
-  const [sort, setSort] = useState<Sort>("protein");
 
   useEffect(() => {
     try {
-      const saved = validSavedState(
-        JSON.parse(sessionStorage.getItem(STATE_KEY) ?? "null"),
-        sectionList.map((s) => s.id),
+      const saved = savedSection(
+        sessionStorage.getItem(STATE_KEY),
+        sections.map((s) => s.id),
       );
-      /* eslint-disable react-hooks/set-state-in-effect -- browser only, after hydration */
-      if (saved.section !== undefined) setSection(saved.section);
-      if (saved.meal !== undefined) setMeal(saved.meal);
-      if (saved.ease !== undefined) setEase(saved.ease);
-      if (saved.sort !== undefined) setSort(saved.sort);
-      /* eslint-enable react-hooks/set-state-in-effect */
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- browser only, after hydration
+      if (saved) setSection(saved);
     } catch {
-      // storage blocked or corrupted value: start from scratch
+      // storage blocked: start from "Todos"
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on mount
   }, []);
 
-  useEffect(() => {
+  const chooseSection = (next: SectionFilter) => {
+    setSection(next);
     try {
-      sessionStorage.setItem(STATE_KEY, JSON.stringify({ section, meal, ease, sort }));
+      sessionStorage.setItem(STATE_KEY, next);
     } catch {
       // ignore
     }
-  }, [section, meal, ease, sort]);
-
-  const sectionOf = useMemo(() => sectionIndex(sectionList), [sectionList]);
-  const filtered = useMemo(() => filterItems(items, meal, ease), [items, meal, ease]);
-  const counts = useMemo(() => sectionCounts(filtered, sectionOf), [filtered, sectionOf]);
+  };
 
   const searching = query.trim() !== "";
+  const sectionOf = useMemo(() => sectionIndex(sections), [sections]);
   // The search index is only built when there is a search
-  const search = useMemo(() => (searching ? searchIndex(items) : null), [items, searching]);
-  const sorter = useMemo(() => sorterFor(sort, locale), [sort, locale]);
-  const results = useMemo(
-    () => catalogResults({ filtered, query, search, section, sectionOf, sorter }),
-    [filtered, query, search, section, sectionOf, sorter],
+  const index = useMemo(() => (searching ? searchIndex(items) : null), [items, searching]);
+  const found = useMemo(
+    () => (index ? searchItems(items, index, query) : null),
+    [items, index, query],
   );
-  // No groups when searching
   const groups = useMemo(
-    () =>
-      searching
-        ? null
-        : groupResults({ results, section, sections: sectionList, sectionOf, sorter }),
-    [results, searching, section, sectionList, sectionOf, sorter],
+    () => groupItems(items, section, sections, sectionOf),
+    [items, section, sections, sectionOf],
   );
   const softNav = useSoftNavigation();
 
-  const hasFilters = meal !== "" || ease !== "";
-  const clearAll = () => {
-    setQuery("");
-    setMeal("");
-    setEase("");
-    setSection("all");
-  };
-
-  const sections: SectionFilter[] = ["all", ...sectionList.map((s) => s.id)];
-  const sectionInfo = (s: SectionFilter) =>
-    s === "all"
-      ? { title: t("all"), icon: "misc:all" as const }
-      : (sectionList.find((x) => x.id === s) ?? { title: s, icon: "misc:all" as const });
-
   return (
-    <div className="flex flex-col gap-6">
-      <div className="relative max-w-2xl">
-        <label htmlFor={searchId} className="sr-only">
-          {t("search")}
-        </label>
-        <Search
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted"
-        />
-        <Input
-          id={searchId}
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("searchPlaceholder")}
-          autoComplete="off"
-          className="h-13 pr-12 pl-12"
-        />
-        {query ? (
-          <button
-            type="button"
-            onClick={() => setQuery("")}
-            aria-label={t("clearSearch")}
-            className="absolute top-1/2 right-2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-track hover:text-text"
-          >
-            <X aria-hidden className="size-4" />
-          </button>
-        ) : null}
-      </div>
-
-      {/* Sections: cards that always fit on screen (3 per row on mobile, 6 on desktop) */}
-      <SectionTiles
-        sections={sections}
-        value={section}
-        onChange={setSection}
-        counts={counts}
-        info={sectionInfo}
-        disabled={searching}
-      />
-
-      {/* Filter bar: each control says what it is; nothing overflows the screen */}
-      <div className="flex flex-col gap-3 border-y border-border py-3 md:flex-row md:items-center md:justify-between">
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-          <SelectPill
-            label={t("meal")}
-            value={meal}
-            onChange={setMeal}
-            active={meal !== ""}
-            options={[
-              { value: "" as const, label: t("anyMeal") },
-              ...MEALS.map((x) => ({ value: x, label: tm(x) })),
-            ]}
+    <div className="grid grid-cols-1 gap-x-12 gap-y-6 pb-8 lg:grid-cols-[minmax(20rem,5fr)_minmax(0,7fr)] lg:items-start xl:gap-x-20">
+      <ScreenHero className="lg:sticky lg:top-24">
+        <HeroBar title={t("title")} />
+        <p className="text-2xl font-semibold tracking-[-0.03em]">{t("question")}</p>
+        <div className="relative mt-4 text-text">
+          <label htmlFor={searchId} className="sr-only">
+            {t("search")}
+          </label>
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted"
           />
-          <SelectPill
-            label={t("ease")}
-            value={ease}
-            onChange={setEase}
-            active={ease !== ""}
-            options={[
-              { value: "" as const, label: t("anyEase") },
-              ...(["1", "2", "3"] as const).map((x) => ({ value: x, label: te(x) })),
-            ]}
+          <Input
+            id={searchId}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t("searchPlaceholder")}
+            autoComplete="off"
+            className="h-13 pr-12 pl-12"
           />
-          <div className="col-span-2 sm:col-span-1">
-            <SelectPill
-              label={t("sort")}
-              value={sort}
-              onChange={setSort}
-              active={false}
-              options={[
-                { value: "protein", label: t("sortProtein") },
-                { value: "density", label: t("sortDensity") },
-                { value: "ease", label: t("sortEase") },
-                { value: "name", label: t("sortName") },
-              ]}
-            />
-          </div>
-        </div>
-        <div className="flex items-center justify-between gap-3 md:justify-end">
-          <p aria-live="polite" className="text-sm text-muted">
-            {t("count", { count: results.length })}
-          </p>
-          {hasFilters || searching ? (
-            <Button variant="ghost" size="sm" onClick={clearAll}>
-              <X aria-hidden />
-              {t("clear")}
-            </Button>
+          {query ? (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label={t("clearSearch")}
+              className="absolute top-1/2 right-1 grid size-11 -translate-y-1/2 place-items-center rounded-full text-muted hover:text-text focus-visible:outline-primary!"
+            >
+              <X aria-hidden className="size-4" />
+            </button>
           ) : null}
         </div>
-      </div>
+        <HeroChoices
+          aria-label={t("sections")}
+          options={[
+            { value: "all", label: t("all") },
+            ...sections.map((s) => ({ value: s.id, label: s.title })),
+          ]}
+          // Searching looks through every section: none is chosen
+          value={searching ? null : section}
+          onChange={chooseSection}
+          disabled={searching}
+          className="mt-3"
+        />
+      </ScreenHero>
 
-      {results.length === 0 ? (
-        <div className="rounded-card border border-dashed border-border p-8 text-center">
-          <p className="font-semibold">{t("emptyTitle")}</p>
-          <p className="mt-1 text-muted">{t("emptyBody")}</p>
-          <Button variant="secondary" className="mt-4" onClick={clearAll}>
-            {t("clear")}
-          </Button>
-        </div>
-      ) : (
+      <div className="min-w-0">
+        <p aria-live="polite" className="pb-2 text-sm font-semibold text-muted empty:hidden">
+          {found ? t("count", { count: found.length }) : null}
+        </p>
         <div
-          key={searching ? "search" : section}
-          className="flex animate-in flex-col gap-10 duration-200 ease-out fade-in-0 slide-in-from-bottom-2"
+          key={found ? "search" : section}
+          className="flex animate-in flex-col gap-10 duration-200 ease-out fade-in-0"
           {...softNav}
         >
-          {groups === null ? (
-            <FoodGrid items={results} basePath={basePath} showDensity={sort === "density"}>
-              {t("results")}
-            </FoodGrid>
+          {found ? (
+            <FoodGrid items={found} basePath={basePath} label={t("results")} />
           ) : (
             groups.map((g) => (
-              <section key={g.id} aria-labelledby={`grupo-${g.id}`} className="flex flex-col gap-4">
-                <GroupHeading
-                  id={`grupo-${g.id}`}
-                  icon={g.icon}
-                  title={g.title}
-                  count={t("groupCount", { count: g.items.length })}
-                />
-                <FoodGrid
-                  items={g.items}
-                  basePath={basePath}
-                  showCategory={section === "all"}
-                  showDensity={sort === "density"}
-                />
+              <section key={g.id} aria-labelledby={`grupo-${g.id}`}>
+                <h2 id={`grupo-${g.id}`} className="pb-2 text-sm font-semibold text-muted">
+                  {g.title} · {t("count", { count: g.items.length })}
+                </h2>
+                <FoodGrid items={g.items} basePath={basePath} />
               </section>
             ))
           )}
         </div>
-      )}
+        <p className="mt-10 text-sm text-muted">{note}</p>
+      </div>
     </div>
   );
 }

@@ -4,25 +4,18 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { useState } from "react";
 import { FilterChips, SuggestionChip } from "@/components/protein/chips";
 import { FoodCard } from "@/components/protein/food-card";
-import { DayRing } from "@/components/protein/day-ring";
+import { Plate } from "@/components/protein/plate";
 import { PortionStepper } from "@/components/protein/portion-stepper";
-import { ProgressRing } from "@/components/protein/progress-ring";
 import { ProteinNumber } from "@/components/protein/protein-number";
-import { RecipeCard } from "@/components/protein/recipe-card";
+import { RecipeRow } from "@/components/protein/recipe-row";
 import { OptionCard } from "@/components/option-card";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { recipePlate } from "@/content/food-images";
 import { Link } from "@/i18n/navigation";
-
-const SEGMENTS = [
-  { key: "pequeno-almoco", value: 18, color: "var(--meal-pequeno-almoco)" },
-  { key: "almoco", value: 75, color: "var(--meal-almoco)" },
-  { key: "jantar", value: 44, color: "var(--meal-jantar)" },
-];
-const LATE_SNACK = { key: "ceia", value: 26, color: "var(--meal-ceia)" };
 
 /** Every base component, to review focus states, keyboard and both themes. */
 export function UiShowcase() {
@@ -40,16 +33,10 @@ export function UiShowcase() {
         <ProteinNumber value={137} size="xl" />
         <ProteinNumber value={160} size="hero" className="text-primary" />
       </div>
-      <div className="flex flex-wrap items-center gap-8">
-        <DayRing layout="large" total={137} target={160} segments={SEGMENTS} />
-        <DayRing layout="large" total={163} target={160} segments={[...SEGMENTS, LATE_SNACK]} />
-        <DayRing layout="compact" total={137} target={160} segments={SEGMENTS} />
-        <ProgressRing
-          arcs={[{ key: "lanche", value: 7, color: "var(--meal-lanche)" }]}
-          target={18}
-          thickness={16}
-          className="size-11"
-        />
+      <div className="flex items-center gap-4">
+        <Plate image={recipePlate([{ foodId: "ovo", grams: 100 }])} size="lg" />
+        <Plate image={recipePlate([{ foodId: "salmao", grams: 125 }])} />
+        <Plate image={null} />
       </div>
       <div className="flex items-center justify-between">
         <span>Skyr natural</span>
@@ -64,11 +51,9 @@ export function UiShowcase() {
       </div>
       <FoodCard
         name="Atum em lata ao natural"
-        portionLabel="1 lata (escorrida)"
+        portion="1 lata (escorrida)"
         protein={15}
-        meta="Conservas · Sem preparação"
-        onAdd={() => {}}
-        addLabel="Adicionar atum"
+        href="/dev/ui"
       />
       <SuggestionChip
         protein={16.5}
@@ -88,18 +73,13 @@ export function UiShowcase() {
         onChange={setChips}
         multiple
       />
-      <RecipeCard
+      <RecipeRow
         title="Salada de grão com atum"
-        summary="Rápida, fresca e com 35 g de proteína por dose."
-        proteinPerServing={35}
-        perServingLabel="por dose"
-        minutesLabel="10 min"
-        href="#"
-        renderLink={({ href, className, children }) => (
-          <a href={href} className={className}>
-            {children}
-          </a>
-        )}
+        detail="Almoço · 10 min"
+        protein={35}
+        image={recipePlate([{ foodId: "atum-lata-natural", grams: 120 }])}
+        savedLabel="Guardada"
+        href="/dev/ui"
       />
       <div className="flex flex-wrap gap-2">
         <Button>Principal</Button>

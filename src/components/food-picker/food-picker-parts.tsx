@@ -36,12 +36,10 @@ export function SelectionMark({ state }: { state: Selection }) {
 export function FoodChip({
   food,
   on,
-  disabled,
   onToggle,
 }: {
   food: Food;
   on: boolean;
-  disabled: boolean;
   onToggle: () => void;
 }) {
   const locale = useLocale();
@@ -51,10 +49,9 @@ export function FoodChip({
     <button
       type="button"
       aria-pressed={on}
-      disabled={disabled && !on}
       onClick={onToggle}
       className={cn(
-        "inline-flex min-h-11 items-center gap-1.5 rounded-control border-2 px-3.5 py-1.5 text-left text-sm font-semibold transition-[border-color,background-color] duration-200 disabled:opacity-50",
+        "inline-flex min-h-11 items-center gap-1.5 rounded-control border-2 px-3.5 py-1.5 text-left text-sm font-semibold transition-[border-color,background-color] duration-200",
         on
           ? "border-primary bg-primary-soft text-text"
           : "border-border bg-surface hover:border-primary/50",
@@ -76,15 +73,11 @@ export function SubgroupCard({
   foods,
   chosen,
   onChange,
-  groupToggle,
-  full,
 }: {
   id: FoodSubgroup;
   foods: Food[];
   chosen: readonly string[];
   onChange: (next: string[]) => void;
-  groupToggle: boolean;
-  full: boolean;
 }) {
   const t = useTranslations("onboarding.foods");
   const [open, setOpen] = useState(false);
@@ -102,7 +95,11 @@ export function SubgroupCard({
     <>
       <UiIcon name={`group:${id}`} />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="leading-tight font-semibold">{name}</span>
+        {/* The action goes before the visible text, so voice users can say what they see (2.5.3) */}
+        <span className="leading-tight font-semibold">
+          <span className="sr-only">{t("toggleGroup")}: </span>
+          {name}
+        </span>
         <span className="text-sm text-muted tabular">
           {count > 0
             ? t("groupCount", { count, total: ids.length })
@@ -120,51 +117,29 @@ export function SubgroupCard({
       )}
     >
       <div className="flex items-center gap-1 p-2">
-        {groupToggle ? (
-          <m.button
-            type="button"
-            aria-pressed={state === "all" ? true : state === "some" ? "mixed" : false}
-            aria-label={t("toggleGroup", { group: name })}
-            onClick={() => onChange(toggleAll(chosen, ids))}
-            whileTap={{ scale: 0.98 }}
-            className="flex min-h-14 flex-1 items-center gap-3 rounded-card px-2 text-left"
-          >
-            {header}
-            <SelectionMark state={state} />
-          </m.button>
-        ) : (
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls={open ? panelId : undefined}
-            onClick={() => setOpen((o) => !o)}
-            className="flex min-h-14 flex-1 items-center gap-3 rounded-card px-2 text-left"
-          >
-            {header}
-            <ChevronDown
-              aria-hidden
-              className={cn(
-                "size-5 shrink-0 text-muted transition-transform duration-200",
-                open && "rotate-180",
-              )}
-            />
-          </button>
-        )}
-        {groupToggle ? (
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls={open ? panelId : undefined}
-            aria-label={t(open ? "hideFoods" : "showFoods", { group: name })}
-            onClick={() => setOpen((o) => !o)}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-track hover:text-text"
-          >
-            <ChevronDown
-              aria-hidden
-              className={cn("size-5 transition-transform duration-200", open && "rotate-180")}
-            />
-          </button>
-        ) : null}
+        <m.button
+          type="button"
+          aria-pressed={state === "all" ? true : state === "some" ? "mixed" : false}
+          onClick={() => onChange(toggleAll(chosen, ids))}
+          whileTap={{ scale: 0.98 }}
+          className="flex min-h-14 flex-1 items-center gap-3 rounded-card px-2 text-left"
+        >
+          {header}
+          <SelectionMark state={state} />
+        </m.button>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={open ? panelId : undefined}
+          aria-label={t(open ? "hideFoods" : "showFoods", { group: name })}
+          onClick={() => setOpen((o) => !o)}
+          className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-track hover:text-text"
+        >
+          <ChevronDown
+            aria-hidden
+            className={cn("size-5 transition-transform duration-200", open && "rotate-180")}
+          />
+        </button>
       </div>
       <AnimatePresence initial={false}>
         {open ? (
@@ -183,7 +158,6 @@ export function SubgroupCard({
                   <FoodChip
                     food={food}
                     on={set.has(food.id)}
-                    disabled={full}
                     onToggle={() => toggleFood(food.id)}
                   />
                 </li>

@@ -11,19 +11,11 @@ const PUBLIC_PAGES = [
   "/privacidade",
   "/termos",
   "/en",
-  "/en/alimentos/skyr-natural",
+  // Two portions to choose from
+  "/en/alimentos/ovo",
 ];
 /** Logged-in pages (user with the plan done). */
-const APP_PAGES = [
-  "/o-meu-dia",
-  "/receitas",
-  "/receitas/nova",
-  "/receitas/dia",
-  "/conta",
-  "/conta/preferencias",
-  "/en/o-meu-dia",
-  "/en/receitas/nova",
-];
+const APP_PAGES = ["/refeicoes", "/conta", "/conta/preferencias", "/en/refeicoes"];
 
 async function expectNoViolations(page: Page) {
   await page.waitForLoadState("load");
@@ -72,6 +64,21 @@ for (const scheme of ["light", "dark"] as const) {
           await expectNoViolations(page);
         });
       }
+
+      test("/conta/preferencias com cada linha aberta: sem violações WCAG 2.2 AA", async ({
+        page,
+      }) => {
+        await page.goto("/conta/preferencias");
+        const lines = page.getByRole("main").getByRole("listitem").getByRole("button");
+        await expect(lines).toHaveCount(5);
+        for (const line of await lines.all()) {
+          await line.click();
+          await expect(page.getByRole("dialog")).toBeVisible();
+          await expectNoViolations(page);
+          await page.keyboard.press("Escape");
+          await expect(page.getByRole("dialog")).toBeHidden();
+        }
+      });
     });
   });
 }
@@ -106,14 +113,7 @@ test.describe("responsive", () => {
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize(viewport);
       // lombo-porco: long names in "Alimentos parecidos" (they once overflowed by 52 px at 320 px)
-      for (const path of [
-        "/",
-        "/alimentos",
-        "/alimentos/lombo-porco",
-        "/o-meu-dia",
-        "/receitas",
-        "/receitas/nova",
-      ]) {
+      for (const path of ["/", "/alimentos", "/alimentos/lombo-porco", "/refeicoes", "/conta"]) {
         await page.goto(path);
         await page.waitForLoadState("load");
         const { overflow, main, width, culprits } = await page.evaluate(() => {

@@ -14,6 +14,7 @@ import { countRequestOps } from "@/server/services/request-ops";
 import { generateRecipe } from "@/server/recipes/generate";
 import { readRecipeBody } from "@/server/http/read-body";
 import { loadProfile } from "@/server/services/profile";
+import { setMealRecipe } from "@/server/services/meal-recipes";
 import { recordRecipeHistory } from "@/server/services/user-recipes";
 
 export const dynamic = "force-dynamic";
@@ -80,7 +81,11 @@ async function handle(request: Request, log: Log) {
     ms: Date.now() - started,
   });
   if (!result.ok) return json({ ok: false, code: result.code }, result.status);
-  // Added to the user's history ("Recentes" in /receitas), even when it came from the cache
-  await recordRecipeHistory(db, session.user.id, result.id);
+  // It becomes that meal's recipe and enters the user's list, even when it came from the cache: here
+  // and not in a second request, so it isn't lost if the page closes meanwhile
+  await Promise.all([
+    setMealRecipe(db, session.user.id, parsed.data.meal, result.id),
+    recordRecipeHistory(db, session.user.id, result.id),
+  ]);
   return json({ ok: true, id: result.id, cached: result.cached }, 200);
 }

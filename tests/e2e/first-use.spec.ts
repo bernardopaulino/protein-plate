@@ -1,11 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Locator } from "@playwright/test";
-import { ONBOARDED_STATE, completeOnboarding, signIn } from "./support/auth";
-import { closeMeal, mealRow, openMeal } from "./support/day";
+import { setTimeout as sleep } from "node:timers/promises";
+import { expect, test, type Locator, type Request } from "@playwright/test";
+import { ONBOARDED_STATE, REACHES, completeOnboarding, signIn } from "./support/auth";
+import { expectSaved, mealRow, openMeal, toggleKcal } from "./support/meals";
 
 test("sem sessão, a app pede para entrar e volta depois", async ({ page }) => {
-  await page.goto("/o-meu-dia");
-  await expect(page).toHaveURL(/\/entrar\?next=%2Fo-meu-dia$/);
+  await page.goto("/refeicoes");
+  await expect(page).toHaveURL(/\/entrar\?next=%2Frefeicoes$/);
   await expect(page.getByRole("heading", { name: "Entra para começar" })).toBeVisible();
   // The home page and the catalog stay public
   await page.goto("/alimentos");
@@ -13,17 +14,17 @@ test("sem sessão, a app pede para entrar e volta depois", async ({ page }) => {
 });
 
 /**
- * MVP success criterion: after signing in, a new user reaches a day that hits the target, with
+ * MVP success criterion: after signing in, a new user reaches meals that add up to the target, with
  * the foods they like, in under 2 minutes.
  */
-test("primeira utilização: entrar → formulário de boas-vindas → um dia que atinge a meta", async ({
+test("primeira utilização: entrar → formulário de boas-vindas → refeições que chegam à meta", async ({
   context,
   page,
   baseURL,
 }) => {
   await signIn(context, baseURL!, "primeira@protein-plate.local", { fresh: true });
   const started = Date.now();
-  await page.goto("/o-meu-dia");
+  await page.goto("/refeicoes");
   // Until the form is completed, the app sends the user there first
   await expect(page).toHaveURL(/\/comecar$/);
   await completeOnboarding(page);
@@ -32,12 +33,17 @@ test("primeira utilização: entrar → formulário de boas-vindas → um dia qu
     await expect(mealRow(page, meal)).toBeVisible();
   }
   expect(Date.now() - started).toBeLessThan(120_000);
+  // The form is over: going somewhere else right away, nothing brings the person back
+  await page.getByRole("link", { name: "Perfil" }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/conta$/);
+  await sleep(1500);
+  await expect(page).toHaveURL(/\/conta$/);
   // Once completed, /comecar no longer shows up
   await page.goto("/comecar");
-  await expect(page).toHaveURL(/\/o-meu-dia$/);
+  await expect(page).toHaveURL(/\/refeicoes$/);
 });
 
-test("o dia vive na conta: as mudanças ficam depois de recarregar e noutro browser", async ({
+test("as refeições vivem na conta: as mudanças ficam depois de recarregar e noutro browser", async ({
   browser,
   context,
   page,
@@ -58,24 +64,50 @@ test("o dia vive na conta: as mudanças ficam depois de recarregar e noutro brow
     .click();
   await expect(firstRow(breakfast)).not.toHaveText(before);
   const after = await firstRow(breakfast).innerText();
-  await expect(page.getByText("Guardado na tua conta.")).toBeVisible();
+  // Saving is silent: it is only announced
+  await expect(page.getByRole("status").filter({ hasText: "Guardado na tua conta." })).toHaveCount(
+    1,
+  );
 
   await page.reload();
   await expect(firstRow(await openMeal(page, "Pequeno-almoço"))).toHaveText(after);
 
-  // Another browser (with nothing stored locally) sees the same day
+  // "Back" from another page shows the meals as they are now, not as they were first loaded
+  await breakfast
+    .getByRole("button", { name: /^Menos meia porção/ })
+    .first()
+    .click();
+  await expect(firstRow(breakfast)).toHaveText(before);
+  // The hardest moment for it: the change is saved on leaving, and that page still waits for
+  // another answer (held here) when the person goes back
+  const saves = (request: Request) =>
+    request.method() === "POST" && Boolean(request.postData()?.includes('"revision"'));
+  await page.route("**/alimentos/**", async (route) => {
+    const request = route.request();
+    if (request.method() === "POST" && !saves(request)) await sleep(1000);
+    await route.continue();
+  });
+  const saved = page.waitForResponse((r) => saves(r.request()));
+  await breakfast.getByRole("link").first().click();
+  await expect(page).toHaveURL(/\/alimentos\//);
+  await saved;
+  await page.goBack();
+  await expect(firstRow(await openMeal(page, "Pequeno-almoço"))).toHaveText(before);
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+
+  // Another browser (with nothing stored locally) sees the same meals
   const other = await browser.newContext({ storageState: { cookies: [], origins: [] } });
   await signIn(other, baseURL!, email);
   const second = await other.newPage();
-  await second.goto("/o-meu-dia");
-  await expect(firstRow(await openMeal(second, "Pequeno-almoço"))).toHaveText(after);
+  await second.goto("/refeicoes");
+  await expect(firstRow(await openMeal(second, "Pequeno-almoço"))).toHaveText(before);
   await other.close();
 });
 
-test("adicionar ao meu dia a partir do catálogo", async ({ context, page, baseURL }) => {
+test("adicionar a uma refeição a partir do catálogo", async ({ context, page, baseURL }) => {
   // Without a session, it explains that signing in is required
   await page.goto("/alimentos/skyr-natural");
-  await expect(page.getByRole("link", { name: "Entrar", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Entrar para adicionar" })).toBeVisible();
 
   await signIn(context, baseURL!, "catalogo@protein-plate.local", { fresh: true });
   await completeOnboarding(page);
@@ -84,7 +116,7 @@ test("adicionar ao meu dia a partir do catálogo", async ({ context, page, baseU
   const added = page.getByText(/^Adicionado a /);
   await expect(added).toBeVisible();
   const meal = /^Adicionado a (.+)\.$/.exec(await added.innerText())?.[1] ?? "";
-  await page.getByRole("link", { name: "Ver o meu dia" }).click();
+  await page.getByRole("link", { name: "Ver refeições" }).click();
   const open = await openMeal(page, meal);
   await expect(open.getByRole("link", { name: "Skyr natural" })).toBeVisible();
 });
@@ -92,101 +124,93 @@ test("adicionar ao meu dia a partir do catálogo", async ({ context, page, baseU
 test.describe("com o plano feito", () => {
   test.use({ storageState: ONBOARDED_STATE });
 
-  test("ajustar o dia: tirar porções mostra o que falta e uma sugestão fecha a meta", async ({
+  test("ajustar uma refeição: a frase e a linha dizem o que falta, sem nada saltar", async ({
     page,
   }) => {
-    await page.goto("/o-meu-dia");
-    await expect(page.getByRole("heading", { name: "O meu dia" })).toBeVisible();
-    const close = page.getByRole("region", { name: "Para fechar a meta" });
+    await page.goto("/refeicoes");
+    await expect(page.getByRole("heading", { name: "O que vais comer?" })).toBeVisible();
+    await expect(page.getByText(REACHES)).toBeVisible();
 
     // Remove foods from lunch until protein falls short
     const lunch = await openMeal(page, "Almoço");
+    const row = mealRow(page, "Almoço");
+    const top = (await row.boundingBox())?.y;
     const decrease = lunch.getByRole("button", { name: /^(Menos meia porção|Tirar) / }).first();
-    const missing = page
-      .getByText(/^Faltam? \d+ g\.$/)
-      .filter({ visible: true })
-      .first();
-    for (let i = 0; i < 12 && !(await missing.isVisible()); i++) {
+    const short = page.getByText(
+      /^As \d refeições juntas dão \d+\sg dos teus \d+\sg de proteína\.$/,
+    );
+    for (let i = 0; i < 12 && !(await short.isVisible()); i++) {
       if (!(await decrease.isVisible())) break;
       await decrease.click();
     }
-    await expect(missing).toBeVisible();
+    await expect(short).toBeVisible();
+    await expect(row).toContainText(/faltam? \d+ g/);
+    // What was being tapped stayed where it was
+    expect((await row.boundingBox())?.y).toBe(top);
 
-    // With the suggestions visible, axe passes too (each one's name starts with the visible text)
     const axe = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();
     expect(axe.violations.map((v) => v.id)).toEqual([]);
-    // Even with long names, the suggestions do not overflow the screen width
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       ),
     ).toBeLessThanOrEqual(0);
 
-    // A one-tap suggestion closes the gap to the target
-    await closeMeal(page);
-    await close.getByRole("button").first().click();
-    await expect(
-      page
-        .getByText(/Meta atingida/)
-        .filter({ visible: true })
-        .first(),
-    ).toBeVisible();
+    // New example foods (it asks first, because these are the person's own by now)
+    await page.getByRole("button", { name: "Opções", exact: true }).click();
+    await page.getByRole("button", { name: "Começar com outros alimentos" }).click();
+    await page.getByRole("button", { name: "Sim, trocar" }).click();
+    await expect(page.getByText(REACHES)).toBeVisible();
+    // Saved before leaving: the account is shared with the tests that come next
+    await expectSaved(page);
   });
 
-  test("calorias: desligadas por defeito, ligam-se no dia e ficam na conta", async ({ page }) => {
-    await page.goto("/o-meu-dia");
-    const toggle = page.getByRole("switch", { name: "Calorias" });
-    const dayKcal = page.getByText(/^≈ [\d\s.,]+ kcal com estes alimentos$/);
-    await expect(toggle).toHaveAttribute("aria-checked", "false");
-    await expect(dayKcal).toHaveCount(0);
+  test("calorias: desligadas por defeito, ligam-se nas opções e ficam na conta", async ({
+    page,
+  }) => {
+    await page.goto("/refeicoes");
+    const totalKcal = page.getByText(/^≈ [\d\s.,]+ kcal ao todo$/);
+    await expect(totalKcal).toHaveCount(0);
 
-    const savedOn = page.waitForResponse(
-      (r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/o-meu-dia",
-    );
-    await toggle.click();
-    await expect(toggle).toHaveAttribute("aria-checked", "true");
-    await savedOn;
-    // The compact header (mobile) and the side column (desktop) each have one; only one shows
-    await expect(dayKcal.filter({ visible: true })).toBeVisible();
+    await toggleKcal(page, true);
+    await expect(totalKcal).toBeVisible();
     const lunch = await openMeal(page, "Almoço");
     await expect(lunch.getByText(/^≈ [\d\s.,]+ kcal$/).first()).toBeVisible();
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
-    await closeMeal(page);
 
     // It is saved to the account: after reloading it stays on; turned off again for the other tests
     await page.reload();
-    await expect(toggle).toHaveAttribute("aria-checked", "true");
-    // The switch flips on screen right away; wait for the Server Action to save before reloading
-    const saved = page.waitForResponse(
-      (r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/o-meu-dia",
-    );
-    await toggle.click();
-    await expect(dayKcal).toHaveCount(0);
-    await saved;
+    await expect(totalKcal).toBeVisible();
+    await toggleKcal(page, false);
+    await expect(totalKcal).toHaveCount(0);
     await page.reload();
-    await expect(toggle).toHaveAttribute("aria-checked", "false");
-  });
-
-  test("as preferências abrem o mesmo formulário com o que está guardado", async ({ page }) => {
-    await page.goto("/conta");
-    await page.getByRole("link", { name: /As minhas preferências/ }).click();
-    await expect(page).toHaveURL(/\/conta\/preferencias$/);
-    // The form was filled in without consent: only the goal (160 g) was saved, never the weight
-    await expect(page.getByRole("heading", { name: "Qual é a tua meta?" })).toBeVisible();
-    await expect(page.getByLabel("Meta diária")).toHaveValue("160");
-    await expect(page.getByText("Passo 1 de 6")).toBeVisible();
+    await expect(mealRow(page, "Almoço")).toBeVisible();
+    await expect(totalKcal).toHaveCount(0);
   });
 });
 
-test("catálogo: grupos, snack sem preparação com mais proteína e pesquisa", async ({ page }) => {
+test("alimento com mais de uma porção: o número e o que se adiciona seguem a escolhida", async ({
+  page,
+}) => {
+  await page.goto("/alimentos/ovo");
+  const main = page.getByRole("main");
+  await expect(main.getByText("1 ovo médio · 50 g")).toBeVisible();
+  await expect(main.getByText("6,3")).toBeVisible();
+  await main.getByRole("radio", { name: "2 ovos" }).click();
+  await expect(main.getByText("2 ovos · 100 g")).toBeVisible();
+  await expect(main.getByText("6,3")).toHaveCount(0);
+  // Most foods have a single portion: nothing to choose
+  await page.goto("/alimentos/skyr-natural");
+  await expect(main.getByRole("radio")).toHaveCount(0);
+});
+
+test("catálogo: grupos e pesquisa", async ({ page }) => {
   await page.goto("/alimentos");
-  await page.getByLabel("Refeição").selectOption({ label: "Lanche" });
-  await page.getByLabel("Preparação").selectOption({ label: "Sem preparação" });
   await page.getByRole("radio", { name: /^Proteína/ }).click();
   // Grouped by subgroup, highest protein first
   const first = page.getByRole("region").first().getByRole("link").first();

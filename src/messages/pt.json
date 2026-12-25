@@ -7,11 +7,10 @@
   },
   "nav": {
     "label": "Navegação principal",
-    "today": "Hoje",
-    "explore": "Explorar",
-    "foods": "Alimentos",
-    "recipes": "Receitas",
+    "meals": "Refeições",
     "profile": "Perfil",
+    "foods": "Alimentos",
+    "signIn": "Entrar",
     "skip": "Saltar para o conteúdo",
     "home": "Protein Plate, página inicial"
   },
@@ -23,7 +22,6 @@
   },
   "common": {
     "grams": "{value} g",
-    "perPortion": "por porção",
     "close": "Fechar",
     "cancel": "Cancelar",
     "back": "Voltar",
@@ -106,7 +104,7 @@
     "title": "Proteína sem dieta.",
     "lead": "Chegar à tua meta de proteína é mais fácil do que parece. Com comida de verdade, em porções que reconheces, sem contar calorias.",
     "cta": "Começar agora",
-    "secondary": "Ver os alimentos",
+    "foodsLink": "Ver os alimentos",
     "stepsTitle": "Três passos, dois minutos",
     "steps": {
       "goal": {
@@ -125,6 +123,8 @@
     "exampleTitle": "Um dia de 160 g, assim",
     "exampleCaption": "Exemplo para 80 kg, treino intenso, 4 refeições.",
     "exampleTotal": "Total do dia",
+    "exampleReached": "Meta atingida.",
+    "exampleOfTarget": "de {target} g",
     "faqTitle": "Perguntas frequentes",
     "faq": {
       "diet": {
@@ -148,146 +148,95 @@
         "a": "Diz-nos no início. O teu dia e as receitas nunca incluem esses alimentos, e podes mudar isso quando quiseres."
       }
     },
-    "closeTitle": "A tua roda enche-se com o que já comes.",
-    "closeBody": "Diz-nos a tua meta e do que gostas: a app monta um dia inteiro que chega lá, com os teus alimentos e em porções que reconheces."
+    "closeTitle": "A tua roda enche-se com o que já comes."
   },
-  "today": {
-    "title": "O meu dia",
-    "progressLabel": "Proteína do dia",
-    "ofTarget": "de {target} g",
-    "missing": "{grams, plural, one {Falta # g.} other {Faltam # g.}}",
-    "reached": "Meta atingida.",
-    "over": "Meta atingida, com {grams} g a mais.",
-    "mealOfTarget": "de {target} g nesta refeição",
-    "mealsLabel": "Refeições do dia",
+  "mealsScreen": {
+    "title": "Refeições",
+    "question": "O que vais comer?",
+    "reaches": "As {count} refeições juntas chegam aos teus <b>{target} g</b> de proteína.",
+    "short": "As {count} refeições juntas dão <b>{total} g</b> dos teus {target} g de proteína.",
+    "kcalTotal": "≈ {kcal} kcal ao todo",
+    "mealsLabel": "As tuas refeições",
     "mealEmpty": "Ainda nada aqui.",
+    "mealMissing": "{grams, plural, one {falta # g} other {faltam # g}}",
+    "emptyHint": "Junta alimentos ou gera já uma receita: escolhemos nós, com o que gostas.",
     "addFood": "Adicionar alimento",
-    "recipe": "Cozinhar isto",
-    "closeTitle": "Para fechar a meta",
-    "closeLead": "{grams, plural, one {Falta # g} other {Faltam # g}}. Uma destas resolve:",
-    "closePartial": "{grams, plural, one {Falta # g} other {Faltam # g}}. Estas ajudam muito:",
-    "closeDone": "Meta atingida. O resto do dia é contigo.",
-    "otherOptions": "Outras opções",
-    "resetExample": "Recomeçar com um dia exemplo",
-    "resetConfirm": "Trocar o teu dia por um dia exemplo novo?",
-    "resetYes": "Sim, trocar",
-    "editGoal": "Mudar preferências",
-    "syncError": "Não conseguimos guardar.",
-    "synced": "Guardado na tua conta.",
-    "conflict": "O teu dia mudou noutro separador ou dispositivo. Já estás a ver a versão mais recente.",
     "item": {
       "decrease": "Menos meia porção de {food}",
       "increase": "Mais meia porção de {food}",
       "remove": "Tirar {food}",
       "unknown": "Alimento que já não está no catálogo"
     },
-    "saving": "A guardar…",
-    "fromRecipe": "Receita: {title}",
+    "recipeOptions": "até {minutes} min · {servings, plural, one {# dose} other {# doses}}",
+    "adjust": "Ajustar",
+    "generate": "Gerar receita",
+    "generating": "A gerar a receita…",
+    "seeRecipe": "Ver receita",
+    "another": "Gerar outra",
+    "generatingAnother": "A gerar…",
+    "backToFoods": "Voltar aos alimentos",
+    "notChanged": "Não conseguimos mudar esta refeição. Tenta outra vez.",
+    "generateDay": "Receitas para o dia todo",
+    "generatingDay": "A gerar as receitas…",
+    "quotaShort": "Hoje só dá para mais {remaining, plural, =0 {nenhuma receita nova} one {# receita nova} other {# receitas novas}} e faltam {count}. Gera uma de cada vez, ou volta amanhã.",
+    "dayFailed": "Não conseguimos uma receita para: {meals}. Tenta outra vez ou muda os alimentos.",
+    "arrived": "{count, plural, one {Receita pronta} other {Receitas prontas}}: {meals}.",
+    "recipes": "As tuas receitas",
+    "saved": "Guardada",
+    "showAll": "Ver todas ({count})",
+    "showLess": "Ver menos",
+    "options": "Opções",
     "kcalToggle": "Calorias",
-    "kcalDay": "≈ {kcal} kcal com estes alimentos",
-    "suggestionAction": "Adicionar",
-    "log": {
-      "title": "A tua semana",
-      "lead": "Se quiseres, marca os dias em que comeste o teu dia. Fica só para ti.",
-      "weekLabel": "Últimos 7 dias",
-      "grams": "{grams} g",
-      "dayMarked": "{date}: {grams} g de proteína",
-      "dayEmpty": "{date}: sem marca",
-      "mark": "Comi isto hoje",
-      "todayMarked": "Hoje: {grams} g de proteína.",
-      "update": "Atualizar",
-      "unmark": "Tirar a marca",
-      "marked": "Marcado: {grams} g de proteína hoje.",
-      "unmarked": "Marca tirada.",
-      "stillSaving": "O teu dia ainda está a ser guardado. Tenta daqui a um instante.",
-      "error": "Não conseguimos marcar. Tenta outra vez."
-    }
+    "editGoal": "Mudar preferências",
+    "resetExample": "Começar com outros alimentos",
+    "resetConfirm": "Trocar os alimentos de todas as refeições por um exemplo novo?",
+    "resetYes": "Sim, trocar",
+    "saving": "A guardar…",
+    "synced": "Guardado na tua conta.",
+    "syncError": "Não conseguimos guardar.",
+    "conflict": "As tuas refeições mudaram noutro separador ou dispositivo. Já estás a ver a versão mais recente."
   },
   "drawer": {
     "title": "Adicionar a {meal}",
     "search": "Procurar alimento",
     "searchPlaceholder": "Ex.: atum, skyr, grão",
-    "easiest": "Os mais fáceis para esta refeição",
     "results": "{count, plural, =0 {Nenhum alimento encontrado.} one {# alimento} other {# alimentos}}",
-    "add": "Adicionar {food}",
-    "added": "{food} adicionado."
+    "add": "Adicionar",
+    "added": "{food} adicionado.",
+    "suggestions": "Sugestões para esta refeição"
   },
   "catalog": {
     "title": "Alimentos",
-    "lead": "Proteína por porção real, organizada como a comes. Escolhe um grupo ou procura um alimento.",
+    "question": "Quanta proteína tem?",
     "search": "Procurar",
     "searchPlaceholder": "Procurar alimento",
-    "meal": "Refeição",
-    "ease": "Preparação",
     "all": "Todos",
-    "sort": "Ordenar",
-    "sortProtein": "Mais proteína por porção",
-    "sortEase": "Mais fáceis primeiro",
-    "sortName": "A–Z",
-    "clear": "Limpar filtros",
     "count": "{count, plural, =0 {Nenhum alimento} one {# alimento} other {# alimentos}}",
     "sections": "Grupos de alimentos",
-    "anyMeal": "Refeição",
-    "anyEase": "Preparação",
     "clearSearch": "Limpar a pesquisa",
-    "results": "Resultados da pesquisa",
-    "emptyTitle": "Nada com estes filtros.",
-    "emptyBody": "Experimenta outra refeição ou preparação, ou limpa os filtros.",
-    "category": "Categoria",
-    "groupCount": "{count, plural, one {# alimento} other {# alimentos}}",
-    "sortDensity": "Mais proteína por caloria",
-    "densityCard": "{grams} g por 100 kcal"
+    "results": "Resultados da pesquisa"
   },
   "food": {
-    "portions": "Porções",
     "per100": "Por 100 g",
     "ideas": "Ideias rápidas",
-    "addToDay": "Adicionar ao meu dia",
+    "addToMeal": "Adicionar a uma refeição",
     "chooseMeal": "Em que refeição?",
     "choosePortion": "Porção",
     "addButton": "Adicionar",
     "added": "Adicionado a {meal}.",
-    "seeDay": "Ver o meu dia",
-    "noGoal": "Responde primeiro ao formulário de boas-vindas para adicionares alimentos ao teu dia.",
+    "seeMeals": "Ver refeições",
     "noGoalCta": "Fazer o meu plano",
     "back": "Todos os alimentos",
     "metaDescription": "{name}: {protein} g de proteína em {portion}. Porções, valor por 100 g e ideias rápidas.",
-    "signInToAdd": "Entra para juntares este alimento ao teu dia.",
-    "signInCta": "Entrar",
+    "signInToAdd": "Entrar para adicionar",
     "notForYou": "Este alimento não entra no teu plano, por causa do que disseste que não comes.",
     "related": "Alimentos parecidos"
   },
   "recipes": {
-    "title": "Receitas",
-    "lead": "Transforma o que comes em pratos: gera uma receita ou o dia todo, guarda as de que gostas e põe-nas no teu dia.",
-    "saved": "Guardadas",
-    "savedEmpty": "Ainda não guardaste receitas. Abre uma receita e carrega em \"Guardar\".",
     "form": {
-      "title": "Nova receita",
-      "foods": "Alimentos",
-      "foodsCount": "{count} de {max}",
-      "meal": "Refeição",
       "time": "Tempo máximo",
       "minutes": "{minutes} min",
       "servings": "Doses",
-      "submit": "Gerar receita",
-      "generating": "A cozinhar a tua receita…",
-      "generatingHint": "Demora uns segundos.",
-      "mealTarget": "Meta desta refeição: ≈ {grams} g por dose.",
-      "preWorkout": "Pré-treino",
-      "autoFoods": "Escolhemos nós, entre os alimentos de que gostas, uma base que chega à meta desta refeição. Cada receita nova traz uma combinação diferente.",
-      "pickFoods": "Quero usar alimentos que tenho",
-      "pickHint": "Escolhe até {max}. O que faltar (uma fonte de proteína, acompanhamento) completamos nós com o que gostas.",
-      "pickHintLight": "Como é uma refeição leve, mostramos só os alimentos que fazem sentido nela.",
-      "chosen": "Alimentos escolhidos",
-      "removeFood": "Tirar {food}",
-      "autoInstead": "Prefiro que escolham por mim",
-      "more": "Mais opções",
-      "moreSummary": "Até {minutes} min · {servings, plural, one {# dose} other {# doses}}",
-      "summary": "A tua receita",
-      "summaryTarget": "Proteína por dose",
-      "summaryAuto": "Escolhemos nós",
-      "summaryChosen": "{count, plural, one {# escolhido} other {# escolhidos}}",
       "protein": "Proteína por dose",
       "proteinMeal": "A meta da refeição",
       "proteinMealHint": "≈ {grams} g, do teu plano",
@@ -298,11 +247,11 @@
       "proteinMore": "Mais 5 g",
       "proteinNote": "Entre {min} e {max} g. A app ajusta as quantidades para lá chegar.",
       "equipment": "Como queres cozinhar?",
-      "equipmentHint": "Começa com o que tens em casa. Escolhe só o que queres usar nesta receita.",
       "noCooking": "Sem cozinhar",
       "noCookingHint": "Só montar, com alimentos que se comem sem preparação.",
       "equipmentReset": "Usar o que tenho em casa",
-      "summaryEquipment": "Cozinha"
+      "adjust": "Ajustar",
+      "adjustDone": "Pronto"
     },
     "errors": {
       "invalid_request": "Há algo no pedido que não percebemos. Revê as escolhas e tenta outra vez.",
@@ -319,111 +268,45 @@
     },
     "detail": {
       "perServing": "por dose",
-      "covers": "Cobre {percent}% da meta de {meal} (≈ {target} g).",
+      "reaches": "Chega à meta de {meal} (≈ {target} g).",
+      "short": "Dá {grams} de {target} g da meta de {meal}, em quantidades normais.",
+      "topUp": "Para lá chegar, junta {food} ({portion}).",
       "time": "{minutes} min",
       "servings": "{count, plural, one {# dose} other {# doses}}",
       "ingredients": "Ingredientes",
       "steps": "Passos",
       "save": "Guardar receita",
-      "saved": "Guardada",
       "share": "Partilhar",
       "copied": "Link copiado.",
-      "another": "Gerar outra",
       "postWorkout": "Pós-treino",
-      "loginToSave": "Entra para guardar",
-      "useTitle": "Vais comer isto?",
-      "useHint": "Põe uma dose desta receita no teu dia: os alimentos dessa refeição passam a ser os da receita.",
       "useMeal": "Em que refeição",
-      "useButton": "Pôr no meu dia",
-      "useDone": "Feito: {meal} atualizado no teu dia.",
-      "useError": "Não conseguimos mudar o teu dia. Tenta outra vez.",
+      "useButton": "Usar receita",
+      "useDone": "Feito: {meal} com esta receita.",
+      "useError": "Não conseguimos mudar a refeição. Tenta outra vez.",
       "saveError": "Não conseguimos guardar. Tenta outra vez.",
-      "seeDay": "Ver o meu dia",
-      "favorite": "Favorita",
-      "markFavorite": "Marcar como favorita",
       "requested": "Pediste {target} g por dose.",
       "cookWith": "Feita para: {list}",
       "noCooking": "Sem cozinhar",
-      "kcalPerServing": "≈ {kcal} kcal por dose, com todos os ingredientes."
-    },
-    "recent": "Recentes",
-    "recentEmpty": "As receitas que gerares aparecem aqui.",
-    "favoritesOnly": "Só favoritas",
-    "favorite": "Favorita",
-    "markFavorite": "Marcar {title} como favorita",
-    "unmarkFavorite": "Tirar {title} das favoritas",
-    "start": {
-      "single": {
-        "title": "Uma receita",
-        "body": "Para uma refeição, com a proteína e os eletrodomésticos que quiseres.",
-        "cta": "Gerar uma receita"
-      },
-      "day": {
-        "title": "O dia todo",
-        "body": "Uma receita para cada refeição do teu dia, já com a meta de cada uma.",
-        "cta": "Gerar o meu dia"
-      }
-    },
-    "library": {
-      "title": "O teu livro de receitas",
-      "tabs": "Receitas guardadas e recentes",
-      "allMeals": "Todas",
-      "mealFilter": "Filtrar por refeição",
-      "noneForMeal": "Ainda não tens receitas desta refeição aqui.",
-      "savedCount": "Guardadas",
-      "recentCount": "Recentes"
-    },
-    "day": {
-      "title": "O dia todo em receitas",
-      "lead": "Uma receita para cada refeição do teu dia, cada uma com a meta dessa refeição e alimentos diferentes.",
-      "meals": "As tuas refeições",
-      "mealsHint": "Vêm do teu plano. Mudas em Conta → As minhas preferências.",
-      "options": "Opções",
-      "total": "Total do dia",
-      "quota": "Usa {count} das receitas novas de hoje. Ainda tens {remaining}.",
-      "quotaShort": "Hoje só dá para mais {remaining, plural, =0 {nenhuma receita nova} one {# receita nova} other {# receitas novas}} e o dia todo precisa de {count}. Amanhã há mais, ou gera uma receita de cada vez.",
-      "submit": "Gerar o meu dia",
-      "generating": "A cozinhar {count} receitas…",
-      "generatingHint": "Fazemos todas ao mesmo tempo. Demora uns segundos."
-    },
-    "dayView": {
-      "title": "O teu dia em receitas",
-      "lead": "Uma receita para cada refeição. Abre cada uma para ver os passos.",
-      "total": "Proteína do dia",
-      "ofTarget": "de {target} g",
-      "open": "Ver receita",
-      "apply": "Pôr o dia todo no meu dia",
-      "applyHint": "Cada refeição do teu dia passa a ter uma dose da sua receita.",
-      "applied": "Feito: o teu dia já tem estas receitas.",
-      "applyError": "Não conseguimos mudar o teu dia. Tenta outra vez.",
-      "seeDay": "Ver o meu dia",
-      "failed": "Não conseguimos uma receita para {meal}.",
-      "retry": "Gerar só esta",
-      "again": "Gerar outro dia",
-      "empty": "Não encontrámos estas receitas. Gera um dia novo.",
-      "kcalTotal": "≈ {kcal} kcal no dia",
-      "pending": "A preparar a receita do {meal}…",
-      "progress": "{done} de {total} receitas prontas"
+      "kcalPerServing": "≈ {kcal} kcal por dose, com todos os ingredientes.",
+      "loginToUse": "Entrar para usar esta receita",
+      "seeMeals": "Ver refeições",
+      "notForYou": "Esta receita tem um alimento que as tuas preferências excluem."
     }
   },
   "account": {
-    "title": "Conta",
-    "lead": "A tua meta, as tuas preferências e as receitas guardadas.",
+    "title": "Perfil",
     "signIn": "Entrar",
     "signInWith": "Continuar com {provider}",
     "providersMissing": "O login ainda não está configurado neste ambiente.",
     "error": "Não conseguimos entrar. Tenta outra vez.",
     "hello": "Olá, {name}",
     "helloAnon": "Olá",
-    "goal": "Meta e preferências",
-    "goalValue": "{grams} g por dia · {count} refeições",
-    "editGoal": "Mudar",
+    "goalValue": "por dia, em {count, plural, one {# refeição} other {# refeições}}",
     "export": "Exportar os meus dados",
-    "exportHint": "Um ficheiro JSON com a tua meta, as tuas preferências, o teu dia e as receitas guardadas.",
     "signOut": "Sair",
     "delete": {
       "title": "Apagar conta",
-      "body": "Apaga a conta, a meta, as preferências (incluindo o peso e as alergias), o dia e as receitas guardadas. Não dá para desfazer.",
+      "body": "Apaga a conta, a meta, as preferências (incluindo o peso e as alergias), as refeições e as receitas guardadas. Não dá para desfazer.",
       "reauth": "Por segurança, volta a entrar com {provider} antes de apagar.",
       "reauthButton": "Entrar outra vez com {provider}",
       "confirm": "Apagar a minha conta para sempre"
@@ -433,14 +316,14 @@
       "done": "Está tudo guardado na tua conta.",
       "loading": "A preparar a tua conta…"
     },
-    "preferences": "As minhas preferências",
-    "preferencesHint": "Meta, refeições, restrições, alimentos e cozinha."
+    "allFoods": "Todos os alimentos",
+    "language": "Língua"
   },
   "legal": {
     "privacyTitle": "Política de privacidade",
     "termsTitle": "Termos de utilização",
     "updated": "Última atualização: {date}",
-    "date": "18 de dezembro de 2026",
+    "date": "25 de dezembro de 2026",
     "privacy": {
       "who": {
         "title": "Quem somos",
@@ -452,7 +335,7 @@
       },
       "plan": {
         "title": "O teu plano",
-        "body": "Guardamos a tua meta diária, a intensidade do treino, as refeições (incluindo as de antes e depois do treino), o tipo de alimentação, os alimentos de que gostas, o equipamento e o tempo que tens para cozinhar, se queres ver as calorias, o teu dia, os dias que marcares com \"Comi isto hoje\" (a data, os alimentos e a proteína desse dia) e as receitas que guardares. Usamos isto para personalizar o dia e as receitas (execução do contrato)."
+        "body": "Guardamos a tua meta diária, a intensidade do treino, as refeições (incluindo as de antes e depois do treino), o tipo de alimentação, os alimentos de que gostas, o equipamento e o tempo que tens para cozinhar, se queres ver as calorias, os alimentos de cada refeição e as receitas que guardares. Se marcaste dias com \"Comi isto hoje\" quando essa opção existia, essas marcas (a data, os alimentos e a proteína) continuam guardadas e na exportação dos teus dados. Usamos isto para personalizar as refeições e as receitas (execução do contrato)."
       },
       "health": {
         "title": "Dados de saúde",
@@ -472,7 +355,7 @@
       },
       "rights": {
         "title": "Os teus direitos",
-        "body": "Em Conta podes exportar todos os teus dados (JSON), mudar as tuas preferências e apagar a conta a qualquer momento. Guardamos também as últimas 50 receitas que geraste (para as encontrares em Receitas), as que marcaste como favoritas e a receita que puseste em cada refeição do teu dia. Apagar a conta apaga o perfil, as preferências, o dia, as receitas guardadas, o histórico e as sessões. As receitas geradas não têm dono e ficam públicas pelo link."
+        "body": "No Perfil podes exportar todos os teus dados (JSON), mudar as tuas preferências e apagar a conta a qualquer momento. Guardamos também as últimas 50 receitas que geraste (para as encontrares em Refeições), as que guardaste e a receita de cada refeição. Apagar a conta apaga o perfil, as preferências, as refeições, as receitas guardadas, o histórico e as sessões. As receitas geradas não têm dono e ficam públicas pelo link."
       },
       "age": {
         "title": "Idade",
@@ -508,7 +391,7 @@
   },
   "notFound": {
     "title": "Esta página não existe",
-    "body": "Talvez o link esteja errado. O teu dia continua onde o deixaste.",
+    "body": "Talvez o link esteja errado. As tuas refeições continuam onde as deixaste.",
     "cta": "Ir para o início"
   },
   "error": {
@@ -520,17 +403,13 @@
   },
   "onboarding": {
     "title": "Vamos montar o teu plano",
-    "editTitle": "As tuas preferências",
     "stepOf": "Passo {step} de {total}",
     "next": "Continuar",
     "back": "Voltar",
     "steps": {
       "goal": "Meta",
       "meals": "Refeições",
-      "restrictions": "Restrições",
-      "foods": "Alimentos",
-      "kitchen": "Cozinha",
-      "summary": "Plano"
+      "restrictions": "Restrições"
     },
     "goal": {
       "title": "Quanto pesas?",
@@ -588,7 +467,7 @@
         }
       },
       "allergies": "Alergias e intolerâncias",
-      "allergiesHint": "Toca em todas as que se aplicam. Se não tens nenhuma, continua.",
+      "allergiesHint": "Toca em todas as que se aplicam.",
       "allergyNames": {
         "milk": "Leite e lactose",
         "gluten": "Glúten",
@@ -607,7 +486,6 @@
       "laterNote": "Os alimentos de que gostas e a tua cozinha ficam para depois: começas com tudo e ajustas em «As minhas preferências»."
     },
     "foods": {
-      "title": "Do que gostas?",
       "lead": "Toca nos grupos de que gostas. Para afinar, abre o grupo e tira o que não comes. Usamos isto no teu dia e nas receitas.",
       "everything": "Como de tudo",
       "everythingHint": "Escolhe de uma vez tudo o que podes comer.",
@@ -620,10 +498,9 @@
       "empty": "Nenhum alimento com esse nome.",
       "groupCount": "{count} de {total} escolhidos",
       "groupSize": "{total, plural, one {# alimento} other {# alimentos}}",
-      "toggleGroup": "Escolher todos: {group}",
+      "toggleGroup": "Escolher todos",
       "showFoods": "Ver os alimentos: {group}",
       "hideFoods": "Esconder os alimentos: {group}",
-      "perPortion": "{grams} g por porção",
       "perPortionShort": "{grams} g",
       "sections": {
         "protein": "Proteína",
@@ -661,8 +538,6 @@
       }
     },
     "kitchen": {
-      "title": "E na cozinha?",
-      "lead": "Assim as receitas cabem no teu tempo e no que tens em casa.",
       "time": "Quanto tempo tens, normalmente?",
       "times": {
         "10": "Rapidinho",
@@ -681,25 +556,6 @@
       },
       "equipmentMin": "Escolhe pelo menos um."
     },
-    "summary": {
-      "title": "O teu plano está pronto",
-      "lead": "Revê e confirma. Podes mudar tudo mais tarde na tua conta.",
-      "target": "Meta diária",
-      "perMeal": "Por refeição",
-      "pre": "pré-treino",
-      "post": "pós-treino",
-      "diet": "Alimentação",
-      "allergies": "Sem",
-      "noAllergies": "Sem alergias",
-      "foods": "{count, plural, one {# alimento escolhido} other {# alimentos escolhidos}}",
-      "kitchen": "Até {minutes} min · {equipment}",
-      "edit": "Mudar",
-      "submit": "Criar o meu plano",
-      "save": "Guardar alterações",
-      "saving": "A preparar o teu dia…",
-      "likedError": "Escolhe pelo menos 3 fontes de proteína que possas comer.",
-      "done": "Tudo pronto!"
-    },
     "consent": {
       "weight": "Guardar o meu peso na conta",
       "weightOff": "Sem isto, guardamos só a meta. O peso é um dado de saúde: fica só neste ecrã.",
@@ -707,7 +563,28 @@
       "allergies": "Guardar as minhas alergias na conta (e o peso, se o escreveste)",
       "allergiesOff": "São dados de saúde: precisamos do teu sim para as guardar e deixar estes alimentos de fora.",
       "allergiesOn": "Só servem para tirar alimentos do teu dia e das receitas. Podes apagá-las quando quiseres."
-    }
+    },
+    "submit": "Criar o meu plano",
+    "saving": "A preparar as tuas refeições…",
+    "likedError": "Escolhe pelo menos 3 fontes de proteína que possas comer.",
+    "done": "Tudo pronto!"
+  },
+  "preferences": {
+    "title": "As minhas preferências",
+    "goal": "Meta diária",
+    "goalValue": "{grams} g de proteína",
+    "meals": "Refeições e treino",
+    "preWorkout": "{meal} (pré-treino)",
+    "postWorkout": "{meal} (pós-treino)",
+    "restrictions": "Alimentação e alergias",
+    "noAllergies": "sem alergias",
+    "allergies": "alergias: {list}",
+    "foods": "Alimentos de que gosto",
+    "foodsValue": "{count, plural, one {# alimento} other {# alimentos}}",
+    "kitchen": "Cozinha",
+    "kitchenValue": "Até {minutes} min · {equipment}",
+    "topUp": "Ficas com poucas fontes de proteína, por isso juntamos aos teus alimentos: {foods}.",
+    "save": "Guardar"
   },
   "signIn": {
     "title": "Entra para começar",
@@ -728,7 +605,7 @@
     "homeLink": "Ou vê a app sem conta",
     "bannerLabel": "Modo demonstração",
     "bannerTitle": "Estás na demo.",
-    "bannerBody": "Mexe à vontade: esta conta é só tua e apaga-se ao fim de 2 horas. Para guardares o teu dia, cria a tua conta.",
+    "bannerBody": "Mexe à vontade: esta conta é só tua e apaga-se ao fim de 2 horas. Para guardares as tuas refeições, cria a tua conta.",
     "createAccount": "Criar a minha conta"
   },
   "seo": {

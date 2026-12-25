@@ -1,6 +1,6 @@
 # 0008. Dias com data: "Comi isto hoje", opcional
 
-**Estado:** aceite (18/12/2026), opção 3. Implementado (migração 0010).
+**Estado:** substituído pelo [0009](0009-um-so-ecra-refeicoes.md) (25/12/2026). Tinha sido aceite a 18/12/2026, opção 3 (migração 0010).
 
 ## Contexto
 

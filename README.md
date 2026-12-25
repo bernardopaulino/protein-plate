@@ -6,20 +6,20 @@
 
 ![Protein Plate home page on desktop: "Protein without the diet." next to the example day as a 3D plate](docs/screenshots/home-desktop.png)
 
-| My day                                                                                                                     | AI recipe                                                                                                     | Dark mode                                                                             |
-| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| ![My day on a phone (demo): the day ring at 153 of 150 g and each meal with its own ring](docs/screenshots/day-mobile.png) | ![A generated recipe on a phone: protein per serving computed by the app](docs/screenshots/recipe-mobile.png) | ![The food catalog on a phone in dark mode](docs/screenshots/catalog-mobile-dark.png) |
+| Meals                                                                                                                                                      | A recipe                                                                                                                        | Foods, dark mode                                                                      |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| ![The Meals screen on a phone: "What are you going to eat?", one line per meal, lunch open with its foods and portions](docs/screenshots/meals-mobile.png) | ![A recipe on a phone: 45 g of protein per serving in one big number, then the ingredients](docs/screenshots/recipe-mobile.png) | ![The food catalog on a phone in dark mode](docs/screenshots/catalog-mobile-dark.png) |
 
 ## What it does
 
-- **Welcome form** in 6 steps: goal (weight × training intensity, or a manual goal), meals with pre- and post-workout, diet and allergies, foods you like, cooking time and equipment. Weight and allergies are stored only with explicit health-data consent.
+- **Welcome form** in 3 steps: goal (weight × training intensity, or a manual goal), meals with pre- and post-workout, diet and allergies. **My preferences** lists everything the app knows, one line each (foods you like and kitchen included); tapping a line edits and saves only that. Weight and allergies are stored only with explicit health-data consent.
 - **A day that already works**: a deterministic example day built only from what you can eat, your favorites first. Property-based tests check every goal from 80 to 250 g across all 57 meal combinations: the total always lands between 100% and 110%.
 - **Realistic meal goals**: lunch and dinner carry more protein than breakfast, and snacks the least (weights 3/2/1; a post-workout meal gets at least 2). Light meals never get a dinner protein like chicken.
-- **Adjust the day**: half-portion steppers, an add-food drawer, "23 g to go" in an `aria-live` region and three one-tap suggestions to hit the goal.
+- **One screen, "What are you going to eat?"**: each meal is a few foods in real portions or a recipe made with them, and one sentence says what they add up to. Half-portion steppers, one-tap foods for each meal, and "Back to the foods" when a recipe isn't for you.
 - **AI recipes** (`POST /api/v1/recipes`): closed fields only; the meal goal, training, equipment and diet come from the profile; foods with allergens never reach the model; rate limiting and daily per-account quotas; cache, then a library of pre-generated recipes re-fitted to your portions, then the model; post-model validation with one retry. **Protein is always computed by the app**, never by the model.
-- **Whole-day recipes**: one recipe per meal, in parallel, then "Put the whole day in My day".
-- **Food catalog**: 147 foods as static pages (plus 21 pantry staples, like olive oil and salt, that only appear in recipes), grouped like the welcome form, with protein per portion front and center and an optional "most protein per calorie" sort.
-- **Calm, data-first design**: a neutral base, a single green, Geist with tabular numbers and line icons; the protein number leads and the wheel stays only where it measures something (the day's ring and each meal's). The home page is a story where scrolling turns the wheel, and a **3D plate** (three + React Three Fiber) fills up with the example day on desktop, loaded only after the LCP.
+- **A recipe from what is already there**: "Generate recipe" uses the foods of that meal, and one button makes the whole day (one recipe per meal, in parallel, each showing as soon as it is ready). Amounts stay realistic: at most 200 g of meat or fish per serving.
+- **Food catalog**: 147 foods as static pages (plus 21 pantry staples, like olive oil and salt, that only appear in recipes), grouped like the welcome form, with a search and protein per portion front and center.
+- **Calm, data-first design**: a neutral base, a single green, Geist with tabular numbers and line icons; each app screen has one dark green block with the one number or action that matters, and plain lines below. The home page is a story where scrolling turns the wheel, and a **3D plate** (three + React Three Fiber) fills up with the example day on desktop, loaded only after the LCP.
 - **Accounts**: Google and Apple via Better Auth, versioned consent, data export (JSON) and account deletion with recent login.
 - **Back office** (`admin/`, a separate Worker behind Cloudflare Access): dashboard, users, recipes and foods, never health data per person.
 
@@ -35,10 +35,10 @@
 ## Architecture
 
 ```text
-src/domain/      pure rules: goal, meals, protein, example day, suggestions, recipe base, Zod contracts
+src/domain/      pure rules: goal, meals, protein, example day, recipe base, Zod contracts
 src/server/      D1, Better Auth, AI, services and Server Actions (server-only, injected db)
-src/features/    UI per feature: onboarding, catalog, day, recipes, account, landing, plate-3d
-src/components/  ProteinNumber, ProgressRing, DayRing, PortionStepper, Wheel, chips…
+src/features/    UI per feature: onboarding, meals, recipes, catalog, account, landing, plate-3d
+src/components/  ProteinNumber, ScreenHero, Plate, PortionStepper, Wheel, chips…
 content/foods/   single source of truth for foods → D1 seed + typed module
 worker/          custom Worker: validates env (won't start without valid secrets), headers, cron
 admin/           back office (own Worker, Cloudflare Access, server-rendered HTML, no JavaScript)

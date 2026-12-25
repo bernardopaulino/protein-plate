@@ -20,7 +20,7 @@ import { countedAction, invalid, unauthorized, type Result } from "./shared";
 // through Zod. All of them go through `countedAction` (ops counters: rejections and exceptions).
 
 /**
- * Saves the "Today" day (debounced in the browser). A conflict (the day changed in another tab or
+ * Saves the foods of "Refeições" (debounced in the browser). A conflict (they changed in another tab or
  * device) is not a refusal: it comes back with the latest day for the screen to show.
  */
 export const saveDayAction = countedAction(
@@ -44,7 +44,7 @@ export type AddToDayContext =
   | { signedIn: true; onboarded: false }
   | { signedIn: true; onboarded: true; meals: Meal[]; allowed: boolean };
 
-/** "Adicionar ao meu dia" on a food's detail page (public page): the user's meals. */
+/** "Adicionar a uma refeição" on a food's detail page (public page): the user's meals. */
 export const addToDayContextAction = countedAction(
   async (input: unknown): Promise<Result<AddToDayContext>> => {
     const parsed = z.object({ foodId: slugSchema }).strict().safeParse(input);

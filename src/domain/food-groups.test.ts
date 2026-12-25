@@ -8,7 +8,6 @@ import {
   groupFoods,
   selectionOf,
   subgroupSection,
-  summarizeLiked,
   toggleAll,
 } from "./food-groups";
 import { allowedFoods } from "./preferences";
@@ -92,31 +91,5 @@ describe("escolher um grupo inteiro", () => {
     expect(toggleAll(["x", "a"], ids)).toEqual(["x", "a", "b", "c"]);
     expect(toggleAll(["x", "a", "b", "c"], ids)).toEqual(["x"]);
     expect(toggleAll([], ids)).toEqual(ids);
-  });
-});
-
-describe("resumo do que a pessoa escolheu", () => {
-  const allowed = allowedFoods(FOODS, { diet: "omnivore", allergies: [] }).filter(
-    (f) => f.role !== "pantry",
-  );
-  const ids = (sub: string) => allowed.filter((f) => foodSubgroup(f) === sub).map((f) => f.id);
-
-  it("grupos inteiros aparecem pelo nome e o resto alimento a alimento", () => {
-    const liked = [...ids("aves"), "salmao", "arroz-branco"];
-    expect(summarizeLiked(liked, allowed)).toEqual({
-      everything: false,
-      groups: ["aves"],
-      foods: ["salmao", "arroz-branco"],
-    });
-  });
-
-  it("tudo escolhido: como de tudo", () => {
-    const all = summarizeLiked(
-      allowed.map((f) => f.id),
-      allowed,
-    );
-    expect(all.everything).toBe(true);
-    expect(all.foods).toEqual([]);
-    expect(summarizeLiked([], [])).toEqual({ everything: false, groups: [], foods: [] });
   });
 });

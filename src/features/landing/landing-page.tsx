@@ -2,7 +2,6 @@ import { ArrowRight, Plus } from "lucide-react";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getTranslations } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/cn";
 import { buildExampleDay } from "@/domain/example-day";
 import { defaultPortion } from "@/domain/food";
 import { DEFAULT_COMBINATIONS, sortMeals } from "@/domain/meals";
@@ -23,7 +22,6 @@ export async function Landing({ locale }: { locale: Locale }) {
   const tm = await getTranslations("meals");
   const td = await getTranslations("disclaimer");
   const tdemo = await getTranslations("demo");
-  const tt = await getTranslations("today");
 
   const day = buildExampleDay({ target: EXAMPLE.target, meals: EXAMPLE.meals, foods: CATALOG });
   const total = totalProtein(day, FOOD_INDEX);
@@ -93,27 +91,19 @@ export async function Landing({ locale }: { locale: Locale }) {
   );
 
   return (
-    <div className="flex flex-col gap-24 pb-8 lg:gap-32">
+    <div className="flex flex-col gap-14 lg:gap-32">
       <JsonLd data={structured} />
 
       <LandingStory
         hero={
-          <div className="pt-6 md:pt-10 lg:pt-0">
+          <div className="pt-2 md:pt-10 lg:pt-0">
             <h1 className="max-w-[11ch] text-[3.25rem] leading-[0.95] font-semibold tracking-[-0.035em] sm:text-display">
               {t("title")}
             </h1>
-            <p className="mt-6 max-w-xl text-lg text-muted sm:text-xl">{t("lead")}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              {start}
-              <Link
-                className={buttonVariants({ size: "lg", variant: "secondary" })}
-                href="/alimentos"
-              >
-                {t("secondary")}
-              </Link>
-            </div>
+            <p className="mt-5 max-w-xl text-lg text-muted sm:text-xl lg:mt-6">{t("lead")}</p>
+            <div className="mt-6 lg:mt-8">{start}</div>
             {/* The demo button itself lives on /entrar (it needs the environment's DEMO flag) */}
-            <p className="mt-4">
+            <p className="mt-2 lg:mt-4">
               <Link
                 href="/entrar"
                 prefetch={false}
@@ -123,26 +113,29 @@ export async function Landing({ locale }: { locale: Locale }) {
                 <ArrowRight aria-hidden className="size-4" />
               </Link>
             </p>
-            <p className="mt-2 max-w-xl text-sm text-muted">{td("health")}</p>
           </div>
         }
         title={t("exampleTitle")}
         caption={t("exampleCaption")}
         totalLabel={t("exampleTotal")}
-        reachedLabel={tt("reached")}
-        ofTargetLabel={tt("ofTarget", { target: formatProtein(EXAMPLE.target, lang) })}
+        reachedLabel={t("exampleReached")}
+        ofTargetLabel={t("exampleOfTarget", { target: formatProtein(EXAMPLE.target, lang) })}
         meals={meals}
         total={total}
         target={EXAMPLE.target}
-        close={start}
+        close={
+          <Link className={buttonVariants({ size: "lg", variant: "secondary" })} href="/alimentos">
+            {t("foodsLink")}
+          </Link>
+        }
       />
 
       <section
         aria-labelledby="passos"
-        className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16"
+        className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16"
       >
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <h2 id="passos" className="text-[2rem] leading-tight font-semibold lg:text-[2.75rem]">
+          <h2 id="passos" className="text-[1.625rem] leading-tight font-semibold lg:text-[2.75rem]">
             {t("stepsTitle")}
           </h2>
           <div className="mt-8 hidden lg:block">{start}</div>
@@ -151,35 +144,36 @@ export async function Landing({ locale }: { locale: Locale }) {
           {steps.map((key, index) => (
             <li
               key={key}
-              className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-5 border-t border-border py-7 last:border-b sm:gap-7"
+              className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4 border-t border-border py-4 last:border-b lg:gap-7 lg:py-7"
             >
               <span
                 aria-hidden
-                className="grid size-10 place-items-center rounded-control bg-primary-soft font-semibold text-primary tabular"
+                className="grid size-8 place-items-center rounded-control bg-primary-soft text-sm font-semibold text-primary tabular lg:size-10 lg:text-base"
               >
                 {index + 1}
               </span>
               <div>
-                <h3 className="text-xl font-semibold sm:text-2xl">{t(`steps.${key}.title`)}</h3>
-                <p className="mt-2 max-w-prose text-lg text-muted">{t(`steps.${key}.body`)}</p>
+                <h3 className="text-lg font-semibold lg:text-2xl">{t(`steps.${key}.title`)}</h3>
+                <p className="mt-0.5 max-w-prose text-muted lg:mt-2 lg:text-lg">
+                  {t(`steps.${key}.body`)}
+                </p>
               </div>
             </li>
           ))}
         </ol>
-        <div className="lg:hidden">{start}</div>
       </section>
 
       <section aria-labelledby="faq">
-        <h2 id="faq" className="text-[2rem] leading-tight font-semibold lg:text-[2.75rem]">
+        <h2 id="faq" className="text-[1.625rem] leading-tight font-semibold lg:text-[2.75rem]">
           {t("faqTitle")}
         </h2>
-        <div className="mt-8 gap-x-12 lg:columns-2">
+        <div className="mt-4 gap-x-12 lg:mt-8 lg:columns-2">
           {faq.map((key) => (
             <details
               key={key}
-              className="group break-inside-avoid border-t border-border py-2 [&_summary::-webkit-details-marker]:hidden"
+              className="group break-inside-avoid border-t border-border lg:py-2 [&_summary::-webkit-details-marker]:hidden"
             >
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 font-semibold lg:text-lg">
                 {t(`faq.${key}.q`)}
                 <Plus
                   aria-hidden
@@ -192,20 +186,16 @@ export async function Landing({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <section
-        aria-labelledby="fecho"
-        className="relative overflow-hidden rounded-card bg-primary px-6 py-14 text-on-primary sm:px-12 sm:py-20"
-      >
-        <div className="relative z-10 max-w-2xl">
-          <h2 id="fecho" className="text-[2.25rem] leading-[1.02] font-semibold sm:text-[3.5rem]">
+      <section aria-labelledby="fecho">
+        <div className="rounded-card bg-hero px-6 py-9 text-on-hero sm:px-12 lg:py-20 [&_:focus-visible]:outline-on-hero">
+          <h2
+            id="fecho"
+            className="max-w-2xl text-[1.75rem] leading-[1.05] font-semibold sm:text-[2.5rem] lg:text-[3.5rem]"
+          >
             {t("closeTitle")}
           </h2>
-          <p className="mt-5 max-w-xl text-lg">{t("closeBody")}</p>
           <Link
-            className={cn(
-              buttonVariants({ size: "lg" }),
-              "mt-8 bg-bg text-text hover:bg-surface hover:brightness-100",
-            )}
+            className={buttonVariants({ size: "lg", variant: "hero", className: "mt-6 lg:mt-8" })}
             href="/comecar"
             prefetch={false}
           >
@@ -213,6 +203,7 @@ export async function Landing({ locale }: { locale: Locale }) {
             <ArrowRight aria-hidden />
           </Link>
         </div>
+        <p className="mt-5 max-w-prose text-sm text-muted">{td("health")}</p>
       </section>
     </div>
   );

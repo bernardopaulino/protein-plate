@@ -49,7 +49,7 @@ module.exports = {
         },
         // SEO only counts on indexable pages (/entrar and the user's day have noindex)
         {
-          matchingUrlPattern: "^(?!.*(o-meu-dia|entrar)).*$",
+          matchingUrlPattern: "^(?!.*(refeicoes|entrar)).*$",
           aggregationMethod: "median-run",
           assertions: production
             ? { "categories:seo": ["error", { minScore: 0.9 }] }

@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { FOOD_SECTIONS, FOOD_SUBGROUPS, foodSubgroup } from "@/domain/food-groups";
-import { MEALS } from "@/domain/meals";
 import { LISTED_FOODS, defaultPortionProtein } from "@/content/catalog";
 import { catalogItems, catalogSections } from "./catalog-index";
 
 describe("índice do catálogo para o browser", () => {
-  const items = catalogItems("pt", (c) => `cat:${c}`);
+  const items = catalogItems("pt");
 
   it("tem cada alimento listado uma vez, pela ordem de content/foods", () => {
     expect(items.map((i) => i.id)).toEqual(LISTED_FOODS.map((f) => f.id));
@@ -15,15 +14,8 @@ describe("índice do catálogo para o browser", () => {
     for (const food of LISTED_FOODS) {
       const item = items.find((i) => i.id === food.id)!;
       expect(item.protein).toBe(defaultPortionProtein(food));
-      expect(
-        Math.abs(item.density - (food.proteinPer100g / food.kcalPer100g) * 100),
-      ).toBeLessThanOrEqual(0.05 + 1e-9);
       expect(item.subgroup).toBe(foodSubgroup(food));
-      expect(item.category).toBe(`cat:${food.category}`);
       expect(item.name).toBe(food.name.pt);
-      expect(MEALS.filter((_, i) => item.meals & (1 << i))).toEqual(
-        MEALS.filter((m) => food.moments.includes(m)),
-      );
     }
   });
 
@@ -41,6 +33,5 @@ describe("índice do catálogo para o browser", () => {
     expect(sections.flatMap((s) => s.subgroups.map((g) => g.id))).toEqual(
       FOOD_SUBGROUPS.map((g) => g.id),
     );
-    expect(sections.every((s) => s.icon && s.subgroups.every((g) => g.icon))).toBe(true);
   });
 });

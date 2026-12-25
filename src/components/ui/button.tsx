@@ -14,6 +14,8 @@ export const buttonVariants = cva(
           "border border-border bg-surface text-text hover:border-primary/40 hover:bg-primary-soft",
         soft: "bg-primary-soft text-text hover:brightness-95 dark:hover:brightness-125",
         ghost: "text-text hover:bg-primary-soft",
+        /** The one action of a `ScreenHero` (light, on the dark green block). */
+        hero: "bg-on-hero text-hero hover:brightness-95",
         /** Can't be undone (deleting the account). Never for anything about nutrition. */
         danger: "bg-danger text-bg hover:brightness-110 dark:hover:brightness-95",
         link: "min-h-0 rounded-md px-0 text-primary underline underline-offset-4 hover:no-underline",

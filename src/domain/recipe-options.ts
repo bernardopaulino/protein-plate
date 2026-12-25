@@ -12,10 +12,13 @@ export const isMaxMinutes = (value: unknown): value is MaxMinutes =>
   isOneOf(MAX_MINUTES_OPTIONS, value);
 
 /**
- * Protein per serving chosen by the person (instead of the meal target), in grams. Above 100 g
- * the amounts stop being realistic (3 usual portions per ingredient).
+ * Protein per serving chosen by the person (instead of the meal target), in grams. Above 70 g
+ * the amounts stop being realistic (`serving-limits.ts`), so no recipe aims higher.
  */
-export const RECIPE_TARGET = { min: 10, max: 100, step: 5 } as const;
+export const RECIPE_TARGET = { min: 10, max: 70, step: 5 } as const;
+
+/** The v1 API still accepts what older open pages could ask for; the recipe aims for 70 g. */
+export const RECIPE_TARGET_REQUEST_MAX = 100;
 
 /** What a recipe aims for: the meal target, up to what one serving can realistically give. */
 export const recipeTarget = (mealTargetG: number) => Math.min(mealTargetG, RECIPE_TARGET.max);

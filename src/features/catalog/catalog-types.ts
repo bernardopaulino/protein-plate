@@ -1,10 +1,8 @@
-import type { UiIconName } from "@/components/ui-icon";
-import type { Ease } from "@/domain/food";
 import type { FoodSection, FoodSubgroup } from "@/domain/food-groups";
 
 /**
  * A catalog food as the browser receives it (see catalogItems). Deliberately compact: it ships in
- * the page HTML, 168 times.
+ * the page HTML, 147 times.
  */
 export interface CatalogItem {
   id: string;
@@ -15,13 +13,6 @@ export interface CatalogItem {
   portion: string;
   /** Protein in the default portion (computed by the app) */
   protein: number;
-  /** Grams of protein per 100 kcal, one decimal place (0 if it has no calories) */
-  density: number;
-  /** Category, already translated */
-  category: string;
-  ease: Ease;
-  /** Meals it fits: bit i is MEALS[i] */
-  meals: number;
   subgroup: FoodSubgroup;
   /** For ties within a subgroup, the most used first */
   rank: number;
@@ -30,7 +21,6 @@ export interface CatalogItem {
 export interface CatalogGroup<Id extends string = string> {
   id: Id;
   title: string;
-  icon: UiIconName;
 }
 
 export interface CatalogSection extends CatalogGroup<FoodSection> {

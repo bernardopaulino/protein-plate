@@ -127,7 +127,7 @@ test.describe("a app sem 3D (1440 px)", () => {
   // The 3D plate lives only on the home page: the day and the food detail stay data-first
   test.use({ storageState: ONBOARDED_STATE, viewport: { width: 1440, height: 900 } });
 
-  for (const path of ["/o-meu-dia", "/alimentos/ovo"]) {
+  for (const path of ["/refeicoes", "/alimentos/ovo"]) {
     test(`${path} não pede o three nem modelos`, async ({ page }) => {
       const network = watchNetwork(page);
       await page.goto(path);

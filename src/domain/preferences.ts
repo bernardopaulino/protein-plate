@@ -95,8 +95,8 @@ export function proteinCount(liked: readonly string[], foods: FoodIndex): number
 }
 
 /**
- * Suggestions for the "Do que gostas" step: the easiest, most common protein sources the person
- * can eat (preselected when nothing has been chosen yet).
+ * The easiest, most common protein sources the person can eat: what the app adds when a new diet or
+ * allergy leaves too few of the foods they like.
  */
 export function suggestedLikedFoods(
   foods: readonly Food[],

@@ -19,16 +19,15 @@ export async function generateMetadata({
   return { title: t("title"), robots: { index: false } };
 }
 
-/** Welcome form: required before the day and the recipes. */
+/** Welcome form: required before the meals and the recipes. */
 export default async function StartPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const session = await requireSession(locale, "/comecar");
   const profile = await loadProfile(getDb(), session.user.id);
-  if (profile?.onboardedAt) redirect({ href: "/o-meu-dia", locale });
+  if (profile?.onboardedAt) redirect({ href: "/refeicoes", locale });
   return (
     <OnboardingWizard
-      mode="onboarding"
       userId={session.user.id}
       profile={profile ? toClientProfile(profile) : null}
     />

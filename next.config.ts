@@ -24,7 +24,7 @@ const APP_ROUTES = [
   "entrar",
   "comecar",
   "alimentos",
-  "o-meu-dia",
+  "refeicoes",
   "receitas",
   "conta",
   "privacidade",
@@ -44,6 +44,17 @@ const nextConfig: NextConfig = {
       { source: "/pt/:path*", destination: "/:path*", permanent: true },
       // Since login became mandatory, signing up and signing in are the same page
       { source: "/conta/criar", destination: "/entrar", permanent: true },
+      // The day and the recipes became one screen (a recipe keeps its own page, /receitas/<id>).
+      // Not permanent: browsers would keep them for good
+      ...["", "/en"].flatMap((prefix) =>
+        ["/o-meu-dia", "/receitas", "/receitas/nova", "/receitas/dia", "/receitas/dia/ver"].map(
+          (path) => ({
+            source: `${prefix}${path}`,
+            destination: `${prefix}/refeicoes`,
+            permanent: false,
+          }),
+        ),
+      ),
     ];
   },
   async rewrites() {

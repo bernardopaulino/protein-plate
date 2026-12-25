@@ -1,4 +1,4 @@
-import type { Meal } from "./meals";
+import { MEALS, type Meal } from "./meals";
 import { PORTION_COUNT, clamp, roundToHalf, type PlanItem } from "./protein";
 
 export interface NewItem {
@@ -39,4 +39,16 @@ export function removeItem(items: readonly PlanItem[], id: string): PlanItem[] {
 /** Drops items from meals that are no longer part of the day (when the meals change). */
 export function keepMeals(items: readonly PlanItem[], meals: readonly Meal[]): PlanItem[] {
   return items.filter((i) => meals.includes(i.meal));
+}
+
+/** What a meal has, in order (the ids don't matter: the server writes new ones on every save). */
+const contents = (items: readonly PlanItem[], meal: Meal) =>
+  items
+    .filter((i) => i.meal === meal)
+    .map((i) => `${i.portionId}×${i.count}`)
+    .join();
+
+/** The meals whose foods or portions are not the same in both days. */
+export function changedMeals(before: readonly PlanItem[], after: readonly PlanItem[]): Meal[] {
+  return MEALS.filter((meal) => contents(before, meal) !== contents(after, meal));
 }

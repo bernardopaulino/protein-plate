@@ -19,6 +19,8 @@
   --danger: #b3261e; /* technical errors only, never tied to nutrition */
   --border: #e2e2dd;
   --primary-soft: #e7f0ea;
+  /* The day's number: a dark green block in both modes */
+  --hero: #14402b;
   /* One tone per meal: a sober scale of the green and neutral greys (background and strokes only) */
   --meal-pequeno-almoco: #9fc3ad;
   --meal-meio-da-manha: #cfe0d5;
@@ -44,6 +46,7 @@
     --danger: #f2b8b5;
     --border: #2f302e;
     --primary-soft: #18281f;
+    --hero: #17382a;
     --meal-pequeno-almoco: #4f7d62;
     --meal-meio-da-manha: #2f4a3a;
     --meal-almoco: #6cc08f;
@@ -68,6 +71,7 @@
   --danger: #f2b8b5;
   --border: #2f302e;
   --primary-soft: #18281f;
+  --hero: #17382a;
   --meal-pequeno-almoco: #4f7d62;
   --meal-meio-da-manha: #2f4a3a;
   --meal-almoco: #6cc08f;
@@ -92,6 +96,8 @@
   --danger: #b3261e; /* technical errors only, never tied to nutrition */
   --border: #e2e2dd;
   --primary-soft: #e7f0ea;
+  /* The day's number: a dark green block in both modes */
+  --hero: #14402b;
   /* One tone per meal: a sober scale of the green and neutral greys (background and strokes only) */
   --meal-pequeno-almoco: #9fc3ad;
   --meal-meio-da-manha: #cfe0d5;
@@ -102,13 +108,14 @@
   color-scheme: light;
 }
 
-/* Food groups (the catalog sections): the same slices, in a different order */
+/* On --hero, the same in both modes */
 :root {
-  --group-protein: var(--meal-almoco);
-  --group-carb: var(--meal-pequeno-almoco);
-  --group-fruit: var(--meal-meio-da-manha);
-  --group-vegetable: var(--meal-lanche);
-  --group-nuts: var(--meal-ceia);
+  --on-hero: #f7f7f5;
+  --hero-muted: #bcd2c4;
+  --hero-track: rgb(255 255 255 / 0.16);
+  /* The plates of the meals and recipes: the pieces were drawn for a light plate */
+  --plate: #f3efe4;
+  --plate-rim: #e6dcc3;
 }
 
 @theme inline {
@@ -120,6 +127,12 @@
   --color-on-primary: var(--on-primary);
   --color-primary-soft: var(--primary-soft);
   --color-accent: var(--accent);
+  --color-hero: var(--hero);
+  --color-on-hero: var(--on-hero);
+  --color-hero-muted: var(--hero-muted);
+  --color-hero-track: var(--hero-track);
+  --color-plate: var(--plate);
+  --color-plate-rim: var(--plate-rim);
   --color-track: var(--track);
   --color-danger: var(--danger);
   --color-border: var(--border);
@@ -140,8 +153,8 @@
   --text-xl--line-height: 2rem;
   --text-2xl: 2rem;
   --text-2xl--line-height: 2.375rem;
-  --text-hero: 3.5rem;
-  --text-hero--line-height: 1;
+  --text-figure: 3.5rem;
+  --text-figure--line-height: 1;
   /* Redesign display size: grows with the screen up to 6rem (the home page title, the totals) */
   --text-display: clamp(3.25rem, 1.6rem + 5.2vw, 6rem);
   --text-display--line-height: 0.92;

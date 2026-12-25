@@ -53,7 +53,7 @@ export function LandingStory({
   meals: StoryMeal[];
   total: number;
   target: number;
-  /** The closing of the total chapter (the button). */
+  /** What comes after the total (a link). */
   close: ReactNode;
 }) {
   const lang = HTML_LANG[useLocale()];
@@ -113,23 +113,23 @@ export function LandingStory({
         </div>
 
         {/* Mobile and tablet: the wheel below the title (SVG, no three) */}
-        <div aria-hidden className="mx-auto mt-10 w-[min(100%,26rem)] lg:hidden">
+        <div aria-hidden className="mx-auto mt-6 w-[min(100%,26rem)] lg:hidden">
           <Wheel {...wheelProps} active={null} rotation={0} tilt={28} idPrefix="roda-m">
             {hub}
           </Wheel>
         </div>
 
-        <section aria-labelledby="dia-exemplo" className="mt-16 lg:mt-0">
+        <section aria-labelledby="dia-exemplo" className="mt-10 lg:mt-0">
           <h2
             id="dia-exemplo"
-            className="text-[2rem] leading-tight font-semibold lg:text-[2.75rem]"
+            className="text-[1.625rem] leading-tight font-semibold lg:text-[2.75rem]"
           >
             {title}
           </h2>
-          <p className="mt-2 text-lg text-muted">{caption}</p>
+          <p className="mt-1 text-muted lg:mt-2 lg:text-lg">{caption}</p>
 
           <div ref={chapters}>
-            <ol className="mt-8 flex flex-col gap-12 lg:mt-0 lg:gap-0">
+            <ol className="mt-4 flex flex-col lg:mt-0">
               {meals.map((meal, i) => (
                 <MealChapter key={meal.key} meal={meal} index={i} order={order} />
               ))}

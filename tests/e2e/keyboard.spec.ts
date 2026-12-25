@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { ONBOARDED_STATE, completeOnboarding, signIn } from "./support/auth";
-import { closeMeal, mealRow, openMeal } from "./support/day";
+import { mealRow } from "./support/meals";
 
 /** Single choices move with the arrows and take one Tab stop, as their role promises. */
 test("catálogo: as setas mudam de secção", async ({ page }) => {
@@ -13,58 +13,65 @@ test("catálogo: as setas mudam de secção", async ({ page }) => {
   await expect(protein).toBeFocused();
   await expect(protein).toBeChecked();
   await expect(all).not.toBeChecked();
+  // One Tab stop for the whole group: the next one is already the first food
   await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Refeição")).toBeFocused();
+  await expect(page.getByRole("region").first().getByRole("link").first()).toBeFocused();
 });
 
 test.describe("com sessão", () => {
   test.use({ storageState: ONBOARDED_STATE });
 
-  test("receitas: as setas mudam de separador", async ({ page }) => {
-    await page.goto("/receitas");
-    const saved = page.getByRole("tab", { name: /^Guardadas/ });
-    const recent = page.getByRole("tab", { name: /^Recentes/ });
-    await saved.click();
-    await page.keyboard.press("ArrowRight");
-    await expect(recent).toBeFocused();
-    await expect(recent).toHaveAttribute("aria-selected", "true");
-    await page.keyboard.press("ArrowLeft");
-    await expect(saved).toHaveAttribute("aria-selected", "true");
-  });
-
   test("preferências: opções únicas com setas, múltiplas com espaço", async ({ page }) => {
     await page.goto("/conta/preferencias");
-    await page.getByRole("button", { name: "Continuar" }).click();
-    const snack = page.getByRole("checkbox", { name: /^Ceia/ });
+    const line = page.getByRole("button", { name: /^Refeições e treino/ });
+    await line.focus();
+    await page.keyboard.press("Enter");
+    const sheet = page.getByRole("dialog", { name: "Refeições e treino" });
+    const snack = sheet.getByRole("checkbox", { name: /^Ceia/ });
     await expect(snack).not.toBeChecked();
     await snack.focus();
     await page.keyboard.press("Space");
     await expect(snack).toBeChecked();
-    const yes = page.getByRole("radio", { name: "Sim", exact: true });
-    const no = page.getByRole("radio", { name: "Não", exact: true });
+    const yes = sheet.getByRole("radio", { name: "Sim", exact: true });
+    const no = sheet.getByRole("radio", { name: "Não", exact: true });
     await yes.click();
     await page.keyboard.press("ArrowRight");
     await expect(no).toBeChecked();
+    // Closing without saving changes nothing, and the focus goes back to the line
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(line).toBeFocused();
+    await expect(line).not.toContainText("Ceia");
   });
 
-  test("telemóvel: a folha da refeição fecha com Escape e devolve o foco", async ({
+  test("refeições: cada uma abre e fecha com o teclado e o foco volta ao fechar os alimentos", async ({
     page,
-  }, testInfo) => {
-    test.skip(testInfo.project.name !== "mobile", "no computador a refeição abre ao lado");
-    await page.goto("/o-meu-dia");
-    const meal = await openMeal(page, "Almoço");
-    await expect(page.getByRole("dialog", { name: "Almoço" })).toBeVisible();
-    // Adding a food swaps the sheet for the food one, and closing it brings the meal back
-    await meal.getByRole("button", { name: "Adicionar alimento" }).click();
+  }) => {
+    await page.goto("/refeicoes");
+    const row = mealRow(page, "Almoço");
+    const meal = page.getByRole("region", { name: "Almoço", exact: true });
+    await row.focus();
+    await page.keyboard.press("Enter");
+    await expect(row).toHaveAttribute("aria-expanded", "true");
+    await expect(meal).toBeVisible();
+
+    const add = meal.getByRole("button", { name: "Adicionar alimento" });
+    await add.click();
     const foods = page.getByRole("dialog", { name: /^Adicionar a/ });
-    await expect(foods).toBeVisible();
     await foods.getByLabel("Procurar").fill("skyr");
     await expect(foods.getByText("1 alimento", { exact: true })).toBeVisible();
-    await foods.getByRole("button", { name: "Fechar" }).click();
+    // One tap adds it, and the sheet stays open for the next one
+    await foods.getByRole("button", { name: /^Adicionar: / }).click();
+    await expect(foods.getByText(/ adicionado\.$/)).toBeVisible();
+    await page.keyboard.press("Escape");
     await expect(foods).toBeHidden();
-    await expect(page.getByRole("dialog", { name: "Almoço" })).toBeVisible();
-    await closeMeal(page);
-    await expect(mealRow(page, "Almoço")).toBeFocused();
+    await expect(add).toBeFocused();
+    await expect(meal.getByRole("link", { name: /skyr/i })).toBeVisible();
+
+    await row.focus();
+    await page.keyboard.press("Enter");
+    await expect(row).toHaveAttribute("aria-expanded", "false");
+    await expect(meal).toBeHidden();
   });
 });
 

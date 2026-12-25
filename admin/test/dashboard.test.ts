@@ -207,7 +207,7 @@ describe("uso da app", () => {
     expect(page).toContain('<table class="heatmap">');
     expect(page).toContain("Voltou na 2.ª semana");
     expect(page).toMatch(/Receitas mais guardadas.*?href="\/receitas\/r1"/s);
-    expect(page).toMatch(/Mais postas no dia.*?href="\/receitas\/r1"/s);
+    expect(page).toMatch(/Mais usadas nas refeições.*?href="\/receitas\/r1"/s);
   });
 });
 

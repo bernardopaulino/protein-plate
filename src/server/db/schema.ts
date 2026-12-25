@@ -109,7 +109,7 @@ export const profiles = sqliteTable("profiles", {
     .notNull()
     .default(sql`'["stove","microwave"]'`),
   cookMinutes: integer("cook_minutes").notNull().default(20),
-  /** Show calories on "Hoje" and in the recipe day (information only; off by default). */
+  /** Show calories on "Refeições" (information only; off by default). */
   showKcal: integer("show_kcal", { mode: "boolean" }).notNull().default(false),
   locale: text("locale").$type<"pt" | "en">().notNull().default("pt"),
   consentVersion: integer("consent_version"),
@@ -229,7 +229,7 @@ export const savedRecipes = sqliteTable(
       .notNull()
       .references(() => recipes.id, { onDelete: "cascade" }),
     savedAt: integer("saved_at").notNull(),
-    /** Favorite: the user's best-liked saved recipes come first (migration 0003). */
+    /** No longer used (only "Guardar" is left); stays for the previous version and the export. */
     favorite: integer("favorite", { mode: "boolean" }).notNull().default(false),
   },
   (t) => [
@@ -256,10 +256,10 @@ export const userRecipes = sqliteTable(
   ],
 );
 
-/** The recipe used for a meal of the day ("Usar no meu almoço"): one per meal. */
 /**
- * "Comi isto hoje" (optional): one row per person and local date, with a snapshot of the day as it
- * was (items as JSON) and the protein the app calculated. Never a meal-by-meal diary.
+ * "Comi isto hoje": one row per person and local date, with a snapshot of the day as it was. No
+ * longer written or shown (the "Refeições" screen has no days); stays for the previous version and
+ * the export.
  */
 export const dayLogs = sqliteTable(
   "day_logs",
@@ -278,6 +278,7 @@ export const dayLogs = sqliteTable(
   (t) => [primaryKey({ columns: [t.userId, t.date] })],
 );
 
+/** The recipe a meal has in place of its foods (which stay as they were): at most one per meal. */
 export const mealRecipes = sqliteTable(
   "meal_recipes",
   {
@@ -296,7 +297,7 @@ export const mealRecipes = sqliteTable(
 /* ---------------------------------------------------------------- Full-day jobs */
 
 /**
- * A "Gerar o meu dia" request (migration 0009): the model calls run after the response, and the
+ * A "Receitas para o dia todo" request (migration 0009): the model calls run after the response, and the
  * browser polls the job. Kept one day (the cron deletes older ones).
  */
 export const recipeJobs = sqliteTable(

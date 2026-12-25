@@ -8,12 +8,12 @@ import {
   WEIGHT_LIMITS,
 } from "@/domain/goal";
 import {
+  STEPS,
   goalState,
   allergiesNeedConsent,
   initialDraft,
+  isComplete,
   parseNumber,
-  stepIsValid,
-  stepsFor,
   toInput,
   training,
   type Draft,
@@ -40,7 +40,7 @@ describe("meta", () => {
   it("vem do peso e da intensidade", () => {
     const d = draft({ weightText: "70", intensity: "alta" });
     expect(goalState(d).target).toBe(dailyTarget(70, "alta"));
-    expect(stepIsValid("goal", d, FOOD_INDEX)).toBe(true);
+    expect(isComplete("goal", d, FOOD_INDEX)).toBe(true);
   });
 
   it("um peso fora do habitual pede confirmação antes de contar", () => {
@@ -62,31 +62,30 @@ describe("meta", () => {
 
 describe("passos", () => {
   it("pelo menos 2 refeições e algum equipamento", () => {
-    expect(stepIsValid("meals", draft({ meals: ["almoco"] }), FOOD_INDEX)).toBe(false);
-    expect(stepIsValid("meals", draft({ meals: ["almoco", "jantar"] }), FOOD_INDEX)).toBe(true);
-    expect(stepIsValid("kitchen", draft({ equipment: [] }), FOOD_INDEX)).toBe(false);
+    expect(isComplete("meals", draft({ meals: ["almoco"] }), FOOD_INDEX)).toBe(false);
+    expect(isComplete("meals", draft({ meals: ["almoco", "jantar"] }), FOOD_INDEX)).toBe(true);
+    expect(isComplete("kitchen", draft({ equipment: [] }), FOOD_INDEX)).toBe(false);
   });
 
   it("os alimentos precisam de fontes de proteína suficientes (que a dieta permita)", () => {
     expect(PROTEINS).toHaveLength(3);
-    expect(stepIsValid("foods", draft(), FOOD_INDEX)).toBe(true);
-    expect(stepIsValid("foods", draft({ likedFoods: PROTEINS.slice(0, 1) }), FOOD_INDEX)).toBe(
+    expect(isComplete("foods", draft(), FOOD_INDEX)).toBe(true);
+    expect(isComplete("foods", draft({ likedFoods: PROTEINS.slice(0, 1) }), FOOD_INDEX)).toBe(
       false,
     );
     // Vegetarian: chicken and tuna no longer count
-    expect(stepIsValid("foods", draft({ diet: "vegetarian" }), FOOD_INDEX)).toBe(false);
+    expect(isComplete("foods", draft({ diet: "vegetarian" }), FOOD_INDEX)).toBe(false);
   });
 
   it("o peso sem consentimento não trava o formulário", () => {
-    expect(stepIsValid("restrictions", draft(), FOOD_INDEX)).toBe(true);
-    expect(stepIsValid("summary", draft(), FOOD_INDEX)).toBe(true);
+    expect(isComplete("restrictions", draft(), FOOD_INDEX)).toBe(true);
   });
 
   it("as alergias pedem consentimento no próprio passo", () => {
     const withAllergy = draft({ allergies: ["gluten"] });
     expect(allergiesNeedConsent(withAllergy)).toBe(true);
-    expect(stepIsValid("restrictions", withAllergy, FOOD_INDEX)).toBe(false);
-    expect(stepIsValid("restrictions", { ...withAllergy, healthConsent: true }, FOOD_INDEX)).toBe(
+    expect(isComplete("restrictions", withAllergy, FOOD_INDEX)).toBe(false);
+    expect(isComplete("restrictions", { ...withAllergy, healthConsent: true }, FOOD_INDEX)).toBe(
       true,
     );
   });
@@ -133,11 +132,10 @@ describe("pedido para o servidor", () => {
 
 describe("formulário inicial", () => {
   it("são 3 passos e a pessoa começa a comer de tudo", () => {
-    expect(stepsFor("onboarding")).toEqual(["goal", "meals", "restrictions"]);
-    expect(stepsFor("edit")).toContain("foods");
+    expect(STEPS).toEqual(["goal", "meals", "restrictions"]);
     const fresh = initialDraft(null, PROTEINS);
     expect(fresh.likedFoods).toEqual(PROTEINS);
-    expect(stepIsValid("foods", { ...fresh, weightText: "70" }, FOOD_INDEX)).toBe(true);
+    expect(isComplete("foods", { ...fresh, weightText: "70" }, FOOD_INDEX)).toBe(true);
   });
 });
 

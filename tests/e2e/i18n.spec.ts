@@ -25,7 +25,7 @@ test("inglês em /en: textos, lang, hreflang e o seletor de idioma", async ({ pa
 });
 
 test("sem sessão, as páginas da app em inglês levam ao /en/entrar", async ({ page }) => {
-  await page.goto("/en/receitas/nova");
-  await expect(page).toHaveURL(/\/en\/entrar\?next=%2Freceitas%2Fnova$/);
+  await page.goto("/en/refeicoes");
+  await expect(page).toHaveURL(/\/en\/entrar\?next=%2Frefeicoes$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });

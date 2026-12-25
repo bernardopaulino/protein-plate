@@ -1,6 +1,7 @@
 import { defaultPortion, type Food, type Portion } from "./food";
 import { MEALS, byMeal, mealTargets, normalizeTraining, sortMeals, type Meal } from "./meals";
 import { clamp, portionProtein, roundToHalf, type PlanItem } from "./protein";
+import { groupRoom, limitGroup, mainSourceMin } from "./serving-limits";
 
 /** The example day stays between 100% and 110% of the target. */
 export const EXAMPLE_DAY_BAND = { min: 1, max: 1.1 } as const;
@@ -11,8 +12,6 @@ const MIN_COUNT = 0.5;
 /** How many of the easiest foods enter the "Outras opções" rotation. */
 const ROTATION = 3;
 const MAX_ITERATIONS = 60;
-/** A source "reaches" the meal target if it provides at least this share of it. */
-const REACH_MIN = 0.85;
 
 export interface ExampleDayInput {
   target: number;
@@ -60,6 +59,24 @@ const byRank = (a: Food, b: Food) => b.exampleRank - a.exampleRank || a.id.local
 const proteinOf = (e: Pick<Entry, "food" | "portion" | "count">) =>
   portionProtein(e.food, e.portion.id, e.count);
 
+/**
+ * Most portions of a food in a meal: 2 and, for meat, fish and pulses, what is left of the meal's
+ * limit (in half portions; 0 when not even half a portion fits). `morePulses`: see `buildExampleDay`.
+ */
+function maxCount(
+  food: Food,
+  portion: Portion,
+  others: readonly Entry[] = [],
+  morePulses = false,
+): number {
+  if (morePulses && limitGroup(food) === "pulses") return MAX_COUNT;
+  const room = groupRoom(
+    food,
+    others.map((e) => ({ food: e.food, grams: e.portion.grams * e.count })),
+  );
+  return Math.min(MAX_COUNT, Math.floor((room / portion.grams) * 2) / 2);
+}
+
 const totalOf = (entries: readonly Entry[]) => entries.reduce((s, e) => s + proteinOf(e), 0);
 
 /** The app never proposes ultra-processed foods by itself (whey only if the person chose it). */
@@ -106,11 +123,11 @@ function pickProteinSource(
   // Post-workout: quick options (no preparation) first; pre-workout: quick and light
   if (meal === ctx.post) candidates = narrow(candidates, (f) => f.ease === 1);
   if (meal === ctx.pre) candidates = narrow(candidates, (f) => f.ease <= 2 && f.fatPer100g <= 10);
-  // Sources that reach the meal target with the example day's portions (2 eggs aren't a dinner)
-  candidates = narrow(
-    candidates,
-    (f) => portionProtein(f, defaultPortion(f).id, MAX_COUNT) >= need * REACH_MIN,
-  );
+  // A main source that carries the meal in realistic portions (2 eggs aren't a dinner)
+  candidates = narrow(candidates, (f) => {
+    const portion = defaultPortion(f);
+    return portionProtein(f, portion.id, maxCount(f, portion)) >= mainSourceMin(need);
+  });
   const unused = candidates.filter((f) => !used.has(f.id));
   return rotate(unused.length > 0 ? unused : candidates, seed);
 }
@@ -174,7 +191,7 @@ function initialEntries(input: {
     usedSources.add(source.id);
     const portion = defaultPortion(source);
     const perPortion = portionProtein(source, portion.id, 1);
-    const count = clamp(roundToHalf(need / perPortion), MIN_COUNT, MAX_COUNT);
+    const count = clamp(roundToHalf(need / perPortion), MIN_COUNT, maxCount(source, portion));
     entries.push({ meal, food: source, portion, count, kind: "source" });
   }
   return entries;
@@ -184,16 +201,23 @@ function withCount(entries: Entry[], index: number, count: number): Entry[] {
   return entries.map((e, i) => (i === index ? { ...e, count } : e));
 }
 
+interface GrowContext extends Pick<Context, "preferred" | "pre"> {
+  /** Pulses may go past their limit (only when nothing else is left to add). */
+  morePulses?: boolean;
+}
+
 function increaseMoves(
   entries: readonly Entry[],
   foods: readonly Food[],
-  preferred: ReadonlySet<string> | undefined,
-  pre: Meal | null = null,
+  { preferred, pre, morePulses }: GrowContext,
 ): Move[] {
   const moves: Move[] = [];
   const light = (meal: Meal): 0 | 1 => (meal === pre ? 1 : 0);
+  const others = (meal: Meal, except?: Entry) =>
+    entries.filter((e) => e.meal === meal && e !== except);
   entries.forEach((e, i) => {
-    if (e.food.role === "protein" && e.count < MAX_COUNT) {
+    const max = maxCount(e.food, e.portion, others(e.meal, e), morePulses);
+    if (e.food.role === "protein" && e.count + 0.5 <= max) {
       const step = portionProtein(e.food, e.portion.id, 0.5);
       moves.push({
         meal: e.meal,
@@ -213,8 +237,13 @@ function increaseMoves(
     for (const food of foods) {
       if (food.role !== "protein" || !proposable(food) || !food.moments.includes(meal)) continue;
       if (present.has(food.id)) continue;
+      // One kind of meat or fish, and one of pulses, per meal; the rest comes from other sources
+      const group = limitGroup(food);
+      const repeats = group && others(meal).some((e) => limitGroup(e.food) === group);
+      if (repeats && !(morePulses && group === "pulses")) continue;
       const portion = defaultPortion(food);
-      for (const count of [1, 0.5]) {
+      const max = maxCount(food, portion, others(meal), morePulses);
+      for (const count of [1, 0.5].filter((c) => c <= max)) {
         const entry: Entry = { meal, food, portion, count, kind: "extra" };
         moves.push({
           meal,
@@ -260,12 +289,11 @@ const preferBig = (a: Move, b: Move) =>
 function adjust(
   entries: Entry[],
   foods: readonly Food[],
-  ctx: Pick<Context, "preferred" | "pre">,
+  ctx: GrowContext,
   low: number,
   high: number,
   targets: ReadonlyMap<Meal, number>,
 ): Entry[] {
-  const { preferred, pre } = ctx;
   // Meals outside the person's day have no target (and no entries)
   const target = byMeal((meal) => targets.get(meal) ?? 0);
   let current = entries;
@@ -280,13 +308,13 @@ function adjust(
     const inBand = (t: number) => t >= low - 1e-9 && t <= high + 1e-9;
 
     if (total < low) {
-      const ups = increaseMoves(current, foods, preferred, pre).sort(preferBig);
+      const ups = increaseMoves(current, foods, ctx).sort(preferBig);
       // First another half portion of what is already on the plate; only then a new food
       // Foods chosen by the person come before the others, even if they fit worse, and the
       // pre-workout meal only grows when no other one can
-      const tier = (rank: 0 | 1, pref: 0 | 1) => {
+      const tier = (rank: 0 | 1, pref: 0 | 1, pool: readonly Move[]) => {
         for (const light of [0, 1]) {
-          const moves = ups
+          const moves = pool
             .filter((m) => m.rank === rank && m.pref === pref && m.light === light)
             .sort(byNeed);
           const move =
@@ -295,7 +323,12 @@ function adjust(
         }
         return undefined;
       };
-      const next = tier(0, 0) ?? tier(1, 0) ?? tier(1, 1);
+      // Moves that bring their meal closer to its own target come first: a dinner that is short
+      // gets a complement before the snack doubles
+      const closer = ups.filter((m) => m.delta < 2 * gap(m.meal));
+      const best = (pool: readonly Move[]) =>
+        tier(0, 0, pool) ?? tier(1, 0, pool) ?? tier(1, 1, pool);
+      const next = best(closer) ?? best(ups);
       if (next) {
         current = next.apply(current);
         continue;
@@ -316,9 +349,7 @@ function adjust(
         current = fitting.apply(current);
         continue;
       }
-      const pair = bestPair(current, total, inBand, downs, (es) =>
-        increaseMoves(es, foods, preferred, pre),
-      );
+      const pair = bestPair(current, total, inBand, downs, (es) => increaseMoves(es, foods, ctx));
       // No step lands between 100% and 110%: stay above the target, as close as possible
       return pair ?? current;
     }
@@ -347,7 +378,9 @@ function bestPair(
 /**
  * Deterministic example day: in each meal, the easiest protein source for that moment and a side;
  * the source is adjusted in half portions up to the meal's target; below the target it adds
- * protein, above 110% it reduces the biggest step.
+ * protein, above 110% it reduces the biggest step. Meat and fish stay within a realistic amount per
+ * meal (`serving-limits`): past that, the meal grows with other sources. So do pulses, unless there
+ * is nothing else the person can eat (vegan without soy): the day still has to reach the target.
  */
 export function buildExampleDay(input: ExampleDayInput): PlanItem[] {
   const seed = Math.max(0, Math.floor(input.seed ?? 0));
@@ -362,7 +395,11 @@ export function buildExampleDay(input: ExampleDayInput): PlanItem[] {
   const low = input.target * EXAMPLE_DAY_BAND.min;
   const high = input.target * EXAMPLE_DAY_BAND.max;
   const targets = mealTargets(input.target, meals, post);
-  const adjusted = adjust(initial, input.foods, ctx, low, high, targets);
+  const realistic = adjust(initial, input.foods, ctx, low, high, targets);
+  const adjusted =
+    totalOf(realistic) < low - 1e-9
+      ? adjust(realistic, input.foods, { ...ctx, morePulses: true }, low, high, targets)
+      : realistic;
 
   const kindOrder: Record<Kind, number> = { source: 0, extra: 1, side: 2 };
   return adjusted
