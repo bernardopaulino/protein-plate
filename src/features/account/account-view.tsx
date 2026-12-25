@@ -12,6 +12,7 @@ import { authClient } from "@/lib/auth-client";
 import type { SocialProvider } from "@/lib/auth-providers";
 import { cn } from "@/lib/cn";
 import { clearLegacyStorage } from "@/lib/legacy-storage";
+import { writeSignInHint } from "@/lib/sign-in-hint";
 import { exportDataAction } from "@/server/actions/account";
 
 /** Almost nobody opens it: its code only loads when asked for. */
@@ -122,6 +123,7 @@ export function AccountView({
       return;
     }
     clearLegacyStorage();
+    writeSignInHint(false);
     router.push("/");
     router.refresh();
   };

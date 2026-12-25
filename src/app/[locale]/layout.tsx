@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
-import { BottomNav, SiteFooter, SiteHeader } from "@/components/layout/site-chrome";
+import { BottomNav, RememberSignIn, SiteFooter, SiteHeader } from "@/components/layout/site-chrome";
 import { ENABLED_LOCALES, HTML_LANG, routing, type Locale } from "@/i18n/routing";
 import { ogImage } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
@@ -86,6 +86,7 @@ export default async function LocaleLayout({
           </main>
           <SiteFooter />
           <BottomNav />
+          <RememberSignIn />
         </NextIntlClientProvider>
       </body>
     </html>

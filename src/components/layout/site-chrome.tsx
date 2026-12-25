@@ -4,6 +4,7 @@ import { FooterFrame, HeaderFrame, HiddenInFocusMode } from "./focus-mode";
 import { LanguageSwitch } from "./language-switch";
 import { Logo } from "./logo";
 import { BottomNav, TopNav } from "./main-nav";
+import { RememberSignIn } from "./signed-in";
 
 export function SiteHeader() {
   const t = useTranslations("nav");
@@ -13,7 +14,7 @@ export function SiteHeader() {
         <Link href="/" aria-label={t("home")} className="rounded-lg">
           <Logo />
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center sm:gap-2">
           <HiddenInFocusMode>
             <TopNav />
           </HiddenInFocusMode>
@@ -30,7 +31,7 @@ export function SiteFooter() {
   const locale = useLocale();
   return (
     <FooterFrame>
-      <footer className="app-container pt-16 pb-28 text-sm text-muted md:pb-12">
+      <footer className="app-container pt-12 pb-8 text-sm text-muted md:pt-16 md:pb-12">
         <div className="flex flex-col gap-6 border-t border-border pt-8 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-3">
             <Logo />
@@ -72,4 +73,4 @@ export function SiteFooter() {
   );
 }
 
-export { BottomNav };
+export { BottomNav, RememberSignIn };

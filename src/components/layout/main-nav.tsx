@@ -2,14 +2,15 @@
 
 import { CircleUserRound, CookingPot, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { buttonVariants } from "@/components/ui/button";
 import { SectorGlyph } from "@/components/wheel/sector-glyph";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
+import { useSignedIn } from "./signed-in";
 
 /**
- * The three tabs. All of them need a session, so none is prefetched: the header is on every page,
- * including the static public ones, and for a visitor without a session each prefetch only rendered
- * a redirect to /entrar.
+ * The three tabs, only for who is signed in: for a visitor, each one was a way to /entrar. None is
+ * prefetched, because the hint that shows them on the public pages may outlive the session.
  */
 const ITEMS = [
   { href: "/o-meu-dia", key: "today", Icon: Sun },
@@ -24,11 +25,23 @@ function useActive() {
 
 /**
  * Navigation: bottom bar on mobile, top bar on desktop. The three tabs are the three slices of a
- * wheel: the active one lights up its slice.
+ * wheel: the active one lights up its slice. A visitor has "Entrar" in the same place.
  */
 export function TopNav() {
   const t = useTranslations("nav");
   const isActive = useActive();
+  const pathname = usePathname();
+  if (!useSignedIn()) {
+    return pathname === "/entrar" ? null : (
+      <Link
+        href="/entrar"
+        prefetch={false}
+        className={buttonVariants({ variant: "ghost", size: "sm", className: "px-2 sm:px-3" })}
+      >
+        {t("signIn")}
+      </Link>
+    );
+  }
   return (
     <nav aria-label={t("label")} className="hidden md:block">
       <ul className="flex items-center gap-1">
@@ -63,16 +76,15 @@ export function TopNav() {
   );
 }
 
-/** Screens with their own bottom action bar (the onboarding form) or with no app yet. */
-const WITHOUT_BOTTOM_NAV = ["/comecar", "/entrar"];
-/** A recipe has "Pôr no meu dia" there. */
-const RECIPE_PAGE = /^\/receitas\/[^/]+$/;
+/** Screens with their own bar at the bottom: the welcome form and a recipe ("Pôr no meu dia"). */
+const OWN_BOTTOM_BAR = /^\/(comecar|receitas\/[^/]+)$/;
 
 export function BottomNav() {
   const t = useTranslations("nav");
   const isActive = useActive();
+  const signedIn = useSignedIn();
   const pathname = usePathname();
-  if (WITHOUT_BOTTOM_NAV.includes(pathname) || RECIPE_PAGE.test(pathname)) return null;
+  if (!signedIn || OWN_BOTTOM_BAR.test(pathname)) return null;
   return (
     <nav
       aria-label={t("label")}

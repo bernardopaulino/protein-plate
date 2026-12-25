@@ -8,9 +8,10 @@
   "nav": {
     "label": "Main navigation",
     "today": "Today",
-    "foods": "Foods",
     "recipes": "Recipes",
     "profile": "Profile",
+    "foods": "Foods",
+    "signIn": "Sign in",
     "skip": "Skip to content",
     "home": "Protein Plate, home page"
   },
@@ -104,7 +105,7 @@
     "title": "Protein without the diet.",
     "lead": "Reaching your protein goal is easier than it looks. With real food, in portions you recognize, without counting calories.",
     "cta": "Get started",
-    "secondary": "See the foods",
+    "foodsLink": "See the foods",
     "stepsTitle": "Three steps, two minutes",
     "steps": {
       "goal": {
@@ -146,8 +147,7 @@
         "a": "Tell us at the start. Your day and your recipes never include those foods, and you can change that whenever you want."
       }
     },
-    "closeTitle": "Your wheel fills up with what you already eat.",
-    "closeBody": "Tell us your goal and what you like: the app builds a full day that gets there, with your foods and in portions you recognize."
+    "closeTitle": "Your wheel fills up with what you already eat."
   },
   "today": {
     "title": "Today",

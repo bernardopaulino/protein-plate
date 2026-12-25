@@ -19,7 +19,10 @@ export interface StoryMeal {
   items: StoryItem[];
 }
 
-/** A meal's chapter: its name, protein and foods. */
+/**
+ * A meal of the example day. On phones, one line like the ones in "Hoje": the name, the protein and
+ * its foods below. On desktop, a chapter as tall as the screen, next to the wheel that follows it.
+ */
 export function MealChapter({
   meal,
   index,
@@ -31,39 +34,43 @@ export function MealChapter({
   order: Meal[];
 }) {
   return (
-    <li data-chapter={index} className="flex flex-col justify-center lg:min-h-[72svh]">
-      <div>
+    <li
+      data-chapter={index}
+      className="border-t border-border py-4 lg:flex lg:min-h-[72svh] lg:flex-col lg:justify-center lg:border-0 lg:py-0"
+    >
+      <div className="flex items-center justify-between gap-4 lg:flex-col lg:items-start lg:gap-3">
         <p className="flex items-center gap-3">
-          <MealGlyph meals={order} meal={meal.key} className="size-9" />
-          <span className="font-display text-xl font-bold">{meal.label}</span>
+          <MealGlyph meals={order} meal={meal.key} className="size-6 lg:size-9" />
+          <span className="font-display text-lg font-bold lg:text-xl">{meal.label}</span>
         </p>
-        <p className="mt-3">
+        <p>
           <ProteinNumber
             value={meal.protein}
-            size="hero"
-            className="text-[clamp(3.25rem,5.5vw,4.5rem)] leading-none"
+            size="lg"
+            className="lg:text-[clamp(3.25rem,5.5vw,4.5rem)] lg:leading-none"
           />
         </p>
-        <ul className="mt-5 flex flex-col">
-          {meal.items.map((item) => (
-            <li
-              key={item.id}
-              className="flex items-center gap-4 border-t border-border py-3 last:border-b"
-            >
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="font-semibold">{item.name}</span>
-                <span className="text-sm text-muted">{item.portion}</span>
-              </span>
-              <ProteinNumber value={item.protein} size="md" />
-            </li>
-          ))}
-        </ul>
       </div>
+      <ul className="mt-1.5 flex flex-col gap-0.5 pl-9 lg:mt-5 lg:gap-0 lg:pl-0">
+        {meal.items.map((item) => (
+          <li
+            key={item.id}
+            className="flex items-center gap-4 lg:border-t lg:border-border lg:py-3 lg:last:border-b"
+          >
+            <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 lg:flex-col lg:gap-0">
+              <span className="lg:font-semibold">{item.name}</span>
+              <span className="text-sm text-muted">{item.portion}</span>
+            </span>
+            {/* On phones the meal's number is enough */}
+            <ProteinNumber value={item.protein} size="md" className="max-lg:hidden" />
+          </li>
+        ))}
+      </ul>
     </li>
   );
 }
 
-/** The last chapter: the day's total, the goal reached and the closing. */
+/** The last chapter: the day's total, the goal reached and what comes next. */
 export function TotalChapter({
   totalLabel,
   total,
@@ -78,16 +85,21 @@ export function TotalChapter({
   close: ReactNode;
 }) {
   return (
-    <div data-chapter="" className="mt-14 flex flex-col justify-center lg:mt-0 lg:min-h-[80svh]">
-      <p className="font-display text-xl font-bold">{totalLabel}</p>
-      <p className="mt-2 flex flex-wrap items-baseline gap-x-4">
-        <ProteinNumber value={total} size="hero" className="text-display text-primary" />
-        <span className="text-2xl text-muted tabular">{ofTargetLabel}</span>
-      </p>
-      <p className="mt-4 inline-flex w-fit rounded-full bg-accent px-4 py-1.5 text-lg font-bold text-[#1f1b16]">
+    <div
+      data-chapter=""
+      className="border-t border-border pt-4 lg:flex lg:min-h-[80svh] lg:flex-col lg:justify-center lg:border-0 lg:pt-0"
+    >
+      <div className="flex items-baseline justify-between gap-4 lg:block">
+        <p className="font-display text-lg font-bold lg:text-xl">{totalLabel}</p>
+        <p className="flex flex-wrap items-baseline gap-x-2 lg:mt-2 lg:gap-x-4">
+          <ProteinNumber value={total} size="lg" className="text-primary lg:text-display" />
+          <span className="text-muted tabular lg:text-2xl">{ofTargetLabel}</span>
+        </p>
+      </div>
+      <p className="mt-3 inline-flex w-fit rounded-full bg-accent px-3 py-1 font-bold text-[#1f1b16] lg:mt-4 lg:px-4 lg:py-1.5 lg:text-lg">
         {reachedLabel}
       </p>
-      <div className="mt-8">{close}</div>
+      <div className="mt-6 lg:mt-8">{close}</div>
     </div>
   );
 }

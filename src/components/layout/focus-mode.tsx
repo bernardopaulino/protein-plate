@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
+import { useSignedIn } from "./signed-in";
 
 /**
  * Screens in focus mode: the welcome form shows only the logo and the language switch, without the
@@ -37,7 +38,15 @@ export function HeaderFrame({ children }: { children: ReactNode }) {
 /** The site footer: only on the public pages (the welcome form has its own action bar there). */
 export function FooterFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  return isAppScreen(pathname) || FOCUS_PATHS.includes(pathname) ? null : children;
+  const signedIn = useSignedIn();
+  if (isAppScreen(pathname) || FOCUS_PATHS.includes(pathname)) return null;
+  return (
+    <>
+      {children}
+      {/* The room the bottom tabs cover */}
+      {signedIn ? <div aria-hidden className="h-16 md:hidden" /> : null}
+    </>
+  );
 }
 
 /** Renders its children except in focus mode. */

@@ -8,9 +8,10 @@
   "nav": {
     "label": "Navegação principal",
     "today": "Hoje",
-    "foods": "Alimentos",
     "recipes": "Receitas",
     "profile": "Perfil",
+    "foods": "Alimentos",
+    "signIn": "Entrar",
     "skip": "Saltar para o conteúdo",
     "home": "Protein Plate, página inicial"
   },
@@ -104,7 +105,7 @@
     "title": "Proteína sem dieta.",
     "lead": "Chegar à tua meta de proteína é mais fácil do que parece. Com comida de verdade, em porções que reconheces, sem contar calorias.",
     "cta": "Começar agora",
-    "secondary": "Ver os alimentos",
+    "foodsLink": "Ver os alimentos",
     "stepsTitle": "Três passos, dois minutos",
     "steps": {
       "goal": {
@@ -146,8 +147,7 @@
         "a": "Diz-nos no início. O teu dia e as receitas nunca incluem esses alimentos, e podes mudar isso quando quiseres."
       }
     },
-    "closeTitle": "A tua roda enche-se com o que já comes.",
-    "closeBody": "Diz-nos a tua meta e do que gostas: a app monta um dia inteiro que chega lá, com os teus alimentos e em porções que reconheces."
+    "closeTitle": "A tua roda enche-se com o que já comes."
   },
   "today": {
     "title": "Hoje",
